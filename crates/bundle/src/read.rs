@@ -483,6 +483,7 @@ fn field_of(e: ValidationError) -> &'static str {
         E::TimeLimit => "timeLimitS",
         E::Points => "points",
         E::MarkdownLength => "markdown",
+        E::ExplanationLength => "explanation",
         E::OptionCount
         | E::TrueFalseOptionCount
         | E::OptionTextLength

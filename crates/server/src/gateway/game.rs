@@ -145,6 +145,8 @@ impl GameService {
                             distribution: outcome.distribution,
                             top_text_answers: outcome.top_text_answers,
                             advances_at,
+                            explanation: explanation(q, meta.exam),
+                            option_explanations: option_explanations(q, meta.exam),
                         });
                     }
                     Some(mine) => {
@@ -737,6 +739,8 @@ impl GameService {
                     distribution: outcome.distribution,
                     top_text_answers: outcome.top_text_answers,
                     advances_at,
+                    explanation: explanation(q, meta.exam),
+                    option_explanations: option_explanations(q, meta.exam),
                 }),
             )
             .await?;
@@ -1090,6 +1094,32 @@ async fn close_session(db: &PgPool, session: Uuid) -> Result<()> {
 
 fn parse_uuid(s: &str) -> Result<Uuid> {
     Uuid::parse_str(s).with_context(|| format!("not a uuid: {s}"))
+}
+
+/// The creator's explanation for the host's reveal screen. Exam mode moves on
+/// by itself, so the host gets none there.
+fn explanation(q: &myquiz_engine::Question, exam: bool) -> Option<String> {
+    if exam {
+        return None;
+    }
+    q.explanation.clone().filter(|e| !e.trim().is_empty())
+}
+
+/// Per-option explanations for the host's reveal screen; none in exam mode.
+fn option_explanations(q: &myquiz_engine::Question, exam: bool) -> Vec<OptionExplanation> {
+    if exam {
+        return Vec::new();
+    }
+    q.options
+        .iter()
+        .filter_map(|o| {
+            let text = o.explanation.as_deref()?.trim();
+            (!text.is_empty()).then(|| OptionExplanation {
+                option_id: o.id,
+                text: text.to_string(),
+            })
+        })
+        .collect()
 }
 
 #[cfg(test)]

@@ -10,6 +10,11 @@ use ts_rs::TS;
 pub struct OptionDoc {
     pub text: String,
     pub correct: bool,
+    /// Why this option is right or wrong, at most 500 characters. Shown to
+    /// the host after the reveal, never to players.
+    #[serde(default)]
+    #[ts(optional = nullable)]
+    pub explanation: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -39,6 +44,11 @@ pub struct QuestionDoc {
     pub accepted_answers: Vec<String>,
     #[serde(default)]
     pub ignore_diacritics: bool,
+    /// Why the answer is what it is, for the whole question; at most 500
+    /// characters. Shown to the host after the reveal, never to players.
+    #[serde(default)]
+    #[ts(optional = nullable)]
+    pub explanation: Option<String>,
 }
 
 /// Body of `POST /quizzes` and `PUT /quizzes/:id`: the whole quiz. A draft

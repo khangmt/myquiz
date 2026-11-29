@@ -13,8 +13,8 @@ use axum::http::{header, HeaderMap, HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::Json;
 use myquiz_engine::quiz::{
-    AnswerOption, ValidationError, MAX_ACCEPTED_ANSWERS, MAX_OPTIONS, OPTION_TEXT_MAX,
-    QUESTION_TEXT_MAX, TEXT_ANSWER_MAX as ACCEPTED_ANSWER_MAX, TITLE_MAX,
+    clean_explanation, AnswerOption, ValidationError, MAX_ACCEPTED_ANSWERS, MAX_OPTIONS,
+    OPTION_TEXT_MAX, QUESTION_TEXT_MAX, TEXT_ANSWER_MAX as ACCEPTED_ANSWER_MAX, TITLE_MAX,
 };
 use myquiz_engine::{Question, QuizSnapshot};
 use myquiz_protocol::quiz::{
@@ -150,13 +150,15 @@ where
         bool,
         serde_json::Value,
         Option<String>,
+        Option<String>,
     )> = sqlx::query_as(
         "SELECT q.type::text, q.text, q.media_id, m.storage_key, q.time_limit_s, q.points, \
                 q.accepted_answers, q.ignore_diacritics, \
-                COALESCE((SELECT jsonb_agg(jsonb_build_object('text', o.text, 'correct', o.is_correct) \
+                COALESCE((SELECT jsonb_agg(jsonb_build_object('text', o.text, 'correct', o.is_correct, \
+                                                              'explanation', o.explanation) \
                                            ORDER BY o.position) \
                           FROM question_options o WHERE o.question_id = q.id), '[]'::jsonb), \
-                q.markdown \
+                q.markdown, q.explanation \
          FROM questions q LEFT JOIN media m ON m.id = q.media_id \
          WHERE q.quiz_id = $1 ORDER BY q.position",
     )
@@ -165,8 +167,21 @@ where
     .await?;
     rows.into_iter()
         .map(
-            |(kind, text, media, key, time, points, accepted, ignore, options, markdown)| {
+            |(
+                kind,
+                text,
+                media,
+                key,
+                time,
+                points,
+                accepted,
+                ignore,
+                options,
+                markdown,
+                explanation,
+            )| {
                 Ok(QuestionDoc {
+                    explanation,
                     kind: serde_json::from_value(json!(kind))?,
                     text,
                     media_id: media.map(|m| m.to_string()),
@@ -208,6 +223,7 @@ pub fn to_snapshot(title: &str, questions: &[QuestionDoc]) -> QuizSnapshot {
         questions: questions
             .iter()
             .map(|q| Question {
+                explanation: clean_explanation(q.explanation.as_deref()),
                 kind: q.kind,
                 text: q.text.clone(),
                 media: q.media_url.clone().or_else(|| q.media_id.clone()),
@@ -219,6 +235,7 @@ pub fn to_snapshot(title: &str, questions: &[QuestionDoc]) -> QuizSnapshot {
                     .iter()
                     .enumerate()
                     .map(|(i, o)| AnswerOption {
+                        explanation: clean_explanation(o.explanation.as_deref()),
                         id: i as u32 + 1,
                         text: o.text.clone(),
                         is_correct: o.correct,
@@ -283,6 +300,15 @@ pub fn draft_problems(q: &SaveQuiz) -> Vec<QuizProblemDoc> {
             .is_some_and(|m| m.chars().count() > myquiz_engine::quiz::MARKDOWN_MAX)
         {
             bad("MARKDOWN_LENGTH");
+        }
+        let too_long = |e: &Option<String>| {
+            e.as_deref()
+                .is_some_and(|e| e.trim().chars().count() > myquiz_engine::quiz::EXPLANATION_MAX)
+        };
+        if too_long(&question.explanation)
+            || question.options.iter().any(|o| too_long(&o.explanation))
+        {
+            bad("EXPLANATION_LENGTH");
         }
         if !(myquiz_engine::quiz::TIME_LIMIT_MIN_S..=myquiz_engine::quiz::TIME_LIMIT_MAX_S)
             .contains(&question.time_limit_s)
@@ -402,6 +428,7 @@ pub async fn write_questions(
             "text": q.text,
             "media_id": q.media_id,
             "markdown": q.markdown.as_deref().filter(|m| !m.trim().is_empty()),
+            "explanation": clean_explanation(q.explanation.as_deref()),
             "time_limit_s": q.time_limit_s,
             "points": q.points,
             "accepted_answers": q.accepted_answers,
@@ -413,17 +440,19 @@ pub async fn write_questions(
                 "position": opos,
                 "text": o.text,
                 "is_correct": o.correct,
+                "explanation": clean_explanation(o.explanation.as_deref()),
             }));
         }
     }
     sqlx::query(
         "INSERT INTO questions (id, quiz_id, position, type, text, media_id, markdown, \
-                                time_limit_s, points, accepted_answers, ignore_diacritics) \
+                                time_limit_s, points, accepted_answers, ignore_diacritics, \
+                                explanation) \
          SELECT x.id, $1, x.position, x.type, x.text, x.media_id, x.markdown, x.time_limit_s, \
-                x.points, x.accepted_answers, x.ignore_diacritics \
+                x.points, x.accepted_answers, x.ignore_diacritics, x.explanation \
          FROM jsonb_to_recordset($2) AS x(id uuid, position int, type question_type, text text, \
               media_id uuid, markdown text, time_limit_s int, points int, \
-              accepted_answers text[], ignore_diacritics boolean)",
+              accepted_answers text[], ignore_diacritics boolean, explanation text)",
     )
     .bind(quiz_id)
     .bind(serde_json::Value::Array(qrows))
@@ -431,10 +460,10 @@ pub async fn write_questions(
     .await?;
     if !orows.is_empty() {
         sqlx::query(
-            "INSERT INTO question_options (question_id, position, text, is_correct) \
-             SELECT x.question_id, x.position, x.text, x.is_correct \
+            "INSERT INTO question_options (question_id, position, text, is_correct, explanation) \
+             SELECT x.question_id, x.position, x.text, x.is_correct, x.explanation \
              FROM jsonb_to_recordset($1) AS x(question_id uuid, position int, text text, \
-                  is_correct boolean)",
+                  is_correct boolean, explanation text)",
         )
         .bind(serde_json::Value::Array(orows))
         .execute(&mut **tx)
@@ -809,6 +838,7 @@ mod unit {
 
     fn q(kind: QuestionKind) -> QuestionDoc {
         QuestionDoc {
+            explanation: None,
             kind,
             text: "2 + 2?".into(),
             media_id: None,
@@ -818,10 +848,12 @@ mod unit {
             points: 1000,
             options: vec![
                 OptionDoc {
+                    explanation: None,
                     text: "4".into(),
                     correct: true,
                 },
                 OptionDoc {
+                    explanation: None,
                     text: "5".into(),
                     correct: false,
                 },
@@ -871,6 +903,16 @@ mod unit {
             .map(|p| p.code)
             .collect();
         assert_eq!(codes, ["QUESTION_TEXT_LENGTH", "TIME_LIMIT", "POINTS"]);
+
+        let mut wordy = q(QuestionKind::Single);
+        wordy.options[1].explanation = Some("x".repeat(501));
+        let codes: Vec<_> = draft_problems(&quiz(vec![wordy.clone()]))
+            .into_iter()
+            .map(|p| p.code)
+            .collect();
+        assert_eq!(codes, ["EXPLANATION_LENGTH"]);
+        wordy.options[1].explanation = Some("x".repeat(500));
+        assert!(draft_problems(&quiz(vec![wordy])).is_empty());
 
         let mut untitled = quiz(vec![]);
         untitled.title = "  ".into();

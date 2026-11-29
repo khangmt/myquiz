@@ -78,11 +78,13 @@ macro_rules! env_or_skip {
 
 fn quiz() -> QuizSnapshot {
     let opt = |id, t: &str, c| AnswerOption {
+        explanation: None,
         id,
         text: t.into(),
         is_correct: c,
     };
     let q = |kind, opts| Question {
+        explanation: None,
         kind,
         text: "Q?".into(),
         media: None,
@@ -96,10 +98,20 @@ fn quiz() -> QuizSnapshot {
     QuizSnapshot {
         title: "Bots".into(),
         questions: vec![
-            q(
-                QuestionKind::Single,
-                vec![opt(1, "right", true), opt(2, "wrong", false)],
-            ),
+            // The creator explained the question and its wrong option.
+            Question {
+                explanation: Some("Because it is.".into()),
+                ..q(
+                    QuestionKind::Single,
+                    vec![
+                        opt(1, "right", true),
+                        AnswerOption {
+                            explanation: Some("Not this one.".into()),
+                            ..opt(2, "wrong", false)
+                        },
+                    ],
+                )
+            },
             q(
                 QuestionKind::Multi,
                 vec![opt(1, "a", true), opt(2, "b", true), opt(3, "c", false)],
@@ -334,6 +346,10 @@ async fn three_bots_play_a_full_game() {
         q0["options"][0].get("isCorrect").is_none(),
         "no answers leak (SEC-15)"
     );
+    assert!(
+        !q0.to_string().contains("Not this one") && !q0.to_string().contains("Because"),
+        "explanations never reach phones"
+    );
     for b in bots.iter_mut().skip(1) {
         b.push("question:start").await;
     }
@@ -373,8 +389,18 @@ async fn three_bots_play_a_full_game() {
         reveal["distribution"],
         json!([{ "optionId": 1, "count": 2 }, { "optionId": 2, "count": 1 }])
     );
+    // The host gets the creator's explanations to open on the big screen.
+    assert_eq!(reveal["explanation"], "Because it is.");
+    assert_eq!(
+        reveal["optionExplanations"],
+        json!([{ "optionId": 2, "text": "Not this one." }])
+    );
     let r0 = bots[0].push("question:result").await;
     let r2 = bots[2].push("question:result").await;
+    assert!(
+        !r2.to_string().contains("Not this one"),
+        "players never get explanations"
+    );
     assert_eq!(
         (r0["correct"].clone(), r0["rank"].clone()),
         (json!(true), json!(1))
@@ -398,6 +424,10 @@ async fn three_bots_play_a_full_game() {
     assert_eq!(snap["question"]["index"], 0);
     assert_eq!(snap["reveal"]["correctOptionIds"], json!([1]));
     assert_eq!(snap["reveal"]["distribution"], reveal["distribution"]);
+    assert_eq!(
+        snap["reveal"]["optionExplanations"],
+        reveal["optionExplanations"]
+    );
     let mut chi_again = Bot::connect(&env.addr, None).await;
     let snap = chi_again
         .ok("player:resume", json!({ "pin": pin, "token": tokens[2] }))
@@ -872,6 +902,9 @@ async fn exam_mode_moves_on_by_itself() {
         .await;
     let reveal = host.push("question:reveal").await;
     let at = reveal["advancesAt"].as_u64().expect("advancesAt set");
+    // The game moves on by itself, so the host gets no explanations.
+    assert!(reveal["explanation"].is_null());
+    assert_eq!(reveal["optionExplanations"], json!([]));
     assert!(at > env.store.now_ms().await.unwrap());
     assert_eq!(a.push("question:result").await["advancesAt"], at);
     // A screen that reconnects during the pause sees the same time.

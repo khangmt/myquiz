@@ -13,6 +13,7 @@ use myquiz_engine::*;
 
 fn quiz() -> QuizSnapshot {
     let opt = |id, text: &str, is_correct| AnswerOption {
+        explanation: None,
         id,
         text: text.into(),
         is_correct,
@@ -21,6 +22,7 @@ fn quiz() -> QuizSnapshot {
         title: "Lịch sử".into(),
         questions: vec![
             Question {
+                explanation: None,
                 kind: QuestionKind::Single,
                 text: "Năm nào?".into(),
                 media: None,
@@ -32,6 +34,7 @@ fn quiz() -> QuizSnapshot {
                 ignore_diacritics: false,
             },
             Question {
+                explanation: None,
                 kind: QuestionKind::FillBlank,
                 text: "Thủ đô là ___.".into(),
                 media: None,

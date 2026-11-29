@@ -162,3 +162,25 @@ test("with the add row off screen, a corner button opens the choices and closes 
   // @ts-expect-error jsdom has none; later tests expect that.
   delete globalThis.IntersectionObserver;
 });
+
+test("the creator explains why an option is wrong and why the answer is right", async () => {
+  let saved: { questions: { explanation: string | null; options: { explanation: string | null }[] }[] } | null = null;
+  mockFetch((url, init) => {
+    if (url === "/api/v1/me") return { status: 200, body: ME };
+    if (url === "/api/v1/quizzes/q1" && init?.method === "PUT") {
+      saved = JSON.parse(init.body as string);
+      return { status: 200, body: { ...DOC, version: 5 } };
+    }
+    if (url === "/api/v1/quizzes/q1") return { status: 200, body: DOC };
+  });
+  renderApp("/quizzes/q1/edit");
+  fireEvent.click(await screen.findByRole("button", { name: "Giải thích vì sao lựa chọn 2 đúng hay sai" }));
+  fireEvent.change(screen.getByLabelText("Vì sao sai (chỉ người tổ chức thấy)"), { target: { value: "Huế là kinh đô cũ." } });
+  fireEvent.click(screen.getByRole("button", { name: "💡 Thêm giải thích" }));
+  fireEvent.change(screen.getByLabelText("Vì sao đây là đáp án? (chỉ người tổ chức thấy)"), { target: { value: "Từ năm 1976." } });
+  // An opened box left empty is saved as no explanation.
+  fireEvent.click(screen.getByRole("button", { name: "Giải thích vì sao lựa chọn 1 đúng hay sai" }));
+  expect(screen.getByLabelText("Vì sao đúng (chỉ người tổ chức thấy)")).toBeTruthy();
+  await waitFor(() => expect(saved?.questions[0].explanation).toBe("Từ năm 1976."), { timeout: 3000 });
+  expect(saved!.questions[0].options.map((o) => o.explanation)).toEqual([null, "Huế là kinh đô cũ."]);
+});

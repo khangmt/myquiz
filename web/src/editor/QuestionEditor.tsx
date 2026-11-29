@@ -25,6 +25,35 @@ const tool = "rounded-lg border-2 border-ink/15 bg-white px-2 py-1 text-sm font-
 const remove = "flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-bold text-coral hover:bg-blush/40";
 const addMore = "self-start rounded-xl border-2 border-dashed border-slate-400 px-3 py-1.5 text-sm font-bold text-slate-600 hover:border-ink hover:text-ink";
 
+const explainToggle = "flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-slate-300 bg-white text-sm transition hover:border-ink";
+
+/** Same limit as the server (crates/engine/src/quiz.rs EXPLANATION_MAX). */
+export const EXPLANATION_MAX = 500;
+
+/** A creator's note on why an answer is right or wrong; the host opens it after the reveal. */
+function ExplanationBox({ id, value, label, autoFocus, onChange }: { id: string; value: string; label: string; autoFocus: boolean; onChange: (v: string) => void }) {
+  return (
+    <label className="flex min-w-0 flex-1 flex-col gap-1">
+      <span className="flex justify-between text-xs font-bold text-slate-500">
+        <span>{label}</span>
+        <span aria-hidden>
+          {value.length}/{EXPLANATION_MAX}
+        </span>
+      </span>
+      <textarea
+        id={id}
+        aria-label={label}
+        value={value}
+        maxLength={EXPLANATION_MAX}
+        rows={2}
+        autoFocus={autoFocus}
+        onChange={(e) => onChange(e.target.value)}
+        className={`${field} px-2 py-1.5 text-sm`}
+      />
+    </label>
+  );
+}
+
 type Props = {
   index: number;
   count: number;
@@ -130,37 +159,62 @@ export function QuestionEditor({ index, count, question: q, problems, onChange, 
               {q.options.map((o, i) => (
                 <div
                   key={i}
-                  className={`flex items-center gap-2 rounded-2xl border-[3px] p-2 transition ${o.correct ? "border-leaf-deep bg-mint" : "border-slate-200 bg-slate-50"}`}
+                  className={`flex flex-col gap-2 rounded-2xl border-[3px] p-2 transition ${o.correct ? "border-leaf-deep bg-mint" : "border-slate-200 bg-slate-50"}`}
                 >
-                  <span aria-hidden className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-2 border-ink text-lg leading-none ${optionStyle(i).bg}`}>
-                    {optionStyle(i).shape}
-                  </span>
-                  <input
-                    value={o.text}
-                    maxLength={120}
-                    readOnly={q.type === "true_false"}
-                    onChange={(e) => set({ options: replaceAt(q.options, i, { ...o, text: e.target.value }) })}
-                    placeholder={t("editor.optionN", { n: i + 1 })}
-                    aria-label={t("editor.optionN", { n: i + 1 })}
-                    className={`${field} min-w-0 flex-1 px-2 py-1.5 font-semibold`}
-                  />
-                  <label
-                    className={`flex shrink-0 cursor-pointer items-center gap-1 rounded-full border-2 px-2 py-1 text-xs font-bold ${o.correct ? "border-leaf-deep bg-leaf-deep text-white" : "border-slate-300 bg-white text-slate-500"}`}
-                  >
+                  <div className="flex items-center gap-2">
+                    <span aria-hidden className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-2 border-ink text-lg leading-none ${optionStyle(i).bg}`}>
+                      {optionStyle(i).shape}
+                    </span>
                     <input
-                      type={single ? "radio" : "checkbox"}
-                      name={`${id}-correct`}
-                      checked={o.correct}
-                      onChange={() => onChange(toggleCorrect(q, i))}
-                      aria-label={t("editor.correctN", { n: i + 1 })}
-                      className="h-3.5 w-3.5 accent-leaf-deep"
+                      value={o.text}
+                      maxLength={120}
+                      readOnly={q.type === "true_false"}
+                      onChange={(e) => set({ options: replaceAt(q.options, i, { ...o, text: e.target.value }) })}
+                      placeholder={t("editor.optionN", { n: i + 1 })}
+                      aria-label={t("editor.optionN", { n: i + 1 })}
+                      className={`${field} min-w-0 flex-1 px-2 py-1.5 font-semibold`}
                     />
-                    {t("editor.correct")}
-                  </label>
-                  {q.type !== "true_false" && q.options.length > MIN_OPTIONS && (
-                    <button type="button" className={remove} onClick={() => set({ options: removeAt(q.options, i) })} aria-label={t("editor.removeOptionN", { n: i + 1 })}>
-                      ✕
+                    <label
+                      className={`flex shrink-0 cursor-pointer items-center gap-1 rounded-full border-2 px-2 py-1 text-xs font-bold ${o.correct ? "border-leaf-deep bg-leaf-deep text-white" : "border-slate-300 bg-white text-slate-500"}`}
+                    >
+                      <input
+                        type={single ? "radio" : "checkbox"}
+                        name={`${id}-correct`}
+                        checked={o.correct}
+                        onChange={() => onChange(toggleCorrect(q, i))}
+                        aria-label={t("editor.correctN", { n: i + 1 })}
+                        className="h-3.5 w-3.5 accent-leaf-deep"
+                      />
+                      {t("editor.correct")}
+                    </label>
+                    <button
+                      type="button"
+                      className={`${explainToggle} ${o.explanation != null ? "border-lagoon bg-lagoon/20" : ""}`}
+                      aria-expanded={o.explanation != null}
+                      aria-label={t("editor.explainN", { n: i + 1 })}
+                      title={t("editor.explainN", { n: i + 1 })}
+                      onClick={() => {
+                        // Opens the box; closes it only while empty, so a click never loses text.
+                        if (o.explanation) document.getElementById(`${id}-why${i}`)?.focus();
+                        else set({ options: replaceAt(q.options, i, { ...o, explanation: o.explanation == null ? "" : null }) });
+                      }}
+                    >
+                      💬
                     </button>
+                    {q.type !== "true_false" && q.options.length > MIN_OPTIONS && (
+                      <button type="button" className={remove} onClick={() => set({ options: removeAt(q.options, i) })} aria-label={t("editor.removeOptionN", { n: i + 1 })}>
+                        ✕
+                      </button>
+                    )}
+                  </div>
+                  {o.explanation != null && (
+                    <ExplanationBox
+                      id={`${id}-why${i}`}
+                      value={o.explanation}
+                      label={t(o.correct ? "editor.whyRight" : "editor.whyWrong")}
+                      autoFocus={!o.explanation}
+                      onChange={(v) => set({ options: replaceAt(q.options, i, { ...o, explanation: v }) })}
+                    />
                   )}
                 </div>
               ))}
@@ -206,6 +260,28 @@ export function QuestionEditor({ index, count, question: q, problems, onChange, 
             </label>
           </fieldset>
         )}
+
+        <div className="flex flex-col gap-2 border-t-2 border-dashed border-slate-300 pt-3">
+          {q.explanation != null ? (
+            <div className="flex items-start gap-2">
+              <ExplanationBox
+                id={`${id}-why`}
+                value={q.explanation}
+                label={t("editor.whyAnswer")}
+                autoFocus={!q.explanation}
+                onChange={(v) => set({ explanation: v })}
+              />
+              <button type="button" className={`${remove} mt-6`} onClick={() => set({ explanation: null })} aria-label={t("editor.removeExplanation")}>
+                ✕
+              </button>
+            </div>
+          ) : (
+            <button type="button" className={addMore} onClick={() => set({ explanation: "" })}>
+              {t("editor.addExplanation")}
+            </button>
+          )}
+          <p className="text-xs text-slate-500">{t("editor.explanationHint")}</p>
+        </div>
 
         {problems.length > 0 && (
           <ul role="alert" className="list-disc rounded-2xl bg-blush/30 py-2 pl-8 pr-3 text-sm text-red-800">

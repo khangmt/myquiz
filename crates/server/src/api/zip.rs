@@ -11,6 +11,7 @@
 //!
 //! Zips are built and read in a temporary file, never fully in memory.
 
+use myquiz_engine::quiz::clean_explanation;
 use std::collections::BTreeMap;
 use std::io::{Seek, SeekFrom};
 
@@ -212,6 +213,7 @@ pub async fn download(
             path
         });
         out.push(QuestionV1 {
+            explanation: clean_explanation(q.explanation.as_deref()),
             kind: q.kind,
             text: q.text.clone(),
             image_alt: q
@@ -226,6 +228,7 @@ pub async fn download(
                 .options
                 .iter()
                 .map(|o| OptionV1 {
+                    explanation: clean_explanation(o.explanation.as_deref()),
                     text: o.text.clone(),
                     correct: o.correct,
                 })
@@ -500,6 +503,7 @@ pub async fn import(
                 .questions
                 .iter()
                 .map(|q| QuestionDoc {
+                    explanation: clean_explanation(q.explanation.as_deref()),
                     kind: q.kind,
                     text: q.text.clone(),
                     media_id: q.image.as_ref().and_then(|p| ids.get(p).cloned()),
@@ -511,6 +515,7 @@ pub async fn import(
                         .options
                         .iter()
                         .map(|o| myquiz_protocol::quiz::OptionDoc {
+                            explanation: clean_explanation(o.explanation.as_deref()),
                             text: o.text.clone(),
                             correct: o.correct,
                         })
