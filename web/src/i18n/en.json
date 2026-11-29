@@ -142,7 +142,8 @@
     "NOT_AN_IMAGE": "Not a JPG, PNG or WebP image.",
     "IMAGE_TOO_BIG": "The image dimensions are too large.",
     "BAD_IMAGE_PATH": "The image path is not valid.",
-    "MARKDOWN_LENGTH": "The code/Markdown block must be at most 4000 characters."
+    "MARKDOWN_LENGTH": "The code/Markdown block must be at most 4000 characters.",
+    "EXPLANATION_LENGTH": "An explanation can be at most 500 characters."
   },
   "errors": {
     "INTERNAL": "Something went wrong. Please try again.",
@@ -243,7 +244,14 @@
     "questionsHeading_other": "Questions ({{count}})",
     "correct": "Correct",
     "addQuestionShort": "Add question",
-    "close": "Close"
+    "close": "Close",
+    "explainN": "Explain why option {{n}} is right or wrong",
+    "whyRight": "Why this is correct (only the host sees it)",
+    "whyWrong": "Why this is incorrect (only the host sees it)",
+    "whyAnswer": "Why is this the answer? (only the host sees it)",
+    "addExplanation": "💡 Add an explanation",
+    "removeExplanation": "Remove explanation",
+    "explanationHint": "Optional. After the question ends, the host can click an answer to show why it is right or wrong. Not shown in exam mode."
   },
   "game": {
     "reconnecting": "Connection lost, reconnecting…",
@@ -420,6 +428,15 @@
       "search": "Find a player",
       "none": "No players",
       "close": "Close"
+    },
+    "explain": {
+      "right": "Correct",
+      "wrong": "Incorrect",
+      "why": "Why?",
+      "whyButton": "Why?",
+      "close": "Close explanation",
+      "open": "Show why “{{option}}” is right or wrong",
+      "hint": "Click an answer with 💬 to see why"
     }
   },
   "reports": {

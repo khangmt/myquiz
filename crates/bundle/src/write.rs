@@ -134,6 +134,7 @@ pub fn file_name_ext(title: &str, yyyymmdd: &str, ext: &str) -> String {
 pub fn template() -> QuizFileV1 {
     use myquiz_engine::QuestionKind as K;
     let q = |kind, text: &str, options: Vec<(&str, bool)>, accepted: Vec<&str>| QuestionV1 {
+        explanation: None,
         kind,
         text: text.into(),
         image: None,
@@ -144,6 +145,7 @@ pub fn template() -> QuizFileV1 {
         options: options
             .into_iter()
             .map(|(t, c)| OptionV1 {
+                explanation: None,
                 text: t.into(),
                 correct: c,
             })
@@ -157,7 +159,7 @@ pub fn template() -> QuizFileV1 {
             description: "Sửa tệp này rồi nhập lại. Edit this file, then import it.".into(),
             cover: None,
             questions: vec![
-                q(
+                explained(q(
                     K::Single,
                     "Tầng nào định tuyến gói tin? / Which layer routes packets?",
                     vec![
@@ -166,7 +168,7 @@ pub fn template() -> QuizFileV1 {
                         ("Data link", false),
                     ],
                     vec![],
-                ),
+                )),
                 q(
                     K::Multi,
                     "Chọn các số nguyên tố / Pick the prime numbers",
@@ -198,6 +200,21 @@ pub fn template() -> QuizFileV1 {
         },
         None,
     )
+}
+
+/// The template's first question, with the optional explanations the host
+/// can open after the reveal.
+fn explained(mut q: QuestionV1) -> QuestionV1 {
+    q.explanation = Some("Định tuyến là việc của tầng mạng (tầng 3). / Routing is the network layer's job (layer 3).".into());
+    let why = [
+        "Đúng: IP chọn đường đi giữa các mạng. / Right: IP picks the path between networks.",
+        "Sai: tầng vận chuyển lo kết nối đầu cuối (TCP/UDP). / Wrong: transport handles end-to-end delivery (TCP/UDP).",
+        "Sai: tầng liên kết chỉ chuyển khung trong một mạng. / Wrong: data link only moves frames within one network.",
+    ];
+    for (o, w) in q.options.iter_mut().zip(why) {
+        o.explanation = Some(w.into());
+    }
+    q
 }
 
 /// The template's code question: Markdown with a fenced C block.

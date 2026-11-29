@@ -17,6 +17,9 @@ pub const QUESTION_TEXT_MAX: usize = 300;
 /// Longest Markdown block (code, lists) a question can show instead of an
 /// image. Enough for a 60-line C program.
 pub const MARKDOWN_MAX: usize = 4000;
+/// An explanation of why an answer is right or wrong, shown to the host
+/// after the reveal.
+pub const EXPLANATION_MAX: usize = 500;
 pub const OPTION_TEXT_MAX: usize = 120;
 pub const MIN_OPTIONS: usize = 2;
 pub const MAX_OPTIONS: usize = 6;
@@ -61,6 +64,9 @@ pub struct AnswerOption {
     pub id: OptionId,
     pub text: String,
     pub is_correct: bool,
+    /// Why this option is right or wrong. Host only, after the reveal.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub explanation: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -86,6 +92,17 @@ pub struct Question {
     /// Fill-in-the-blank only: "ha noi" also matches "Hà Nội".
     #[serde(default)]
     pub ignore_diacritics: bool,
+    /// Why the answer is what it is, for the whole question. Host only,
+    /// after the reveal.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub explanation: Option<String>,
+}
+
+/// An explanation as stored: trimmed, and `None` when blank.
+pub fn clean_explanation(e: Option<&str>) -> Option<String> {
+    e.map(str::trim)
+        .filter(|e| !e.is_empty())
+        .map(str::to_string)
 }
 
 impl Question {
@@ -190,6 +207,8 @@ pub enum ValidationError {
     UnexpectedOptions,
     #[error("the code/Markdown block must be at most 4000 characters")]
     MarkdownLength,
+    #[error("an explanation must be at most 500 characters")]
+    ExplanationLength,
 }
 
 /// Every rule a single question breaks. Empty means valid.
@@ -212,6 +231,13 @@ pub fn validate_question(q: &Question) -> Vec<ValidationError> {
         .is_some_and(|m| m.chars().count() > MARKDOWN_MAX)
     {
         errors.push(E::MarkdownLength);
+    }
+    let too_long = |e: &Option<String>| {
+        e.as_deref()
+            .is_some_and(|e| e.chars().count() > EXPLANATION_MAX)
+    };
+    if too_long(&q.explanation) || q.options.iter().any(|o| too_long(&o.explanation)) {
+        errors.push(E::ExplanationLength);
     }
 
     if q.kind.has_options() {
@@ -268,6 +294,7 @@ pub(crate) mod fixtures {
 
     pub fn opt(id: OptionId, text: &str, is_correct: bool) -> AnswerOption {
         AnswerOption {
+            explanation: None,
             id,
             text: text.into(),
             is_correct,
@@ -276,6 +303,7 @@ pub(crate) mod fixtures {
 
     pub fn single() -> Question {
         Question {
+            explanation: None,
             kind: QuestionKind::Single,
             text: "Thủ đô của Việt Nam là?".into(),
             media: None,

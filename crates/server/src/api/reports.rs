@@ -613,6 +613,22 @@ fn correct_text(snapshot: &QuizSnapshot, index: usize) -> String {
         .join("; ")
 }
 
+/// The creator's explanations for one question: the general one first, then
+/// one line per option that has one, as "option: why".
+fn explanation_text(snapshot: &QuizSnapshot, index: usize) -> String {
+    let q = &snapshot.questions[index];
+    q.explanation
+        .iter()
+        .cloned()
+        .chain(
+            q.options
+                .iter()
+                .filter_map(|o| o.explanation.as_ref().map(|e| format!("{}: {}", o.text, e))),
+        )
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
 fn kind_name(k: QuestionKind) -> &'static str {
     match k {
         QuestionKind::Single => "single",
@@ -803,6 +819,7 @@ fn xlsx(r: &SessionReport, snapshot: &QuizSnapshot) -> ApiResult<Vec<u8>> {
                 q.accuracy.to_string(),
                 seconds(q.average_ms),
                 if q.hard { "yes".into() } else { String::new() },
+                explanation_text(snapshot, q.index as usize),
             ]
         })
         .collect();
@@ -819,6 +836,7 @@ fn xlsx(r: &SessionReport, snapshot: &QuizSnapshot) -> ApiResult<Vec<u8>> {
             "accuracy",
             "average_response_s",
             "hard",
+            "explanation",
         ],
         &questions,
         &[0, 4, 5, 6, 7],

@@ -36,7 +36,13 @@ export function toSave(d: Draft): SaveQuiz {
     description: d.description,
     coverMediaId: d.coverMediaId,
     visibility: d.visibility,
-    questions: d.questions.map((q) => ({ ...q, mediaUrl: null, markdown: q.markdown?.trim() ? q.markdown : null })),
+    questions: d.questions.map((q) => ({
+      ...q,
+      mediaUrl: null,
+      markdown: q.markdown?.trim() ? q.markdown : null,
+      explanation: q.explanation?.trim() ? q.explanation : null,
+      options: q.options.map((o) => ({ ...o, explanation: o.explanation?.trim() ? o.explanation : null })),
+    })),
   };
 }
 

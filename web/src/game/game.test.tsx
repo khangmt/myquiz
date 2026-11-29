@@ -500,3 +500,61 @@ test("the host mutes in the lobby and bans mid-game after confirming", async () 
   fireEvent.click(screen.getByText("Chặn"));
   expect(ws.sent.at(-1)).toMatchObject({ t: "host:ban", d: { playerId: "p1" } });
 });
+
+test("after the reveal the host clicks an answer to see the creator's explanation, and a click elsewhere closes it", async () => {
+  mockFetch((url) => (url.endsWith("/me") ? { status: 200, body: ME } : url.endsWith("/config") ? { status: 200, body: { joinUrl: null } } : undefined));
+  renderApp("/host/123456");
+  const ws = await socket();
+  ws.ack("host:attach", { ...lobby, players: [{ id: "p1", nickname: "Lan", avatar: "bunny" }] });
+  expect(await screen.findByText("Bắt đầu")).toBeTruthy();
+  ws.push("question:start", question());
+  await screen.findByText("Hà Nội");
+  ws.push("question:reveal", {
+    index: 0,
+    correctOptionIds: [0],
+    acceptedAnswers: [],
+    distribution: [{ optionId: 0, count: 1 }],
+    topTextAnswers: [],
+    advancesAt: null,
+    explanation: "Hà Nội là thủ đô từ 1976.",
+    optionExplanations: [{ optionId: 1, text: "Huế là kinh đô thời Nguyễn." }],
+  });
+  await screen.findByText("Tiếp");
+  expect(screen.getByText("Bấm vào đáp án có 💬 để xem giải thích")).toBeTruthy();
+  // Only the option with an explanation is a button.
+  expect(screen.queryByRole("button", { name: /“Hà Nội”/ })).toBeNull();
+  const hue = screen.getByRole("button", { name: /“Huế”/ });
+
+  fireEvent.click(hue);
+  const popup = await screen.findByRole("dialog", { name: "Sai" });
+  expect(popup.textContent).toContain("Huế là kinh đô thời Nguyễn.");
+  // A click inside keeps it open; one anywhere else closes it.
+  fireEvent.pointerDown(popup);
+  expect(screen.getByRole("dialog")).toBeTruthy();
+  fireEvent.pointerDown(document.body);
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+
+  // The question's own explanation; clicking a tile switches straight to it, Esc closes.
+  fireEvent.click(screen.getByRole("button", { name: /Vì sao\?/ }));
+  expect((await screen.findByRole("dialog", { name: "Vì sao?" })).textContent).toContain("từ 1976");
+  fireEvent.pointerDown(hue);
+  fireEvent.click(hue);
+  expect(await screen.findByRole("dialog", { name: "Sai" })).toBeTruthy();
+  expect(screen.getAllByRole("dialog")).toHaveLength(1);
+  fireEvent.keyDown(document, { key: "Escape" });
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+});
+
+test("in exam mode the reveal has nothing to click", async () => {
+  mockFetch((url) => (url.endsWith("/me") ? { status: 200, body: ME } : url.endsWith("/config") ? { status: 200, body: { joinUrl: null } } : undefined));
+  renderApp("/host/123456");
+  const ws = await socket();
+  ws.ack("host:attach", { ...lobby, exam: true, players: [{ id: "p1", nickname: "Lan", avatar: "bunny" }] });
+  ws.push("question:start", question());
+  await screen.findByText("Hà Nội");
+  // The server sends no explanations in exam mode.
+  ws.push("question:reveal", { index: 0, correctOptionIds: [0], acceptedAnswers: [], distribution: [], topTextAnswers: [], advancesAt: Date.now() + 4_500, explanation: null, optionExplanations: [] });
+  await waitFor(() => expect(screen.getByText("Huế").closest("button")).toBeNull());
+  expect(screen.queryByText("Bấm vào đáp án có 💬 để xem giải thích")).toBeNull();
+  expect(screen.queryByRole("button", { name: /Vì sao\?/ })).toBeNull();
+});

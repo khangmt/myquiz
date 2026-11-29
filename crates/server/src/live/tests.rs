@@ -31,11 +31,13 @@ macro_rules! live {
 
 fn quiz() -> QuizSnapshot {
     let opt = |id, t: &str, c| AnswerOption {
+        explanation: None,
         id,
         text: t.into(),
         is_correct: c,
     };
     let q = |kind, opts| Question {
+        explanation: None,
         kind,
         text: "Q ___".into(),
         media: None,

@@ -266,7 +266,17 @@ wire! {
         #[serde(default)]
         #[ts(type = "number | null")]
         pub advances_at: Option<u64>,
+        /// The creator's explanation for the whole question. Never sent in
+        /// exam mode.
+        #[serde(default)]
+        pub explanation: Option<String>,
+        /// The creator's explanation per option, only for options that
+        /// have one. Empty in exam mode.
+        #[serde(default)]
+        pub option_explanations: Vec<OptionExplanation>,
     }
+
+    pub struct OptionExplanation { pub option_id: OptionId, pub text: String }
 
     pub struct QuestionResult {
         pub index: usize,

@@ -17,6 +17,7 @@ import { JoinQr } from "./JoinQr";
 import { Big, btn, Chip, Countdown, Muted, Notice, optionStyle, outline, panel, Podium, Scores, Shape, Stage, timeFraction, Waiting } from "./ui";
 import { asTheme, Avatar, THEMES, ThemeContext, type Theme } from "./avatars";
 import { MusicControl } from "./MusicControl";
+import { EXPLAIN_TRIGGER, ExplainMark, ExplanationPopup, opensAbove, WhyButton, type ExplainKey } from "./Explanation";
 import { secondsLeft, useTicker } from "./useCountdown";
 import type { SessionReport } from "../generated/SessionReport";
 import { asChatMode, ChatModePicker, ChatPopups, useChatPopups, type ChatMode } from "./chat";
@@ -545,10 +546,10 @@ export function Host() {
             // can talk through why the answer is right.
             <div className="grid w-full items-center gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
               <QuestionMedia value={shownMedia} maxClass="max-h-[55vh]" onZoom={zoom} />
-              <RevealView q={view.q} reveal={view.reveal} stacked />
+              <RevealView key={view.reveal.index} q={view.q} reveal={view.reveal} stacked />
             </div>
           ) : (
-            <RevealView q={view.q} reveal={view.reveal} />
+            <RevealView key={view.reveal.index} q={view.q} reveal={view.reveal} />
           )}
         </div>
       )}
@@ -658,9 +659,24 @@ function QuestionText({ children }: { children: ReactNode }) {
 
 /**
  * The options as tiles. With `counts`, each tile also shows how many players
- * chose it, and the wrong ones step back.
+ * chose it, and the wrong ones step back. With `explain`, a tile that has the
+ * creator's explanation is a button that opens it.
  */
-function OptionGrid({ q, correct, counts, fill, stacked }: { q: QuestionStart; correct?: number[]; counts?: Map<number, number>; fill?: boolean; stacked?: boolean }) {
+function OptionGrid({
+  q,
+  correct,
+  counts,
+  fill,
+  stacked,
+  explain,
+}: {
+  q: QuestionStart;
+  correct?: number[];
+  counts?: Map<number, number>;
+  fill?: boolean;
+  stacked?: boolean;
+  explain?: Explain;
+}) {
   const { t } = useTranslation();
   if (q.type === "fill_blank") return null;
   const max = counts ? Math.max(1, ...counts.values()) : 1;
@@ -669,16 +685,17 @@ function OptionGrid({ q, correct, counts, fill, stacked }: { q: QuestionStart; c
       {q.options.map((o, i) => {
         const right = correct?.includes(o.id);
         const n = counts?.get(o.id) ?? 0;
-        return (
-          <li
-            key={o.id}
-            className={`flex flex-col justify-center gap-3 rounded-2xl p-4 text-left text-xl font-extrabold transition sm:p-5 sm:text-2xl ${outline} ${optionStyle(i).bg} ${
-              correct ? (right ? "ring-4 ring-sun ring-offset-2 ring-offset-paper" : "opacity-45 saturate-50") : ""
-            }`}
-          >
+        const why = explain?.texts.get(o.id);
+        const open = why !== undefined && explain?.open === o.id;
+        const tile = `flex flex-1 flex-col justify-center gap-3 rounded-2xl p-4 text-left text-xl font-extrabold transition sm:p-5 sm:text-2xl ${outline} ${optionStyle(i).bg} ${
+          correct ? (right ? "ring-4 ring-sun ring-offset-2 ring-offset-paper" : open ? "" : "opacity-45 saturate-50") : ""
+        }`;
+        const body = (
+          <>
             <div className="flex items-center gap-3">
               <Shape i={i} />
               <span className="min-w-0 flex-1 break-words">{o.text}</span>
+              {why !== undefined && <ExplainMark />}
               {right && (
                 <span aria-hidden className="flex h-9 w-9 shrink-0 animate-pop items-center justify-center rounded-full border-2 border-ink bg-white text-xl text-leaf-deep">
                   ✓
@@ -691,6 +708,25 @@ function OptionGrid({ q, correct, counts, fill, stacked }: { q: QuestionStart; c
                 <div className="h-full origin-left rounded-full bg-current transition-[width] duration-700" style={{ width: `${(n / max) * 100}%` }} />
               </div>
             )}
+          </>
+        );
+        return (
+          <li key={o.id} className={`relative flex ${open ? "z-20" : ""}`}>
+            {why !== undefined && explain ? (
+              <button
+                type="button"
+                {...{ [EXPLAIN_TRIGGER]: "" }}
+                aria-expanded={open}
+                aria-label={t("game.explain.open", { option: o.text })}
+                onClick={(e) => explain.toggle(o.id, e.currentTarget)}
+                className={`${tile} cursor-pointer hover:brightness-105 focus:outline-none focus-visible:ring-4 focus-visible:ring-ink`}
+              >
+                {body}
+              </button>
+            ) : (
+              <div className={tile}>{body}</div>
+            )}
+            {open && <ExplanationPopup verdict={right ? "right" : "wrong"} title={o.text} text={why} above={explain.above} onClose={explain.close} />}
           </li>
         );
       })}
@@ -698,14 +734,33 @@ function OptionGrid({ q, correct, counts, fill, stacked }: { q: QuestionStart; c
   );
 }
 
+/** The host's open explanation on the reveal screen, if any. */
+type Explain = { texts: Map<number, string>; open: ExplainKey | null; above: boolean; toggle: (k: ExplainKey, el: Element) => void; close: () => void };
+
 function RevealView({ q, reveal, stacked }: { q: QuestionStart | null; reveal: QuestionReveal; stacked?: boolean }) {
   const { t } = useTranslation();
+  const [open, setOpen] = useState<{ key: ExplainKey; above: boolean } | null>(null);
+  // Exam mode sends no explanations, so nothing here is clickable then.
+  const texts = new Map((reveal.optionExplanations ?? []).map((e) => [e.optionId, e.text]));
+  const explain: Explain = {
+    texts,
+    open: open?.key ?? null,
+    above: open?.above ?? false,
+    toggle: (key, el) => setOpen((cur) => (cur?.key === key ? null : { key, above: opensAbove(el) })),
+    close: () => setOpen(null),
+  };
+  const why = reveal.explanation?.trim() ? (
+    <WhyButton text={reveal.explanation} open={open?.key === "q"} above={open?.key === "q" && open.above} onToggle={(el) => explain.toggle("q", el)} onClose={explain.close} />
+  ) : null;
+  const hint = texts.size > 0 && <p className="text-center text-sm font-bold text-ink/60">{t("game.explain.hint")}</p>;
+
   if (reveal.acceptedAnswers.length > 0 || q?.type === "fill_blank") {
     return (
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-4">
         <p className={`animate-pop rounded-2xl bg-leaf-deep px-6 py-5 text-2xl font-extrabold text-white sm:text-3xl ${outline}`}>
           {t("game.acceptedAnswers", { answers: reveal.acceptedAnswers.join(", ") })}
         </p>
+        {why}
         <ul className="flex flex-col gap-2">
           {reveal.topTextAnswers.map((a) => (
             <li key={a.text} className={`flex items-center gap-3 rounded-xl border-2 px-4 py-2 text-lg ${a.correct ? "border-ink bg-mint font-bold" : "border-ink/20 bg-white/80 text-ink/70"}`}>
@@ -723,5 +778,11 @@ function RevealView({ q, reveal, stacked }: { q: QuestionStart | null; reveal: Q
   if (!q) return null;
   const counts = new Map(q.options.map((o) => [o.id, 0]));
   for (const d of reveal.distribution) counts.set(d.optionId, d.count);
-  return <OptionGrid q={q} correct={reveal.correctOptionIds} counts={counts} stacked={stacked} />;
+  return (
+    <div className="flex w-full flex-col gap-3">
+      <OptionGrid q={q} correct={reveal.correctOptionIds} counts={counts} stacked={stacked} explain={explain} />
+      {hint}
+      {why}
+    </div>
+  );
 }

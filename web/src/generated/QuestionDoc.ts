@@ -23,4 +23,9 @@ points: number, options: Array<OptionDoc>,
 /**
  * Fill-in-the-blank only, up to 5.
  */
-acceptedAnswers: Array<string>, ignoreDiacritics: boolean, };
+acceptedAnswers: Array<string>, ignoreDiacritics: boolean, 
+/**
+ * Why the answer is what it is, for the whole question; at most 500
+ * characters. Shown to the host after the reveal, never to players.
+ */
+explanation?: string | null, };

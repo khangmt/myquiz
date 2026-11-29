@@ -549,6 +549,9 @@ async fn download_a_quiz_as_zip_and_upload_it_again() {
     let code = "```c\nint a[3] = {1, 2, 3};\nprintf(\"%d\", a[1]);\n```";
     let mut coded = question("In ra gì?");
     coded["markdown"] = json!(code);
+    // Explanations, padded with spaces that are trimmed on save.
+    coded["explanation"] = json!("  a[1] is the second element.  ");
+    coded["options"][1]["explanation"] = json!("Arrays start at 0.");
     let mut body = quiz("Địa lý: thủ đô", vec![q, fill, coded]);
     body["coverMediaId"] = media["id"].clone();
     let res = send(&env.app, lan.req("POST", "/api/v1/quizzes", Some(body))).await;
@@ -602,6 +605,15 @@ async fn download_a_quiz_as_zip_and_upload_it_again() {
     assert_eq!(bundle.images.len(), 2);
     assert_eq!(bundle.quiz.questions[2].markdown.as_deref(), Some(code));
     assert_eq!(bundle.quiz.questions[0].markdown, None);
+    assert_eq!(
+        bundle.quiz.questions[2].explanation.as_deref(),
+        Some("a[1] is the second element.")
+    );
+    assert_eq!(
+        bundle.quiz.questions[2].options[1].explanation.as_deref(),
+        Some("Arrays start at 0.")
+    );
+    assert_eq!(bundle.quiz.questions[0].explanation, None);
 
     // A forged or altered link does nothing.
     let mut forged = url.clone();
@@ -631,6 +643,18 @@ async fn download_a_quiz_as_zip_and_upload_it_again() {
     assert_eq!(copy["questions"][1]["points"], 2000);
     assert_eq!(copy["questions"][2]["markdown"], code);
     assert_eq!(copy["questions"][0]["markdown"], Value::Null);
+    assert_eq!(
+        copy["questions"][2]["explanation"],
+        "a[1] is the second element."
+    );
+    assert_eq!(
+        copy["questions"][2]["options"][1]["explanation"],
+        "Arrays start at 0."
+    );
+    assert_eq!(
+        copy["questions"][2]["options"][0]["explanation"],
+        Value::Null
+    );
     assert!(copy["questions"][0]["mediaUrl"]
         .as_str()
         .unwrap()

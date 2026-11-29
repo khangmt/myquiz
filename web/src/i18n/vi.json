@@ -139,7 +139,8 @@
     "NOT_AN_IMAGE": "Tệp không phải ảnh JPG, PNG hoặc WebP.",
     "IMAGE_TOO_BIG": "Ảnh có kích thước quá lớn.",
     "BAD_IMAGE_PATH": "Đường dẫn ảnh không hợp lệ.",
-    "MARKDOWN_LENGTH": "Khối mã/Markdown tối đa 4000 ký tự."
+    "MARKDOWN_LENGTH": "Khối mã/Markdown tối đa 4000 ký tự.",
+    "EXPLANATION_LENGTH": "Lời giải thích tối đa 500 ký tự."
   },
   "errors": {
     "INTERNAL": "Đã có lỗi. Vui lòng thử lại.",
@@ -239,7 +240,14 @@
     "questionsHeading_other": "Câu hỏi ({{count}})",
     "correct": "Đúng",
     "addQuestionShort": "Thêm câu hỏi",
-    "close": "Đóng"
+    "close": "Đóng",
+    "explainN": "Giải thích vì sao lựa chọn {{n}} đúng hay sai",
+    "whyRight": "Vì sao đúng (chỉ người tổ chức thấy)",
+    "whyWrong": "Vì sao sai (chỉ người tổ chức thấy)",
+    "whyAnswer": "Vì sao đây là đáp án? (chỉ người tổ chức thấy)",
+    "addExplanation": "💡 Thêm giải thích",
+    "removeExplanation": "Xoá giải thích",
+    "explanationHint": "Không bắt buộc. Khi câu hỏi kết thúc, người tổ chức có thể bấm vào một đáp án để xem vì sao nó đúng hay sai. Không hiện ở chế độ thi."
   },
   "game": {
     "reconnecting": "Mất kết nối, đang kết nối lại…",
@@ -413,6 +421,15 @@
       "search": "Tìm người chơi",
       "none": "Không có người chơi",
       "close": "Đóng"
+    },
+    "explain": {
+      "right": "Đúng",
+      "wrong": "Sai",
+      "why": "Vì sao?",
+      "whyButton": "Vì sao?",
+      "close": "Đóng giải thích",
+      "open": "Xem vì sao “{{option}}” đúng hay sai",
+      "hint": "Bấm vào đáp án có 💬 để xem giải thích"
     }
   },
   "reports": {

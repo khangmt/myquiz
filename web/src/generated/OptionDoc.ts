@@ -3,4 +3,9 @@
 /**
  * One answer option. Its position in the list is its order on screen.
  */
-export type OptionDoc = { text: string, correct: boolean, };
+export type OptionDoc = { text: string, correct: boolean, 
+/**
+ * Why this option is right or wrong, at most 500 characters. Shown to
+ * the host after the reveal, never to players.
+ */
+explanation?: string | null, };

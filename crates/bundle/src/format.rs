@@ -61,12 +61,19 @@ pub struct QuestionV1 {
     pub accepted_answers: Vec<String>,
     #[serde(default)]
     pub ignore_diacritics: bool,
+    /// Why the answer is what it is, shown to the host after the reveal.
+    /// Older files have none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub explanation: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct OptionV1 {
     pub text: String,
     pub correct: bool,
+    /// Why this option is right or wrong. Older files have none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub explanation: Option<String>,
 }
 
 impl QuizFileV1 {
@@ -90,6 +97,7 @@ impl QuizV1 {
                 .questions
                 .iter()
                 .map(|q| myquiz_engine::Question {
+                    explanation: q.explanation.clone(),
                     kind: q.kind,
                     text: q.text.clone(),
                     media: q.image.clone(),
@@ -101,6 +109,7 @@ impl QuizV1 {
                         .iter()
                         .enumerate()
                         .map(|(i, o)| myquiz_engine::quiz::AnswerOption {
+                            explanation: o.explanation.clone(),
                             id: i as u32 + 1,
                             text: o.text.clone(),
                             is_correct: o.correct,
