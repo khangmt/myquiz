@@ -61,7 +61,7 @@ test("a quiz shared with me can be copied or hosted", async () => {
         status: 200,
         body: {
           items: [
-            { id: "s1", title: "Pointers", description: "Chapter 8", ownerName: "Minh", coverMediaUrl: null, questionCount: 10, updatedAt: later },
+            { id: "s1", title: "Pointers", description: "Chapter 8", ownerName: "Minh", coverMediaUrl: null, questionCount: 10, updatedAt: later, mine: false },
           ],
           page: 1,
           pageSize: 20,
@@ -96,4 +96,66 @@ test("the public tab lists public quizzes", async () => {
   });
   renderApp("/quizzes?tab=public");
   expect(await screen.findByText("There are no public quizzes yet.")).toBeTruthy();
+});
+
+test("sharing a draft publishes it, and says why when it can't", async () => {
+  let publishOk = false;
+  const draft = { ...mine, items: [{ ...mine.items[0], status: "draft", visibility: "private", sharedWith: 0 }] };
+  const calls = mockFetch((url, init) => {
+    if (url === "/api/v1/me") return { status: 200, body: ME };
+    if (url.startsWith("/api/v1/quizzes?")) return { status: 200, body: draft };
+    if (url === "/api/v1/quizzes/q1/sharing" && init?.method === "PUT")
+      return { status: 200, body: JSON.parse(String(init.body)) };
+    if (url === "/api/v1/quizzes/q1/sharing") return { status: 200, body: { visibility: "private", emails: [] } };
+    if (url === "/api/v1/quizzes/q1/publish")
+      return publishOk
+        ? { status: 200, body: { id: "q1", status: "published" } }
+        : {
+            status: 422,
+            body: { error: { code: "QUIZ_INVALID", message: "" }, problems: [{ question: 0, code: "NO_CORRECT_OPTION" }] },
+          };
+  });
+  renderApp("/quizzes");
+  fireEvent.click(await screen.findByRole("button", { name: "Share" }));
+  expect(await screen.findByText(/saving publishes it/)).toBeTruthy();
+  fireEvent.click(screen.getByRole("checkbox"));
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+  // The quiz can't be published yet: the dialog stays open with the reasons.
+  expect(await screen.findByText(/Sharing is saved, but others can't see this quiz/)).toBeTruthy();
+  expect(screen.getByText(/Mark at least one option as correct/)).toBeTruthy();
+  expect(screen.getByRole("dialog")).toBeTruthy();
+
+  publishOk = true;
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(calls.filter((c) => c.url === "/api/v1/quizzes/q1/publish").length).toBe(2);
+});
+
+test("my own public quiz shows under Public, marked as mine", async () => {
+  mockFetch((url) => {
+    if (url === "/api/v1/me") return { status: 200, body: ME };
+    if (url.startsWith("/api/v1/library?scope=public"))
+      return {
+        status: 200,
+        body: {
+          items: [{ id: "q1", title: "Arrays", description: "", ownerName: "Lan", coverMediaUrl: null, questionCount: 3, updatedAt: later, mine: true }],
+          page: 1,
+          pageSize: 20,
+          total: 1,
+        },
+      };
+  });
+  renderApp("/quizzes?tab=public");
+  expect(await screen.findByText("Yours")).toBeTruthy();
+});
+
+test("a public draft is flagged as hidden from others", async () => {
+  const draft = { ...mine, items: [{ ...mine.items[0], status: "draft" }] };
+  mockFetch((url) => {
+    if (url === "/api/v1/me") return { status: 200, body: ME };
+    if (url.startsWith("/api/v1/quizzes?")) return { status: 200, body: draft };
+  });
+  renderApp("/quizzes");
+  expect(await screen.findByText("Draft: hidden from others")).toBeTruthy();
 });

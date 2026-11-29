@@ -195,17 +195,21 @@ pub struct LibraryQuery {
     page: Option<u32>,
 }
 
-/// `GET /library?scope=public|shared&q=&page=`: other people's published
-/// quizzes that are public, or shared with the caller. Newest edit first.
+/// `GET /library?scope=public|shared&q=&page=`: published quizzes that are
+/// public (the caller's own included, marked `mine`), or other people's
+/// shared with the caller. Newest edit first.
 pub async fn library(
     State(state): State<ApiState>,
     user: AuthUser,
     Query(query): Query<LibraryQuery>,
 ) -> ApiResult<Json<LibraryPage>> {
     let filter = match query.scope.as_str() {
+        // The owner sees their own public quizzes too, marked as theirs, so
+        // they can check what everyone else sees.
         "public" | "" => "q.visibility = 'public'",
         "shared" => {
-            "EXISTS (SELECT 1 FROM quiz_shares s WHERE s.quiz_id = q.id AND s.email = lower($2))"
+            "q.owner_id <> $1 \
+             AND EXISTS (SELECT 1 FROM quiz_shares s WHERE s.quiz_id = q.id AND s.email = lower($2))"
         }
         _ => {
             return Err(AppError::bad_request(
@@ -233,13 +237,14 @@ pub async fn library(
         i64,
         OffsetDateTime,
         i64,
+        bool,
     )> = sqlx::query_as(&format!(
         "SELECT q.id, q.title, q.description, u.display_name, \
                 (SELECT storage_key FROM media WHERE media.id = q.cover_media_id), \
                 (SELECT count(*) FROM questions WHERE quiz_id = q.id), \
-                q.updated_at, count(*) OVER () \
+                q.updated_at, count(*) OVER (), q.owner_id = $1 \
          FROM quizzes q JOIN users u ON u.id = q.owner_id \
-         WHERE q.owner_id <> $1 AND q.deleted_at IS NULL AND q.status = 'published' \
+         WHERE q.deleted_at IS NULL AND q.status = 'published' \
            AND u.deleted_at IS NULL AND u.status = 'active' \
            AND {filter} AND q.title ILIKE $3 \
          ORDER BY q.updated_at DESC, q.id \
@@ -264,6 +269,7 @@ pub async fn library(
                 cover_media_url: r.4.as_deref().map(media_url),
                 question_count: r.5,
                 updated_at: rfc3339(r.6),
+                mine: r.8,
             })
             .collect(),
         page,

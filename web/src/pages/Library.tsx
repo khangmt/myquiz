@@ -91,7 +91,14 @@ export function Library({ scope }: { scope: Scope }) {
           <li key={q.id} className="flex flex-wrap items-center gap-3 rounded-lg border border-slate-200 bg-white p-3">
             {q.coverMediaUrl && <img src={q.coverMediaUrl} alt="" className="h-12 w-16 rounded object-cover" />}
             <div className="mr-auto min-w-0">
-              <p className="font-semibold">{q.title}</p>
+              <p className="font-semibold">
+                {q.title}
+                {q.mine && (
+                  <span className="ml-2 rounded bg-indigo-100 px-1.5 py-0.5 text-xs font-semibold text-indigo-900">
+                    {t("library.mine")}
+                  </span>
+                )}
+              </p>
               {q.description && <p className="line-clamp-2 text-sm text-slate-700">{q.description}</p>}
               <p className="text-sm text-slate-600">
                 {t("library.by", { name: q.ownerName })} · {t("quizzes.questions", { count: Number(q.questionCount) })} ·{" "}
