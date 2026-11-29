@@ -371,6 +371,20 @@ pub async fn list(
     ))
 }
 
+/// `GET /quizzes/:id/tags`: the caller's tags on one quiz they can use.
+pub async fn get_for_quiz(
+    State(state): State<ApiState>,
+    user: AuthUser,
+    Path(id): Path<String>,
+) -> ApiResult<Json<QuizTags>> {
+    let id = parse_quiz_id(&id)?;
+    load_usable(&state, &user, id).await?;
+    let mut conn = state.app.db.acquire().await?;
+    Ok(Json(QuizTags {
+        tags: tags_on(&mut conn, user.id, id).await?,
+    }))
+}
+
 /// `PUT /quizzes/:id/tags`: replaces the caller's tags on one quiz they
 /// can use. Answers the tags as stored.
 pub async fn set_for_quiz(

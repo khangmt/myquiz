@@ -167,3 +167,35 @@ test("quizzes shared with me can be tagged, filtered and starred too", async () 
   fireEvent.click(await within(group).findByRole("button", { name: /#Hay/ }));
   await waitFor(() => expect(calls.some((c) => c.url.startsWith("/api/v1/library?scope=shared&tags=Hay"))).toBe(true));
 });
+
+test("the quiz editor has a Tags field", async () => {
+  const doc = {
+    id: "q1",
+    title: "Arrays",
+    description: "",
+    coverMediaId: null,
+    coverMediaUrl: null,
+    visibility: "private",
+    status: "draft",
+    version: 1,
+    updatedAt: later,
+    expiresAt: later,
+    questions: [],
+  };
+  const calls = mockFetch((url, init) => {
+    if (url === "/api/v1/me") return { status: 200, body: ME };
+    if (url === "/api/v1/quizzes/q1") return { status: 200, body: doc };
+    if (url.startsWith("/api/v1/tags?scope=")) return { status: 200, body: myTags };
+    if (url === "/api/v1/quizzes/q1/tags" && init?.method === "PUT") return { status: 200, body: JSON.parse(String(init.body)) };
+    if (url === "/api/v1/quizzes/q1/tags") return { status: 200, body: { tags: ["IT001"] } };
+  });
+  renderApp("/quizzes/q1/edit");
+  expect(await screen.findByText("#IT001")).toBeTruthy();
+  const input = screen.getByLabelText("Add a tag");
+  fireEvent.change(input, { target: { value: "Chapter 7" } });
+  fireEvent.keyDown(input, { key: "Enter" });
+  await waitFor(() => {
+    const put = calls.find((c) => c.url === "/api/v1/quizzes/q1/tags" && c.init?.method === "PUT");
+    expect(JSON.parse(String(put?.init?.body))).toEqual({ tags: ["IT001", "Chapter 7"] });
+  });
+});

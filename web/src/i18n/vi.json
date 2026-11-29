@@ -557,7 +557,7 @@
     "clear": "Xóa bộ lọc",
     "manage": "Quản lý thẻ",
     "add": "Thêm thẻ",
-    "addFirst": "+ thẻ",
+    "addFirst": "Thêm thẻ",
     "edit": "Sửa thẻ",
     "addPlaceholder": "vd. IT001",
     "done": "Xong",
@@ -578,6 +578,8 @@
     "confirmDelete": "Bỏ #{{name}} khỏi mọi bộ câu hỏi? Các bộ câu hỏi vẫn còn nguyên.",
     "quizCount_one": "{{count}} bộ",
     "quizCount_other": "{{count}} bộ",
-    "close": "Đóng"
+    "close": "Đóng",
+    "editorLabel": "Thẻ",
+    "editorHint": "Chỉ bạn thấy thẻ của mình. Dùng thẻ để lọc danh sách, vd. IT001, Chương 7, Giữa kỳ."
   }
 }

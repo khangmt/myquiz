@@ -1272,6 +1272,7 @@ async fn every_private_endpoint_needs_a_session_and_csrf() {
         ("POST", "/api/v1/tags/bulk".into()),
         ("PATCH", format!("/api/v1/tags/{id}")),
         ("DELETE", format!("/api/v1/tags/{id}")),
+        ("GET", format!("/api/v1/quizzes/{id}/tags")),
         ("PUT", format!("/api/v1/quizzes/{id}/tags")),
         ("PUT", format!("/api/v1/quizzes/{id}/star")),
         ("DELETE", format!("/api/v1/quizzes/{id}/star")),
@@ -1699,6 +1700,22 @@ async fn tag_star_filter_and_sort_quizzes() {
         json_body(res).await,
         json!({ "tags": ["IT001", "Midterm"] })
     );
+    // The editor reads them back; others cannot.
+    let res = send(
+        &env.app,
+        lan.req("GET", &format!("/api/v1/quizzes/{mang}/tags"), None),
+    )
+    .await;
+    assert_eq!(
+        json_body(res).await,
+        json!({ "tags": ["chương 7", "IT001"] })
+    );
+    let res = send(
+        &env.app,
+        minh.req("GET", &format!("/api/v1/quizzes/{mang}/tags"), None),
+    )
+    .await;
+    assert_eq!(res.status(), StatusCode::NOT_FOUND);
     // Bad names and too many are refused.
     let res = put_tags(&env, &lan, ham, json!(["a,b"])).await;
     assert_eq!(json_body(res).await["error"]["code"], "BAD_TAG");

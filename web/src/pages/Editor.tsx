@@ -9,6 +9,7 @@ import { fromDoc, move, newQuestion, removeAt, replaceAt, type Draft } from "../
 import { QuestionEditor } from "../editor/QuestionEditor";
 import { useAutosave, type SaveState } from "../editor/useAutosave";
 import { ProblemList } from "../components/ProblemList";
+import { EditorTags } from "../components/Tags";
 import type { ExportLink } from "../generated/ExportLink";
 import type { GameCreated } from "../generated/GameCreated";
 import type { QuizDoc } from "../generated/QuizDoc";
@@ -209,6 +210,7 @@ function EditorForm({ initial }: { initial: QuizDoc }) {
             <span className={caption}>{t("editor.description")}</span>
             <textarea value={draft.description} maxLength={1000} rows={2} onChange={(e) => update({ ...draft, description: e.target.value })} className="rounded-lg border-2 border-slate-300 px-2 py-1 focus:border-ink focus:outline-none focus:ring-4 focus:ring-lagoon/40" />
           </label>
+          <EditorTags quizId={initial.id} />
           <ImageField
             url={draft.coverMediaUrl}
             label={t("editor.addCover")}

@@ -565,7 +565,7 @@
     "clear": "Clear filters",
     "manage": "Manage tags",
     "add": "Add a tag",
-    "addFirst": "+ tag",
+    "addFirst": "Add tag",
     "edit": "Edit tags",
     "addPlaceholder": "e.g. IT001",
     "done": "Done",
@@ -586,6 +586,8 @@
     "confirmDelete": "Remove #{{name}} from every quiz? The quizzes themselves stay.",
     "quizCount_one": "{{count}} quiz",
     "quizCount_other": "{{count}} quizzes",
-    "close": "Close"
+    "close": "Close",
+    "editorLabel": "Tags",
+    "editorHint": "Only you see your tags. Use them to filter My quizzes, e.g. IT001, Chapter 7, Midterm."
   }
 }

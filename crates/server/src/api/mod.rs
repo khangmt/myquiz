@@ -130,7 +130,10 @@ pub fn router(state: ApiState) -> Router {
         .route("/tags", get(tags::list))
         .route("/tags/bulk", post(tags::bulk))
         .route("/tags/{id}", patch(tags::rename).delete(tags::delete))
-        .route("/quizzes/{id}/tags", put(tags::set_for_quiz))
+        .route(
+            "/quizzes/{id}/tags",
+            get(tags::get_for_quiz).put(tags::set_for_quiz),
+        )
         .route("/quizzes/{id}/star", put(tags::star).delete(tags::unstar))
         .route("/games", post(games::create))
         .route("/games/pin/{pin}", get(games::check_pin))

@@ -31,6 +31,7 @@ export function invalidateLists(qc: ReturnType<typeof useQueryClient>) {
   void qc.invalidateQueries({ queryKey: ["quizzes"] });
   void qc.invalidateQueries({ queryKey: ["library"] });
   void qc.invalidateQueries({ queryKey: ["tags"] });
+  void qc.invalidateQueries({ queryKey: ["quizTags"] });
 }
 
 export type Filters = {
@@ -259,22 +260,26 @@ export function StarButton({ quizId, starred, title }: { quizId: string; starred
   );
 }
 
-/** The caller's tags on one quiz: pills that filter the list, and an
- * inline editor that saves each change at once. */
+/** The caller's tags on one quiz: pills that filter the list (when
+ * `onPick` is given), and an inline editor that saves each change at once.
+ * `alwaysOpen` keeps the editor showing, as in the quiz editor. */
 export function QuizTagList({
   quizId,
   tags,
   onPick,
-  active,
+  active = [],
+  alwaysOpen = false,
 }: {
   quizId: string;
   tags: string[];
-  onPick: (name: string) => void;
-  active: string[];
+  onPick?: (name: string) => void;
+  active?: string[];
+  alwaysOpen?: boolean;
 }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
-  const [editing, setEditing] = useState(false);
+  const [open, setEditing] = useState(false);
+  const editing = alwaysOpen || open;
   const [input, setInput] = useState("");
   const [error, setError] = useState<string | null>(null);
   const all = useTags("all");
@@ -301,8 +306,8 @@ export function QuizTagList({
   };
 
   useEffect(() => {
-    if (editing) inputRef.current?.focus();
-  }, [editing]);
+    if (open) inputRef.current?.focus();
+  }, [open]);
 
   const suggestions = (all.data ?? []).filter((s) => !tags.some((x) => same(x, s.name)));
 
@@ -317,9 +322,13 @@ export function QuizTagList({
               on ? "bg-indigo-600 text-white" : "bg-indigo-50 text-indigo-800"
             }`}
           >
-            <button type="button" className="px-2 py-0.5" title={t("tags.filterBy", { name })} onClick={() => onPick(name)}>
-              #{name}
-            </button>
+            {onPick ? (
+              <button type="button" className="px-2 py-0.5" title={t("tags.filterBy", { name })} onClick={() => onPick(name)}>
+                #{name}
+              </button>
+            ) : (
+              <span className="py-0.5 pl-2 pr-1">#{name}</span>
+            )}
             {editing && (
               <button
                 type="button"
@@ -345,36 +354,43 @@ export function QuizTagList({
               if (e.key === "Enter" || e.key === ",") {
                 e.preventDefault();
                 add();
-              } else if (e.key === "Escape") {
+              } else if (e.key === "Escape" && !alwaysOpen) {
                 setEditing(false);
               }
             }}
             placeholder={t("tags.addPlaceholder")}
             aria-label={t("tags.add")}
-            className="w-36 rounded border border-slate-300 px-1.5 py-0.5 text-xs"
+            className={alwaysOpen ? "w-48 rounded-lg border-2 border-slate-300 px-2 py-1 text-sm" : "w-36 rounded border border-slate-300 px-1.5 py-0.5 text-xs"}
           />
           <datalist id={listId}>
             {suggestions.map((s) => (
               <option key={s.id} value={s.name} />
             ))}
           </datalist>
-          <button
-            type="button"
-            className="text-xs underline"
-            onClick={() => {
-              add();
-              setEditing(false);
-            }}
-          >
-            {t("tags.done")}
-          </button>
+          {alwaysOpen ? (
+            <button type="button" className="text-xs underline" onClick={add}>
+              {t("tags.add")}
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="text-xs underline"
+              onClick={() => {
+                add();
+                setEditing(false);
+              }}
+            >
+              {t("tags.done")}
+            </button>
+          )}
         </span>
       ) : (
         <button
           type="button"
-          className="rounded-full border border-dashed border-slate-300 px-2 py-0.5 text-xs text-slate-500 hover:border-indigo-400 hover:text-indigo-700"
+          className="rounded-full border border-indigo-300 bg-white px-2.5 py-0.5 text-xs font-semibold text-indigo-700 hover:border-indigo-500 hover:bg-indigo-50"
           onClick={() => setEditing(true)}
         >
+          <span aria-hidden>🏷 </span>
           {tags.length ? t("tags.edit") : t("tags.addFirst")}
         </button>
       )}
@@ -566,6 +582,22 @@ function ManageTags({ onClose }: { onClose: () => void }) {
           </button>
         </div>
       </div>
+    </div>
+  );
+}
+
+/** The Tags field of the quiz editor: the caller's own tags on this quiz. */
+export function EditorTags({ quizId }: { quizId: string }) {
+  const { t } = useTranslation();
+  const tags = useQuery({
+    queryKey: ["quizTags", quizId],
+    queryFn: () => api<QuizTags>(`/quizzes/${quizId}/tags`),
+  });
+  return (
+    <div className="flex flex-col gap-1.5">
+      <span className="text-xs font-extrabold uppercase tracking-wide text-slate-500">{t("tags.editorLabel")}</span>
+      {tags.data ? <QuizTagList quizId={quizId} tags={tags.data.tags} alwaysOpen /> : <span className="text-sm text-slate-500">{t("common.loading")}</span>}
+      <span className="text-xs text-slate-500">{t("tags.editorHint")}</span>
     </div>
   );
 }
