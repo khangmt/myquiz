@@ -73,7 +73,6 @@
     "add": "Add",
     "remove": "Remove",
     "removeEmail": "Remove {{email}}",
-    "draftNote": "This quiz is still a draft: others will see it once it is published.",
     "answersNote": "Anyone who can host or copy the quiz can see its correct answers.",
     "emailInvalid": "\"{{email}}\" is not an email address.",
     "cancel": "Cancel",
@@ -81,7 +80,11 @@
     "saving": "Saving…",
     "badgePublic": "Public",
     "badgeShared_one": "Shared with {{count}} person",
-    "badgeShared_other": "Shared with {{count}} people"
+    "badgeShared_other": "Shared with {{count}} people",
+    "draftPublishes": "This quiz is a draft: saving publishes it, because others only see published quizzes.",
+    "notPublished": "Sharing is saved, but others can't see this quiz until it is published. Fix these first:",
+    "hiddenDraft": "Draft: hidden from others",
+    "hiddenDraftHint": "Others only see published quizzes. Publish it, or open Share and save."
   },
   "library": {
     "tabs": "Quiz lists",
@@ -98,7 +101,8 @@
     "updated": "updated {{date}}",
     "copy": "Copy to my quizzes",
     "copied": "\"{{title}}\" is now in My quizzes.",
-    "openCopy": "Open it"
+    "openCopy": "Open it",
+    "mine": "Yours"
   },
   "problems": {
     "question": "question {{n}}",

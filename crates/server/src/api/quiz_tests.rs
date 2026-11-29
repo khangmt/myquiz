@@ -1500,7 +1500,7 @@ async fn share_a_quiz_publicly_and_with_people() {
     assert_eq!(res.status(), StatusCode::OK);
 
     // Minh sees it under Shared with me, not under Public; An sees neither;
-    // Lan does not see her own quiz in the library.
+    // Lan does not see her own private quiz in the library.
     let res = send(&env.app, minh.req("GET", &lib("shared"), None)).await;
     let page = json_body(res).await;
     assert_eq!(page["total"], 1);
@@ -1601,7 +1601,16 @@ async fn share_a_quiz_publicly_and_with_people() {
     assert_eq!(doc["visibility"], "public");
     assert_eq!(doc["version"], 2);
     let res = send(&env.app, an.req("GET", &lib("public"), None)).await;
-    assert_eq!(json_body(res).await["total"], 1);
+    let page = json_body(res).await;
+    assert_eq!(page["total"], 1);
+    assert_eq!(page["items"][0]["mine"], false);
+    // Lan sees her own public quiz there too, marked as hers.
+    let res = send(&env.app, lan.req("GET", &lib("public"), None)).await;
+    let page = json_body(res).await;
+    assert_eq!(page["total"], 1);
+    assert_eq!(page["items"][0]["mine"], true);
+    let res = send(&env.app, lan.req("GET", &lib("shared"), None)).await;
+    assert_eq!(json_body(res).await["total"], 0);
     let res = send(&env.app, minh.req("GET", &lib("shared"), None)).await;
     assert_eq!(json_body(res).await["total"], 0);
     let res = send(&env.app, an.req("POST", &format!("{path}/duplicate"), None)).await;

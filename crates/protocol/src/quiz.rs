@@ -268,8 +268,8 @@ pub struct QuizSharing {
     pub emails: Vec<String>,
 }
 
-/// `GET /library?scope=` lists published quizzes of other people: scope
-/// "public" or "shared" (shared with the caller's email).
+/// `GET /library?scope=` lists published quizzes: scope "public", or
+/// "shared" (other people's, shared with the caller's email).
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export, export_to = "../../../web/src/generated/")]
@@ -283,6 +283,8 @@ pub struct LibraryQuiz {
     pub question_count: i64,
     /// RFC 3339.
     pub updated_at: String,
+    /// The caller's own quiz (listed under Public so they can check it).
+    pub mine: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]

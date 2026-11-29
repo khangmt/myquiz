@@ -71,14 +71,17 @@
     "add": "Thêm",
     "remove": "Bỏ",
     "removeEmail": "Bỏ {{email}}",
-    "draftNote": "Bộ câu hỏi đang là bản nháp: người khác chỉ thấy sau khi bạn xuất bản.",
     "answersNote": "Ai tổ chức hoặc sao chép được bộ câu hỏi thì cũng xem được đáp án đúng.",
     "emailInvalid": "\"{{email}}\" không phải địa chỉ email.",
     "cancel": "Huỷ",
     "save": "Lưu",
     "saving": "Đang lưu…",
     "badgePublic": "Công khai",
-    "badgeShared_other": "Chia sẻ với {{count}} người"
+    "badgeShared_other": "Chia sẻ với {{count}} người",
+    "draftPublishes": "Bộ câu hỏi đang là bản nháp: khi lưu, bộ câu hỏi sẽ được xuất bản, vì người khác chỉ thấy bộ câu hỏi đã xuất bản.",
+    "notPublished": "Đã lưu chia sẻ, nhưng người khác chưa thấy bộ câu hỏi cho đến khi xuất bản được. Hãy sửa các lỗi sau trước:",
+    "hiddenDraft": "Bản nháp: người khác chưa thấy",
+    "hiddenDraftHint": "Người khác chỉ thấy bộ câu hỏi đã xuất bản. Hãy xuất bản, hoặc mở Chia sẻ rồi lưu."
   },
   "library": {
     "tabs": "Danh sách bộ câu hỏi",
@@ -95,7 +98,8 @@
     "updated": "cập nhật {{date}}",
     "copy": "Sao chép về của tôi",
     "copied": "Đã thêm \"{{title}}\" vào Bộ câu hỏi của tôi.",
-    "openCopy": "Mở"
+    "openCopy": "Mở",
+    "mine": "Của bạn"
   },
   "problems": {
     "question": "câu {{n}}",

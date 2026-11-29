@@ -2,7 +2,10 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, ApiFailure } from "../api/client";
+import type { QuizDoc } from "../generated/QuizDoc";
+import type { QuizProblemDoc } from "../generated/QuizProblemDoc";
 import type { QuizSharing } from "../generated/QuizSharing";
+import { ProblemList } from "./ProblemList";
 
 /** Splits pasted text into addresses: commas, semicolons, spaces or lines. */
 export function splitEmails(text: string): string[] {
@@ -30,6 +33,9 @@ export function ShareDialog({ quizId, title, published, onClose }: Props) {
   const [emails, setEmails] = useState<string[]>([]);
   const [input, setInput] = useState("");
   const [error, setError] = useState<string | null>(null);
+  // Set when sharing was saved but the draft could not be published, so
+  // nobody else can see it yet.
+  const [problems, setProblems] = useState<QuizProblemDoc[] | null>(null);
 
   useEffect(() => {
     if (current.data) {
@@ -51,19 +57,37 @@ export function ShareDialog({ quizId, title, published, onClose }: Props) {
   };
 
   const save = useMutation({
-    mutationFn: () => {
+    mutationFn: async () => {
+      setError(null);
+      setProblems(null);
       // Whatever is still typed in the box counts too.
       const all = [...emails, ...splitEmails(input).filter((e) => !emails.includes(e))];
-      return api<QuizSharing>(`/quizzes/${quizId}/sharing`, {
+      const saved = await api<QuizSharing>(`/quizzes/${quizId}/sharing`, {
         method: "PUT",
         json: { visibility: isPublic ? "public" : "private", emails: all },
       });
+      qc.setQueryData(key, saved);
+      setEmails(saved.emails);
+      setInput("");
+      // Others only see a published quiz, so sharing a draft publishes it.
+      let blocked: QuizProblemDoc[] | null = null;
+      if (!published && (saved.visibility === "public" || saved.emails.length > 0)) {
+        try {
+          await api<QuizDoc>(`/quizzes/${quizId}/publish`, { method: "POST" });
+        } catch (e) {
+          if (e instanceof ApiFailure && e.code === "QUIZ_INVALID")
+            blocked = (e.body as { problems?: QuizProblemDoc[] }).problems ?? [];
+          else throw e;
+        }
+      }
+      return blocked;
     },
-    onSuccess: (s) => {
-      qc.setQueryData(key, s);
+    onSuccess: (blocked) => {
       void qc.invalidateQueries({ queryKey: ["quizzes"] });
       void qc.invalidateQueries({ queryKey: ["quiz", quizId] });
-      onClose();
+      void qc.invalidateQueries({ queryKey: ["library"] });
+      if (blocked) setProblems(blocked);
+      else onClose();
     },
     onError: (e) => {
       if (e instanceof ApiFailure && e.code === "EMAIL_INVALID") {
@@ -135,11 +159,12 @@ export function ShareDialog({ quizId, title, published, onClose }: Props) {
             </div>
 
             <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
-              {!published && <>{t("share.draftNote")} </>}
+              {!published && <>{t("share.draftPublishes")} </>}
               {t("share.answersNote")}
             </p>
           </>
         )}
+        {problems && <ProblemList title={t("share.notPublished")} problems={problems} />}
         {(error || current.isError) && (
           <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-red-800">
             {error ?? t("errors.INTERNAL")}

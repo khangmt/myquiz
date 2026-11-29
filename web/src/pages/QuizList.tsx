@@ -265,6 +265,14 @@ function MyQuizzes() {
                 <p className="text-sm text-slate-600">
                   {t("quizzes.questions", { count: Number(q.questionCount) })} ·{" "}
                   {t(`quizzes.status.${q.status}`)} · {t("quizzes.deletedOn", { date: date(q.expiresAt) })}
+                  {q.status !== "published" && (q.visibility === "public" || Number(q.sharedWith) > 0) && (
+                    <span
+                      className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs font-semibold text-amber-900"
+                      title={t("share.hiddenDraftHint")}
+                    >
+                      {t("share.hiddenDraft")}
+                    </span>
+                  )}
                   {q.visibility === "public" && (
                     <span className="ml-2 rounded bg-green-100 px-1.5 py-0.5 text-xs font-semibold text-green-900">
                       {t("share.badgePublic")}
