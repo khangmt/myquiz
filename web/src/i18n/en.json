@@ -147,7 +147,9 @@
     "IMAGE_TOO_BIG": "The image dimensions are too large.",
     "BAD_IMAGE_PATH": "The image path is not valid.",
     "MARKDOWN_LENGTH": "The code/Markdown block must be at most 4000 characters.",
-    "EXPLANATION_LENGTH": "An explanation can be at most 500 characters."
+    "EXPLANATION_LENGTH": "An explanation can be at most 500 characters.",
+    "TOO_MANY_TAGS": "At most 10 tags.",
+    "BAD_TAG": "Each tag is 1 to 30 characters, without commas."
   },
   "errors": {
     "INTERNAL": "Something went wrong. Please try again.",
@@ -175,7 +177,12 @@
     "CANNOT_SUSPEND_SELF": "An admin cannot suspend their own account.",
     "USER_NOT_FOUND": "User not found.",
     "NAME_LENGTH": "The game name can be at most 80 characters.",
-    "TOO_MANY_SHARES": "A quiz can be shared with at most 100 people."
+    "TOO_MANY_SHARES": "A quiz can be shared with at most 100 people.",
+    "BAD_TAG": "A tag is 1 to 30 characters, without commas.",
+    "TOO_MANY_TAGS": "A quiz can carry at most 10 of your tags.",
+    "TOO_MANY_TAGS_TOTAL": "You can have at most 200 tags. Delete some in Manage tags.",
+    "TOO_MANY_QUIZZES": "Change at most 100 quizzes at once.",
+    "TAG_NOT_FOUND": "That tag no longer exists."
   },
   "editor": {
     "saved": "Saved",
@@ -530,5 +537,55 @@
     "windowTitle": "Question media",
     "windowConnecting": "Waiting for the host screen… Keep the game open in the other tab.",
     "windowEmpty": "The image or code of the current question shows here."
+  },
+  "tags": {
+    "search": "Search titles, descriptions and tags",
+    "sortBy": "Sort",
+    "sort": {
+      "edited": "Last edited",
+      "updated": "Last updated",
+      "hosted": "Last hosted by me",
+      "title": "Title A–Z"
+    },
+    "statusFilter": "Status",
+    "anyStatus": "Any status",
+    "visibilityFilter": "Sharing",
+    "anyVisibility": "Any sharing",
+    "visibility": {
+      "private": "Private",
+      "shared": "Shared with people",
+      "public": "Public"
+    },
+    "filterByTag": "Filter by tag",
+    "filterBy": "Show only #{{name}}",
+    "starred": "Starred",
+    "star": "Star \"{{title}}\"",
+    "unstar": "Unstar \"{{title}}\"",
+    "noneYet": "No tags yet: add one to any quiz below.",
+    "clear": "Clear filters",
+    "manage": "Manage tags",
+    "add": "Add a tag",
+    "addFirst": "+ tag",
+    "edit": "Edit tags",
+    "addPlaceholder": "e.g. IT001",
+    "done": "Done",
+    "remove": "Remove #{{name}}",
+    "select": "Select \"{{title}}\"",
+    "selected_one": "{{count}} quiz selected",
+    "selected_other": "{{count}} quizzes selected",
+    "bulkRegion": "Change tags on the selected quizzes",
+    "bulkAdd": "Add tag",
+    "bulkRemove": "Remove tag",
+    "pickTag": "Pick a tag…",
+    "clearSelection": "Clear selection",
+    "manageTitle": "Manage tags",
+    "manageIntro": "Your tags are only visible to you, including the ones on quizzes others shared with you. Renaming to a name you already use merges the two.",
+    "renameLabel": "New name for #{{name}}",
+    "rename": "Rename",
+    "delete": "Delete",
+    "confirmDelete": "Remove #{{name}} from every quiz? The quizzes themselves stay.",
+    "quizCount_one": "{{count}} quiz",
+    "quizCount_other": "{{count}} quizzes",
+    "close": "Close"
   }
 }

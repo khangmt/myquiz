@@ -54,8 +54,8 @@ test("lists quizzes with their deletion date and a warning when close", async ()
         status: 200,
         body: {
           items: [
-            { id: "q1", title: "Địa lý", status: "draft", visibility: "private", questionCount: 3, updatedAt: soon, expiresAt: soon },
-            { id: "q2", title: "Toán", status: "published", visibility: "private", questionCount: 1, updatedAt: later, expiresAt: later },
+            { id: "q1", title: "Địa lý", status: "draft", visibility: "private", questionCount: 3, updatedAt: soon, expiresAt: soon, tags: [], starred: false },
+            { id: "q2", title: "Toán", status: "published", visibility: "private", questionCount: 1, updatedAt: later, expiresAt: later, tags: [], starred: false },
           ],
           page: 1,
           pageSize: 20,
@@ -106,7 +106,7 @@ test("a quiz downloads as YAML and YAML files can be imported", async () => {
         status: 200,
         body: {
           items: [
-            { id: "q1", title: "Mảng", status: "draft", visibility: "private", questionCount: 3, updatedAt: "2026-11-28T00:00:00Z", expiresAt: "2026-12-19T00:00:00Z" },
+            { id: "q1", title: "Mảng", status: "draft", visibility: "private", questionCount: 3, updatedAt: "2026-11-28T00:00:00Z", expiresAt: "2026-12-19T00:00:00Z", tags: [], starred: false },
           ],
           page: 1,
           pageSize: 20,
@@ -181,7 +181,7 @@ test("a quiz in the list can be hosted live without opening the editor", async (
       return {
         status: 200,
         body: {
-          items: [{ id: "q1", title: "Địa lý", status: "draft", visibility: "private", questionCount: 3, updatedAt: later, expiresAt: later }],
+          items: [{ id: "q1", title: "Địa lý", status: "draft", visibility: "private", questionCount: 3, updatedAt: later, expiresAt: later, tags: [], starred: false }],
           page: 1,
           pageSize: 20,
           total: 1,

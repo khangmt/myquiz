@@ -6,6 +6,7 @@ import { api, ApiFailure } from "../api/client";
 import type { GameCreated } from "../generated/GameCreated";
 import type { LibraryPage } from "../generated/LibraryPage";
 import type { QuizDoc } from "../generated/QuizDoc";
+import { BulkTagBar, FilterBar, QuizTagList, StarButton, useListFilters } from "../components/Tags";
 
 export type Scope = "shared" | "public";
 
@@ -15,26 +16,21 @@ export function Library({ scope }: { scope: Scope }) {
   const { t, i18n } = useTranslation();
   const qc = useQueryClient();
   const navigate = useNavigate();
-  const [search, setSearch] = useState("");
-  const [query, setQuery] = useState("");
-  const [page, setPage] = useState(1);
+  const filters = useListFilters();
+  const { page } = filters.filters;
+  const setPage = (p: number) => filters.update({ page: p });
+  const [selected, setSelected] = useState<string[]>([]);
   const [notice, setNotice] = useState<{ kind: "copied"; id: string; title: string } | { kind: "error"; code: string } | null>(null);
 
   useEffect(() => {
-    const id = setTimeout(() => {
-      setQuery(search.trim());
-      setPage(1);
-    }, 300);
-    return () => clearTimeout(id);
-  }, [search]);
-  useEffect(() => {
-    setPage(1);
     setNotice(null);
+    setSelected([]);
   }, [scope]);
 
+  const qs = filters.apiQuery();
   const list = useQuery({
-    queryKey: ["library", scope, query, page],
-    queryFn: () => api<LibraryPage>(`/library?scope=${scope}&q=${encodeURIComponent(query)}&page=${page}`),
+    queryKey: ["library", scope, qs],
+    queryFn: () => api<LibraryPage>(`/library?scope=${scope}&${qs}`),
     placeholderData: keepPreviousData,
   });
   const fail = (e: unknown) => setNotice({ kind: "error", code: e instanceof ApiFailure ? e.code : "INTERNAL" });
@@ -73,22 +69,24 @@ export function Library({ scope }: { scope: Scope }) {
           {t(`errors.${notice.code}`, { defaultValue: t("errors.INTERNAL") })}
         </p>
       )}
-      <input
-        type="search"
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-        placeholder={t("quizzes.search")}
-        aria-label={t("quizzes.search")}
-        className="w-full rounded-lg border border-slate-300 px-3 py-2"
-      />
+      <FilterBar scope={scope} list={filters} />
+      {selected.length > 0 && <BulkTagBar ids={selected} onDone={() => setSelected([])} />}
       {list.isPending && <p className="text-slate-500">{t("common.loading")}</p>}
       {list.isError && <p className="text-red-700">{t("errors.INTERNAL")}</p>}
       {data && data.items.length === 0 && (
-        <p className="py-8 text-center text-slate-500">{query ? t("quizzes.noMatch") : t(`library.${scope}Empty`)}</p>
+        <p className="py-8 text-center text-slate-500">{filters.active ? t("quizzes.noMatch") : t(`library.${scope}Empty`)}</p>
       )}
       <ul className="flex flex-col gap-2">
         {data?.items.map((q) => (
           <li key={q.id} className="flex flex-wrap items-center gap-3 rounded-lg border border-slate-200 bg-white p-3">
+            <input
+              type="checkbox"
+              aria-label={t("tags.select", { title: q.title })}
+              checked={selected.includes(q.id)}
+              onChange={(e) => setSelected(e.target.checked ? [...selected, q.id] : selected.filter((x) => x !== q.id))}
+              className="h-4 w-4 accent-indigo-600"
+            />
+            <StarButton quizId={q.id} starred={q.starred} title={q.title} />
             {q.coverMediaUrl && <img src={q.coverMediaUrl} alt="" className="h-12 w-16 rounded object-cover" />}
             <div className="mr-auto min-w-0">
               <p className="font-semibold">
@@ -104,6 +102,7 @@ export function Library({ scope }: { scope: Scope }) {
                 {t("library.by", { name: q.ownerName })} · {t("quizzes.questions", { count: Number(q.questionCount) })} ·{" "}
                 {t("library.updated", { date: date(q.updatedAt) })}
               </p>
+              <QuizTagList quizId={q.id} tags={q.tags} active={filters.filters.tags} onPick={filters.toggleTag} />
             </div>
             <div className="flex flex-wrap items-center gap-2 text-sm">
               <button

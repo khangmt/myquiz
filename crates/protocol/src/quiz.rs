@@ -111,6 +111,10 @@ pub struct QuizSummary {
     pub shared_with: i64,
     pub updated_at: String,
     pub expires_at: String,
+    /// The caller's own tags on it, A to Z.
+    pub tags: Vec<String>,
+    /// Starred by the caller; starred quizzes come first.
+    pub starred: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
@@ -285,6 +289,10 @@ pub struct LibraryQuiz {
     pub updated_at: String,
     /// The caller's own quiz (listed under Public so they can check it).
     pub mine: bool,
+    /// The caller's own tags on it, A to Z. The owner never sees them.
+    pub tags: Vec<String>,
+    /// Starred by the caller.
+    pub starred: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
@@ -297,4 +305,45 @@ pub struct LibraryPage {
     pub page_size: u32,
     #[ts(type = "number")]
     pub total: i64,
+}
+
+/// One of the caller's tags, from `GET /tags?scope=`.
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../web/src/generated/")]
+pub struct TagCount {
+    pub id: String,
+    pub name: String,
+    /// Quizzes in the asked scope that carry it.
+    #[ts(type = "number")]
+    pub count: i64,
+}
+
+/// `PUT /quizzes/:id/tags`: the caller's tags on one quiz, replaced.
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../web/src/generated/")]
+pub struct QuizTags {
+    pub tags: Vec<String>,
+}
+
+/// `POST /tags/bulk`: adds and removes tags on several quizzes at once.
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../web/src/generated/")]
+pub struct BulkTags {
+    pub quiz_ids: Vec<String>,
+    #[serde(default)]
+    pub add: Vec<String>,
+    #[serde(default)]
+    pub remove: Vec<String>,
+}
+
+/// `PATCH /tags/:id`: renames a tag everywhere. Renaming to a name already
+/// in use merges the two.
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../web/src/generated/")]
+pub struct RenameTag {
+    pub name: String,
 }

@@ -443,6 +443,16 @@ fn validate_quiz(quiz: &QuizV1, file: &str) -> Vec<Problem> {
             "DESCRIPTION_LENGTH",
         ));
     }
+    if quiz.tags.len() > myquiz_engine::tags::MAX_TAGS_PER_QUIZ {
+        out.push(field_problem(file, None, "tags", "TOO_MANY_TAGS"));
+    }
+    if quiz
+        .tags
+        .iter()
+        .any(|t| myquiz_engine::tags::clean_tag(t).is_none())
+    {
+        out.push(field_problem(file, None, "tags", "BAD_TAG"));
+    }
     if let Some(c) = &quiz.cover {
         if !MEDIA_NAME.is_match(c) {
             out.push(field_problem(file, None, "cover", "BAD_IMAGE_PATH"));

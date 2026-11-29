@@ -168,3 +168,31 @@ fn a_zip_with_two_quiz_files_is_refused() {
         ["MULTIPLE_QUIZ_FILES"]
     );
 }
+
+#[test]
+fn tags_round_trip_and_bad_ones_are_refused() {
+    let mut f = template();
+    assert_eq!(f.quiz.tags, ["Mẫu / Template"]);
+    f.quiz.tags = vec!["IT001".into(), "Chương 7".into()];
+    let yaml = to_yaml(&f);
+    assert!(yaml.contains("tags:\n  - IT001\n  - Chương 7\n"), "{yaml}");
+    let b = read_yaml(yaml.as_bytes(), &Limits::default()).unwrap();
+    assert_eq!(b.quiz.tags, f.quiz.tags);
+
+    // A file without tags (older exports) still reads, with none.
+    f.quiz.tags.clear();
+    let yaml = to_yaml(&f);
+    assert!(!yaml.contains("tags:"), "{yaml}");
+    assert!(read_yaml(yaml.as_bytes(), &Limits::default())
+        .unwrap()
+        .quiz
+        .tags
+        .is_empty());
+
+    f.quiz.tags = (0..11).map(|i| format!("t{i}")).collect();
+    let r = read_yaml(to_yaml(&f).as_bytes(), &Limits::default());
+    assert_eq!(codes(r), ["TOO_MANY_TAGS"]);
+    f.quiz.tags = vec!["a,b".into()];
+    let r = read_yaml(to_yaml(&f).as_bytes(), &Limits::default());
+    assert_eq!(codes(r), ["BAD_TAG"]);
+}
