@@ -9,7 +9,6 @@ use axum::extract::{Path, Query, State};
 use axum::http::{HeaderMap, StatusCode};
 use axum::Json;
 use myquiz_protocol::quiz::{LibraryPage, LibraryQuiz, QuizSharing};
-use serde::Deserialize;
 use serde_json::json;
 use time::OffsetDateTime;
 use uuid::Uuid;
@@ -186,31 +185,34 @@ pub async fn put(
     }))
 }
 
-#[derive(Deserialize)]
-pub struct LibraryQuery {
-    #[serde(default)]
-    scope: String,
-    #[serde(default)]
-    q: String,
-    page: Option<u32>,
+#[derive(sqlx::FromRow)]
+struct LibraryRow {
+    id: Uuid,
+    title: String,
+    description: String,
+    owner_name: String,
+    cover_key: Option<String>,
+    question_count: i64,
+    updated_at: OffsetDateTime,
+    tags: Vec<String>,
+    starred: bool,
+    mine: bool,
+    total: i64,
 }
 
-/// `GET /library?scope=public|shared&q=&page=`: published quizzes that are
-/// public (the caller's own included, marked `mine`), or other people's
-/// shared with the caller. Newest edit first.
+/// `GET /library?scope=public|shared&q=&tags=&starred=&sort=&page=`:
+/// published quizzes that are public (the caller's own included, marked
+/// `mine`), or other people's shared with the caller. Starred first, then
+/// newest edit (or the chosen order). The caller's own tags filter and
+/// search here too.
 pub async fn library(
     State(state): State<ApiState>,
     user: AuthUser,
-    Query(query): Query<LibraryQuery>,
+    Query(query): Query<super::tags::ListFilter>,
 ) -> ApiResult<Json<LibraryPage>> {
-    let filter = match query.scope.as_str() {
-        // The owner sees their own public quizzes too, marked as theirs, so
-        // they can check what everyone else sees.
-        "public" | "" => "q.visibility = 'public'",
-        "shared" => {
-            "q.owner_id <> $1 \
-             AND EXISTS (SELECT 1 FROM quiz_shares s WHERE s.quiz_id = q.id AND s.email = lower($2))"
-        }
+    let scope = match query.scope.as_str() {
+        "public" | "" => "public",
+        "shared" => "shared",
         _ => {
             return Err(AppError::bad_request(
                 "BAD_SCOPE",
@@ -218,61 +220,51 @@ pub async fn library(
             ))
         }
     };
-    let page = query.page.unwrap_or(1).clamp(1, 10_000);
-    let search = query.q.trim().chars().take(100).collect::<String>();
-    let pattern = format!(
-        "%{}%",
-        search
-            .replace('\\', "\\\\")
-            .replace('%', "\\%")
-            .replace('_', "\\_")
-    );
-    #[allow(clippy::type_complexity)]
-    let rows: Vec<(
-        Uuid,
-        String,
-        String,
-        String,
-        Option<String>,
-        i64,
-        OffsetDateTime,
-        i64,
-        bool,
-    )> = sqlx::query_as(&format!(
-        "SELECT q.id, q.title, q.description, u.display_name, \
-                (SELECT storage_key FROM media WHERE media.id = q.cover_media_id), \
-                (SELECT count(*) FROM questions WHERE quiz_id = q.id), \
-                q.updated_at, count(*) OVER (), q.owner_id = $1 \
-         FROM quizzes q JOIN users u ON u.id = q.owner_id \
-         WHERE q.deleted_at IS NULL AND q.status = 'published' \
-           AND u.deleted_at IS NULL AND u.status = 'active' \
-           AND {filter} AND q.title ILIKE $3 \
-         ORDER BY q.updated_at DESC, q.id \
-         LIMIT $4 OFFSET $5"
+    let condition = super::tags::scope_condition(scope)?;
+    let f = query.check()?;
+    let rows: Vec<LibraryRow> = sqlx::query_as(&format!(
+        "SELECT q.id, q.title, q.description, \
+                (SELECT display_name FROM users WHERE users.id = q.owner_id) AS owner_name, \
+                (SELECT storage_key FROM media WHERE media.id = q.cover_media_id) AS cover_key, \
+                (SELECT count(*) FROM questions WHERE quiz_id = q.id) AS question_count, \
+                q.updated_at, {tags} AS tags, {starred} AS starred, q.owner_id = $1 AS mine, \
+                count(*) OVER () AS total \
+         FROM quizzes q \
+         WHERE {condition}{filter} \
+         ORDER BY starred DESC, {order}, q.id \
+         LIMIT $6 OFFSET $7",
+        tags = super::tags::TAGS_OF_Q,
+        starred = super::tags::STARRED_Q,
+        filter = super::tags::FILTER_Q,
+        order = f.order,
     ))
     .bind(user.id)
     .bind(&user.email)
-    .bind(&pattern)
+    .bind(&f.pattern)
+    .bind(&f.tags)
+    .bind(f.starred)
     .bind(PAGE_SIZE as i64)
-    .bind(((page - 1) * PAGE_SIZE) as i64)
+    .bind(((f.page - 1) * PAGE_SIZE) as i64)
     .fetch_all(&state.app.db)
     .await?;
-    let total = rows.first().map_or(0, |r| r.7);
+    let total = rows.first().map_or(0, |r| r.total);
     Ok(Json(LibraryPage {
         items: rows
             .into_iter()
             .map(|r| LibraryQuiz {
-                id: r.0.to_string(),
-                title: r.1,
-                description: r.2,
-                owner_name: r.3,
-                cover_media_url: r.4.as_deref().map(media_url),
-                question_count: r.5,
-                updated_at: rfc3339(r.6),
-                mine: r.8,
+                id: r.id.to_string(),
+                title: r.title,
+                description: r.description,
+                owner_name: r.owner_name,
+                cover_media_url: r.cover_key.as_deref().map(media_url),
+                question_count: r.question_count,
+                updated_at: rfc3339(r.updated_at),
+                tags: r.tags,
+                starred: r.starred,
+                mine: r.mine,
             })
             .collect(),
-        page,
+        page: f.page,
         page_size: PAGE_SIZE,
         total,
     }))

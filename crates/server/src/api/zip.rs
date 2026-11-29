@@ -181,15 +181,20 @@ pub async fn download(
     let id: Uuid = id.parse().map_err(|_| gone())?;
 
     #[allow(clippy::type_complexity)]
-    let row: Option<(String, String, Option<String>, Option<String>)> = sqlx::query_as(
-        "SELECT q.title, q.description, m.storage_key, m.alt_text FROM quizzes q \
+    let row: Option<(String, String, Option<String>, Option<String>, Vec<String>)> =
+        sqlx::query_as(
+            "SELECT q.title, q.description, m.storage_key, m.alt_text, \
+                ARRAY(SELECT t.name FROM quiz_tags qt JOIN tags t ON t.id = qt.tag_id \
+                      WHERE qt.quiz_id = q.id AND t.user_id = q.owner_id ORDER BY lower(t.name)) \
+         FROM quizzes q \
          LEFT JOIN media m ON m.id = q.cover_media_id \
          WHERE q.id = $1 AND q.deleted_at IS NULL",
-    )
-    .bind(id)
-    .fetch_optional(&state.app.db)
-    .await?;
-    let (title, description, cover_key, _) =
+        )
+        .bind(id)
+        .fetch_optional(&state.app.db)
+        .await?;
+    // Only the owner can export, so the file carries the owner's tags.
+    let (title, description, cover_key, _, tags) =
         row.ok_or_else(|| AppError::not_found("QUIZ_NOT_FOUND"))?;
     let questions = load_questions(&state.app.db, id).await?;
     let alts: BTreeMap<String, Option<String>> = media_alts(&state, &questions).await?;
@@ -242,6 +247,7 @@ pub async fn download(
             title: title.clone(),
             description,
             cover,
+            tags,
             questions: out,
         },
         Some(rfc3339(time::OffsetDateTime::now_utc())),
@@ -526,6 +532,7 @@ pub async fn import(
                 .collect(),
         };
         let quiz_id = insert_quiz(&mut tx, user.id, &body, "draft").await?;
+        super::tags::tag_imported(&mut tx, user.id, quiz_id, &quiz.tags).await?;
         tx.commit().await?;
         ApiResult::Ok(quiz_id)
     }

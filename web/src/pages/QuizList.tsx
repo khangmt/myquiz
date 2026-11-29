@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, ApiFailure } from "../api/client";
 import { ProblemList } from "../components/ProblemList";
 import { ShareDialog } from "../components/ShareDialog";
+import { BulkTagBar, FilterBar, QuizTagList, StarButton, useListFilters } from "../components/Tags";
 import { Library, type Scope } from "./Library";
 import type { ExportLink } from "../generated/ExportLink";
 import type { GameCreated } from "../generated/GameCreated";
@@ -72,27 +73,20 @@ function MyQuizzes() {
   const { t, i18n } = useTranslation();
   const qc = useQueryClient();
   const navigate = useNavigate();
-  const [search, setSearch] = useState("");
-  const [query, setQuery] = useState("");
-  const [page, setPage] = useState(1);
+  const filters = useListFilters();
+  const { page } = filters.filters;
   const [notice, setNotice] = useState<Notice | null>(null);
   const [sharing, setSharing] = useState<QuizSummary | null>(null);
+  const [selected, setSelected] = useState<string[]>([]);
   const fileInput = useRef<HTMLInputElement>(null);
 
-  // Search after the user pauses typing.
-  useEffect(() => {
-    const id = setTimeout(() => {
-      setQuery(search.trim());
-      setPage(1);
-    }, 300);
-    return () => clearTimeout(id);
-  }, [search]);
-
+  const qs = filters.apiQuery();
   const list = useQuery({
-    queryKey: ["quizzes", query, page],
-    queryFn: () => api<QuizPage>(`/quizzes?q=${encodeURIComponent(query)}&page=${page}`),
+    queryKey: ["quizzes", qs],
+    queryFn: () => api<QuizPage>(`/quizzes?${qs}`),
     placeholderData: keepPreviousData,
   });
+  const setPage = (p: number) => filters.update({ page: p });
   const refresh = () => qc.invalidateQueries({ queryKey: ["quizzes"] });
   const fail = (e: unknown) =>
     setNotice({ kind: "error", code: e instanceof ApiFailure ? e.code : "INTERNAL" });
@@ -238,19 +232,13 @@ function MyQuizzes() {
         <ProblemList title={t("quizzes.hostBlocked", { title: notice.title })} problems={notice.problems} />
       )}
 
-      <input
-        type="search"
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-        placeholder={t("quizzes.search")}
-        aria-label={t("quizzes.search")}
-        className="w-full rounded-lg border border-slate-300 px-3 py-2"
-      />
+      <FilterBar scope="mine" list={filters} />
+      {selected.length > 0 && <BulkTagBar ids={selected} onDone={() => setSelected([])} />}
 
       {list.isPending && <p className="text-slate-500">{t("common.loading")}</p>}
       {list.isError && <p className="text-red-700">{t("errors.INTERNAL")}</p>}
       {data && data.items.length === 0 && (
-        <p className="py-8 text-center text-slate-500">{query ? t("quizzes.noMatch") : t("quizzes.empty")}</p>
+        <p className="py-8 text-center text-slate-500">{filters.active ? t("quizzes.noMatch") : t("quizzes.empty")}</p>
       )}
 
       <ul className="flex flex-col gap-2">
@@ -258,6 +246,14 @@ function MyQuizzes() {
           const left = daysLeft(q.expiresAt);
           return (
             <li key={q.id} className="flex flex-wrap items-center gap-3 rounded-lg border border-slate-200 bg-white p-3">
+              <input
+                type="checkbox"
+                aria-label={t("tags.select", { title: q.title })}
+                checked={selected.includes(q.id)}
+                onChange={(e) => setSelected(e.target.checked ? [...selected, q.id] : selected.filter((x) => x !== q.id))}
+                className="h-4 w-4 accent-indigo-600"
+              />
+              <StarButton quizId={q.id} starred={q.starred} title={q.title} />
               <div className="mr-auto min-w-0">
                 <Link to={`/quizzes/${q.id}/edit`} className="font-semibold text-indigo-700 hover:underline">
                   {q.title}
@@ -289,6 +285,7 @@ function MyQuizzes() {
                     </span>
                   )}
                 </p>
+                <QuizTagList quizId={q.id} tags={q.tags} active={filters.filters.tags} onPick={filters.toggleTag} />
               </div>
               <div className="flex flex-wrap items-center gap-2 text-sm">
                 <button

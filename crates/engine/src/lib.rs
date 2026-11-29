@@ -14,6 +14,7 @@
 //! | [`ranking`] | Ranks with tie-breaks, top 5, podium (FR-SC-03..05) |
 //! | [`reveal`]  | Scores a whole question and builds the answer distribution (FR-GM-07, FR-GM-08) |
 //! | [`view`]    | What players may see of a question, built from an allow-list (SEC-15) |
+//! | [`tags`]    | Personal tag names: cleaning and limits |
 
 pub mod answer;
 pub mod matching;
@@ -23,6 +24,7 @@ pub mod ranking;
 pub mod reveal;
 pub mod scoring;
 pub mod state;
+pub mod tags;
 pub mod view;
 
 pub use answer::{Submission, SubmitError};

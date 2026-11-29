@@ -36,6 +36,9 @@ pub struct QuizV1 {
     /// Path inside the zip, e.g. `media/cover.webp`.
     #[serde(default)]
     pub cover: Option<String>,
+    /// The exporter's own tags. Optional, so older files still import.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tags: Vec<String>,
     pub questions: Vec<QuestionV1>,
 }
 

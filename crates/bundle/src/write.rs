@@ -158,6 +158,7 @@ pub fn template() -> QuizFileV1 {
             title: "Mẫu bộ câu hỏi / Quiz template".into(),
             description: "Sửa tệp này rồi nhập lại. Edit this file, then import it.".into(),
             cover: None,
+            tags: vec!["Mẫu / Template".into()],
             questions: vec![
                 explained(q(
                     K::Single,

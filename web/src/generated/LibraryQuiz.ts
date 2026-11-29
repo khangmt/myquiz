@@ -12,4 +12,12 @@ updatedAt: string,
 /**
  * The caller's own quiz (listed under Public so they can check it).
  */
-mine: boolean, };
+mine: boolean, 
+/**
+ * The caller's own tags on it, A to Z. The owner never sees them.
+ */
+tags: Array<string>, 
+/**
+ * Starred by the caller.
+ */
+starred: boolean, };

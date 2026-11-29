@@ -1268,6 +1268,14 @@ async fn every_private_endpoint_needs_a_session_and_csrf() {
         ("POST", format!("/api/v1/admin/users/{id}/suspend")),
         ("POST", format!("/api/v1/admin/users/{id}/reactivate")),
         ("GET", "/api/v1/admin/audit".into()),
+        ("GET", "/api/v1/tags".into()),
+        ("POST", "/api/v1/tags/bulk".into()),
+        ("PATCH", format!("/api/v1/tags/{id}")),
+        ("DELETE", format!("/api/v1/tags/{id}")),
+        ("GET", format!("/api/v1/quizzes/{id}/tags")),
+        ("PUT", format!("/api/v1/quizzes/{id}/tags")),
+        ("PUT", format!("/api/v1/quizzes/{id}/star")),
+        ("DELETE", format!("/api/v1/quizzes/{id}/star")),
     ];
     for (method, uri) in &private {
         let req = Request::builder()
@@ -1627,4 +1635,468 @@ async fn share_a_quiz_publicly_and_with_people() {
     assert_eq!(res.status(), StatusCode::NOT_FOUND);
     let res = send(&env.app, an.req("GET", &lib("public"), None)).await;
     assert_eq!(json_body(res).await["total"], 0);
+}
+
+/// Titles of a quiz list, in order.
+async fn titles(env: &Env, who: &User, uri: &str) -> Vec<String> {
+    let res = send(&env.app, who.req("GET", uri, None)).await;
+    assert_eq!(res.status(), StatusCode::OK, "{uri}");
+    json_body(res).await["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|q| q["title"].as_str().unwrap().to_string())
+        .collect()
+}
+
+async fn put_tags(env: &Env, who: &User, id: &str, tags: Value) -> axum::response::Response {
+    send(
+        &env.app,
+        who.req(
+            "PUT",
+            &format!("/api/v1/quizzes/{id}/tags"),
+            Some(json!({ "tags": tags })),
+        ),
+    )
+    .await
+}
+
+#[tokio::test]
+async fn tag_star_filter_and_sort_quizzes() {
+    let env = crate::api_env_or_skip!("");
+    let lan = user(&env).await;
+    let minh = user(&env).await;
+
+    // Three quizzes; each test user starts with none.
+    let mut ids = Vec::new();
+    for (title, description) in [
+        ("Mảng", "Chương 7: mảng và chuỗi"),
+        ("Con trỏ", "Giữa kỳ"),
+        ("Hàm", "Ôn tập"),
+    ] {
+        let mut body = quiz(title, vec![question("Câu 1")]);
+        body["description"] = json!(description);
+        let res = send(&env.app, lan.req("POST", "/api/v1/quizzes", Some(body))).await;
+        ids.push(json_body(res).await["id"].as_str().unwrap().to_string());
+    }
+    let (mang, con_tro, ham) = (&ids[0], &ids[1], &ids[2]);
+
+    // Tags are cleaned, repeats in another case dropped, A to Z.
+    let res = put_tags(
+        &env,
+        &lan,
+        mang,
+        json!(["IT001", "  #chương   7 ", "it001"]),
+    )
+    .await;
+    assert_eq!(res.status(), StatusCode::OK);
+    assert_eq!(
+        json_body(res).await,
+        json!({ "tags": ["chương 7", "IT001"] })
+    );
+    // The same tag in another case reuses the first spelling.
+    let res = put_tags(&env, &lan, con_tro, json!(["it001", "Midterm"])).await;
+    assert_eq!(
+        json_body(res).await,
+        json!({ "tags": ["IT001", "Midterm"] })
+    );
+    // The editor reads them back; others cannot.
+    let res = send(
+        &env.app,
+        lan.req("GET", &format!("/api/v1/quizzes/{mang}/tags"), None),
+    )
+    .await;
+    assert_eq!(
+        json_body(res).await,
+        json!({ "tags": ["chương 7", "IT001"] })
+    );
+    let res = send(
+        &env.app,
+        minh.req("GET", &format!("/api/v1/quizzes/{mang}/tags"), None),
+    )
+    .await;
+    assert_eq!(res.status(), StatusCode::NOT_FOUND);
+    // Bad names and too many are refused.
+    let res = put_tags(&env, &lan, ham, json!(["a,b"])).await;
+    assert_eq!(json_body(res).await["error"]["code"], "BAD_TAG");
+    let eleven: Vec<String> = (0..11).map(|i| format!("t{i}")).collect();
+    let res = put_tags(&env, &lan, ham, json!(eleven)).await;
+    assert_eq!(json_body(res).await["error"]["code"], "TOO_MANY_TAGS");
+
+    // Filter by tags (all of them), search titles, descriptions and tags.
+    let mine = "/api/v1/quizzes";
+    assert_eq!(titles(&env, &lan, mine).await, ["Hàm", "Con trỏ", "Mảng"]);
+    assert_eq!(
+        titles(&env, &lan, &format!("{mine}?tags=it001")).await,
+        ["Con trỏ", "Mảng"]
+    );
+    assert_eq!(
+        titles(&env, &lan, &format!("{mine}?tags=IT001,midterm")).await,
+        ["Con trỏ"]
+    );
+    assert_eq!(
+        titles(&env, &lan, &format!("{mine}?q={}", urlencode("chương 7"))).await,
+        ["Mảng"]
+    );
+    assert_eq!(
+        titles(&env, &lan, &format!("{mine}?q={}", urlencode("ôn tập"))).await,
+        ["Hàm"]
+    );
+    assert_eq!(
+        titles(&env, &lan, &format!("{mine}?q=midterm")).await,
+        ["Con trỏ"]
+    );
+    // Each row carries its tags and star.
+    let res = send(
+        &env.app,
+        lan.req("GET", &format!("{mine}?tags=midterm"), None),
+    )
+    .await;
+    let row = json_body(res).await["items"][0].clone();
+    assert_eq!(row["tags"], json!(["IT001", "Midterm"]));
+    assert_eq!(row["starred"], false);
+
+    // Sorting, and starred quizzes first whatever the order.
+    assert_eq!(
+        titles(&env, &lan, &format!("{mine}?sort=title")).await,
+        ["Con trỏ", "Hàm", "Mảng"]
+    );
+    let res = send(
+        &env.app,
+        lan.req("PUT", &format!("/api/v1/quizzes/{mang}/star"), None),
+    )
+    .await;
+    assert_eq!(res.status(), StatusCode::NO_CONTENT);
+    assert_eq!(
+        titles(&env, &lan, &format!("{mine}?sort=title")).await,
+        ["Mảng", "Con trỏ", "Hàm"]
+    );
+    assert_eq!(
+        titles(&env, &lan, &format!("{mine}?starred=true")).await,
+        ["Mảng"]
+    );
+    // Last hosted: hosted ones first, newest game first.
+    for id in [ham, con_tro] {
+        sqlx::query(
+            "INSERT INTO game_sessions (quiz_id, host_id, quiz_snapshot) VALUES ($1, $2, '{}')",
+        )
+        .bind(id.parse::<Uuid>().unwrap())
+        .bind(lan.id)
+        .execute(&env.db)
+        .await
+        .unwrap();
+    }
+    let res = send(
+        &env.app,
+        lan.req("DELETE", &format!("/api/v1/quizzes/{mang}/star"), None),
+    )
+    .await;
+    assert_eq!(res.status(), StatusCode::NO_CONTENT);
+    assert_eq!(
+        titles(&env, &lan, &format!("{mine}?sort=hosted")).await,
+        ["Con trỏ", "Hàm", "Mảng"]
+    );
+    for bad in [
+        "sort=random",
+        "status=old",
+        "visibility=secret",
+        "tags=a%3Bb%2C%07",
+    ] {
+        let res = send(&env.app, lan.req("GET", &format!("{mine}?{bad}"), None)).await;
+        assert_eq!(res.status(), StatusCode::BAD_REQUEST, "{bad}");
+    }
+
+    // Status and sharing filters.
+    let res = send(
+        &env.app,
+        lan.req("POST", &format!("/api/v1/quizzes/{mang}/publish"), None),
+    )
+    .await;
+    assert_eq!(res.status(), StatusCode::OK);
+    let res = send(
+        &env.app,
+        lan.req(
+            "PUT",
+            &format!("/api/v1/quizzes/{mang}/sharing"),
+            Some(json!({ "visibility": "public" })),
+        ),
+    )
+    .await;
+    assert_eq!(res.status(), StatusCode::OK);
+    let res = send(
+        &env.app,
+        lan.req(
+            "PUT",
+            &format!("/api/v1/quizzes/{con_tro}/sharing"),
+            Some(json!({ "visibility": "private", "emails": [minh.email] })),
+        ),
+    )
+    .await;
+    assert_eq!(res.status(), StatusCode::OK);
+    assert_eq!(
+        titles(&env, &lan, &format!("{mine}?status=published")).await,
+        ["Mảng"]
+    );
+    assert_eq!(
+        titles(&env, &lan, &format!("{mine}?status=draft&sort=title")).await,
+        ["Con trỏ", "Hàm"]
+    );
+    assert_eq!(
+        titles(&env, &lan, &format!("{mine}?visibility=public")).await,
+        ["Mảng"]
+    );
+    assert_eq!(
+        titles(&env, &lan, &format!("{mine}?visibility=shared")).await,
+        ["Con trỏ"]
+    );
+    assert_eq!(
+        titles(&env, &lan, &format!("{mine}?visibility=private")).await,
+        ["Hàm"]
+    );
+
+    // Bulk: add to two, take one off; all or nothing.
+    let res = send(
+        &env.app,
+        lan.req(
+            "POST",
+            "/api/v1/tags/bulk",
+            Some(json!({ "quizIds": [mang, ham], "add": ["Final"], "remove": ["it001"] })),
+        ),
+    )
+    .await;
+    assert_eq!(res.status(), StatusCode::NO_CONTENT);
+    assert_eq!(
+        titles(&env, &lan, &format!("{mine}?tags=final&sort=title")).await,
+        ["Hàm", "Mảng"]
+    );
+    assert_eq!(
+        titles(&env, &lan, &format!("{mine}?tags=it001")).await,
+        ["Con trỏ"]
+    );
+    let res = send(
+        &env.app,
+        lan.req(
+            "POST",
+            "/api/v1/tags/bulk",
+            Some(json!({ "quizIds": [mang, Uuid::new_v4()], "add": ["X"] })),
+        ),
+    )
+    .await;
+    assert_eq!(res.status(), StatusCode::NOT_FOUND);
+    assert_eq!(
+        titles(&env, &lan, &format!("{mine}?tags=x")).await,
+        Vec::<String>::new()
+    );
+
+    // Lan's tag list for her own quizzes, with counts.
+    let tags =
+        |who: &User, scope: &str| who.req("GET", &format!("/api/v1/tags?scope={scope}"), None);
+    let res = send(&env.app, tags(&lan, "mine")).await;
+    let list = json_body(res).await;
+    let names: Vec<(String, i64)> = list
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|t| {
+            (
+                t["name"].as_str().unwrap().into(),
+                t["count"].as_i64().unwrap(),
+            )
+        })
+        .collect();
+    assert_eq!(
+        names,
+        [
+            ("chương 7".into(), 1),
+            ("Final".into(), 2),
+            ("IT001".into(), 1),
+            ("Midterm".into(), 1)
+        ]
+    );
+    let id_of = |name: &str| {
+        list.as_array()
+            .unwrap()
+            .iter()
+            .find(|t| t["name"] == name)
+            .unwrap()["id"]
+            .as_str()
+            .unwrap()
+            .to_string()
+    };
+
+    // Rename everywhere; to an existing name, the two merge.
+    let res = send(
+        &env.app,
+        lan.req(
+            "PATCH",
+            &format!("/api/v1/tags/{}", id_of("chương 7")),
+            Some(json!({ "name": "Chương 7" })),
+        ),
+    )
+    .await;
+    assert_eq!(res.status(), StatusCode::NO_CONTENT);
+    let res = send(
+        &env.app,
+        lan.req(
+            "PATCH",
+            &format!("/api/v1/tags/{}", id_of("Final")),
+            Some(json!({ "name": "midterm" })),
+        ),
+    )
+    .await;
+    assert_eq!(res.status(), StatusCode::NO_CONTENT);
+    let res = send(&env.app, tags(&lan, "mine")).await;
+    let after: Vec<String> = json_body(res)
+        .await
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|t| format!("{}:{}", t["name"].as_str().unwrap(), t["count"]))
+        .collect();
+    assert_eq!(after, ["Chương 7:1", "IT001:1", "Midterm:3"]);
+    // Delete a tag everywhere.
+    let res = send(
+        &env.app,
+        lan.req("DELETE", &format!("/api/v1/tags/{}", id_of("IT001")), None),
+    )
+    .await;
+    assert_eq!(res.status(), StatusCode::NO_CONTENT);
+    assert_eq!(
+        titles(&env, &lan, &format!("{mine}?tags=it001")).await,
+        Vec::<String>::new()
+    );
+
+    // Minh cannot tag, star or rename what is not his.
+    let res = put_tags(&env, &minh, ham, json!(["Hay"])).await;
+    assert_eq!(res.status(), StatusCode::NOT_FOUND);
+    let res = send(
+        &env.app,
+        minh.req("PUT", &format!("/api/v1/quizzes/{ham}/star"), None),
+    )
+    .await;
+    assert_eq!(res.status(), StatusCode::NOT_FOUND);
+    let res = send(
+        &env.app,
+        minh.req(
+            "DELETE",
+            &format!("/api/v1/tags/{}", id_of("Midterm")),
+            None,
+        ),
+    )
+    .await;
+    assert_eq!(res.status(), StatusCode::NOT_FOUND);
+
+    // But he can tag and star the quiz Lan made public, for himself only.
+    let res = put_tags(&env, &minh, mang, json!(["Hay"])).await;
+    assert_eq!(res.status(), StatusCode::OK);
+    let res = send(
+        &env.app,
+        minh.req("PUT", &format!("/api/v1/quizzes/{mang}/star"), None),
+    )
+    .await;
+    assert_eq!(res.status(), StatusCode::NO_CONTENT);
+    let res = send(
+        &env.app,
+        minh.req("GET", "/api/v1/library?scope=public&tags=hay", None),
+    )
+    .await;
+    let page = json_body(res).await;
+    assert_eq!(page["total"], 1);
+    assert_eq!(page["items"][0]["title"], "Mảng");
+    assert_eq!(page["items"][0]["tags"], json!(["Hay"]));
+    assert_eq!(page["items"][0]["starred"], true);
+    let res = send(&env.app, tags(&minh, "public")).await;
+    assert_eq!(json_body(res).await[0]["name"], "Hay");
+    let res = send(&env.app, tags(&minh, "shared")).await;
+    assert_eq!(json_body(res).await, json!([]));
+    // Lan sees her own tags on it, not his, and no star.
+    let res = send(
+        &env.app,
+        lan.req("GET", &format!("{mine}?q={}", urlencode("Mảng")), None),
+    )
+    .await;
+    let row = json_body(res).await["items"][0].clone();
+    assert_eq!(row["tags"], json!(["Chương 7", "Midterm"]));
+    assert_eq!(row["starred"], false);
+    // The shared tab filters by his tags and searches them too.
+    let res = put_tags(&env, &minh, con_tro, json!(["Giữa kỳ"])).await;
+    assert_eq!(
+        res.status(),
+        StatusCode::NOT_FOUND,
+        "a shared draft is not usable"
+    );
+    let res = send(
+        &env.app,
+        lan.req("POST", &format!("/api/v1/quizzes/{con_tro}/publish"), None),
+    )
+    .await;
+    assert_eq!(res.status(), StatusCode::OK);
+    let res = put_tags(&env, &minh, con_tro, json!(["Ôn thi"])).await;
+    assert_eq!(res.status(), StatusCode::OK);
+    assert_eq!(
+        titles(
+            &env,
+            &minh,
+            &format!("/api/v1/library?scope=shared&q={}", urlencode("ôn thi"))
+        )
+        .await,
+        ["Con trỏ"]
+    );
+    assert_eq!(
+        titles(&env, &minh, "/api/v1/library?scope=shared&tags=hay").await,
+        Vec::<String>::new()
+    );
+
+    // His copy keeps his tags, not Lan's.
+    let res = send(
+        &env.app,
+        minh.req("POST", &format!("/api/v1/quizzes/{mang}/duplicate"), None),
+    )
+    .await;
+    assert_eq!(res.status(), StatusCode::CREATED);
+    let res = send(&env.app, minh.req("GET", "/api/v1/quizzes", None)).await;
+    let row = json_body(res).await["items"][0].clone();
+    assert_eq!(row["title"], "Mảng (copy)");
+    assert_eq!(row["tags"], json!(["Hay"]));
+
+    // A download carries the owner's tags, and they come back on upload.
+    let res = send(
+        &env.app,
+        lan.req(
+            "POST",
+            &format!("/api/v1/quizzes/{mang}/export?format=yaml"),
+            None,
+        ),
+    )
+    .await;
+    let url = json_body(res).await["url"].as_str().unwrap().to_string();
+    let res = send(&env.app, Request::get(&url).body(Body::empty()).unwrap()).await;
+    let yaml = String::from_utf8(body_bytes(res).await).unwrap();
+    assert!(
+        yaml.contains("tags:\n  - Chương 7\n  - Midterm\n"),
+        "{yaml}"
+    );
+    assert!(!yaml.contains("Hay"), "{yaml}");
+    let res = send(&env.app, upload_named(&minh, "quiz.yaml", yaml.as_bytes())).await;
+    assert_eq!(res.status(), StatusCode::CREATED);
+    let new_id = json_body(res).await["quizId"].as_str().unwrap().to_string();
+    let res = send(
+        &env.app,
+        minh.req("GET", "/api/v1/quizzes?tags=midterm", None),
+    )
+    .await;
+    let page = json_body(res).await;
+    assert_eq!(page["items"][0]["id"], new_id.as_str());
+    assert_eq!(page["items"][0]["tags"], json!(["Chương 7", "Midterm"]));
+
+    // A tag no quiz carries any more disappears.
+    let res = put_tags(&env, &minh, &new_id, json!([])).await;
+    assert_eq!(json_body(res).await, json!({ "tags": [] }));
+    let left: i64 =
+        sqlx::query_scalar("SELECT count(*) FROM tags WHERE user_id = $1 AND name = 'Midterm'")
+            .bind(minh.id)
+            .fetch_one(&env.db)
+            .await
+            .unwrap();
+    assert_eq!(left, 0);
 }

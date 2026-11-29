@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import i18n from "./i18n";
 import { splitEmails } from "./components/ShareDialog";
 import { ME, mockFetch, renderApp } from "./test-utils";
@@ -10,7 +10,7 @@ beforeEach(async () => {
 const later = new Date(Date.now() + 20 * 86_400_000).toISOString();
 const mine = {
   items: [
-    { id: "q1", title: "Arrays", status: "published", visibility: "public", questionCount: 3, sharedWith: 2, updatedAt: later, expiresAt: later },
+    { id: "q1", title: "Arrays", status: "published", visibility: "public", questionCount: 3, sharedWith: 2, updatedAt: later, expiresAt: later, tags: [], starred: false },
   ],
   page: 1,
   pageSize: 20,
@@ -31,12 +31,12 @@ test("the owner shares a quiz with people and makes it private", async () => {
       return { status: 200, body: { visibility: "public", emails: ["minh@uit.edu.vn", "an@uit.edu.vn"] } };
   });
   renderApp("/quizzes");
-  expect(await screen.findByText("Public")).toBeTruthy();
+  expect(await screen.findByText("Public", { selector: "span" })).toBeTruthy();
   expect(screen.getByText("Shared with 2 people")).toBeTruthy();
 
   fireEvent.click(screen.getByRole("button", { name: "Share" }));
   expect(await screen.findByText("minh@uit.edu.vn")).toBeTruthy();
-  const box = screen.getByRole("checkbox") as HTMLInputElement;
+  const box = within(screen.getByRole("dialog")).getByRole("checkbox") as HTMLInputElement;
   expect(box.checked).toBe(true);
   fireEvent.click(box);
   fireEvent.click(screen.getByRole("button", { name: "Remove an@uit.edu.vn" }));
@@ -61,7 +61,7 @@ test("a quiz shared with me can be copied or hosted", async () => {
         status: 200,
         body: {
           items: [
-            { id: "s1", title: "Pointers", description: "Chapter 8", ownerName: "Minh", coverMediaUrl: null, questionCount: 10, updatedAt: later, mine: false },
+            { id: "s1", title: "Pointers", description: "Chapter 8", ownerName: "Minh", coverMediaUrl: null, questionCount: 10, updatedAt: later, mine: false, tags: [], starred: false },
           ],
           page: 1,
           pageSize: 20,
@@ -118,7 +118,7 @@ test("sharing a draft publishes it, and says why when it can't", async () => {
   renderApp("/quizzes");
   fireEvent.click(await screen.findByRole("button", { name: "Share" }));
   expect(await screen.findByText(/saving publishes it/)).toBeTruthy();
-  fireEvent.click(screen.getByRole("checkbox"));
+  fireEvent.click(within(screen.getByRole("dialog")).getByRole("checkbox"));
   fireEvent.click(screen.getByRole("button", { name: "Save" }));
 
   // The quiz can't be published yet: the dialog stays open with the reasons.
@@ -139,7 +139,7 @@ test("my own public quiz shows under Public, marked as mine", async () => {
       return {
         status: 200,
         body: {
-          items: [{ id: "q1", title: "Arrays", description: "", ownerName: "Lan", coverMediaUrl: null, questionCount: 3, updatedAt: later, mine: true }],
+          items: [{ id: "q1", title: "Arrays", description: "", ownerName: "Lan", coverMediaUrl: null, questionCount: 3, updatedAt: later, mine: true, tags: [], starred: false }],
           page: 1,
           pageSize: 20,
           total: 1,

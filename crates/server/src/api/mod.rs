@@ -11,6 +11,7 @@ pub mod ratelimit;
 pub mod reports;
 pub mod sharing;
 pub mod signed;
+pub mod tags;
 pub mod zip;
 
 #[cfg(test)]
@@ -25,7 +26,7 @@ use axum::extract::DefaultBodyLimit;
 use tokio::sync::Semaphore;
 
 use axum::http::{header, HeaderValue};
-use axum::routing::{get, post};
+use axum::routing::{get, patch, post, put};
 use axum::Router;
 use tower_http::set_header::SetResponseHeaderLayer;
 use tower_http::{limit::RequestBodyLimitLayer, trace::TraceLayer};
@@ -126,6 +127,14 @@ pub fn router(state: ApiState) -> Router {
         .route("/quizzes/{id}/publish", post(quizzes::publish))
         .route("/quizzes/{id}/sharing", get(sharing::get).put(sharing::put))
         .route("/library", get(sharing::library))
+        .route("/tags", get(tags::list))
+        .route("/tags/bulk", post(tags::bulk))
+        .route("/tags/{id}", patch(tags::rename).delete(tags::delete))
+        .route(
+            "/quizzes/{id}/tags",
+            get(tags::get_for_quiz).put(tags::set_for_quiz),
+        )
+        .route("/quizzes/{id}/star", put(tags::star).delete(tags::unstar))
         .route("/games", post(games::create))
         .route("/games/pin/{pin}", get(games::check_pin))
         .route("/quizzes/{id}/export", post(zip::export))

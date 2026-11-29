@@ -7,4 +7,12 @@ export type QuizSummary = { id: string, title: string, status: string, visibilit
 /**
  * How many people it is shared with by email.
  */
-sharedWith: number, updatedAt: string, expiresAt: string, };
+sharedWith: number, updatedAt: string, expiresAt: string, 
+/**
+ * The caller's own tags on it, A to Z.
+ */
+tags: Array<string>, 
+/**
+ * Starred by the caller; starred quizzes come first.
+ */
+starred: boolean, };

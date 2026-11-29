@@ -21,7 +21,6 @@ use myquiz_protocol::quiz::{
     QuestionDoc, QuizDoc, QuizInvalid, QuizPage, QuizProblemDoc, QuizSummary, SaveQuiz,
 };
 use myquiz_protocol::ApiErrorBody;
-use serde::Deserialize;
 use serde_json::json;
 use sqlx::{Postgres, Transaction};
 use time::format_description::well_known::Rfc3339;
@@ -488,13 +487,6 @@ async fn fetch_doc(state: &ApiState, user: &AuthUser, id: Uuid) -> ApiResult<Qui
 // ---------------------------------------------------------------------------
 // Handlers
 
-#[derive(Deserialize)]
-pub struct ListQuery {
-    #[serde(default)]
-    q: String,
-    page: Option<u32>,
-}
-
 /// `GET /quizzes/expiring`: the user's quizzes due for deletion within 3
 /// days, soonest first (FR-QZ-19).
 pub async fn expiring(
@@ -522,81 +514,114 @@ pub async fn expiring(
     ))
 }
 
-/// `GET /quizzes?q=&page=`: the user's quizzes, newest edit first,
-/// optionally filtered by title.
+#[derive(sqlx::FromRow)]
+struct SummaryRow {
+    id: Uuid,
+    title: String,
+    status: String,
+    visibility: String,
+    question_count: i64,
+    shared_with: i64,
+    updated_at: OffsetDateTime,
+    expires_at: OffsetDateTime,
+    tags: Vec<String>,
+    starred: bool,
+    total: i64,
+}
+
+/// `GET /quizzes?q=&tags=&starred=&status=&visibility=&sort=&page=`: the
+/// user's quizzes, starred first, then by the chosen order (last edit by
+/// default). The search matches the title, the description and the
+/// user's tags; with `tags`, a quiz must carry every one.
 pub async fn list(
     State(state): State<ApiState>,
     user: AuthUser,
-    Query(query): Query<ListQuery>,
+    Query(query): Query<super::tags::ListFilter>,
 ) -> ApiResult<Json<QuizPage>> {
-    let page = query.page.unwrap_or(1).clamp(1, 10_000);
-    let search = query.q.trim().chars().take(100).collect::<String>();
-    // ILIKE with the wildcards escaped; the trigram index serves it.
-    let pattern = format!(
-        "%{}%",
-        search
-            .replace('\\', "\\\\")
-            .replace('%', "\\%")
-            .replace('_', "\\_")
+    let f = query.check()?;
+    let status = match query.status.as_str() {
+        "" => "",
+        "draft" => " AND q.status = 'draft'",
+        "published" => " AND q.status = 'published'",
+        _ => {
+            return Err(AppError::bad_request(
+                "BAD_STATUS",
+                "status is draft or published",
+            ))
+        }
+    };
+    const SHARED: &str = "EXISTS (SELECT 1 FROM quiz_shares s WHERE s.quiz_id = q.id)";
+    let visibility = match query.visibility.as_str() {
+        "" => String::new(),
+        "private" => format!(" AND q.visibility = 'private' AND NOT {SHARED}"),
+        "shared" => format!(" AND {SHARED}"),
+        "public" => " AND q.visibility = 'public'".into(),
+        _ => {
+            return Err(AppError::bad_request(
+                "BAD_VISIBILITY",
+                "visibility is private, shared or public",
+            ))
+        }
+    };
+    let filter = format!(
+        "q.owner_id = $1 AND q.deleted_at IS NULL{}{status}{visibility}",
+        super::tags::FILTER_Q
     );
-    #[allow(clippy::type_complexity)]
-    let rows: Vec<(
-        Uuid,
-        String,
-        String,
-        String,
-        i64,
-        i64,
-        OffsetDateTime,
-        OffsetDateTime,
-        i64,
-    )> = sqlx::query_as(
-        "SELECT q.id, q.title, q.status::text, q.visibility::text, \
-                    (SELECT count(*) FROM questions WHERE quiz_id = q.id), \
-                    (SELECT count(*) FROM quiz_shares WHERE quiz_id = q.id), \
-                    q.updated_at, q.last_used_at + make_interval(days => $3), \
-                    count(*) OVER () \
-             FROM quizzes q \
-             WHERE q.owner_id = $1 AND q.deleted_at IS NULL AND q.title ILIKE $2 \
-             ORDER BY q.updated_at DESC, q.id \
-             LIMIT $4 OFFSET $5",
-    )
+    // $2 (the email) is unused here; the numbering matches the library's.
+    let rows: Vec<SummaryRow> = sqlx::query_as(&format!(
+        "SELECT q.id, q.title, q.status::text AS status, q.visibility::text AS visibility, \
+                (SELECT count(*) FROM questions WHERE quiz_id = q.id) AS question_count, \
+                (SELECT count(*) FROM quiz_shares WHERE quiz_id = q.id) AS shared_with, \
+                q.updated_at, q.last_used_at + make_interval(days => $6) AS expires_at, \
+                {tags} AS tags, {starred} AS starred, count(*) OVER () AS total \
+         FROM quizzes q WHERE {filter} \
+         ORDER BY starred DESC, {order}, q.id \
+         LIMIT $7 OFFSET $8",
+        tags = super::tags::TAGS_OF_Q,
+        starred = super::tags::STARRED_Q,
+        order = f.order,
+    ))
     .bind(user.id)
-    .bind(&pattern)
+    .bind(&user.email)
+    .bind(&f.pattern)
+    .bind(&f.tags)
+    .bind(f.starred)
     .bind(state.retention_days as i32)
     .bind(PAGE_SIZE as i64)
-    .bind(((page - 1) * PAGE_SIZE) as i64)
+    .bind(((f.page - 1) * PAGE_SIZE) as i64)
     .fetch_all(&state.app.db)
     .await?;
     let total = match rows.first() {
-        Some(r) => r.8,
-        None if page == 1 => 0,
+        Some(r) => r.total,
+        None if f.page == 1 => 0,
         None => {
-            sqlx::query_scalar(
-                "SELECT count(*) FROM quizzes WHERE owner_id = $1 AND deleted_at IS NULL \
-             AND title ILIKE $2",
-            )
-            .bind(user.id)
-            .bind(&pattern)
-            .fetch_one(&state.app.db)
-            .await?
+            sqlx::query_scalar(&format!("SELECT count(*) FROM quizzes q WHERE {filter}"))
+                .bind(user.id)
+                .bind(&user.email)
+                .bind(&f.pattern)
+                .bind(&f.tags)
+                .bind(f.starred)
+                .fetch_one(&state.app.db)
+                .await?
         }
     };
     Ok(Json(QuizPage {
         items: rows
             .into_iter()
             .map(|r| QuizSummary {
-                id: r.0.to_string(),
-                title: r.1,
-                status: r.2,
-                visibility: r.3,
-                question_count: r.4,
-                shared_with: r.5,
-                updated_at: rfc3339(r.6),
-                expires_at: rfc3339(r.7),
+                id: r.id.to_string(),
+                title: r.title,
+                status: r.status,
+                visibility: r.visibility,
+                question_count: r.question_count,
+                shared_with: r.shared_with,
+                updated_at: rfc3339(r.updated_at),
+                expires_at: rfc3339(r.expires_at),
+                tags: r.tags,
+                starred: r.starred,
             })
             .collect(),
-        page,
+        page: f.page,
         page_size: PAGE_SIZE,
         total,
     }))
@@ -797,6 +822,7 @@ pub async fn duplicate(
     };
     let mut tx = state.app.db.begin().await?;
     let new_id = insert_quiz(&mut tx, user.id, &body, "draft").await?;
+    super::tags::copy_tags(&mut tx, user.id, id, new_id).await?;
     tx.commit().await?;
     Ok(with_etag(
         StatusCode::CREATED,
