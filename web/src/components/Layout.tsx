@@ -1,4 +1,5 @@
-import { Link, Outlet, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import { api } from "../api/client";
@@ -11,12 +12,24 @@ export function Layout() {
   const me = useMe();
   const qc = useQueryClient();
   const navigate = useNavigate();
+  const location = useLocation();
+  const [signedOut, setSignedOut] = useState(false);
+
+  // Forget the user only once home is showing. Done the other way round, a
+  // signed-in-only page could see "signed out" before the navigation lands
+  // and send the user to /login instead.
+  useEffect(() => {
+    if (signedOut && location.pathname === "/") {
+      setSignedOut(false);
+      qc.setQueryData(ME_KEY, null);
+    }
+  }, [signedOut, location.pathname, qc]);
 
   async function signOut() {
     try {
       await api("/auth/logout", { method: "POST" });
     } finally {
-      qc.setQueryData(ME_KEY, null);
+      setSignedOut(true);
       navigate("/");
     }
   }

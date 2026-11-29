@@ -151,6 +151,9 @@ test("signing out calls the API and returns home", async () => {
   renderApp("/quizzes");
   fireEvent.click(await screen.findByText("Đăng xuất"));
   await waitFor(() => expect(screen.getByText("Tham gia trò chơi")).toBeTruthy());
+  // Home, not the sign-in page, and the header no longer shows the user.
+  await waitFor(() => expect(screen.queryByText("Đăng xuất")).toBeNull());
+  expect(screen.queryByRole("heading", { name: "Đăng nhập" })).toBeNull();
   expect(calls.some((c) => c.url === "/api/v1/auth/logout")).toBe(true);
 });
 
