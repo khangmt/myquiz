@@ -14,5 +14,5 @@ export function JoinQr({ url, label }: { url: string; label: string }) {
     };
   }, [url]);
   if (!src) return null;
-  return <img src={src} alt={label} width={200} height={200} className="rounded-lg bg-white p-2 shadow" />;
+  return <img src={src} alt={label} width={200} height={200} className="h-auto w-[clamp(140px,26vh,200px)] rounded-lg bg-white p-2 shadow" />;
 }

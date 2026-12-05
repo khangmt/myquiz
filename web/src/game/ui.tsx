@@ -27,7 +27,7 @@ export function Shape({ i, large }: { i: number; large?: boolean }) {
   return (
     <span
       aria-hidden
-      className={`flex shrink-0 items-center justify-center rounded-lg border-2 border-current bg-white/25 leading-none ${large ? "h-12 w-12 text-2xl" : "h-9 w-9 text-lg"}`}
+      className={`flex shrink-0 items-center justify-center rounded-lg border-2 border-current bg-white/25 leading-none ${large ? "h-12 w-12 text-2xl low:h-8 low:w-8 low:text-lg" : "h-9 w-9 text-lg"}`}
     >
       {optionStyle(i).shape}
     </span>
@@ -71,20 +71,27 @@ export function Stage({
   theme?: Theme;
   children: ReactNode;
 }) {
-  const width = narrow ? "max-w-md" : "max-w-6xl";
+  // A phone on its side gets the full width, so answer tiles are not squeezed.
+  const width = narrow ? "max-w-md low:max-w-3xl" : "max-w-6xl";
   return (
-    <div className="game-stage flex min-h-dvh flex-col text-ink" data-tone={tone} data-theme={theme}>
-      <header className="border-b-[3px] border-ink/10">
-        <div className={`mx-auto flex min-h-14 w-full items-center gap-3 px-4 py-2 ${width}`}>
-          <div className="flex min-w-0 flex-1 items-center gap-3">{left ?? <Logo />}</div>
-          {center && <div className="shrink-0 text-sm font-bold text-ink/70">{center}</div>}
-          <div className="flex min-w-0 flex-1 items-center justify-end gap-2">{right}</div>
+    <div className="game-stage flex min-h-dvh flex-col text-ink fit:h-dvh" data-tone={tone} data-theme={theme}>
+      <header className="shrink-0 border-b-[3px] border-ink/10">
+        {/* Wraps onto a second line when the window is narrow, instead of
+            letting the controls on the right slide over the left side. */}
+        <div className={`mx-auto flex min-h-14 w-full flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2 ${width}`}>
+          <div className="flex min-w-0 items-center gap-3">
+            {left ?? <Logo />}
+            {center && <span className="whitespace-nowrap rounded-full bg-ink/5 px-3 py-1 text-sm font-bold text-ink/70">{center}</span>}
+          </div>
+          {right && <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2">{right}</div>}
         </div>
       </header>
-      <main className={`mx-auto flex w-full flex-1 flex-col items-center justify-center gap-6 px-4 py-6 text-center ${width}`}>{children}</main>
+      <main className="flex min-h-0 flex-1 flex-col fit:overflow-y-auto">
+        <div className={`mx-auto flex min-h-0 w-full flex-1 flex-col items-center justify-center-safe gap-6 px-4 py-6 text-center short:gap-4 short:py-4 ${width}`}>{children}</div>
+      </main>
       {footer && (
-        <footer className="border-t-[3px] border-ink/10 bg-white/60">
-          <div className={`mx-auto flex w-full flex-wrap items-center gap-3 px-4 py-3 ${width}`}>{footer}</div>
+        <footer className="shrink-0 border-t-[3px] border-ink/10 bg-white/60">
+          <div className={`mx-auto flex w-full flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 ${width}`}>{footer}</div>
         </footer>
       )}
     </div>
@@ -158,7 +165,7 @@ export function Countdown({ seconds, fraction, large }: { seconds: number; fract
   const urgent = seconds <= 5;
   const f = Math.min(1, Math.max(0, fraction));
   return (
-    <div role="timer" aria-live="off" className={`relative shrink-0 ${large ? "h-28 w-28 sm:h-36 sm:w-36" : "h-16 w-16"}`}>
+    <div role="timer" aria-live="off" className={`relative shrink-0 ${large ? "h-24 w-24 sm:h-36 sm:w-36 sm:short:h-28 sm:short:w-28" : "h-16 w-16"}`}>
       <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90" aria-hidden>
         <circle cx="50" cy="50" r="44" fill="white" strokeWidth="8" className="stroke-mint" />
         <circle
@@ -173,7 +180,7 @@ export function Countdown({ seconds, fraction, large }: { seconds: number; fract
           className={`transition-[stroke-dashoffset] duration-100 ease-linear ${urgent ? "stroke-coral" : "stroke-sea"}`}
         />
       </svg>
-      <span className={`absolute inset-0 flex items-center justify-center font-extrabold tabular-nums ${large ? "text-4xl sm:text-5xl" : "text-2xl"} ${urgent ? "text-coral" : ""}`}>
+      <span className={`absolute inset-0 flex items-center justify-center font-extrabold tabular-nums ${large ? "text-4xl sm:text-5xl sm:short:text-4xl" : "text-2xl"} ${urgent ? "text-coral" : ""}`}>
         {seconds}
       </span>
     </div>

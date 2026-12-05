@@ -399,7 +399,7 @@ function Game({ pin, nickname, avatar, onLeave }: { pin: string; nickname: strin
         ) : null)}
       {playing && view.kind === "question" && (
         <div className="flex w-full flex-1 flex-col gap-4 self-stretch">
-          <div className={`${panel} flex items-center gap-4 p-3 text-left`}>
+          <div className={`${panel} flex items-center gap-4 p-3 text-left low:p-2`}>
             <Countdown seconds={secondsLeft(view.q.endsAt, now)} fraction={timeFraction(view.q, now)} />
             {showQuestion ? (
               <p className="min-w-0 flex-1 text-lg font-bold leading-snug">{view.q.text}</p>
@@ -510,7 +510,11 @@ function AnswerPad({ q, onSubmit }: { q: QuestionStart; onSubmit: (ids: number[]
   return (
     <div className="flex w-full flex-1 flex-col gap-3">
       {/* The tiles fill the phone, so every answer is an easy thumb target. */}
-      <div className={`grid w-full flex-1 auto-rows-fr gap-3 ${q.options.length > 2 ? "grid-cols-2" : "grid-cols-1"}`}>
+      {/* On a phone turned sideways the tiles go flat (shape beside the text),
+          so all of them fit without scrolling. */}
+      <div
+        className={`grid w-full flex-1 auto-rows-fr gap-3 low:gap-2 ${q.options.length > 2 ? "grid-cols-2" : "grid-cols-1 low:grid-cols-2"} ${q.options.length > 4 ? "low:grid-cols-3" : ""}`}
+      >
         {q.options.map((o, i) => {
           const on = picked.includes(o.id);
           return (
@@ -518,7 +522,7 @@ function AnswerPad({ q, onSubmit }: { q: QuestionStart; onSubmit: (ids: number[]
               key={o.id}
               type="button"
               aria-pressed={multi ? on : undefined}
-              className={`relative flex min-h-24 flex-col items-center justify-center gap-3 rounded-2xl p-4 text-xl font-extrabold transition active:translate-y-[3px] active:shadow-[0_1px_0_var(--color-ink)] ${outline} ${optionStyle(i).bg} ${
+              className={`relative flex min-h-24 flex-col items-center justify-center gap-3 rounded-2xl p-4 text-xl font-extrabold transition low:min-h-14 low:flex-row low:justify-start low:gap-2 low:p-2.5 low:text-left low:text-base active:translate-y-[3px] active:shadow-[0_1px_0_var(--color-ink)] ${outline} ${optionStyle(i).bg} ${
                 multi && on ? "ring-4 ring-sun ring-offset-2 ring-offset-paper" : ""
               }`}
               onClick={() => {

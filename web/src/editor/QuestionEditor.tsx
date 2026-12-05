@@ -153,9 +153,9 @@ export function QuestionEditor({ index, count, question: q, problems, onChange, 
         </div>
 
         {choice && (
-          <fieldset className="flex flex-col gap-2 border-t-2 border-dashed border-slate-300 pt-3">
+          <fieldset className="flex min-w-0 flex-col gap-2 border-t-2 border-dashed border-slate-300 pt-3">
             <legend className={`${caption} float-left mb-2 w-full`}>{single ? t("editor.pickOne") : t("editor.pickAll")}</legend>
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {q.options.map((o, i) => (
                 <div
                   key={i}
@@ -228,9 +228,9 @@ export function QuestionEditor({ index, count, question: q, problems, onChange, 
         )}
 
         {q.type === "fill_blank" && (
-          <fieldset className="flex flex-col gap-2 border-t-2 border-dashed border-slate-300 pt-3">
+          <fieldset className="flex min-w-0 flex-col gap-2 border-t-2 border-dashed border-slate-300 pt-3">
             <legend className={`${caption} float-left mb-2 w-full`}>{t("editor.accepted")}</legend>
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {q.acceptedAnswers.map((a, i) => (
                 <div key={i} className="flex items-center gap-2 rounded-2xl border-[3px] border-leaf-deep bg-mint p-2">
                   <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-2 border-ink bg-leaf-deep text-lg font-bold text-white">

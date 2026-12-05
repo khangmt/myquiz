@@ -58,7 +58,7 @@ export function MusicControl() {
   if (!MusicPlayer.supported()) return null;
   const silent = s.muted || !s.track;
   return (
-    <div className="flex items-center gap-1.5 rounded-full border-2 border-ink bg-white py-0.5 pl-1 pr-2 shadow-[0_2px_0_var(--color-ink)]">
+    <div className="flex shrink-0 items-center gap-1.5 rounded-full border-2 border-ink bg-white py-0.5 pl-1 pr-2 shadow-[0_2px_0_var(--color-ink)]">
       <button
         type="button"
         aria-label={s.muted ? t("game.music.unmute") : t("game.music.mute")}
@@ -73,7 +73,7 @@ export function MusicControl() {
         aria-label={t("game.music.label")}
         value={s.track ?? ""}
         onChange={(e) => setS((v) => ({ ...v, track: e.target.value || null, muted: false }))}
-        className="max-w-36 cursor-pointer rounded-md bg-transparent py-1 text-sm font-bold text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-sea"
+        className="max-w-32 cursor-pointer sm:max-w-40 rounded-md bg-transparent py-1 text-sm font-bold text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-sea"
       >
         {TRACKS.map((tr) => (
           <option key={tr.id} value={tr.id}>
@@ -91,7 +91,7 @@ export function MusicControl() {
         value={s.volume}
         disabled={!s.track}
         onChange={(e) => setS((v) => ({ ...v, volume: Number(e.target.value), muted: false }))}
-        className="hidden w-20 accent-sea sm:block"
+        className="hidden w-20 accent-sea lg:block"
       />
     </div>
   );
