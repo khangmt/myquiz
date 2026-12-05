@@ -417,7 +417,6 @@
     },
     "players": {
       "title": "Quản lý người chơi",
-      "menuFor": "Tuỳ chọn cho {{name}}",
       "mute": "Tắt chat",
       "unmute": "Bật chat",
       "muteName": "Tắt chat của {{name}}",
@@ -431,7 +430,10 @@
       "banConfirm": "Chặn {{name}}? Thiết bị này sẽ không vào lại trò chơi được.",
       "search": "Tìm người chơi",
       "none": "Không có người chơi",
-      "close": "Đóng"
+      "close": "Đóng",
+      "select": "Chọn {{name}}",
+      "deselect": "Bỏ chọn",
+      "pickHint": "Bấm vào tên người chơi để tắt chat, mời ra hoặc chặn"
     },
     "explain": {
       "right": "Đúng",

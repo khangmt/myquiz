@@ -161,7 +161,7 @@ test("the host runs the lobby, starts, and moves on after the reveal", async () 
   expect(await screen.findByText("http://192.168.1.20:8080/join?pin=123456")).toBeTruthy();
   expect((await screen.findByAltText("Mã QR để vào trò chơi")).getAttribute("src")).toMatch(/^data:image\/png;base64,/);
 
-  fireEvent.click(screen.getByLabelText("Tuỳ chọn cho Lan"));
+  fireEvent.click(screen.getByLabelText("Chọn Lan"));
   fireEvent.click(screen.getByLabelText("Mời Lan ra"));
   expect(ws.sent.at(-1)).toMatchObject({ t: "host:kick", d: { playerId: "p1" } });
   ws.ack("host:kick", {});
@@ -483,12 +483,20 @@ test("the host mutes in the lobby and bans mid-game after confirming", async () 
   const ws = await socket();
   ws.ack("host:attach", { ...lobby, reportId: "s-42", players: [{ id: "p1", nickname: "Lan", avatar: "owl", muted: false }] });
 
-  fireEvent.click(await screen.findByLabelText("Tuỳ chọn cho Lan"));
+  // The moderation bar is there from the start, its buttons disabled until
+  // the host picks a player.
+  const bar = await screen.findByRole("toolbar", { name: "Quản lý người chơi" });
+  expect(screen.getByText("Bấm vào tên người chơi để tắt chat, mời ra hoặc chặn")).toBeTruthy();
+  for (const b of bar.querySelectorAll("button")) expect((b as HTMLButtonElement).disabled).toBe(true);
+  fireEvent.click(screen.getByLabelText("Chọn Lan"));
+  expect(screen.getByLabelText("Chọn Lan").getAttribute("aria-pressed")).toBe("true");
   fireEvent.click(screen.getByLabelText("Tắt chat của Lan"));
   expect(ws.sent.at(-1)).toMatchObject({ t: "host:mute", d: { playerId: "p1", muted: true } });
   ws.ack("host:mute", {});
   ws.push("lobby:update", { players: [{ id: "p1", nickname: "Lan", avatar: "owl", muted: true }], count: 1, locked: false });
-  expect(await screen.findByLabelText("Đã tắt chat")).toBeTruthy();
+  // Still selected, so the bar now offers to let them chat again.
+  expect(await screen.findByLabelText("Bật chat cho Lan")).toBeTruthy();
+  expect((await screen.findAllByLabelText("Đã tắt chat")).length).toBeGreaterThan(0);
 
   // During a question the player count opens the list.
   ws.push("question:start", question());

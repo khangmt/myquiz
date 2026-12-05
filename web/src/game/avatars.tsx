@@ -234,7 +234,7 @@ export function Avatar({ id, size = 40, className = "", theme }: { id?: string |
 /** The grid a player picks their avatar from when joining. */
 export function AvatarPicker({ value, onChange, label, theme }: { value: string; onChange: (id: string) => void; label: string; theme?: Theme }) {
   return (
-    <fieldset className="flex flex-col gap-2">
+    <fieldset className="flex min-w-0 flex-col gap-2">
       <legend className="mb-2 text-sm font-bold text-ink/70">{label}</legend>
       <div className="grid grid-cols-5 gap-1.5">
         {AVATAR_IDS.map((id) => (

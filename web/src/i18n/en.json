@@ -424,7 +424,6 @@
     },
     "players": {
       "title": "Manage players",
-      "menuFor": "Options for {{name}}",
       "mute": "Mute",
       "unmute": "Unmute",
       "muteName": "Mute {{name}}",
@@ -438,7 +437,10 @@
       "banConfirm": "Ban {{name}}? Their device can't rejoin this game.",
       "search": "Find a player",
       "none": "No players",
-      "close": "Close"
+      "close": "Close",
+      "select": "Select {{name}}",
+      "deselect": "Clear selection",
+      "pickHint": "Click a player to mute, remove or ban them"
     },
     "explain": {
       "right": "Correct",

@@ -41,7 +41,7 @@ function savePhonesPreference(show: boolean) {
     // Private mode: the choice lasts for this game only.
   }
 }
-import { LobbyPlayerChip, PlayersDialog } from "./players";
+import { LobbyPlayers, PlayersDialog } from "./players";
 
 /** The lobby's "game name" box (e.g. the class), saved to the report as the
  *  host types, so games of one quiz with different classes stay apart. */
@@ -373,7 +373,7 @@ export function Host() {
                 </button>
               )
             )}
-            <div className="ml-auto flex flex-wrap items-center justify-end gap-3">
+            <div className="ml-auto flex min-w-0 flex-1 basis-full flex-wrap items-center justify-end gap-x-3 gap-y-2 sm:basis-0">
               {shownMedia && (
                 <button type="button" className={btn.ghost} onClick={() => openMediaWindow(pin)} title={t("media.popOutHint")}>
                   {t("media.popOut")} ↗
@@ -482,18 +482,25 @@ export function Host() {
       )}
 
       {view.kind === "lobby" && (
-        <div className="grid w-full items-stretch gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-          <section className={`${panel} flex flex-col items-center justify-center gap-5 p-6 sm:p-8`}>
-            <p className="text-lg text-ink/70">{t("game.joinAt", { url: `${joinBase.replace(/^https?:\/\//, "")}/join` })}</p>
-            <p className="font-mono text-6xl font-black tracking-[0.15em] text-sea sm:text-7xl xl:text-8xl" aria-label={t("game.pinIs", { pin })}>
+        // On a laptop or projector the lobby fills the space between the
+        // status bar and the controls: the join panel stays whole and the
+        // players scroll inside their own panel, so Start never drops off
+        // the screen however many join.
+        <div className="grid w-full items-stretch gap-5 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] short:gap-4">
+          <section className={`${panel} flex flex-col items-center justify-center-safe gap-5 p-6 sm:p-8 short:gap-3 short:p-5`}>
+            <p className="text-lg text-ink/70 short:text-base">{t("game.joinAt", { url: `${joinBase.replace(/^https?:\/\//, "")}/join` })}</p>
+            <p
+              className="font-mono text-5xl font-black tracking-[0.15em] text-sea sm:text-7xl xl:text-8xl short:text-6xl xl:short:text-7xl"
+              aria-label={t("game.pinIs", { pin })}
+            >
               {pin}
             </p>
             <JoinQr url={joinUrl} label={t("game.qr")} />
             <p className="break-all text-xs text-ink/40">{joinUrl}</p>
             {reportId && <GameName reportId={reportId} />}
           </section>
-          <section className={`${panel} flex min-h-64 flex-col gap-4 p-6 sm:p-8`}>
-            <div className="flex items-center justify-between gap-3">
+          <section className={`${panel} flex min-h-64 flex-col gap-4 p-6 sm:p-8 lg:min-h-0 short:gap-3 short:p-5`}>
+            <div className="flex shrink-0 items-center justify-between gap-3">
               <h2 className="flex items-center gap-2 text-2xl font-bold">
                 <PersonIcon />
                 {t("game.playerCount", { count: players.length })}
@@ -506,11 +513,7 @@ export function Host() {
                 <Muted>{t("game.waitingForPlayers")}</Muted>
               </div>
             ) : (
-              <ul className="flex flex-wrap content-start gap-2">
-                {players.map((p) => (
-                  <LobbyPlayerChip key={p.id} player={p} act={act} />
-                ))}
-              </ul>
+              <LobbyPlayers players={players} act={act} />
             )}
           </section>
         </div>
@@ -525,12 +528,21 @@ export function Host() {
         ) : (
           <div className="flex w-full flex-1 flex-col gap-5">
             <QuestionText>{view.q.text}</QuestionText>
-            <div className={`grid items-center gap-4 sm:gap-8 ${shownMedia ? "flex-1 grid-cols-[auto_minmax(0,1fr)_auto]" : "grid-cols-[1fr_auto_1fr]"}`}>
+            <div
+              className={`grid items-center gap-4 sm:gap-8 short:gap-4 ${shownMedia ? "flex-1 grid-cols-2 md:grid-cols-[auto_minmax(0,1fr)_auto]" : "grid-cols-[1fr_auto_1fr]"}`}
+            >
               <div className="flex justify-start">
                 <Countdown large seconds={secondsLeft(view.q.endsAt, now)} fraction={timeFraction(view.q, now)} />
               </div>
-              {shownMedia ? <QuestionMedia value={shownMedia} maxClass="max-h-[42vh]" onZoom={zoom} /> : <span />}
-              <p className="justify-self-end rounded-2xl border-[3px] border-ink bg-white px-4 py-3 text-xl font-black tabular-nums sm:text-2xl" aria-live="polite">
+              {shownMedia ? (
+                // Under the timer on a narrow window, between them on a wide one.
+                <div className="col-span-2 row-start-2 min-w-0 md:col-span-1 md:row-start-auto">
+                  <QuestionMedia value={shownMedia} maxClass="max-h-[30vh] md:max-h-[42vh] md:short:max-h-[36vh]" onZoom={zoom} />
+                </div>
+              ) : (
+                <span />
+              )}
+              <p className="justify-self-end rounded-2xl border-[3px] border-ink bg-white px-4 py-3 text-lg font-black tabular-nums sm:text-2xl short:py-2" aria-live="polite">
                 {t("game.answered", { answered: view.answered, connected: view.connected })}
               </p>
             </div>
@@ -653,7 +665,11 @@ function PersonIcon() {
 /** The question, as large as the room needs. */
 function QuestionText({ children }: { children: ReactNode }) {
   return (
-    <h1 className={`${panel} w-full px-6 py-5 text-3xl font-extrabold tracking-tight text-balance sm:py-7 sm:text-4xl lg:text-5xl`}>{children}</h1>
+    <h1
+      className={`${panel} w-full px-6 py-5 text-2xl font-extrabold tracking-tight text-balance sm:py-7 sm:text-4xl lg:text-5xl short:py-4 sm:short:text-3xl lg:short:text-4xl`}
+    >
+      {children}
+    </h1>
   );
 }
 

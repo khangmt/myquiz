@@ -1,5 +1,15 @@
 @import "tailwindcss";
 
+/* Screen-size variants for the game stage.
+   fit:   a window big enough to keep the status bar and the host's controls
+          always on screen, with only the content between them scrolling.
+   short: a window that is not very tall (a 768-px laptop or projector, or a
+          window that was made smaller), where big text and gaps shrink. */
+@custom-variant fit (@media (min-width: 640px) and (min-height: 560px));
+@custom-variant short (@media (max-height: 820px));
+/* low: a phone on its side, or a very short window. */
+@custom-variant low (@media (max-height: 500px));
+
 /* Colours from a gentle beach-and-river webcomic: ink outlines on cream
    paper, mint and leaf greens, lagoon teal, coral, blush and sunshine. */
 @theme {

@@ -97,7 +97,7 @@ export function useChatPopups() {
  */
 export function ChatPopups({ bubbles, floats, compact }: { bubbles: Bubble[]; floats: Float[]; compact?: boolean }) {
   return (
-    <div aria-hidden className="pointer-events-none fixed bottom-20 left-3 z-30 flex w-[min(26rem,40vw)] flex-col items-start gap-2 sm:left-5">
+    <div aria-hidden className="pointer-events-none fixed bottom-36 left-3 z-30 flex w-[min(26rem,40vw)] flex-col items-start gap-2 sm:left-5">
       <div className="relative h-0 w-24 self-start">
         {floats.map((f) => (
           <span key={f.key} className={`absolute bottom-0 animate-float-up drop-shadow ${compact ? "text-2xl opacity-80" : "text-4xl"}`} style={{ left: `${f.left}px` }}>
