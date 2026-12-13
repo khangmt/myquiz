@@ -1240,3 +1240,98 @@ async fn mute_stops_a_players_chat_until_unmuted() {
     a.ok("player:chat", json!({ "emoji": "clap" })).await;
     assert_eq!(host.push("chat:message").await["emoji"], "clap");
 }
+
+#[tokio::test]
+async fn arena_page_relays_state_edits_and_results() {
+    let env = env_or_skip!();
+    let (pin, sid, _) = seed_game(&env).await;
+    let mut host = Bot::connect(&env.addr, Some(&sid)).await;
+    host.ok("host:attach", json!({ "pin": pin })).await;
+    // The arena page is a second screen of the same host.
+    let mut arena = Bot::connect(&env.addr, Some(&sid)).await;
+    arena.ok("host:attach", json!({ "pin": pin })).await;
+    let mut a = Bot::connect(&env.addr, None).await;
+    let ja = a
+        .ok(
+            "player:join",
+            json!({ "pin": pin, "nickname": "Ana", "deviceId": "dev-a" }),
+        )
+        .await;
+    let mut b = Bot::connect(&env.addr, None).await;
+    let jb = b
+        .ok(
+            "player:join",
+            json!({ "pin": pin, "nickname": "Bao", "deviceId": "dev-b" }),
+        )
+        .await;
+    let (ida, idb) = (ja["playerId"].clone(), jb["playerId"].clone());
+
+    // The arena state reaches every phone.
+    arena
+        .ok(
+            "host:arena",
+            json!({ "state": { "phase": "lobby", "v": 1 } }),
+        )
+        .await;
+    assert_eq!(a.push("arena:state").await["state"]["phase"], "lobby");
+    assert_eq!(b.push("arena:state").await["state"]["v"], 1);
+
+    // A player's edit reaches the host's screens, with who sent it.
+    a.ok("player:arena", json!({ "edit": { "move": [2, 5] } }))
+        .await;
+    let e = arena.push("arena:edit").await;
+    assert_eq!(e["playerId"], ida);
+    assert_eq!(e["edit"]["move"][0], 2);
+
+    // Only the host sends state, only players edit, and both are capped.
+    assert_eq!(
+        a.req("host:arena", json!({ "state": {} })).await["code"],
+        "FORBIDDEN"
+    );
+    assert_eq!(
+        host.req("player:arena", json!({ "edit": {} })).await["code"],
+        "FORBIDDEN"
+    );
+    assert_eq!(
+        a.req("player:arena", json!({ "edit": { "x": "y".repeat(400) } }))
+            .await["code"],
+        "INVALID"
+    );
+    assert_eq!(
+        a.req("player:arena", json!({ "edit": [1] })).await["code"],
+        "INVALID"
+    );
+    assert_eq!(
+        arena.req("host:arena", json!({ "state": "x" })).await["code"],
+        "INVALID"
+    );
+
+    // The host's reveal lists every player's result for the arena's gold.
+    tokio::time::sleep(Duration::from_millis(1000)).await;
+    host.ok("host:start", json!({})).await;
+    let q = a.push("question:start").await;
+    b.push("question:start").await;
+    wait_until_shown(&env.store, q["startsAt"].as_u64().unwrap()).await;
+    a.ok("answer:submit", json!({ "index": 0, "optionIds": [1] }))
+        .await;
+    b.ok("answer:submit", json!({ "index": 0, "optionIds": [2] }))
+        .await;
+    let reveal = arena.push("question:reveal").await;
+    let results = reveal["playerResults"].as_array().unwrap();
+    assert_eq!(results.len(), 2);
+    let of = |id: &Value| {
+        results
+            .iter()
+            .find(|r| &r["playerId"] == id)
+            .unwrap()
+            .clone()
+    };
+    assert_eq!(of(&ida)["correct"], true);
+    assert_eq!(of(&ida)["fast"], true);
+    assert_eq!(of(&idb)["answered"], true);
+    assert_eq!(of(&idb)["correct"], false);
+    assert_eq!(of(&idb)["fast"], false);
+    // Players never see each other's results.
+    let mine = a.push("question:result").await;
+    assert!(mine.get("playerResults").is_none());
+}

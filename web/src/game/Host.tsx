@@ -374,6 +374,14 @@ export function Host() {
               )
             )}
             <div className="ml-auto flex min-w-0 flex-1 basis-full flex-wrap items-center justify-end gap-x-3 gap-y-2 sm:basis-0">
+              <button
+                type="button"
+                className={btn.ghost}
+                onClick={() => window.open(`/host/${encodeURIComponent(pin)}/arena`, `myquiz-arena-${pin}`, "popup,width=1400,height=860")}
+                title={t("arena.openHint")}
+              >
+                ⚔ {t("arena.open")}
+              </button>
               {shownMedia && (
                 <button type="button" className={btn.ghost} onClick={() => openMediaWindow(pin)} title={t("media.popOutHint")}>
                   {t("media.popOut")} ↗

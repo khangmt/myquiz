@@ -111,7 +111,17 @@ pub enum ClientMessage {
     PlayerChat(PlayerChat),
     #[serde(rename = "time:ping")]
     TimePing(TimePing),
+    #[serde(rename = "host:arena")]
+    HostArena(HostArena),
+    #[serde(rename = "player:arena")]
+    PlayerArena(PlayerArena),
 }
+
+/// Largest `host:arena` state, in bytes of JSON. It must fit in one frame
+/// with its envelope.
+pub const ARENA_STATE_MAX_BYTES: usize = 3_600;
+/// Largest `player:arena` edit, in bytes of JSON.
+pub const ARENA_EDIT_MAX_BYTES: usize = 300;
 
 /// A payload with no fields, `{}`.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, TS)]
@@ -174,6 +184,40 @@ wire! {
     }
 
     pub struct TimePing { pub client_sent_at: f64 }
+
+    /// Quiz arena (the auto-battle between questions). The host's arena page
+    /// runs the battle and sends its current state; the server only relays
+    /// it to every player, at most [`ARENA_STATE_MAX_BYTES`].
+    pub struct HostArena {
+        #[ts(type = "unknown")]
+        pub state: serde_json::Value,
+    }
+    /// A player's change to their own hero (position, skills, targeting),
+    /// relayed to the host's arena page, at most [`ARENA_EDIT_MAX_BYTES`].
+    pub struct PlayerArena {
+        #[ts(type = "unknown")]
+        pub edit: serde_json::Value,
+    }
+    /// To players: the arena state the host's arena page sent.
+    pub struct ArenaState {
+        #[ts(type = "unknown")]
+        pub state: serde_json::Value,
+    }
+    /// To the host: a player's arena edit, with the player it came from.
+    pub struct ArenaEdit {
+        pub player_id: String,
+        #[ts(type = "unknown")]
+        pub edit: serde_json::Value,
+    }
+    /// To the host, with a reveal: how one player did on the question.
+    /// Players who did not answer are listed with `answered: false`.
+    pub struct PlayerOutcome {
+        pub player_id: String,
+        pub answered: bool,
+        pub correct: bool,
+        /// Answered correctly within the first third of the time limit.
+        pub fast: bool,
+    }
 
     // ---- ack payloads ----
 
@@ -274,6 +318,9 @@ wire! {
         /// have one. Empty in exam mode.
         #[serde(default)]
         pub option_explanations: Vec<OptionExplanation>,
+        /// Every player's result, for the host's arena page.
+        #[serde(default)]
+        pub player_results: Vec<PlayerOutcome>,
     }
 
     pub struct OptionExplanation { pub option_id: OptionId, pub text: String }
@@ -375,6 +422,10 @@ pub enum ServerPush {
     ChatMessage(ChatMessage),
     #[serde(rename = "rejoin:request")]
     RejoinRequest(RejoinRequest),
+    #[serde(rename = "arena:state")]
+    ArenaState(ArenaState),
+    #[serde(rename = "arena:edit")]
+    ArenaEdit(ArenaEdit),
     #[serde(rename = "error")]
     Error(ErrorPush),
 }
@@ -467,6 +518,29 @@ mod tests {
             ClientMessage::HostChat(HostChat {
                 mode: "emoji".into()
             })
+        );
+    }
+
+    #[test]
+    fn parses_arena_frames() {
+        let f: Inbound =
+            serde_json::from_str(r#"{"t":"player:arena","d":{"edit":{"move":[2,5]}}}"#).unwrap();
+        assert_eq!(
+            f.msg,
+            ClientMessage::PlayerArena(PlayerArena {
+                edit: serde_json::json!({"move": [2, 5]})
+            })
+        );
+        let f: Inbound =
+            serde_json::from_str(r#"{"t":"host:arena","d":{"state":{"phase":"setup"}}}"#).unwrap();
+        assert!(matches!(f.msg, ClientMessage::HostArena(_)));
+        let p = ServerPush::ArenaEdit(ArenaEdit {
+            player_id: "p1".into(),
+            edit: serde_json::json!({"upgrade": "pha"}),
+        });
+        assert_eq!(
+            serde_json::to_string(&p).unwrap(),
+            r#"{"t":"arena:edit","d":{"playerId":"p1","edit":{"upgrade":"pha"}}}"#
         );
     }
 

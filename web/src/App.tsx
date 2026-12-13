@@ -8,6 +8,7 @@ import { Placeholder } from "./pages/Placeholder";
 import { Host } from "./game/Host";
 import { Play } from "./game/Play";
 import { MediaWindow } from "./media/MediaWindow";
+import { Arena } from "./arena/Arena";
 import { Report } from "./reports/Report";
 import { Reports } from "./reports/Reports";
 import { QuizList } from "./pages/QuizList";
@@ -32,6 +33,15 @@ export default function App() {
         element={
           <RequireAuth>
             <MediaWindow />
+          </RequireAuth>
+        }
+      />
+      {/* The host's arena window: hero battles between questions. */}
+      <Route
+        path="host/:pin/arena"
+        element={
+          <RequireAuth>
+            <Arena />
           </RequireAuth>
         }
       />
