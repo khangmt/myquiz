@@ -147,6 +147,11 @@ impl GameService {
                             advances_at,
                             explanation: explanation(q, meta.exam),
                             option_explanations: option_explanations(q, meta.exam),
+                            player_results: player_outcomes(
+                                &players,
+                                &outcome.results,
+                                q.time_limit_ms(),
+                            ),
                         });
                     }
                     Some(mine) => {
@@ -604,6 +609,57 @@ impl GameService {
 
     /// `player:chat`: a short text or a quick emoji for the host screen.
     /// Nothing is stored; the host sees it as a popup that fades.
+    /// `host:arena`: relays the host's arena page state to every screen.
+    pub async fn arena_state(
+        &self,
+        pin: &str,
+        state: serde_json::Value,
+    ) -> Result<Result<(), Code>> {
+        if !state.is_object() || serde_json::to_string(&state)?.len() > ARENA_STATE_MAX_BYTES {
+            return Ok(Err("INVALID"));
+        }
+        match self.store.meta(pin).await? {
+            Some(m) if m.state != GameState::Ended => {}
+            Some(_) => return Ok(Err("WRONG_STATE")),
+            None => return Ok(Err("PIN_INVALID")),
+        }
+        self.hub
+            .to_all(pin, &ServerPush::ArenaState(ArenaState { state }))
+            .await?;
+        Ok(Ok(()))
+    }
+
+    /// `player:arena`: relays a player's change to their own hero to the
+    /// host's arena page, which checks and applies it.
+    pub async fn arena_edit(
+        &self,
+        pin: &str,
+        player_id: &str,
+        edit: serde_json::Value,
+    ) -> Result<Result<(), Code>> {
+        if !edit.is_object() || serde_json::to_string(&edit)?.len() > ARENA_EDIT_MAX_BYTES {
+            return Ok(Err("INVALID"));
+        }
+        match self.store.meta(pin).await? {
+            Some(m) if m.state != GameState::Ended => {}
+            Some(_) => return Ok(Err("WRONG_STATE")),
+            None => return Ok(Err("PIN_INVALID")),
+        }
+        if self.store.player(pin, player_id).await?.is_none() {
+            return Ok(Err("FORBIDDEN"));
+        }
+        self.hub
+            .to_host(
+                pin,
+                &ServerPush::ArenaEdit(ArenaEdit {
+                    player_id: player_id.to_string(),
+                    edit,
+                }),
+            )
+            .await?;
+        Ok(Ok(()))
+    }
+
     pub async fn chat(
         &self,
         pin: &str,
@@ -741,6 +797,7 @@ impl GameService {
                     advances_at,
                     explanation: explanation(q, meta.exam),
                     option_explanations: option_explanations(q, meta.exam),
+                    player_results: player_outcomes(&players, &outcome.results, q.time_limit_ms()),
                 }),
             )
             .await?;
@@ -1098,6 +1155,26 @@ fn parse_uuid(s: &str) -> Result<Uuid> {
 
 /// The creator's explanation for the host's reveal screen. Exam mode moves on
 /// by itself, so the host gets none there.
+/// Every player's result on one question, for the host's arena page.
+fn player_outcomes(
+    players: &[(String, PlayerRecord)],
+    results: &[myquiz_engine::reveal::AnswerResult<String>],
+    limit_ms: u64,
+) -> Vec<PlayerOutcome> {
+    players
+        .iter()
+        .map(|(id, _)| {
+            let r = results.iter().find(|r| &r.player == id);
+            PlayerOutcome {
+                player_id: id.clone(),
+                answered: r.is_some(),
+                correct: r.is_some_and(|r| r.correct),
+                fast: r.is_some_and(|r| r.correct && r.response_ms * 3 <= limit_ms),
+            }
+        })
+        .collect()
+}
+
 fn explanation(q: &myquiz_engine::Question, exam: bool) -> Option<String> {
     if exam {
         return None;

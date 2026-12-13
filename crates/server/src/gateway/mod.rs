@@ -501,6 +501,11 @@ impl Connection {
                 None => Err("FORBIDDEN"),
             },
 
+            ClientMessage::PlayerArena(a) => match player {
+                Some((pin, id)) => svc.arena_edit(&pin, &id, a.edit).await?.map(|_| json!({})),
+                None => Err("FORBIDDEN"),
+            },
+
             ClientMessage::AnswerSubmit(a) => match player {
                 Some((pin, id)) => match svc.answer(&pin, &id, a.index, &a.submission).await? {
                     Ok(()) => Ok(to_value(AnswerAccepted { accepted: true })?),
@@ -551,6 +556,9 @@ impl Connection {
                     ClientMessage::HostPhones(p) => {
                         svc.set_phones(&pin, p.show_question).await?;
                         ok()
+                    }
+                    ClientMessage::HostArena(a) => {
+                        svc.arena_state(&pin, a.state).await?.map(|_| json!({}))
                     }
                     ClientMessage::HostEnd(_) => {
                         svc.end_game(&pin, EndReason::HostEnded).await?;

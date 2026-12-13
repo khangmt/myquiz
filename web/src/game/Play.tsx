@@ -11,6 +11,7 @@ import type { ScoreRow } from "../generated/ScoreRow";
 import type { ServerPush } from "../generated/ServerPush";
 import { LanguageSelect } from "../components/LanguageSelect";
 import { AckError, GameSocket, type SocketStatus } from "./socket";
+import { ArenaPhone, useArenaState } from "../arena/PhonePanel";
 import { Badge, Big, btn, Chip, Countdown, Logo, Muted, Notice, optionStyle, outline, panel, Podium, Scores, Shape, Stage, timeFraction, Waiting, type Tone } from "./ui";
 import { asTheme, Avatar, AvatarPicker, randomAvatar, ThemeContext, type Theme } from "./avatars";
 import { secondsLeft, useTicker } from "./useCountdown";
@@ -201,12 +202,15 @@ function Game({ pin, nickname, avatar, onLeave }: { pin: string; nickname: strin
   const [status, setStatus] = useState<SocketStatus>("connecting");
   const [submitError, setSubmitError] = useState<string | null>(null);
   const socket = useRef<GameSocket | null>(null);
+  const [myId, setMyId] = useState<string | null>(null);
+  const [arena, setArena, takeArena] = useArenaState();
   // Kept past the question so the result can name the right answer.
   const lastQuestion = useRef<QuestionStart | null>(null);
   const leave = useRef(onLeave);
   leave.current = onLeave;
 
   const fromSnapshot = useCallback((s: GameSnapshot) => {
+    if (s.me) setMyId(s.me.playerId);
     if (s.me) setMe({ nickname: s.me.nickname, avatar: s.me.avatar, score: s.me.score, rank: s.me.rank });
     setTheme(asTheme(s.theme));
     setChatMode(asChatMode(s.chat));
@@ -259,6 +263,8 @@ function Game({ pin, nickname, avatar, onLeave }: { pin: string; nickname: strin
         return setShowQuestion(p.d.showQuestion);
       case "player:muted":
         return setMuted(p.d.muted);
+      case "arena:state":
+        return takeArena(p.d.state);
       case "player:kicked":
         storage()?.removeItem(tokenKey(pin));
         socket.current?.close();
@@ -471,6 +477,15 @@ function Game({ pin, nickname, avatar, onLeave }: { pin: string; nickname: strin
         </>
       )}
     </Stage>
+    {arena && myId && !over && !playing && (
+      <ArenaPhone
+        state={arena}
+        setState={setArena}
+        playerId={myId}
+        send={(edit) => (socket.current ? socket.current.request({ t: "player:arena", d: { edit } }) : Promise.reject(new AckError("DISCONNECTED")))}
+        serverNow={() => socket.current?.serverNow() ?? Date.now()}
+      />
+    )}
     {zoomed && phoneMedia && <MediaZoom value={phoneMedia} onClose={() => setZoomed(false)} />}
     </ThemeContext.Provider>
   );
