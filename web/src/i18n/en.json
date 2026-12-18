@@ -667,7 +667,23 @@
       "readyOn": "Ready! Tap to change",
       "tabs": "Quiz or hero",
       "heroTab": "Hero",
-      "quizTab": "Quiz"
+      "quizTab": "Quiz",
+      "stats": "Stats",
+      "statsHint": "Spare points are counted as they will be added when the fight starts.",
+      "shopScroll": "{{n}} cards: scroll the list to see them all",
+      "stat": {
+        "hp": "HP",
+        "atk": "ATK",
+        "mp": "MP",
+        "patk": "Physical damage",
+        "matk": "Magic damage",
+        "pres": "Physical resist",
+        "mres": "Magic resist",
+        "crit": "Critical chance",
+        "aspd": "Attacks per second",
+        "range": "Range",
+        "move": "Move speed"
+      }
     }
   }
 }

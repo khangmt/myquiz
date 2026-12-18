@@ -22,6 +22,7 @@ export type BattleMe = {
   slotsMax?: number;
   freePoints?: number;
   sell?: Record<string, number>;
+  stats?: { hp: number; mp: number; patk: number; matk: number; pres: number; mres: number; crit: number; aspd: number; range: number; move: number };
   team?: { ready: number; owners: number; mates: Mate[] };
   me?: {
     id: string;
@@ -84,6 +85,7 @@ export function HeroSetup({ b, cat, act, now }: { b: BattleMe; cat: Catalog | nu
   const [err, setErr] = useState<string | null>(null);
   const [open, setOpen] = useState<string | null>(null); // a skill whose actions are shown
   const [tactics, setTactics] = useState(false);
+  const [statsOpen, setStatsOpen] = useState(false);
   const me = b.me;
   if (!me) return null;
   if (!b.owner) {
@@ -126,18 +128,41 @@ export function HeroSetup({ b, cat, act, now }: { b: BattleMe; cat: Catalog | nu
       <div className="flex flex-col gap-3 md:flex-row md:items-start">
         <div className="flex flex-col gap-3 md:flex-1">
           {/* hero */}
-          <div className={`${panel} flex items-center gap-3 p-3`}>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-lg font-black">{me.name} · {t("battle.phone.level", { n: me.level })}</p>
-              <p className="text-sm font-semibold text-ink/70">
-                {cat?.races.find((r) => r.id === me.race)?.en}
-                {(b.freePoints ?? 0) > 0 && ` · ${t("battle.phone.points", { count: b.freePoints })}`}
-              </p>
+          <div className={`${panel} flex flex-col gap-1 p-3`}>
+            <div className="flex items-center gap-2">
+              <p className="min-w-0 flex-1 truncate text-lg font-black">{me.name} · {t("battle.phone.level", { n: me.level })}</p>
+              {b.stats && (
+                <button type="button" className={`${btn.secondary} min-h-11 px-3 py-1 text-sm`} onClick={() => setStatsOpen((x) => !x)} aria-expanded={statsOpen}>
+                  {t("battle.phone.stats")}
+                </button>
+              )}
+              <button type="button" className={`${btn.secondary} min-h-11 px-3 py-1 text-sm`} onClick={() => setTactics((x) => !x)} aria-expanded={tactics}>
+                {t("battle.phone.tactics")}
+              </button>
             </div>
-            <button type="button" className={`${btn.secondary} min-h-11 px-3 py-1 text-sm`} onClick={() => setTactics((x) => !x)} aria-expanded={tactics}>
-              {t("battle.phone.tactics")}
-            </button>
+            <p className="text-sm font-semibold text-ink/70">
+              {cat?.races.find((r) => r.id === me.race)?.en}
+              {b.stats && ` · ${t("battle.phone.stat.hp")} ${b.stats.hp} · ${t("battle.phone.stat.atk")} ${Math.max(b.stats.patk, b.stats.matk)}`}
+              {(b.freePoints ?? 0) > 0 && ` · ${t("battle.phone.points", { count: b.freePoints })}`}
+            </p>
           </div>
+          {statsOpen && b.stats && (
+            <div className={`${panel} p-3`}>
+              <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm">
+                {([
+                  ["hp", b.stats.hp], ["mp", b.stats.mp], ["patk", b.stats.patk], ["matk", b.stats.matk],
+                  ["pres", `${b.stats.pres}%`], ["mres", `${b.stats.mres}%`], ["crit", `${b.stats.crit}%`], ["aspd", b.stats.aspd],
+                  ["range", b.stats.range], ["move", b.stats.move],
+                ] as const).map(([k, v]) => (
+                  <div key={k} className="flex items-baseline justify-between gap-2 border-b border-ink/10 pb-1">
+                    <dt className="font-semibold text-ink/75">{t(`battle.phone.stat.${k}`)}</dt>
+                    <dd className="font-black tabular-nums">{v}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="mt-2 text-xs font-semibold text-ink/70">{t("battle.phone.statsHint")}</p>
+            </div>
+          )}
           {tactics && (
             <div className={`${panel} flex flex-col gap-3 p-3`}>
               {(["str", "int", "agi"] as const).map((a) => (
@@ -232,7 +257,8 @@ export function HeroSetup({ b, cat, act, now }: { b: BattleMe; cat: Catalog | nu
               {t("battle.phone.slot", { n: b.slotPrice ?? 3 })}
             </button>
           </div>
-          <ul className="flex flex-col gap-2">
+          {cards.length > 5 && <p className="-mt-1 text-xs font-bold text-ink/70">{t("battle.phone.shopScroll", { n: cards.length })}</p>}
+          <ul className="flex max-h-[26rem] flex-col gap-2 overflow-y-auto overscroll-contain rounded-2xl pr-1" aria-label={t("battle.phone.shop")}>
             {cards.map(({ id, i }) => {
               const k = sk(id);
               const free = me.free === i;

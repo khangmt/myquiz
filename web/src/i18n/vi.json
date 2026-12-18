@@ -659,7 +659,23 @@
       "readyOn": "Đã sẵn sàng! Chạm để sửa",
       "tabs": "Câu hỏi hoặc tướng",
       "heroTab": "Tướng",
-      "quizTab": "Câu hỏi"
+      "quizTab": "Câu hỏi",
+      "stats": "Chỉ số",
+      "statsHint": "Điểm chưa cộng được tính như khi tự cộng lúc bắt đầu trận.",
+      "shopScroll": "{{n}} thẻ: cuộn danh sách để xem hết",
+      "stat": {
+        "hp": "Máu",
+        "atk": "Công",
+        "mp": "Mana",
+        "patk": "Sát thương vật lý",
+        "matk": "Sát thương phép",
+        "pres": "Kháng vật lý",
+        "mres": "Kháng phép",
+        "crit": "Tỉ lệ chí mạng",
+        "aspd": "Tốc đánh mỗi giây",
+        "range": "Tầm đánh",
+        "move": "Tốc chạy"
+      }
     }
   }
 }

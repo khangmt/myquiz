@@ -1323,6 +1323,25 @@ impl Battle {
             "skills": p.skills.iter().map(|s| json!({ "id": s.id, "skill_level": s.lv })).collect::<Vec<_>>(), "pos": p.pos })
     }
 
+    /// The hero's main stats as the fight will use them (spare points added the same way), for the phone.
+    pub fn hero_stats(&self, p: &Player) -> Value {
+        let spec = self.hero_spec(p);
+        let pt = |k: &str| spec["points"][k].as_f64().unwrap_or(0.0);
+        let s = crate::stats::hero_stats(
+            api::data(),
+            spec["race"].as_str().unwrap_or("nhan"),
+            p.level as f64,
+            crate::stats::Points {
+                str_: pt("str"),
+                int: pt("int"),
+                agi: pt("agi"),
+            },
+        );
+        let r = |v: f64| (v * 10.0).round() / 10.0;
+        json!({ "hp": (s.hp * (1.0 + p.hp_grow)).round(), "mp": s.mp.round(), "patk": s.patk.round(), "matk": s.matk.round(),
+            "pres": r(s.pres), "mres": r(s.mres), "crit": r(s.crit), "aspd": r(s.aspd), "range": s.range.round(), "move": s.mv.round() })
+    }
+
     /// The fights of this round. pvp: one fight. pve: each team against its own copy of the same wave.
     /// boss: both teams together against one boss. Heroes are side "A" in pve and boss, so winner "A" = cleared.
     pub fn fight_plans(&mut self) -> Vec<Plan> {
