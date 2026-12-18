@@ -1,0 +1,10 @@
+[package]
+name = "myquiz-battle"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Battle Mode engine (cultivation arena): skills, the seeded shop and the auto-battle. No dependencies; also builds to wasm for the arena page."
+
+[lib]
+crate-type = ["rlib"]

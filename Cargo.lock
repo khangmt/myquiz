@@ -1690,6 +1690,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "myquiz-battle"
+version = "0.1.0"
+
+[[package]]
+name = "myquiz-battle-wasm"
+version = "0.1.0"
+dependencies = [
+ "myquiz-battle",
+]
+
+[[package]]
 name = "myquiz-bundle"
 version = "0.1.0"
 dependencies = [

@@ -1,0 +1,322 @@
+{
+ "about": "The battle stage. Coordinates are screen pixels on a 900 x 440 stage. Distances on the ground are foreshortened: one screen pixel up or down is two ground pixels, so ground distance = hypot(dx, 2*dy) and a unit moving at v px/s covers v ground px per second.",
+ "stage": {
+  "w": 900,
+  "h": 440
+ },
+ "clearing": {
+  "cx": 450,
+  "cy": 282,
+  "rx": 395,
+  "ry": 158,
+  "about": "The ellipse where fights happen; scenery stays outside it."
+ },
+ "spawn": {
+  "A": {
+   "x": [
+    110,
+    250
+   ]
+  },
+  "B": {
+   "x": [
+    650,
+    790
+   ]
+  },
+  "y": "175 + (i + 0.5) * 230 / n  (+- 12 random), i = slot, n = heroes on that side",
+  "about": "Team A starts on the left, team B on the right; each hero gets a random x in its side range."
+ },
+ "melee_reach": 80,
+ "normal_attack_reach_max": 200,
+ "themes": {
+  "glade": {
+   "name": "Green glade",
+   "ground": [
+    "tile_af705a9_0",
+    "tile_af705a9_1",
+    "tile_af705a9_2",
+    "tile_af705a9_3",
+    "tile_af705a9_4",
+    "tile_af705a9_5",
+    "tile_af705a9_6",
+    "tile_af705a9_7"
+   ],
+   "clear": [
+    "tile_395be9b5_0",
+    "tile_395be9b5_1",
+    "tile_395be9b5_2",
+    "tile_395be9b5_3",
+    "tile_395be9b5_4",
+    "tile_395be9b5_5"
+   ],
+   "rocks": [
+    "rock_b42cd031_0",
+    "rock_b42cd031_3",
+    "rock_b42cd031_5",
+    "rock_b42cd031_10"
+   ],
+   "clear_alpha": 0.85,
+   "tint": "rgba(20,40,10,.10)",
+   "trees": [
+    "tree_4cfc15fe_0",
+    "tree_4cfc15fe_3",
+    "tree_4cfc15fe_6",
+    "tree_4cfc15fe_9",
+    "tree_4bf23445_0",
+    "tree_4bf23445_4",
+    "tree_4bf23445_8",
+    "tree_f2519848_0",
+    "tree_f2519848_5",
+    "tree_43e58e07_0",
+    "tree_43e58e07_6",
+    "tree_96d2def1_0",
+    "tree_96d2def1_4",
+    "tree_96d2def1_8",
+    "tree_9323ce34_0",
+    "tree_9323ce34_6"
+   ],
+   "small": [
+    "flower_53ffa26a_0",
+    "flower_53ffa26a_3",
+    "flower_53ffa26a_7",
+    "flower_b5c5a181_0",
+    "flower_b5c5a181_3",
+    "flower_b5c5a181_8",
+    "flower_49ad85e_0",
+    "flower_49ad85e_1",
+    "flower_49ad85e_7",
+    "grass_3fa54b44_0",
+    "grass_3fa54b44_1",
+    "grass_3fa54b44_5",
+    "grass_3fa54b44_9",
+    "grass_d15ed71_0",
+    "grass_d15ed71_1",
+    "grass_558851ae_0",
+    "grass_558851ae_1",
+    "grass_558851ae_2"
+   ],
+   "front": [
+    "grass_3fa54b44_0",
+    "grass_3fa54b44_1",
+    "grass_3fa54b44_5",
+    "grass_3fa54b44_9",
+    "grass_d15ed71_0",
+    "grass_d15ed71_1"
+   ]
+  },
+  "cherry": {
+   "name": "Cherry garden",
+   "ground": [
+    "tile_af705a9_0",
+    "tile_af705a9_1",
+    "tile_af705a9_2",
+    "tile_af705a9_3",
+    "tile_af705a9_4",
+    "tile_af705a9_5",
+    "tile_af705a9_6",
+    "tile_af705a9_7"
+   ],
+   "clear": [
+    "tile_a48f13be_0",
+    "tile_a48f13be_1",
+    "tile_a48f13be_2",
+    "tile_a48f13be_3",
+    "tile_a48f13be_4",
+    "tile_a48f13be_5"
+   ],
+   "rocks": [
+    "rock_2275a8ac_0",
+    "rock_2275a8ac_2"
+   ],
+   "lamps": [
+    "lamp_4700c16d_0"
+   ],
+   "clear_alpha": 0.92,
+   "tint": "rgba(60,20,40,.08)",
+   "trees": [
+    "tree_e9330f0a_0",
+    "tree_e9330f0a_4",
+    "tree_e9330f0a_8",
+    "tree_c4ad38f6_0",
+    "tree_c4ad38f6_6",
+    "tree_e9330f0a_0",
+    "tree_e9330f0a_8",
+    "tree_4bf23445_0",
+    "tree_4bf23445_4"
+   ],
+   "small": [
+    "flower_2f4f5397_0",
+    "flower_2f4f5397_2",
+    "flower_2f4f5397_4",
+    "flower_2f4f5397_8",
+    "flower_49ad85e_0",
+    "flower_49ad85e_1",
+    "flower_49ad85e_7",
+    "flower_7236217f_0",
+    "grass_3fa54b44_0",
+    "grass_3fa54b44_1",
+    "grass_3fa54b44_5"
+   ],
+   "front": [
+    "flower_2f4f5397_0",
+    "flower_2f4f5397_2",
+    "flower_2f4f5397_4",
+    "flower_2f4f5397_8",
+    "grass_3fa54b44_0",
+    "grass_3fa54b44_1",
+    "grass_3fa54b44_5",
+    "grass_3fa54b44_9"
+   ]
+  },
+  "autumn": {
+   "name": "Autumn wood",
+   "ground": [
+    "tile_116893e5_4",
+    "tile_116893e5_14"
+   ],
+   "clear": [
+    "tile_395be9b5_0",
+    "tile_395be9b5_1",
+    "tile_395be9b5_2",
+    "tile_395be9b5_3",
+    "tile_395be9b5_4",
+    "tile_395be9b5_5"
+   ],
+   "rocks": [
+    "rock_b42cd031_0",
+    "rock_b42cd031_3",
+    "rock_b42cd031_5",
+    "rock_b42cd031_10",
+    "rock_b42cd031_13"
+   ],
+   "clear_alpha": 0.8,
+   "tint": "rgba(60,30,0,.10)",
+   "trees": [
+    "tree_8fc1c05a_0",
+    "tree_8fc1c05a_2",
+    "tree_8fc1c05a_4",
+    "tree_4ed76dc5_0",
+    "tree_4ed76dc5_3",
+    "tree_fad94bfd_0",
+    "tree_fad94bfd_2",
+    "tree_8fc1c05a_0",
+    "tree_8fc1c05a_4"
+   ],
+   "small": [
+    "grass_d15ed71_0",
+    "grass_d15ed71_1",
+    "grass_558851ae_0",
+    "grass_558851ae_1",
+    "grass_558851ae_2",
+    "flower_53ffa26a_0",
+    "flower_53ffa26a_3",
+    "flower_53ffa26a_7",
+    "flower_7236217f_0"
+   ],
+   "front": [
+    "grass_558851ae_0",
+    "grass_558851ae_1",
+    "grass_558851ae_2",
+    "grass_d15ed71_0",
+    "grass_d15ed71_1"
+   ]
+  },
+  "pines": {
+   "name": "Pine hills",
+   "ground": [
+    "tile_af705a9_0",
+    "tile_af705a9_1",
+    "tile_af705a9_2",
+    "tile_af705a9_3",
+    "tile_af705a9_4",
+    "tile_af705a9_5",
+    "tile_af705a9_6",
+    "tile_af705a9_7"
+   ],
+   "clear": [
+    "tile_395be9b5_0",
+    "tile_395be9b5_1",
+    "tile_395be9b5_2",
+    "tile_395be9b5_3",
+    "tile_395be9b5_4",
+    "tile_395be9b5_5"
+   ],
+   "front": [
+    "grass_3fa54b44_0",
+    "grass_3fa54b44_1",
+    "grass_3fa54b44_5",
+    "grass_3fa54b44_9"
+   ],
+   "clear_alpha": 0.55,
+   "tint": "rgba(0,20,30,.12)",
+   "trees": [
+    "tree_96d2def1_0",
+    "tree_96d2def1_4",
+    "tree_96d2def1_8",
+    "tree_9323ce34_0",
+    "tree_9323ce34_6",
+    "tree_ab18ab2f_0",
+    "tree_ab18ab2f_2"
+   ],
+   "small": [
+    "grass_3fa54b44_0",
+    "grass_3fa54b44_1",
+    "grass_3fa54b44_5",
+    "grass_3fa54b44_9",
+    "grass_d15ed71_0",
+    "grass_d15ed71_1",
+    "flower_49ad85e_0",
+    "flower_49ad85e_1"
+   ],
+   "rocks": [
+    "rock_b42cd031_0",
+    "rock_b42cd031_3",
+    "rock_b42cd031_5",
+    "rock_b42cd031_10",
+    "rock_b42cd031_13",
+    "rock_2275a8ac_0",
+    "rock_2275a8ac_2"
+   ]
+  },
+  "beach": {
+   "name": "Sand beach",
+   "ground": [
+    "tile_395be9b5_0",
+    "tile_395be9b5_1",
+    "tile_395be9b5_2",
+    "tile_395be9b5_3",
+    "tile_395be9b5_4",
+    "tile_395be9b5_5"
+   ],
+   "trees": [
+    "tree_c144b385_0",
+    "tree_c144b385_4"
+   ],
+   "rocks": [
+    "rock_2275a8ac_0",
+    "rock_2275a8ac_2"
+   ],
+   "front": [
+    "grass_3fa54b44_0",
+    "grass_3fa54b44_1",
+    "grass_3fa54b44_5",
+    "grass_3fa54b44_9"
+   ],
+   "line_y": 70.0,
+   "tint": "rgba(40,30,0,.06)",
+   "small": [
+    "grass_3fa54b44_0",
+    "grass_3fa54b44_1",
+    "grass_3fa54b44_9",
+    "grass_558851ae_0",
+    "grass_558851ae_1"
+   ]
+  },
+  "stone": {
+   "name": "Stone courtyard (plain)",
+   "about": "Plain stone floor, no scenery."
+  }
+ },
+ "scenery_atlas": "scenery.json (positions in scenery/scenery.webp of the cultivation_skill_data folder)"
+}

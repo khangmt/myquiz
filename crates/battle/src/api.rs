@@ -1,0 +1,586 @@
+//! JSON entry points shared by the game server (native) and the arena page (wasm, see `battle-wasm`):
+//! the catalog, a player's seeded shop and one team fight. Same input gives the same fight everywhere.
+use crate::{
+    arena::Arena,
+    data::Data,
+    game,
+    json::{self, Value},
+    quiz, skill, stats, team,
+};
+
+static DATA: std::sync::OnceLock<Data> = std::sync::OnceLock::new();
+
+fn file(name: &str) -> Option<String> {
+    Some(
+        match name {
+            "skills.json" => include_str!("../data/skills.json"),
+            "combos.json" => include_str!("../data/combos.json"),
+            "pieces.json" => include_str!("../data/pieces.json"),
+            "elements.json" => include_str!("../data/elements.json"),
+            "heroes.json" => include_str!("../data/heroes.json"),
+            "allies.json" => include_str!("../data/allies.json"),
+            "maps.json" => include_str!("../data/maps.json"),
+            "game.json" => include_str!("../data/game.json"),
+            _ => return None,
+        }
+        .to_string(),
+    )
+}
+
+pub fn data() -> &'static Data {
+    DATA.get_or_init(|| Data::from_files(&file).expect("battle data"))
+}
+
+fn n(v: f64) -> Value {
+    json::num(v)
+}
+fn s(v: &str) -> Value {
+    json::st(v)
+}
+
+/// Everything the setup screens need: skills (name, type, elements, price, MP, cooldown per tier, strength) and races.
+pub fn catalog_json() -> String {
+    let d = data();
+    let costs = team::costs(d);
+    let skills: Vec<Value> = d
+        .arena_skills()
+        .iter()
+        .filter_map(|id| {
+            let k = skill::compile(d, id)?;
+            let raw = d.skill(id)?;
+            let tiers: Vec<Value> = (0..4)
+                .map(|t| n((skill::damage_factor(&k.tiers[t]) * 100.0).round() / 100.0))
+                .collect();
+            Some(json::obj(vec![
+                ("id", s(id)),
+                ("name", s(&k.name)),
+                ("type", s(&k.typ)),
+                ("dtype", s(&k.dtype)),
+                ("elements", raw.get("elements").clone()),
+                ("price", n(*costs.get(id).unwrap_or(&3.0))),
+                ("power", n(k.power)),
+                ("melee", Value::Bool(k.melee)),
+                ("mp", Value::Arr(k.mp.iter().map(|x| n(*x)).collect())),
+                ("cd", Value::Arr(k.cd.iter().map(|x| n(*x)).collect())),
+                ("factor", Value::Arr(tiers)),
+            ]))
+        })
+        .collect();
+    let mut races = vec![];
+    for r in stats::races(d) {
+        let rv = d.heroes.get("races").get(&r);
+        races.push(json::obj(vec![
+            ("id", s(&r)),
+            ("name", rv.get("name").clone()),
+            ("en", rv.get("en").clone()),
+            ("note", rv.get("note").clone()),
+            ("traits", rv.get("traits").clone()),
+            ("level1", rv.get("level1").clone()),
+        ]));
+    }
+    json::obj(vec![
+        ("skills", Value::Arr(skills)),
+        ("races", Value::Arr(races)),
+        ("attributes", d.heroes.get("attributes").clone()),
+        ("game", d.game.clone()),
+    ])
+    .to_string()
+}
+
+/// A player's shop: `{code, pid, turn, rolls, n}` → `["K017", ...]` (seeded, same everywhere).
+pub fn shop_json(input: &str) -> String {
+    let d = data();
+    let v = match json::parse(input) {
+        Ok(v) => v,
+        Err(e) => return format!("{{\"error\":{:?}}}", e),
+    };
+    let pool = d.arena_skills();
+    let p: Vec<&str> = pool.iter().map(|x| x.as_str()).collect();
+    let out = game::shop_roll(
+        v.get("code").s(),
+        v.get("pid").s(),
+        v.get("turn").f(1.0) as u32,
+        v.get("rolls").f(0.0) as u32,
+        &p,
+        v.get("n").f(5.0) as usize,
+    );
+    Value::Arr(out.into_iter().map(s).collect()).to_string()
+}
+
+/// One team fight.
+/// Input: `{seed, limit_s (default 60), frame_ms (default 100), team_a:[hero], team_b:[hero]}`;
+/// hero = `{name, race, level, points:{str,int,agi}, skills:[{id, skill_level}], look, tag, pos:{row:0 front…4 back, col:0…4}}` (the formation board slot; an old `lane:0…1` is read as col = lane·4).
+/// The fight runs until one side has no hero left or the time limit; at the limit the side with the higher
+/// remaining HP % (HP left ÷ max HP of all its heroes, the dead count as 0) wins; within 1 point is a draw.
+/// Output: `{winner, secs, reason, hp_pct:{A,B}, alive:{A,B}, units:[meta], frames:[[...per unit...]], events:[[t,kind,from,to,amt,what]], heroes:[stats]}`.
+/// The fight field (stage px; ground distance counts y twice, so FIELD_H is a deep field).
+pub const FIELD_W: f64 = 1800.0;
+pub const FIELD_H: f64 = 1000.0;
+/// Board slot → spot (must match game.js spotOf): x = FIELD_W/2 − (ROW_X0 + row·ROW_DX), y = COL_Y0 + col·COL_DY.
+const ROW_X0: f64 = 130.0;
+const ROW_DX: f64 = 75.0;
+const COL_Y0: f64 = 380.0;
+const COL_DY: f64 = 85.0;
+const MARCH: f64 = 380.0;
+pub fn battle_json(input: &str) -> String {
+    let d = data();
+    let v = match json::parse(input) {
+        Ok(v) => v,
+        Err(e) => return format!("{{\"error\":{:?}}}", e),
+    };
+    let spec = quiz::spec_from(&v);
+    let limit = v.get("limit_s").f(60.0) * 1000.0;
+    let fms = v.get("frame_ms").f(100.0).max(50.0);
+    let mut a = Arena::new(d, spec.seed);
+    a.add_team('A', &spec.team_a);
+    a.add_team('B', &spec.team_b);
+    // Where everyone stands. A unit with `spot:{x,y}` goes there (the page lays out boards, mob waves and bosses);
+    // otherwise its board slot (row, col) gives the spot. `enter`: "L"/"R" = runs in from that side (the opening march),
+    // "" = already there. Default: each team runs in from its own edge.
+    // Per unit also: `attack` "melee" | "ranged" (ranged: range × range_scale, and normal attacks reach that far;
+    // melee: normal attacks at 90 px), `hp_x` / `atk_x` multipliers (mobs, bosses), `club` (the real team, for shared-side rounds).
+    let rscale = v.get("range_scale").f(1.8);
+    let mut march = vec![None; a.units.len()];
+    let mut reach = vec![0.0; a.units.len()];
+    let mut healx = vec![1.0; a.units.len()];
+    let mut share = vec![-1i32; a.units.len()];
+    let nu = a.units.len();
+    let mut lsteal = vec![0.0; nu];
+    let (mut revive, mut rtaken, mut pierce, mut cdx) =
+        (vec![0.0; nu], vec![1.0; nu], vec![0.0; nu], vec![1.0; nu]);
+    // `cd_scale`: every skill cooldown × this (host setting; 1 = the workshop's cooldowns)
+    let mut basics: Vec<(usize, String)> = vec![];
+    let (mut tmode, mut els, mut jumps) = (
+        vec![0u8; a.units.len()],
+        vec![-1i8; a.units.len()],
+        vec![false; a.units.len()],
+    );
+    let cd_scale = v.get("cd_scale").f(1.0).max(0.1);
+    let mut extra: Vec<(String, bool, f64)> = vec![(String::new(), false, 1.0); a.units.len()];
+    for (team, key) in [('A', "team_a"), ('B', "team_b")] {
+        let list = v.get(key).arr();
+        let mut i = 0;
+        for (ui, u) in a
+            .units
+            .iter_mut()
+            .enumerate()
+            .filter(|(_, u)| u.team == team && !u.summon)
+        {
+            let h = list.get(i).cloned().unwrap_or(Value::Null);
+            let p = h.get("pos").clone();
+            let (tx, ty) = if h.get("spot").is_set() {
+                (
+                    h.get("spot").get("x").f(FIELD_W / 2.0),
+                    h.get("spot").get("y").f(COL_Y0 + 2.0 * COL_DY),
+                )
+            } else {
+                let (row, col) = if p.is_set() {
+                    (
+                        p.get("row").f(1.0).clamp(0.0, 4.0).round(),
+                        if p.get("col").is_set() {
+                            p.get("col").f(2.0)
+                        } else {
+                            p.get("lane").f(0.5) * 4.0
+                        }
+                        .clamp(0.0, 4.0)
+                        .round(),
+                    )
+                } else {
+                    ((i / 5 % 5) as f64, (i % 5) as f64)
+                };
+                let x = FIELD_W / 2.0 - (ROW_X0 + row * ROW_DX);
+                (
+                    if team == 'A' { x } else { FIELD_W - x },
+                    COL_Y0 + col * COL_DY,
+                )
+            };
+            i += 1;
+            let enter = if h.get("enter").is_null() {
+                if team == 'A' {
+                    "L".to_string()
+                } else {
+                    "R".to_string()
+                }
+            } else {
+                h.get("enter").s().to_string()
+            };
+            u.x = match enter.as_str() {
+                "L" => tx - MARCH,
+                "R" => tx + MARCH,
+                _ => tx,
+            };
+            u.y = ty;
+            u.face = if tx < FIELD_W / 2.0 {
+                0.0
+            } else {
+                std::f64::consts::PI
+            };
+            march[ui] = Some((tx, ty));
+            // cast range: every hero (not mobs) casts from race range × range_scale. Role: ranged = normal attacks from that same
+            // range; melee = normal attacks at 90 px, +15% HP and +5 resist (cap 75) for heroes.
+            let mob = h.get("mob").truthy();
+            if h.get("attack").is_set() {
+                u.hs.range *= rscale;
+            }
+            match h.get("attack").s() {
+                "ranged" => {
+                    reach[ui] = u.hs.range * v.get("ranged_reach").f(1.0);
+                }
+                "melee" => {
+                    reach[ui] = 90.0;
+                    if !mob {
+                        let (mh, mr) = (v.get("melee_hp").f(1.05), v.get("melee_res").f(1.0));
+                        u.max *= mh;
+                        u.base_max *= mh;
+                        u.hp = u.max;
+                        u.hs.pres = (u.hs.pres + mr).min(75.0);
+                        u.hs.mres = (u.hs.mres + mr).min(75.0);
+                    }
+                }
+                _ => {}
+            }
+            let hx = h.get("hp_x").f(1.0);
+            if hx != 1.0 {
+                u.max *= hx;
+                u.base_max *= hx;
+                u.hp = u.max;
+            }
+            let ax = h.get("atk_x").f(1.0);
+            if ax != 1.0 {
+                u.hs.patk *= ax;
+                u.hs.matk *= ax;
+            }
+            // race traits (heroes.json races.<id>.traits): revive %, ranged_taken ×, pierce %, cd_x ×, heal_x ×
+            let tr = d.heroes.get("races").get(&u.race).get("traits");
+            healx[ui] = h.get("heal_x").f(1.0) * tr.get("heal_x").f(1.0);
+            revive[ui] = tr.get("revive").f(0.0);
+            rtaken[ui] = tr.get("ranged_taken").f(1.0);
+            pierce[ui] = tr.get("pierce").f(0.0);
+            cdx[ui] = tr.get("cd_x").f(1.0) * cd_scale;
+            lsteal[ui] = tr.get("lifesteal").f(0.0);
+            if h.get("share").is_set() {
+                share[ui] = h.get("share").f(-1.0) as i32;
+            }
+            // theme stat adds: crit chance / crit damage (percentage points), resistance (both, capped at 75 like the folder)
+            u.hs.crit = (u.hs.crit + h.get("crit_add").f(0.0)).min(100.0);
+            u.hs.critd += h.get("critd_add").f(0.0);
+            let ra = h.get("res_add").f(0.0);
+            if ra != 0.0 {
+                u.hs.pres = (u.hs.pres + ra).min(75.0);
+                u.hs.mres = (u.hs.mres + ra).min(75.0);
+            }
+            extra[ui] = (
+                h.get("club").str_or(&team.to_string()),
+                h.get("mob").truthy(),
+                h.get("size").f(1.0),
+            );
+            // `basic`: the combo that shows this hero's normal attack (a ranged one flies to the foe, the hit lands on arrival)
+            if h.get("basic").is_set() {
+                basics.push((ui, h.get("basic").s().to_string()));
+            }
+            // `target`: near | far | lowhp | highhp | rand | lowpct | support | element | focus; `el`: the hero's element
+            // (Lôi → Kim, Băng → Thủy, Độc and Phong → Mộc for the five-element cycle); `jump`: the theme's jumper
+            tmode[ui] = match h.get("target").s() {
+                "far" => 1,
+                "lowhp" => 2,
+                "highhp" => 3,
+                "rand" => 4,
+                "lowpct" => 5,
+                "support" => 6,
+                "element" => 7,
+                "focus" => 8,
+                "boss" => 9,
+                "heroes" => 10,
+                _ => 0,
+            };
+            els[ui] = match h.get("el").s() {
+                "Kim" | "Lôi" => 0,
+                "Mộc" | "Độc" | "Phong" => 1,
+                "Thủy" | "Băng" => 2,
+                "Hỏa" => 3,
+                "Thổ" => 4,
+                _ => -1,
+            };
+            jumps[ui] = h.get("jump").truthy();
+        }
+    }
+    for (ui, id) in basics {
+        a.set_basic(ui, &id);
+    }
+    // boss rounds: a free-for-all. Hồng's heroes become side 'C', so the two hero teams can hit each other as well as the boss
+    if v.get("mode").s() == "boss" && v.get("ffa").f(1.0) != 0.0 {
+        // `ffa`: 0 turns it off (host setting)
+        for (ui, u) in a.units.iter_mut().enumerate() {
+            if u.team == 'A' && !u.summon && extra.get(ui).map_or(false, |e| e.0 == "B" && !e.1) {
+                u.team = 'C';
+            }
+        }
+    }
+    let mobs: Vec<bool> = (0..a.units.len())
+        .map(|ui| extra.get(ui).map_or(false, |e| e.1))
+        .collect();
+    a.set_tactics(tmode, els, jumps, mobs);
+    a.march = march;
+    a.march_until = 6000.0;
+    a.atk_reach = reach;
+    a.heal_x = healx;
+    a.share = share;
+    a.revived = vec![false; revive.len()];
+    a.revive = revive;
+    a.ranged_taken = rtaken;
+    a.pierce = pierce;
+    a.cd_x = cdx;
+    a.lifesteal = lsteal;
+    // theme: heroes (not mobs) heal a share of max HP every few seconds once the fight starts
+    let th = v.get("theme");
+    let (heal_every, heal_pct) = (
+        th.get("regen_every_s").f(0.0) * 1000.0,
+        th.get("regen_pct").f(0.0),
+    );
+    let mut next_heal = heal_every;
+    let state = |st: &crate::unit::State| -> f64 {
+        use crate::unit::State::*;
+        match st {
+            Stand => 0.0,
+            Run => 1.0,
+            Atk => 2.0,
+            Hurt => 3.0,
+            Die => 4.0,
+        }
+    };
+    let mut frames = vec![];
+    let mut ev_from = 0;
+    let mut events = vec![];
+    let snap = |a: &Arena| -> Value {
+        Value::Arr(
+            a.units
+                .iter()
+                .map(|u| {
+                    Value::Arr(vec![
+                        n(u.x.round()),
+                        n(u.y.round()),
+                        n((u.hp.max(0.0) / u.max * 1000.0).round()),
+                        n(state(&u.state)),
+                        n((u.alive() as u8
+                            | ((u.stunned(a.t) as u8) << 1)
+                            | ((!u.fx.poison.is_empty() as u8) << 2))
+                            as f64),
+                        n((u.face.to_degrees()).round()),
+                        n((u.mp / u.mp_max.max(1.0) * 100.0).round()),
+                    ])
+                })
+                .collect(),
+        )
+    };
+    frames.push(snap(&a));
+    let cap = |a: &Arena| {
+        limit
+            + a.march_end.max(if a.march_end == 0.0 {
+                a.march_until
+            } else {
+                0.0
+            })
+    };
+    while a.over.is_none() && a.t < cap(&a) - 1e-6 {
+        a.step(fms.min(cap(&a) - a.t));
+        frames.push(snap(&a));
+        for e in &a.events[ev_from..] {
+            if matches!(
+                e.kind,
+                "cast"
+                    | "dmg"
+                    | "heal"
+                    | "kill"
+                    | "summon"
+                    | "attack"
+                    | "reflect"
+                    | "revive"
+                    | "jump"
+                    | "leech"
+            ) {
+                events.push(Value::Arr(vec![
+                    n(e.t.round()),
+                    s(e.kind),
+                    n(e.from as f64),
+                    n(e.to as f64),
+                    n(e.amt.round()),
+                    s(&e.what),
+                ]));
+            }
+        }
+        ev_from = a.events.len();
+        if heal_every > 0.0 && heal_pct > 0.0 && a.march_end > 0.0 && a.t - a.march_end >= next_heal
+        {
+            next_heal += heal_every;
+            let t = a.t;
+            for (ui, u) in a.units.iter_mut().enumerate() {
+                if !u.alive() || u.summon || extra[ui].1 {
+                    continue;
+                }
+                let amt = (u.max * heal_pct / 100.0).min(u.max - u.hp);
+                if amt <= 0.5 {
+                    continue;
+                }
+                u.hp += amt;
+                u.stat.healed += amt;
+                events.push(Value::Arr(vec![
+                    n(t.round()),
+                    s("heal"),
+                    n(ui as f64),
+                    n(ui as f64),
+                    n(amt.round()),
+                    s("theme"),
+                ]));
+            }
+        }
+    }
+    let pct = |a: &Arena, t: char| {
+        let (mut hp, mut mx) = (0.0, 0.0);
+        for u in a.units.iter().filter(|u| u.team == t && !u.summon) {
+            mx += u.max;
+            if u.alive() {
+                hp += u.hp.max(0.0);
+            }
+        }
+        if mx > 0.0 {
+            hp / mx * 100.0
+        } else {
+            0.0
+        }
+    };
+    let (pa, pb) = (pct(&a, 'A'), pct(&a, 'B'));
+    let (winner, reason) = match a.over.clone() {
+        Some(w) => (w, "knockout"),
+        None => (
+            (if (pa - pb).abs() < 1.0 {
+                "draw"
+            } else if pa > pb {
+                "A"
+            } else {
+                "B"
+            })
+            .to_string(),
+            "time",
+        ),
+    };
+    let units: Vec<Value> = a
+        .units
+        .iter()
+        .enumerate()
+        .map(|(ui, u)| {
+            json::obj(vec![
+                ("id", s(&u.id)),
+                ("name", s(&u.name)),
+                ("team", s(&u.team.to_string())),
+                ("summon", Value::Bool(u.summon)),
+                ("owner", u.owner.map(|o| n(o as f64)).unwrap_or(Value::Null)),
+                (
+                    "club",
+                    s(&extra
+                        .get(ui)
+                        .map(|e| e.0.clone())
+                        .filter(|c| !c.is_empty())
+                        .unwrap_or(u.team.to_string())),
+                ),
+                (
+                    "mob",
+                    Value::Bool(extra.get(ui).map(|e| e.1).unwrap_or(false)),
+                ),
+                ("size", n(extra.get(ui).map(|e| e.2).unwrap_or(1.0))),
+                (
+                    "reach",
+                    n(a.atk_reach.get(ui).cloned().unwrap_or(0.0).max(0.0).round()),
+                ),
+                ("range", n(u.hs.range.round())),
+                ("look", s(&u.look)),
+                ("race", s(&u.race)),
+                ("lv", n(u.lv)),
+                ("tag", s(&u.tag)),
+                ("max", n(u.max)),
+                ("born", n(u.born)),
+                (
+                    "skills",
+                    Value::Arr(
+                        u.skills
+                            .iter()
+                            .map(|k| {
+                                json::obj(vec![("id", s(&k.k.id)), ("tier", n(k.tier as f64))])
+                            })
+                            .collect(),
+                    ),
+                ),
+                (
+                    "stat",
+                    json::obj(vec![
+                        ("dmg", n(u.stat.dmg.round())),
+                        ("heal", n(u.stat.heal.round())),
+                        ("taken", n(u.stat.taken.round())),
+                        ("kills", n(u.stat.kills as f64)),
+                        ("casts", n(u.stat.casts as f64)),
+                        ("crits", n(u.stat.crits as f64)),
+                    ]),
+                ),
+            ])
+        })
+        .collect();
+    json::obj(vec![
+        ("winner", s(&winner)),
+        ("reason", s(reason)),
+        ("secs", n(((a.t - a.march_end) / 100.0).round() / 10.0)),
+        ("frame_ms", n(fms)),
+        ("mode", s(&v.get("mode").str_or("pvp"))),
+        (
+            "field",
+            json::obj(vec![
+                ("w", n(FIELD_W)),
+                ("h", n(FIELD_H)),
+                ("march_ms", n(a.march_end.round())),
+            ]),
+        ),
+        (
+            "hp_pct",
+            json::obj(vec![
+                ("A", n((pa * 10.0).round() / 10.0)),
+                ("B", n((pb * 10.0).round() / 10.0)),
+            ]),
+        ),
+        (
+            "alive",
+            json::obj(vec![
+                ("A", n(a.alive_heroes('A') as f64)),
+                ("B", n(a.alive_heroes('B') as f64)),
+            ]),
+        ),
+        ("units", Value::Arr(units)),
+        ("frames", Value::Arr(frames)),
+        ("events", Value::Arr(events)),
+        (
+            "vis",
+            Value::Arr(
+                a.vis
+                    .iter()
+                    .filter(|x| x.t <= a.t)
+                    .map(|x| {
+                        Value::Arr(vec![
+                            n(x.t.round()),
+                            n(x.layer as f64),
+                            s(&x.mv),
+                            n(x.by as f64),
+                            n(x.from.0.round()),
+                            n(x.from.1.round()),
+                            x.unit.map(|u| n(u as f64)).unwrap_or(n(-1.0)),
+                            n(x.to.0.round()),
+                            n(x.to.1.round()),
+                            n(x.travel.round()),
+                            n(x.copy as f64),
+                        ])
+                    })
+                    .collect(),
+            ),
+        ),
+        ("vis_layers", Value::Arr(a.vis_layers.clone())),
+    ])
+    .to_string()
+}
+
+// ---- WebAssembly interface ----

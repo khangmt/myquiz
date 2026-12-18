@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/server", "crates/engine", "crates/protocol", "crates/bundle"]
+members = ["crates/server", "crates/engine", "crates/protocol", "crates/bundle", "crates/battle", "crates/battle-wasm"]
 
 [workspace.package]
 edition = "2021"
@@ -26,6 +26,7 @@ fred = { version = "10", features = ["i-scripts", "sha-1", "subscriber-client"] 
 myquiz-engine = { path = "crates/engine" }
 myquiz-protocol = { path = "crates/protocol" }
 myquiz-bundle = { path = "crates/bundle" }
+myquiz-battle = { path = "crates/battle" }
 
 [profile.release]
 lto = "thin"

@@ -1,0 +1,17 @@
+{
+ "about": "Team game (autochess) settings: the page GAME_DEF.",
+ "heroes": 3,
+ "shopN": 5,
+ "buyMax": 3,
+ "startGold": 10,
+ "turns": 12,
+ "life": 100,
+ "income": 5,
+ "winGold": 2,
+ "loseGold": 1,
+ "interestMax": 3,
+ "reroll": 2,
+ "turnExp": 30,
+ "killExp": 20,
+ "battleSecs": 90
+}

@@ -1,0 +1,1360 @@
+[
+ {
+  "id": "C001",
+  "name": "Sword ring closes in",
+  "han": "",
+  "elements": [],
+  "subtypes": [],
+  "realm": "",
+  "type": "combo",
+  "mp": 20,
+  "power": 150,
+  "effect": "",
+  "desc": "Inward ring of P334: circle radius 170 px around the target, 0.5 s hold, then the swords close in, pointing at the centre. Impact P339 where they meet.",
+  "levels": 1,
+  "text": [
+   "Eight swords appear in a circle around the target, hold, then all fly straight in and meet on it.",
+   "",
+   "",
+   ""
+  ],
+  "cd": 0,
+  "tiers": [
+   [
+    {
+     "d": "ring",
+     "from": "target",
+     "hit": [
+      {
+       "a": 0.5,
+       "d": "at",
+       "p": "P218",
+       "s": 0.5
+      }
+     ],
+     "hold": 500,
+     "inner": 0,
+     "inward": 1,
+     "n": 8,
+     "p": "P334",
+     "r": 170,
+     "s": 0.7,
+     "speed": 220,
+     "spin": 0
+    }
+   ],
+   [],
+   [],
+   []
+  ]
+ },
+ {
+  "id": "C002",
+  "name": "Sword spiral closes in",
+  "han": "",
+  "elements": [],
+  "subtypes": [],
+  "realm": "",
+  "type": "combo",
+  "mp": 20,
+  "power": 150,
+  "effect": "",
+  "desc": "Inward ring of P334 with spiral spin 3 rad/s: radius 170 px around the target, 0.5 s hold, then each sword spirals in, pointing along its path. Impact P339 where they meet. For an outward spiral, untick Inward.",
+  "levels": 1,
+  "text": [
+   "Eight swords appear in a circle around the target, then circle it while spiralling in to meet on it.",
+   "",
+   "",
+   ""
+  ],
+  "cd": 0,
+  "tiers": [
+   [
+    {
+     "d": "ring",
+     "from": "target",
+     "hit": [
+      {
+       "a": 0.5,
+       "d": "at",
+       "p": "P218",
+       "s": 0.5
+      }
+     ],
+     "hold": 500,
+     "inner": 0,
+     "inward": 1,
+     "n": 8,
+     "p": "P334",
+     "r": 170,
+     "rot": "",
+     "s": 0.7,
+     "speed": 160,
+     "spin": 3,
+     "yaw": ""
+    }
+   ],
+   [],
+   [],
+   []
+  ]
+ },
+ {
+  "id": "C003",
+  "name": "Crawl out to nearby enemies",
+  "han": "",
+  "elements": [],
+  "subtypes": [],
+  "realm": "",
+  "type": "combo",
+  "mp": 20,
+  "power": 150,
+  "effect": "",
+  "desc": "Same as Fly out to nearby enemies, but the pieces move along the ground and strike at the enemies' feet.",
+  "levels": 1,
+  "text": [
+   "Pieces gather on the target's spot, then each crawls along the ground to a random enemy around it.",
+   "",
+   "",
+   ""
+  ],
+  "cd": 0,
+  "tiers": [
+   [
+    {
+     "crawl": 1,
+     "d": "scatter",
+     "from": "target",
+     "gap": 80,
+     "goal": "enemies",
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "p": "P060",
+       "pos": "chest",
+       "raw": 1,
+       "s": 0.7
+      }
+     ],
+     "hold": 300,
+     "n": 6,
+     "p": "P045",
+     "r": 250,
+     "speed": 200
+    }
+   ],
+   [],
+   [],
+   []
+  ]
+ },
+ {
+  "id": "C004",
+  "name": "Fly out to nearby enemies",
+  "han": "",
+  "elements": [],
+  "subtypes": [],
+  "realm": "",
+  "type": "combo",
+  "mp": 20,
+  "power": 150,
+  "effect": "",
+  "desc": "Starts on the target, waits 0.3 s, then each piece flies to a random enemy within 250 px and hits only that enemy.",
+  "levels": 1,
+  "text": [
+   "Wisps gather on the target, then each flies to a random enemy around it.",
+   "",
+   "",
+   ""
+  ],
+  "cd": 0,
+  "tiers": [
+   [
+    {
+     "d": "scatter",
+     "from": "spot",
+     "gap": 80,
+     "goal": "enemies",
+     "hit": [
+      {
+       "d": "at",
+       "p": "P060",
+       "s": 0.7
+      },
+      {
+       "d": "chain",
+       "p": "P045",
+       "speed": 300
+      }
+     ],
+     "hold": 300,
+     "n": 6,
+     "p": "P045",
+     "r": 360,
+     "speed": 260
+    }
+   ],
+   [],
+   [],
+   []
+  ]
+ },
+ {
+  "id": "C005",
+  "name": "Ring of sword",
+  "han": "",
+  "elements": [],
+  "subtypes": [],
+  "realm": "",
+  "type": "combo",
+  "mp": 20,
+  "power": 150,
+  "effect": "",
+  "desc": "",
+  "levels": 1,
+  "text": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "cd": 0,
+  "tiers": [
+   [
+    {
+     "d": "orbit",
+     "from": "target",
+     "hit": [
+      {
+       "a": 0.5,
+       "d": "at",
+       "p": "P218",
+       "s": 0.5
+      }
+     ],
+     "inner": 50,
+     "keep": 0,
+     "n": 8,
+     "p": "P334",
+     "r": 70,
+     "rot": "",
+     "speed": 300,
+     "spin": 2,
+     "yaw": "-90"
+    }
+   ],
+   [],
+   [],
+   []
+  ]
+ },
+ {
+  "id": "C006",
+  "name": "merge cyclone",
+  "han": "",
+  "elements": [],
+  "subtypes": [],
+  "realm": "",
+  "type": "combo",
+  "mp": 20,
+  "power": 150,
+  "effect": "",
+  "desc": "Inward ring of P334 with spiral spin 3 rad/s: radius 170 px around the target, 0.5 s hold, then each sword spirals in, pointing along its path. Impact P339 where they meet. For an outward spiral, untick Inward.",
+  "levels": 1,
+  "text": [
+   "Eight swords appear in a circle around the target, then circle it while spiralling in to meet on it.",
+   "",
+   "",
+   ""
+  ],
+  "cd": 0,
+  "tiers": [
+   [
+    {
+     "d": "ring",
+     "from": "target",
+     "hit": [
+      {
+       "a": 0.5,
+       "d": "at",
+       "p": "P046",
+       "s": 0.5
+      }
+     ],
+     "hold": 300,
+     "inner": 0,
+     "inward": 1,
+     "n": 3,
+     "p": "P044",
+     "pass": 1,
+     "r": 100,
+     "s": 0.7,
+     "speed": 160,
+     "spin": 3
+    }
+   ],
+   [],
+   [],
+   []
+  ]
+ },
+ {
+  "id": "C007",
+  "name": "Fire throwing",
+  "han": "",
+  "elements": [
+   "Mộc"
+  ],
+  "subtypes": [],
+  "realm": "",
+  "type": "combo",
+  "mp": 0,
+  "power": 150,
+  "effect": "",
+  "desc": "",
+  "levels": 1,
+  "text": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "cd": 0,
+  "tiers": [
+   [
+    {
+     "d": "fly",
+     "dbOn": 1,
+     "debuffs": [
+      {
+       "chance": 5,
+       "secs": 5,
+       "stat": "dmg",
+       "val": -15
+      },
+      {
+       "chance": 5,
+       "secs": 5,
+       "stat": "res",
+       "type": "all",
+       "val": -10
+      },
+      {
+       "chance": 10,
+       "secs": 5,
+       "stat": "move",
+       "val": -20
+      },
+      {
+       "chance": 10,
+       "secs": 0.5,
+       "stat": "paralyze",
+       "val": 1
+      },
+      {
+       "chance": 10,
+       "secs": 0.33,
+       "stat": "flinch",
+       "val": 1
+      },
+      {
+       "chance": 10,
+       "secs": 5,
+       "stat": "frost",
+       "val": 50
+      }
+     ],
+     "hit": [
+      {
+       "d": "show",
+       "every": 100,
+       "imp": 22,
+       "p": "P425",
+       "ptype": "",
+       "share": 30
+      }
+     ],
+     "life": "dur",
+     "p": "P217",
+     "speed": 500,
+     "to": "target"
+    }
+   ],
+   [],
+   [],
+   []
+  ]
+ },
+ {
+  "id": "C008",
+  "name": "Summoning 1",
+  "han": "",
+  "elements": [],
+  "subtypes": [],
+  "realm": "",
+  "type": "combo",
+  "mp": 0,
+  "power": 150,
+  "effect": "",
+  "desc": "",
+  "levels": 1,
+  "text": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "cd": 0,
+  "tiers": [
+   [
+    {
+     "d": "summon",
+     "hit": [
+      {
+       "d": "show",
+       "p": "P413"
+      }
+     ],
+     "p": "B01"
+    }
+   ],
+   [],
+   [],
+   []
+  ]
+ },
+ {
+  "id": "C009",
+  "name": "Summoning 2",
+  "han": "",
+  "elements": [],
+  "subtypes": [],
+  "realm": "",
+  "type": "combo",
+  "mp": 0,
+  "power": 150,
+  "effect": "",
+  "desc": "",
+  "levels": 1,
+  "text": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "cd": 0,
+  "tiers": [
+   [
+    {
+     "d": "summon",
+     "hit": [
+      {
+       "d": "show",
+       "p": "P250",
+       "s": 0.5
+      }
+     ],
+     "p": "B07"
+    }
+   ],
+   [],
+   [],
+   []
+  ]
+ },
+ {
+  "id": "C010",
+  "name": "Tree summoning",
+  "han": "",
+  "elements": [],
+  "subtypes": [],
+  "realm": "",
+  "type": "combo",
+  "mp": 0,
+  "power": 150,
+  "effect": "",
+  "desc": "",
+  "levels": 1,
+  "text": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "cd": 0,
+  "tiers": [
+   [
+    {
+     "att": "stay",
+     "d": "show",
+     "life": "dur",
+     "p": "P141",
+     "pos": "feet",
+     "to": ""
+    },
+    {
+     "att": "stay",
+     "d": "show",
+     "p": "T03",
+     "pos": "ground",
+     "rise": 2000,
+     "to": "target"
+    }
+   ],
+   [],
+   [],
+   []
+  ]
+ },
+ {
+  "id": "C011",
+  "name": "Bite",
+  "han": "",
+  "elements": [],
+  "subtypes": [],
+  "realm": "",
+  "type": "combo",
+  "mp": 0,
+  "power": 150,
+  "effect": "",
+  "desc": "",
+  "levels": 1,
+  "text": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "cd": 0,
+  "tiers": [
+   [
+    {
+     "d": "show",
+     "dbOn": 0,
+     "imp": 1,
+     "life": "dur",
+     "p": "P219",
+     "to": "target"
+    }
+   ],
+   [],
+   [],
+   []
+  ]
+ },
+ {
+  "id": "C012",
+  "name": "Bite (range)",
+  "han": "",
+  "elements": [],
+  "subtypes": [],
+  "realm": "",
+  "type": "combo",
+  "mp": 0,
+  "power": 150,
+  "effect": "",
+  "desc": "",
+  "levels": 1,
+  "text": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "cd": 0,
+  "tiers": [
+   [
+    {
+     "d": "fly",
+     "hit": [
+      {
+       "d": "show",
+       "p": "P060"
+      }
+     ],
+     "life": "dur",
+     "p": "P344",
+     "speed": 450,
+     "to": "target"
+    }
+   ],
+   [],
+   [],
+   []
+  ]
+ },
+ {
+  "id": "C013",
+  "name": "Basic (Hỏa)",
+  "han": "",
+  "elements": [],
+  "subtypes": [],
+  "realm": "",
+  "type": "combo",
+  "mp": 0,
+  "power": 150,
+  "effect": "",
+  "desc": "",
+  "levels": 1,
+  "text": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "cd": 0,
+  "tiers": [
+   [
+    {
+     "d": "fly",
+     "hit": [
+      {
+       "d": "show",
+       "p": "P159"
+      }
+     ],
+     "life": "dur",
+     "p": "P162",
+     "speed": 400,
+     "to": "nearE"
+    }
+   ],
+   [],
+   [],
+   []
+  ]
+ },
+ {
+  "id": "C014",
+  "name": "Basic (Thủy)",
+  "han": "",
+  "elements": [],
+  "subtypes": [],
+  "realm": "",
+  "type": "combo",
+  "mp": 0,
+  "power": 150,
+  "effect": "",
+  "desc": "",
+  "levels": 1,
+  "text": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "cd": 0,
+  "tiers": [
+   [
+    {
+     "d": "fly",
+     "hit": [
+      {
+       "d": "show",
+       "p": "P276"
+      }
+     ],
+     "life": "dur",
+     "p": "P096",
+     "speed": 400,
+     "to": "nearE"
+    }
+   ],
+   [],
+   [],
+   []
+  ]
+ },
+ {
+  "id": "C015",
+  "name": "Basic (Kim)",
+  "han": "",
+  "elements": [],
+  "subtypes": [],
+  "realm": "",
+  "type": "combo",
+  "mp": 0,
+  "power": 150,
+  "effect": "",
+  "desc": "",
+  "levels": 1,
+  "text": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "cd": 0,
+  "tiers": [
+   [
+    {
+     "d": "fly",
+     "hit": [
+      {
+       "d": "show",
+       "p": "P308"
+      }
+     ],
+     "life": "dur",
+     "p": "P309",
+     "speed": 400,
+     "to": "nearE"
+    }
+   ],
+   [],
+   [],
+   []
+  ]
+ },
+ {
+  "id": "C016",
+  "name": "Basic (Mộc -độc)",
+  "han": "",
+  "elements": [],
+  "subtypes": [],
+  "realm": "",
+  "type": "combo",
+  "mp": 0,
+  "power": 150,
+  "effect": "",
+  "desc": "",
+  "levels": 1,
+  "text": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "cd": 0,
+  "tiers": [
+   [
+    {
+     "d": "fly",
+     "hit": [
+      {
+       "d": "show",
+       "p": "P123"
+      }
+     ],
+     "life": "dur",
+     "p": "P120",
+     "speed": 400,
+     "to": "nearE"
+    }
+   ],
+   [],
+   [],
+   []
+  ]
+ },
+ {
+  "id": "C017",
+  "name": "Basic (Phong)",
+  "han": "",
+  "elements": [],
+  "subtypes": [],
+  "realm": "",
+  "type": "combo",
+  "mp": 0,
+  "power": 150,
+  "effect": "",
+  "desc": "",
+  "levels": 1,
+  "text": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "cd": 0,
+  "tiers": [
+   [
+    {
+     "d": "fly",
+     "hit": [
+      {
+       "d": "show",
+       "p": "P060"
+      }
+     ],
+     "life": "dur",
+     "p": "P044",
+     "speed": 400,
+     "to": "nearE"
+    }
+   ],
+   [],
+   [],
+   []
+  ]
+ },
+ {
+  "id": "C018",
+  "name": "Basic (Thổ) (copy)",
+  "han": "",
+  "elements": [],
+  "subtypes": [],
+  "realm": "",
+  "type": "combo",
+  "mp": 0,
+  "power": 150,
+  "effect": "",
+  "desc": "",
+  "levels": 1,
+  "text": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "cd": 0,
+  "tiers": [
+   [
+    {
+     "d": "fly",
+     "hit": [
+      {
+       "d": "show",
+       "p": "P060"
+      }
+     ],
+     "life": "dur",
+     "p": "P326",
+     "speed": 400,
+     "to": "nearE"
+    }
+   ],
+   [],
+   [],
+   []
+  ]
+ },
+ {
+  "id": "C019",
+  "elements": [
+   "Kim"
+  ],
+  "subs": [],
+  "mp": 0,
+  "power": 150,
+  "name": "Range attack (KIm)",
+  "han": "",
+  "realm": "",
+  "type": "combo",
+  "levels": 1,
+  "effect": "",
+  "desc": "",
+  "text": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "tiers": [
+   [
+    {
+     "d": "fly",
+     "p": "P233",
+     "to": "target",
+     "life": "dur",
+     "hit": [
+      {
+       "d": "show",
+       "p": "P215",
+       "_dmg": "auto",
+       "dmg": "none",
+       "dbOn": 1
+      }
+     ]
+    }
+   ],
+   [],
+   [],
+   []
+  ],
+  "at": 1797521799181
+ },
+ {
+  "id": "C020",
+  "elements": [
+   "Kim"
+  ],
+  "subs": [],
+  "mp": 0,
+  "power": 150,
+  "name": "Range attack (Hỏa)",
+  "han": "",
+  "realm": "",
+  "type": "combo",
+  "levels": 1,
+  "effect": "",
+  "desc": "",
+  "text": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "tiers": [
+   [
+    {
+     "d": "fly",
+     "p": "P029",
+     "to": "target",
+     "life": "dur",
+     "hit": [
+      {
+       "d": "show",
+       "p": "P159"
+      }
+     ]
+    }
+   ],
+   [],
+   [],
+   []
+  ],
+  "at": 1797520655894
+ },
+ {
+  "id": "C021",
+  "elements": [
+   "Kim"
+  ],
+  "subs": [],
+  "mp": 0,
+  "power": 150,
+  "name": "Range attack (Lôi)",
+  "han": "",
+  "realm": "",
+  "type": "combo",
+  "levels": 1,
+  "effect": "",
+  "desc": "",
+  "text": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "tiers": [
+   [
+    {
+     "d": "fly",
+     "p": "P326",
+     "to": "target",
+     "life": "dur",
+     "hit": [
+      {
+       "d": "show",
+       "p": "P060",
+       "_dmg": "auto",
+       "dmg": "none",
+       "dbOn": 1
+      }
+     ]
+    }
+   ],
+   [],
+   [],
+   []
+  ],
+  "at": 1797521754148
+ },
+ {
+  "id": "C022",
+  "elements": [
+   "Kim"
+  ],
+  "subs": [],
+  "mp": 0,
+  "power": 150,
+  "name": "Range attack (Mộc)",
+  "han": "",
+  "realm": "",
+  "type": "combo",
+  "levels": 1,
+  "effect": "",
+  "desc": "",
+  "text": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "tiers": [
+   [
+    {
+     "d": "fly",
+     "p": "P070",
+     "to": "target",
+     "life": "dur",
+     "hit": [
+      {
+       "d": "show",
+       "p": "P123",
+       "_dmg": "auto",
+       "dmg": "none",
+       "dbOn": 1,
+       "debuffs": [
+        {
+         "stat": "dmg",
+         "val": -15,
+         "secs": 5,
+         "chance": 5,
+         "dk": "weaken"
+        },
+        {
+         "stat": "poison",
+         "val": 50,
+         "secs": 6,
+         "chance": 100,
+         "dk": "weaken"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [],
+   [],
+   []
+  ],
+  "at": 1797521993098
+ },
+ {
+  "id": "C023",
+  "elements": [
+   "Kim"
+  ],
+  "subs": [],
+  "mp": 0,
+  "power": 150,
+  "name": "Range attack (Thủy)",
+  "han": "",
+  "realm": "",
+  "type": "combo",
+  "levels": 1,
+  "effect": "",
+  "desc": "",
+  "text": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "tiers": [
+   [
+    {
+     "d": "fly",
+     "p": "P108",
+     "to": "target",
+     "life": "dur",
+     "hit": [
+      {
+       "d": "show",
+       "p": "P094",
+       "_dmg": "auto",
+       "dmg": "none"
+      }
+     ]
+    }
+   ],
+   [],
+   [],
+   []
+  ],
+  "at": 1797521824980
+ },
+ {
+  "id": "C024",
+  "elements": [
+   "Kim"
+  ],
+  "subs": [],
+  "mp": 0,
+  "power": 150,
+  "name": "Range attack (Băng)",
+  "han": "",
+  "realm": "",
+  "type": "combo",
+  "levels": 1,
+  "effect": "",
+  "desc": "",
+  "text": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "tiers": [
+   [
+    {
+     "d": "fly",
+     "p": "P441",
+     "to": "target",
+     "life": "dur",
+     "hit": [
+      {
+       "d": "show",
+       "p": "P288",
+       "_dmg": "auto",
+       "dmg": "none",
+       "dbOn": 1
+      }
+     ]
+    }
+   ],
+   [],
+   [],
+   []
+  ],
+  "at": 1797521962382
+ },
+ {
+  "id": "C025",
+  "elements": [
+   "Kim"
+  ],
+  "subs": [],
+  "mp": 0,
+  "power": 150,
+  "name": "Range attack (Thổ)",
+  "han": "",
+  "realm": "",
+  "type": "combo",
+  "levels": 1,
+  "effect": "",
+  "desc": "",
+  "text": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "tiers": [
+   [
+    {
+     "d": "fly",
+     "p": "P248",
+     "to": "target",
+     "life": "dur",
+     "hit": [
+      {
+       "d": "show",
+       "p": "P010",
+       "_dmg": "auto",
+       "dmg": "none"
+      }
+     ],
+     "ptype": "Thổ",
+     "tint": "#101014"
+    }
+   ],
+   [],
+   [],
+   []
+  ],
+  "at": 1797521705014
+ },
+ {
+  "id": "C026",
+  "elements": [
+   "Kim"
+  ],
+  "subs": [],
+  "mp": 0,
+  "power": 150,
+  "name": "Range attack (Thổ)",
+  "han": "",
+  "realm": "",
+  "type": "combo",
+  "levels": 1,
+  "effect": "",
+  "desc": "",
+  "text": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "tiers": [
+   [
+    {
+     "d": "fly",
+     "p": "P248",
+     "to": "target",
+     "life": "dur",
+     "hit": [
+      {
+       "d": "show",
+       "p": "P010",
+       "_dmg": "auto",
+       "dmg": "none"
+      }
+     ],
+     "ptype": "Thổ",
+     "tint": "#101014"
+    }
+   ],
+   [],
+   [],
+   []
+  ],
+  "at": 1797521841082
+ },
+ {
+  "id": "C027",
+  "elements": [
+   "Kim"
+  ],
+  "subs": [],
+  "mp": 0,
+  "power": 150,
+  "name": "Range attack (Phong)",
+  "han": "",
+  "realm": "",
+  "type": "combo",
+  "levels": 1,
+  "effect": "",
+  "desc": "",
+  "text": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "tiers": [
+   [
+    {
+     "d": "fly",
+     "p": "P248",
+     "to": "target",
+     "life": "dur",
+     "hit": [
+      {
+       "d": "show",
+       "p": "P044",
+       "dmg": "none",
+       "_dmg": "auto"
+      }
+     ],
+     "ptype": "Thổ",
+     "tint": "#9aa4b4"
+    }
+   ],
+   [],
+   [],
+   []
+  ],
+  "at": 1797521720598
+ },
+ {
+  "id": "C028",
+  "elements": [
+   "Kim"
+  ],
+  "subs": [],
+  "mp": 0,
+  "power": 150,
+  "name": "Range attack (Độc)",
+  "han": "",
+  "realm": "",
+  "type": "combo",
+  "levels": 1,
+  "effect": "",
+  "desc": "",
+  "text": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "tiers": [
+   [
+    {
+     "d": "fly",
+     "p": "P138",
+     "to": "target",
+     "life": "dur",
+     "hit": [
+      {
+       "d": "show",
+       "p": "P123",
+       "_dmg": "auto",
+       "dmg": "none",
+       "dbOn": 1
+      }
+     ],
+     "ptype": "Thổ",
+     "tint": "#4dff6a",
+     "dbOn": 1,
+     "debuffs": [
+      {
+       "stat": "dmg",
+       "val": -15,
+       "secs": 5,
+       "chance": 5,
+       "dk": "weaken"
+      },
+      {
+       "stat": "poison",
+       "val": 50,
+       "secs": 6,
+       "chance": 100,
+       "dk": "weaken"
+      }
+     ]
+    }
+   ],
+   [],
+   [],
+   []
+  ],
+  "at": 1797521948416
+ },
+ {
+  "id": "C029",
+  "elements": [],
+  "subs": [],
+  "mp": 0,
+  "power": 150,
+  "name": "Melee attack",
+  "han": "",
+  "realm": "",
+  "type": "combo",
+  "levels": 1,
+  "effect": "",
+  "desc": "",
+  "text": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "tiers": [
+   [
+    {
+     "d": "fly",
+     "p": "P233",
+     "to": "target",
+     "life": "",
+     "hit": [
+      {
+       "d": "show",
+       "p": "P218",
+       "_dmg": "auto",
+       "dmg": "none",
+       "dbOn": 1
+      }
+     ]
+    }
+   ],
+   [],
+   [],
+   []
+  ],
+  "at": 1797523243007
+ }
+]

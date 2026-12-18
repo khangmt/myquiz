@@ -1,0 +1,14 @@
+[package]
+name = "myquiz-battle-wasm"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "The Battle Mode engine for the arena page: JSON in and out through wasm linear memory."
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+myquiz-battle.workspace = true

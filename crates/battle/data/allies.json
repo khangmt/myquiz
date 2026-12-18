@@ -1,0 +1,1301 @@
+[
+ {
+  "aspd": 100,
+  "atk": 60,
+  "basic": "melee",
+  "bite": {
+   "fx": "flinch",
+   "id": "C011"
+  },
+  "def": 50,
+  "desc": "Yellow tiger. A solid fighter. Kim element. Bite: melee, flinch. Basic attack: melee strike. Skills: the owner's (T1, or T2 when summoned at T3/T4).",
+  "el": "Kim",
+  "hp": 75,
+  "id": "A01",
+  "max": 2,
+  "move": 115,
+  "name": "Hoàng Hổ",
+  "p": "B01",
+  "reach": 0,
+  "skills": [
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   }
+  ]
+ },
+ {
+  "aspd": 100,
+  "atk": 60,
+  "basic": "C015",
+  "bite": {
+   "fx": "flinch",
+   "id": "C011"
+  },
+  "def": 50,
+  "desc": "White tiger. A solid fighter. Kim element. Bite: melee, flinch. Basic attack: Kim gold note. Skills: the owner's (T1, or T2 when summoned at T3/T4).",
+  "el": "Kim",
+  "hp": 75,
+  "id": "A02",
+  "max": 2,
+  "move": 115,
+  "name": "Bạch Hổ",
+  "p": "B02",
+  "reach": 0,
+  "skills": [
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   }
+  ]
+ },
+ {
+  "aspd": 110,
+  "atk": 45,
+  "basic": "melee",
+  "bite": {
+   "fx": "slow",
+   "id": "C011"
+  },
+  "def": 40,
+  "desc": "Grey-white wolf. Small and quick, fragile. Phong element. Bite: melee, slow. Basic attack: melee strike. Skills: the owner's (T1, or T2 when summoned at T3/T4).",
+  "el": "Phong",
+  "hp": 50,
+  "id": "A03",
+  "max": 3,
+  "move": 120,
+  "name": "Bạch Lang",
+  "p": "B03",
+  "reach": 0,
+  "skills": [
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   }
+  ]
+ },
+ {
+  "aspd": 110,
+  "atk": 45,
+  "basic": "melee",
+  "bite": {
+   "fx": "poison",
+   "id": "C011"
+  },
+  "def": 40,
+  "desc": "Black wolf. Small and quick, fragile. Độc element. Bite: melee, poison. Basic attack: melee strike. Skills: the owner's (T1, or T2 when summoned at T3/T4).",
+  "el": "Độc",
+  "hp": 50,
+  "id": "A04",
+  "max": 3,
+  "move": 120,
+  "name": "Hắc Lang",
+  "p": "B04",
+  "reach": 0,
+  "skills": [
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   }
+  ]
+ },
+ {
+  "aspd": 100,
+  "atk": 60,
+  "basic": "melee",
+  "bite": {
+   "fx": "root",
+   "id": "C011"
+  },
+  "def": 50,
+  "desc": "Brown bear. A solid fighter. Thổ element. Bite: melee, root. Basic attack: melee strike. Skills: the owner's (T1, or T2 when summoned at T3/T4).",
+  "el": "Thổ",
+  "hp": 85,
+  "id": "A05",
+  "max": 2,
+  "move": 115,
+  "name": "Hùng",
+  "p": "B05",
+  "reach": 0,
+  "skills": [
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   }
+  ]
+ },
+ {
+  "aspd": 85,
+  "atk": 70,
+  "basic": "melee",
+  "bite": {
+   "fx": "paralyze",
+   "id": "C011"
+  },
+  "def": 65,
+  "desc": "Grey elephant. Huge and tough, slow. Thổ element. Bite: melee, paralyze. Basic attack: melee strike. Skills: the owner's (T1, or T2 when summoned at T3/T4).",
+  "el": "Thổ",
+  "hp": 150,
+  "id": "A06",
+  "max": 1,
+  "move": 80,
+  "name": "Cự Tượng",
+  "p": "B06",
+  "reach": 0,
+  "skills": [
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   }
+  ]
+ },
+ {
+  "aspd": 100,
+  "atk": 60,
+  "basic": "melee",
+  "bite": {
+   "fx": "flinch",
+   "id": "C011"
+  },
+  "def": 60,
+  "desc": "Wild boar. A solid fighter. Thổ element. Bite: melee, flinch. Basic attack: melee strike. Skills: the owner's (T1, or T2 when summoned at T3/T4).",
+  "el": "Thổ",
+  "hp": 75,
+  "id": "A07",
+  "max": 2,
+  "move": 115,
+  "name": "Dã Trư",
+  "p": "B07",
+  "reach": 0,
+  "skills": [
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   }
+  ]
+ },
+ {
+  "aspd": 100,
+  "atk": 60,
+  "basic": "melee",
+  "bite": {
+   "fx": "slow",
+   "id": "C011"
+  },
+  "def": 65,
+  "desc": "Crocodile. A solid fighter. Thủy element. Bite: melee, slow. Basic attack: melee strike. Skills: the owner's (T1, or T2 when summoned at T3/T4).",
+  "el": "Thủy",
+  "hp": 75,
+  "id": "A08",
+  "max": 2,
+  "move": 90,
+  "name": "Ngạc Ngư",
+  "p": "B08",
+  "reach": 0,
+  "skills": [
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   }
+  ]
+ },
+ {
+  "aspd": 100,
+  "atk": 65,
+  "basic": "melee",
+  "bite": {
+   "fx": "flinch",
+   "id": "C011"
+  },
+  "def": 50,
+  "desc": "Leopard. A solid fighter. Phong element. Bite: melee, flinch. Basic attack: melee strike. Skills: the owner's (T1, or T2 when summoned at T3/T4).",
+  "el": "Phong",
+  "hp": 75,
+  "id": "A09",
+  "max": 2,
+  "move": 135,
+  "name": "Kim Báo",
+  "p": "B09",
+  "reach": 0,
+  "skills": [
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   }
+  ]
+ },
+ {
+  "aspd": 85,
+  "atk": 70,
+  "basic": "melee",
+  "bite": {
+   "fx": "frost",
+   "id": "C011"
+  },
+  "def": 65,
+  "desc": "Wild ox. Huge and tough, slow. Băng element. Bite: melee, frost. Basic attack: melee strike. Skills: the owner's (T1, or T2 when summoned at T3/T4).",
+  "el": "Băng",
+  "hp": 130,
+  "id": "A10",
+  "max": 1,
+  "move": 95,
+  "name": "Dã Ngưu",
+  "p": "B10",
+  "reach": 0,
+  "skills": [
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   }
+  ]
+ },
+ {
+  "aspd": 95,
+  "atk": 55,
+  "basic": "C017",
+  "bite": {
+   "fx": "flinch",
+   "id": "C011"
+  },
+  "def": 55,
+  "desc": "White riding horse with a saddle. A war horse: fast, sturdy. Phong element. Bite: melee, flinch. Basic attack: Phong whirlwind. Skills: the owner's (T1, or T2 when summoned at T3/T4).",
+  "el": "Phong",
+  "hp": 90,
+  "id": "A11",
+  "max": 1,
+  "move": 140,
+  "name": "Bạch Mã",
+  "p": "B11",
+  "reach": 0,
+  "skills": [
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   }
+  ]
+ },
+ {
+  "aspd": 95,
+  "atk": 70,
+  "basic": "C013",
+  "bite": {
+   "fx": "burn",
+   "id": "C011"
+  },
+  "def": 55,
+  "desc": "Red armoured war horse. A war horse: fast, sturdy. Hỏa element. Bite: melee, burn. Basic attack: Hỏa fire comet. Skills: the owner's (T1, or T2 when summoned at T3/T4).",
+  "el": "Hỏa",
+  "hp": 90,
+  "id": "A12",
+  "max": 1,
+  "move": 150,
+  "name": "Xích Thố",
+  "p": "B12",
+  "reach": 0,
+  "skills": [
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   }
+  ]
+ },
+ {
+  "aspd": 95,
+  "atk": 55,
+  "basic": "C014",
+  "bite": {
+   "fx": "slow",
+   "id": "C011"
+  },
+  "def": 55,
+  "desc": "Black armoured horse. A war horse: fast, sturdy. Thủy element. Bite: melee, slow. Basic attack: Thủy water comet. Skills: the owner's (T1, or T2 when summoned at T3/T4).",
+  "el": "Thủy",
+  "hp": 90,
+  "id": "A13",
+  "max": 1,
+  "move": 140,
+  "name": "Ô Truy",
+  "p": "B13",
+  "reach": 0,
+  "skills": [
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   }
+  ]
+ },
+ {
+  "aspd": 95,
+  "atk": 55,
+  "basic": "C018",
+  "bite": {
+   "fx": "paralyze",
+   "id": "C011"
+  },
+  "def": 70,
+  "desc": "Purple-armoured maned steed. A war horse: fast, sturdy. Lôi element. Bite: melee, paralyze. Basic attack: Lôi/Thổ light dart. Skills: the owner's (T1, or T2 when summoned at T3/T4).",
+  "el": "Lôi",
+  "hp": 90,
+  "id": "A14",
+  "max": 1,
+  "move": 140,
+  "name": "Tử Giáp Câu",
+  "p": "B14",
+  "reach": 0,
+  "skills": [
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   }
+  ]
+ },
+ {
+  "aspd": 100,
+  "atk": 70,
+  "basic": "C016",
+  "bite": {
+   "fx": "poison",
+   "id": "C012"
+  },
+  "def": 50,
+  "desc": "Purple cobra. A solid fighter. Độc element. Bite: ranged, poison. Basic attack: Độc poison wisp. Skills: the owner's (T1, or T2 when summoned at T3/T4).",
+  "el": "Độc",
+  "hp": 60,
+  "id": "A15",
+  "max": 2,
+  "move": 115,
+  "name": "Tử Mãng Xà",
+  "p": "B15",
+  "reach": 0,
+  "skills": [
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   }
+  ]
+ },
+ {
+  "aspd": 110,
+  "atk": 50,
+  "basic": "melee",
+  "bite": {
+   "fx": "poison",
+   "id": "C011"
+  },
+  "def": 40,
+  "desc": "Green bamboo snake. Small and quick, fragile. Độc element. Bite: melee, poison. Basic attack: melee strike. Skills: the owner's (T1, or T2 when summoned at T3/T4).",
+  "el": "Độc",
+  "hp": 50,
+  "id": "A16",
+  "max": 3,
+  "move": 120,
+  "name": "Thanh Trúc Xà",
+  "p": "B16",
+  "reach": 0,
+  "skills": [
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   }
+  ]
+ },
+ {
+  "aspd": 110,
+  "atk": 55,
+  "basic": "C016",
+  "bite": {
+   "fx": "root",
+   "id": "C012"
+  },
+  "def": 40,
+  "desc": "Giant spider. Small and quick, fragile. Độc element. Bite: ranged, root. Basic attack: Độc poison wisp. Skills: the owner's (T1, or T2 when summoned at T3/T4).",
+  "el": "Độc",
+  "hp": 40,
+  "id": "A17",
+  "max": 3,
+  "move": 120,
+  "name": "Độc Chu",
+  "p": "B17",
+  "reach": 0,
+  "skills": [
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   }
+  ]
+ },
+ {
+  "aspd": 110,
+  "atk": 45,
+  "basic": "melee",
+  "bite": {
+   "fx": "flinch",
+   "id": "C012"
+  },
+  "def": 70,
+  "desc": "Porcupine (nhím). Small and quick, fragile. Mộc element. Bite: ranged, flinch. Basic attack: melee strike. Skills: the owner's (T1, or T2 when summoned at T3/T4).",
+  "el": "Mộc",
+  "hp": 50,
+  "id": "A18",
+  "max": 3,
+  "move": 120,
+  "name": "Thích Trư (Nhím)",
+  "p": "B18",
+  "reach": 0,
+  "skills": [
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   }
+  ]
+ },
+ {
+  "aspd": 110,
+  "atk": 45,
+  "basic": "melee",
+  "bite": {
+   "fx": "flinch",
+   "id": "C011"
+  },
+  "def": 40,
+  "desc": "Hunting hound. Small and quick, fragile. Kim element. Bite: melee, flinch. Basic attack: melee strike. Skills: the owner's (T1, or T2 when summoned at T3/T4).",
+  "el": "Kim",
+  "hp": 50,
+  "id": "A19",
+  "max": 3,
+  "move": 135,
+  "name": "Liệp Khuyển",
+  "p": "B19",
+  "reach": 0,
+  "skills": [
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   }
+  ]
+ },
+ {
+  "aspd": 110,
+  "atk": 45,
+  "basic": "melee",
+  "bite": {
+   "fx": "flinch",
+   "id": "C011"
+  },
+  "def": 40,
+  "desc": "White pig. Small and quick, fragile. Thổ element. Bite: melee, flinch. Basic attack: melee strike. Skills: the owner's (T1, or T2 when summoned at T3/T4).",
+  "el": "Thổ",
+  "hp": 60,
+  "id": "A20",
+  "max": 3,
+  "move": 120,
+  "name": "Bạch Trư",
+  "p": "B20",
+  "reach": 0,
+  "skills": [
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   }
+  ]
+ },
+ {
+  "aspd": 100,
+  "atk": 60,
+  "basic": "C014",
+  "bite": {
+   "fx": "frost",
+   "id": "C011"
+  },
+  "def": 50,
+  "desc": "Snow leopard. A solid fighter. Băng element. Bite: melee, frost. Basic attack: Thủy water comet. Skills: the owner's (T1, or T2 when summoned at T3/T4).",
+  "el": "Băng",
+  "hp": 75,
+  "id": "A21",
+  "max": 2,
+  "move": 135,
+  "name": "Tuyết Báo",
+  "p": "B21",
+  "reach": 0,
+  "skills": [
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   }
+  ]
+ },
+ {
+  "aspd": 110,
+  "atk": 45,
+  "basic": "melee",
+  "bite": {
+   "fx": "frost",
+   "id": "C011"
+  },
+  "def": 40,
+  "desc": "Snow wolf. Small and quick, fragile. Băng element. Bite: melee, frost. Basic attack: melee strike. Skills: the owner's (T1, or T2 when summoned at T3/T4).",
+  "el": "Băng",
+  "hp": 50,
+  "id": "A22",
+  "max": 3,
+  "move": 120,
+  "name": "Tuyết Lang",
+  "p": "B22",
+  "reach": 0,
+  "skills": [
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   }
+  ]
+ },
+ {
+  "aspd": 100,
+  "atk": 60,
+  "basic": "melee",
+  "bite": {
+   "fx": "frost",
+   "id": "C011"
+  },
+  "def": 50,
+  "desc": "White bear. A solid fighter. Băng element. Bite: melee, frost. Basic attack: melee strike. Skills: the owner's (T1, or T2 when summoned at T3/T4).",
+  "el": "Băng",
+  "hp": 95,
+  "id": "A23",
+  "max": 2,
+  "move": 115,
+  "name": "Bạch Hùng",
+  "p": "B23",
+  "reach": 0,
+  "skills": [
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   }
+  ]
+ },
+ {
+  "aspd": 110,
+  "atk": 45,
+  "basic": "melee",
+  "bite": {
+   "fx": "weaken",
+   "id": "C011"
+  },
+  "def": 40,
+  "desc": "Sika deer. Small and quick, fragile. Mộc element. Bite: melee, weaken. Basic attack: melee strike. Skills: the owner's (T1, or T2 when summoned at T3/T4).",
+  "el": "Mộc",
+  "hp": 50,
+  "id": "A24",
+  "max": 3,
+  "move": 130,
+  "name": "Mai Hoa Lộc",
+  "p": "B24",
+  "reach": 0,
+  "skills": [
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   }
+  ]
+ },
+ {
+  "aspd": 85,
+  "atk": 80,
+  "basic": "C013",
+  "bite": {
+   "fx": "burn",
+   "id": "C011"
+  },
+  "def": 65,
+  "desc": "Armoured sabre-tooth tiger. Huge and tough, slow. Hỏa element. Bite: melee, burn. Basic attack: Hỏa fire comet. Skills: the owner's (T1, or T2 when summoned at T3/T4).",
+  "el": "Hỏa",
+  "hp": 120,
+  "id": "A25",
+  "max": 1,
+  "move": 95,
+  "name": "Chiến Hổ",
+  "p": "B25",
+  "reach": 0,
+  "skills": [
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   }
+  ]
+ },
+ {
+  "aspd": 100,
+  "atk": 75,
+  "basic": "C015",
+  "bite": null,
+  "def": 55,
+  "desc": "Monk with a golden staff. A trained martial artist. Kim element. Basic attack: Kim gold note. Skills: the owner's (T1, or T2 when summoned at T3/T4).",
+  "el": "Kim",
+  "hp": 80,
+  "id": "A26",
+  "max": 1,
+  "move": 100,
+  "name": "Võ Tăng Kim Trượng",
+  "p": "E01",
+  "reach": 0,
+  "skills": [
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   }
+  ]
+ },
+ {
+  "aspd": 100,
+  "atk": 80,
+  "basic": "C015",
+  "bite": null,
+  "def": 60,
+  "desc": "Warrior with golden hammers. An elite martial artist, hard to bring down. Kim element. Basic attack: Kim gold note. Skills: the owner's (T1, or T2 when summoned at T3/T4).",
+  "el": "Kim",
+  "hp": 95,
+  "id": "A27",
+  "max": 1,
+  "move": 100,
+  "name": "Lực Sĩ Song Chùy",
+  "p": "E02",
+  "reach": 0,
+  "skills": [
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   }
+  ]
+ },
+ {
+  "aspd": 100,
+  "atk": 75,
+  "basic": "C016",
+  "bite": null,
+  "def": 55,
+  "desc": "Assassin in green. A trained martial artist. Độc element. Basic attack: Độc poison wisp. Skills: the owner's (T1, or T2 when summoned at T3/T4).",
+  "el": "Độc",
+  "hp": 80,
+  "id": "A28",
+  "max": 1,
+  "move": 100,
+  "name": "Thích Khách Áo Lục",
+  "p": "E03",
+  "reach": 0,
+  "skills": [
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   }
+  ]
+ },
+ {
+  "aspd": 100,
+  "atk": 75,
+  "basic": "C016",
+  "bite": null,
+  "def": 55,
+  "desc": "Green curved-blade fighter. A trained martial artist. Độc element. Basic attack: Độc poison wisp. Skills: the owner's (T1, or T2 when summoned at T3/T4).",
+  "el": "Độc",
+  "hp": 80,
+  "id": "A29",
+  "max": 1,
+  "move": 100,
+  "name": "Loan Đao Khách",
+  "p": "E04",
+  "reach": 0,
+  "skills": [
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   }
+  ]
+ },
+ {
+  "aspd": 100,
+  "atk": 75,
+  "basic": "C014",
+  "bite": null,
+  "def": 55,
+  "desc": "Swordswoman with an ice sword. A trained martial artist. Băng element. Basic attack: Thủy water comet. Skills: the owner's (T1, or T2 when summoned at T3/T4).",
+  "el": "Băng",
+  "hp": 80,
+  "id": "A30",
+  "max": 1,
+  "move": 100,
+  "name": "Băng Kiếm Nữ Hiệp",
+  "p": "E05",
+  "reach": 0,
+  "skills": [
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   }
+  ]
+ },
+ {
+  "aspd": 100,
+  "atk": 80,
+  "basic": "C014",
+  "bite": null,
+  "def": 60,
+  "desc": "Woman with a blue sabre. An elite martial artist, hard to bring down. Thủy element. Basic attack: Thủy water comet. Skills: the owner's (T1, or T2 when summoned at T3/T4).",
+  "el": "Thủy",
+  "hp": 95,
+  "id": "A31",
+  "max": 1,
+  "move": 100,
+  "name": "Lam Đao Nữ Hiệp",
+  "p": "E06",
+  "reach": 0,
+  "skills": [
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   }
+  ]
+ },
+ {
+  "aspd": 100,
+  "atk": 75,
+  "basic": "C013",
+  "bite": null,
+  "def": 55,
+  "desc": "Brawler with a red staff. A trained martial artist. Hỏa element. Basic attack: Hỏa fire comet. Skills: the owner's (T1, or T2 when summoned at T3/T4).",
+  "el": "Hỏa",
+  "hp": 80,
+  "id": "A32",
+  "max": 1,
+  "move": 100,
+  "name": "Hồng Côn Võ Sĩ",
+  "p": "E07",
+  "reach": 0,
+  "skills": [
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   }
+  ]
+ },
+ {
+  "aspd": 100,
+  "atk": 75,
+  "basic": "C013",
+  "bite": null,
+  "def": 55,
+  "desc": "Warrior with a red spear. A trained martial artist. Hỏa element. Basic attack: Hỏa fire comet. Skills: the owner's (T1, or T2 when summoned at T3/T4).",
+  "el": "Hỏa",
+  "hp": 80,
+  "id": "A33",
+  "max": 1,
+  "move": 100,
+  "name": "Hồng Thương Võ Sĩ",
+  "p": "E08",
+  "reach": 0,
+  "skills": [
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   }
+  ]
+ },
+ {
+  "aspd": 100,
+  "atk": 75,
+  "basic": "C018",
+  "bite": null,
+  "def": 55,
+  "desc": "Robed swordsman, gold sword. A trained martial artist. Thổ element. Basic attack: Lôi/Thổ light dart. Skills: the owner's (T1, or T2 when summoned at T3/T4).",
+  "el": "Thổ",
+  "hp": 80,
+  "id": "A34",
+  "max": 1,
+  "move": 100,
+  "name": "Kim Kiếm Đạo Sĩ",
+  "p": "E09",
+  "reach": 0,
+  "skills": [
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   }
+  ]
+ },
+ {
+  "aspd": 100,
+  "atk": 75,
+  "basic": "C018",
+  "bite": null,
+  "def": 55,
+  "desc": "Robed swordsman, gold blade. A trained martial artist. Lôi element. Basic attack: Lôi/Thổ light dart. Skills: the owner's (T1, or T2 when summoned at T3/T4).",
+  "el": "Lôi",
+  "hp": 80,
+  "id": "A35",
+  "max": 1,
+  "move": 100,
+  "name": "Kim Đao Đạo Sĩ",
+  "p": "E10",
+  "reach": 0,
+  "skills": [
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   }
+  ]
+ },
+ {
+  "aspd": 100,
+  "atk": 75,
+  "basic": "C013",
+  "bite": null,
+  "def": 55,
+  "desc": "Swordswoman in red. A trained martial artist. Hỏa element. Basic attack: Hỏa fire comet. Skills: the owner's (T1, or T2 when summoned at T3/T4).",
+  "el": "Hỏa",
+  "hp": 80,
+  "id": "A36",
+  "max": 1,
+  "move": 100,
+  "name": "Hồng Y Kiếm Nữ",
+  "p": "E11",
+  "reach": 0,
+  "skills": [
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   },
+   {
+    "id": "@owner",
+    "t": -2
+   }
+  ]
+ }
+]
