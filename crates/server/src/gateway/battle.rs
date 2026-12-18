@@ -217,13 +217,8 @@ impl GameService {
         };
         self.push_battle_me(pin, id).await?;
         if out.is_ok() {
+            // Ready only tells the teacher; the teacher starts the battle.
             self.push_battle_host(pin).await?;
-            // everyone ready: fight now
-            if let Some((_, d)) = self.battle_doc(pin).await? {
-                if d.battle.phase == Phase::Setup && d.battle.all_ready() {
-                    let _ = self.battle_fight(pin).await?;
-                }
-            }
         }
         Ok(out)
     }
@@ -249,7 +244,9 @@ impl GameService {
                 d.battle.next_question();
                 d.battle.give_rewards(&answers);
                 d.battle.start_setup();
-                d.ends_at = now + d.battle.settings.setup_s as u64 * 1000;
+                // No timer: the teacher starts the battle when the class is ready (host:fight).
+                let _ = now;
+                d.ends_at = 0;
                 d.fight = None;
                 Ok(())
             })
@@ -291,12 +288,9 @@ impl GameService {
         Ok(Err("BUSY"))
     }
 
-    /// The host may not start the next question while heroes are still being set up.
-    pub async fn battle_blocks_next(&self, pin: &str) -> Result<bool> {
-        Ok(self
-            .battle_doc(pin)
-            .await?
-            .is_some_and(|(_, d)| d.battle.phase == Phase::Setup))
+    /// The teacher runs the battle when they choose; the quiz is never held up by it.
+    pub async fn battle_blocks_next(&self, _pin: &str) -> Result<bool> {
+        Ok(false)
     }
 
     /// The deadline sweep found this game's setup time over.
@@ -387,6 +381,10 @@ fn fight(mut doc: BattleDoc) -> BattleDoc {
     let plans: Vec<Plan> = b.fight_plans();
     let results = Battle::run_fights(&plans);
     let outcome = b.settle(&results);
+    // Heroes can be changed again right away (for the next round); Ready is asked for again.
+    for p in b.players.iter_mut() {
+        p.ready = false;
+    }
     let summary: Vec<Value> = results
         .iter()
         .map(|r| {

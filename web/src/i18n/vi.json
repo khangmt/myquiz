@@ -593,8 +593,8 @@
     "notInExam": "Không dùng được ở chế độ kiểm tra",
     "open": "Mở đấu trường",
     "openHint": "Mở đấu trường ở cửa sổ mới: kéo sang màn chiếu.",
-    "fightNow": "Đánh ngay",
-    "fightHint": "Bắt đầu trận mà không đợi hết giờ chuẩn bị",
+    "fightNow": "Bắt đầu trận",
+    "fightHint": "Bắt đầu trận với thiết lập hiện tại của mọi người",
     "phone": {
       "pickHero": "Chọn tướng",
       "choose": "Chọn…",
@@ -677,7 +677,11 @@
         "move": "Tốc chạy"
       },
       "leader": "★ Bạn điều khiển một tướng của đội.",
-      "notLeader": "Đội trưởng của đội bạn điều khiển tướng. Bạn chỉ cần trả lời tốt: câu trả lời của bạn giúp tướng mạnh lên."
+      "notLeader": "Đội trưởng của đội bạn điều khiển tướng. Bạn chỉ cần trả lời tốt: câu trả lời của bạn giúp tướng mạnh lên.",
+      "waitTeacher": "Chuẩn bị tướng rồi bấm Sẵn sàng. Trận đấu bắt đầu khi thầy cô cho phép.",
+      "nextBattle": "Bạn có thể sửa tướng ngay. Trận tiếp theo diễn ra sau câu hỏi tới.",
+      "fighting": "Trận đấu đang diễn ra trên màn hình lớn!",
+      "goldLost": "Hãy tiêu vàng: vàng còn lại sẽ mất khi phần thưởng câu hỏi tiếp theo đến."
     }
   }
 }

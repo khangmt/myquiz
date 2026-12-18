@@ -126,8 +126,8 @@ function renderSide() {
   } else if (S.phase === 'setup') {
     const ps = owners(S).filter(p => p.race);
     h = `<h3>Setup: ${ps.filter(p => p.ready).length}/${ps.length} ready <span class="pill">${ROUND_NAME[roundType(S)]}</span></h3>
-      <p class="muted">Players learn skills, place their hero and add attribute points on their phones. The fight starts when time is up or everyone is ready.</p>
-      <div class="row"><button class="main" id="go">Start the fight now</button></div>
+      <p class="muted">Players learn skills, place their hero and add attribute points on their phones, also while the next question runs. Ask them to press Ready, then press Battle start: it uses everyone's setup as it is now.</p>
+      <div class="row"><button class="main" id="go">Battle start</button></div>
       <div class="teams">${TEAMS.map(t => { const m = ps.filter(p => p.team === t); return `<div class="col"><b class="${t}">${TEAM_NAME[t]}</b> <span class="muted">${m.filter(p => p.ready).length}/${m.length} ready</span></div>`; }).join('')}</div>
       <p class="muted">Heroes, skills and positions stay hidden until the fight starts. Students pick a numbered square for their hero on their phone.</p>`;
   } else if (S.phase === 'fight' || S.phase === 'result') {
@@ -173,7 +173,7 @@ function halfBanners() { [fight, fight2].forEach((f, k) => { const e = $('hb' + 
   const r = f.res, won = cleared(r); e.hidden = false; e.className = 'hb ' + (won ? 'win' : 'lose');
   e.innerHTML = `${TEAM_NAME[r.team]}: ${won ? 'dọn sạch!' : 'hết giờ'}<small>${won ? 'sau ' + r.secs + ' s' : 'còn quái sống'}${(fight.done && fight2.done) ? '' : ' · đợi đội kia'}</small>`; }); }
 function renderTimer() {
-  let t = ''; if (S.phase === 'setup') t = Math.max(0, Math.ceil((S.deadline - Date.now()) / 1000)) + 's';
+  let t = ''; if (S.phase === 'setup' && S.deadline) t = Math.max(0, Math.ceil((S.deadline - Date.now()) / 1000)) + 's';
   if (S.phase === 'fight' && fight) { const m = (fight.res.field || {}).march_ms || 0; t = fight.t < m ? 'Vào trận' : ((fight.t - m) / 1000).toFixed(0) + 's'; }
   $('timer').textContent = t;
 }
@@ -256,8 +256,8 @@ function frame(now) {
 function drawPreview(now) {          // lobby / setup: heroes stand where their players put them
   const ps = (S.phase === 'lobby' ? Object.values(S.players) : owners(S)).filter(p => p.race);
   // the same spots the engine uses (game.js spotOf = wasm battle_json)
-  // during setup the positions are secret: the board shows only its numbers, no heroes
-  const list = S.phase === 'setup' ? [] : ps.map(p => { const o = spotOf(p.team, p.pos); return { p, look: lookOf(p), team: p.team, x: o.x, y: o.y, dim: S.phase === 'setup' && !p.ready }; });
+  // after the lobby the positions are secret (players change them any time): the board shows only its numbers
+  const list = S.phase !== 'lobby' ? [] : ps.map(p => { const o = spotOf(p.team, p.pos); return { p, look: lookOf(p), team: p.team, x: o.x, y: o.y, dim: S.phase === 'setup' && !p.ready }; });
   const P = ST.P, a = spotOf('A', { row: BOARD.rows - 1, col: 0 }), b = spotOf('B', { row: BOARD.rows - 1, col: BOARD.cols - 1 });
   ST.setView(camApply(ST.fit(P.px(a.x - 110, b.y), P.py(a.y) - 150, P.px(b.x + 110, b.y), P.py(b.y) + 60)));
   ST.board = BOARD; ST.slots = slotList();

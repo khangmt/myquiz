@@ -1315,7 +1315,8 @@ async fn battle_mode_setup_fight_and_rewards() {
                 break m;
             }
         };
-        assert!(me["endsAt"].as_u64().unwrap() > 0);
+        // no timer: the teacher starts the battle
+        assert_eq!(me["endsAt"].as_u64().unwrap(), 0);
         assert!(me["me"]["gold"].as_i64().unwrap() >= 4, "{me}");
         assert_eq!(me["me"]["shop"].as_array().unwrap().len(), 3);
         // the gift theme: one free card
@@ -1330,25 +1331,18 @@ async fn battle_mode_setup_fight_and_rewards() {
             "the free card costs nothing"
         );
     }
-    // The host cannot start the next question during setup.
+    // The quiz is never held up: the host can go on during the setup.
     host.ok(
         "host:next",
         json!({ "expect": { "state": "reveal", "index": 0 } }),
     )
     .await;
-    assert_eq!(
-        host.refused(
-            "host:next",
-            json!({ "expect": { "state": "leaderboard", "index": 0 } })
-        )
-        .await,
-        "BATTLE_SETUP"
-    );
-    // Everyone ready: the fight runs at once.
+    // Ready only tells the teacher; the teacher starts the battle.
     for b in bots.iter_mut() {
         b.ok("battle:act", json!({ "a": { "op": "ready", "on": true } }))
             .await;
     }
+    host.ok("host:fight", json!({})).await;
     let fight = host.push("battle:fight").await;
     assert_eq!(fight["q"], 1);
     assert_eq!(fight["plans"].as_array().unwrap().len(), 1);
@@ -1366,7 +1360,21 @@ async fn battle_mode_setup_fight_and_rewards() {
         let r = b.push("battle:result").await;
         assert_eq!(r["outcome"]["mode"], "pvp");
     }
-    // Now Next works again.
+    // After the fight heroes can be changed again (Ready is cleared), and Next goes on.
+    for b in bots.iter_mut() {
+        let me = loop {
+            let m = b.push("battle:me").await;
+            if m["phase"] == "result" {
+                break m;
+            }
+        };
+        assert_eq!(me["me"]["ready"], false);
+        b.ok(
+            "battle:act",
+            json!({ "a": { "op": "pos", "row": 0, "col": 0 } }),
+        )
+        .await;
+    }
     host.ok(
         "host:next",
         json!({ "expect": { "state": "leaderboard", "index": 0 } }),
@@ -1375,7 +1383,7 @@ async fn battle_mode_setup_fight_and_rewards() {
 }
 
 #[tokio::test]
-async fn battle_setup_ends_at_its_deadline() {
+async fn battle_waits_for_the_teacher() {
     let env = env_or_skip!();
     let (pin, sid, _) = seed_game(&env).await;
     let mut host = Bot::connect(&env.addr, Some(&sid)).await;
@@ -1393,19 +1401,18 @@ async fn battle_setup_ends_at_its_deadline() {
         json!({ "a": { "op": "pick", "race": "thu" } }),
     )
     .await;
-    // A short setup time keeps the test fast.
-    let (v, s) = env.store.battle(&pin).await.unwrap();
-    let mut doc: Value = serde_json::from_str(&s.unwrap()).unwrap();
-    doc["battle"]["settings"]["setup_s"] = json!(1);
-    assert!(env
-        .store
-        .battle_cas(&pin, v, &doc.to_string(), 0)
-        .await
-        .unwrap());
     host.ok("host:start", json!({})).await;
     host.push("question:start").await;
     host.ok("host:skip", json!({ "index": 0 })).await;
-    // Nobody presses Ready: the sweep starts the fight when the time is up.
+    // Ready alone starts nothing, and no timer runs out.
+    p.ok("battle:act", json!({ "a": { "op": "ready", "on": true } }))
+        .await;
+    tokio::time::sleep(std::time::Duration::from_millis(1500)).await;
+    let (_, s) = env.store.battle(&pin).await.unwrap();
+    let doc: Value = serde_json::from_str(&s.unwrap()).unwrap();
+    assert_eq!(doc["battle"]["phase"], "setup");
+    // The teacher presses Battle start.
+    host.ok("host:fight", json!({})).await;
     let fight = host.push("battle:fight").await;
     assert_eq!(fight["round"], "pve");
     assert_eq!(fight["plans"][0]["label"], "pveA");

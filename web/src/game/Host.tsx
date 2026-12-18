@@ -450,7 +450,7 @@ export function Host() {
                   {t(view.q && view.q.index + 1 >= view.q.total ? "game.mode.podiumIn" : "game.mode.nextIn", { s: secondsLeft(advancesAt, now) })}
                 </span>
               )}
-              {battle.on && battle.phase === "setup" && view.kind !== "lobby" && (
+              {battle.on && battle.phase === "setup" && (
                 <button type="button" className={btn.secondary} onClick={() => act({ t: "host:fight", d: {} })} title={t("battle.fightHint")}>
                   {t("battle.fightNow")}
                 </button>

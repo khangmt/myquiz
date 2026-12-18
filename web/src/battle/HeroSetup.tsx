@@ -15,6 +15,7 @@ export type BattleMe = {
   on: boolean;
   phase?: "lobby" | "question" | "setup" | "fight" | "result";
   endsAt?: number;
+  q?: number;
   round?: "pvp" | "pve" | "boss";
   owner?: boolean;
   reroll?: number;
@@ -102,8 +103,8 @@ export function HeroSetup({ b, cat, act, now }: { b: BattleMe; cat: Catalog | nu
     setErr(null);
     act(a).catch((e: unknown) => setErr(e instanceof Error ? e.message : String(e)));
   };
-  const left = Math.max(0, Math.ceil(((b.endsAt ?? now) - now) / 1000));
-  const total = 20;
+  void now;
+  const fighting = b.phase === "fight";
   const ready = me.ready;
   const square = squareOf(me.pos);
   const mates = (b.team?.mates ?? []).filter((m) => m.id !== me.id);
@@ -116,10 +117,12 @@ export function HeroSetup({ b, cat, act, now }: { b: BattleMe; cat: Catalog | nu
       <div className={`${panel} flex flex-col gap-2 p-3`}>
         <div className="flex items-center gap-2">
           <span className="rounded-full bg-sea px-3 py-1 text-sm font-black text-white">{t(`battle.phone.round.${b.round ?? "pvp"}`)}</span>
-          <span className="ml-auto text-2xl font-black tabular-nums" aria-label={t("battle.phone.secondsLeft", { s: left })}>{left}s</span>
+          <span className="ml-auto" />
           <span className="rounded-full border-2 border-ink bg-sand px-3 py-0.5 text-lg font-black tabular-nums">{t("battle.phone.gold", { n: me.gold })}</span>
         </div>
-        <div className="h-1.5 overflow-hidden rounded bg-ink/10"><div className="h-full bg-sea" style={{ width: `${Math.min(100, (left / total) * 100)}%` }} /></div>
+        <p className="text-sm font-bold text-ink/80">
+          {fighting ? t("battle.phone.fighting") : b.phase === "setup" ? t("battle.phone.waitTeacher") : t("battle.phone.nextBattle")}
+        </p>
         {(me.got.gold > 0 || me.got.levels > 0) && (
           <p className="text-sm font-bold text-leaf-deep">{t("battle.phone.earned", { gold: me.got.gold, levels: me.got.levels })}</p>
         )}
@@ -287,7 +290,7 @@ export function HeroSetup({ b, cat, act, now }: { b: BattleMe; cat: Catalog | nu
 
       {/* ready */}
       <div className="sticky bottom-0 -mx-1 flex flex-col gap-1 bg-paper/95 px-1 pb-2 pt-2">
-        {left <= 5 && me.gold > 0 && !ready && <p className="text-center text-sm font-extrabold text-coral">{t("battle.phone.lostGold", { s: left })}</p>}
+        {me.gold > 0 && <p className="text-center text-xs font-extrabold text-coral">{t("battle.phone.goldLost")}</p>}
         <button type="button" className={`${ready ? btn.secondary : btn.primary} min-h-14 w-full text-xl`} onClick={() => go({ op: "ready", on: !ready })}>
           {ready ? t("battle.phone.readyOn") : t("battle.phone.ready")}
         </button>

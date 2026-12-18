@@ -1147,7 +1147,8 @@ impl Battle {
             }
             _ => {}
         }
-        if self.phase != Phase::Setup {
+        // Heroes can be changed any time after the first rewards, except while a fight is being worked out.
+        if matches!(self.phase, Phase::Lobby | Phase::Fight) {
             return Err("Wait for the setup time");
         }
         if ready

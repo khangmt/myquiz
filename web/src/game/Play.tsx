@@ -208,7 +208,7 @@ function Game({ pin, nickname, avatar, onLeave }: { pin: string; nickname: strin
   // Battle Mode: this player's hero state, the skill/race names, and whether the hero screen is in front.
   const [battle, setBattle] = useState<BattleMe | null>(null);
   const [catalog, setCatalog] = useState<Catalog | null>(null);
-  const [heroTab, setHeroTab] = useState(true);
+  const [heroTab, setHeroTab] = useState(false);
   const socket = useRef<GameSocket | null>(null);
   // Kept past the question so the result can name the right answer.
   const lastQuestion = useRef<QuestionStart | null>(null);
@@ -243,6 +243,8 @@ function Game({ pin, nickname, avatar, onLeave }: { pin: string; nickname: strin
   const onPush = useCallback((p: ServerPush) => {
     switch (p.t) {
       case "question:start":
+        // A new question shows the quiz first; the Hero tab stays one tap away.
+        setHeroTab(false);
         setSubmitError(null);
         lastQuestion.current = p.d;
         setZoomed(false);
@@ -270,11 +272,8 @@ function Game({ pin, nickname, avatar, onLeave }: { pin: string; nickname: strin
         return setMuted(p.d.muted);
       case "battle:me": {
         const b = p.d as BattleMe;
-        setBattle((old) => {
-          // A new setup brings the hero screen to the front.
-          if (b.phase === "setup" && old?.phase !== "setup") setHeroTab(true);
-          return b;
-        });
+        // Players switch between the quiz and their hero freely; nothing switches for them.
+        setBattle(b);
         return;
       }
       case "player:kicked":
@@ -329,11 +328,12 @@ function Game({ pin, nickname, avatar, onLeave }: { pin: string; nickname: strin
     socket.current?.request<Catalog>({ t: "battle:catalog", d: {} }).then(setCatalog).catch(() => {});
   }, [battle?.on, catalog, status]);
   const act: Act = (a) => (socket.current ? socket.current.request({ t: "battle:act", d: { a } }) : Promise.reject(new AckError("DISCONNECTED")));
-  const inSetup = !!battle?.on && battle.phase === "setup" && !!battle.me;
+  // After the first rewards the hero can be set up any time (during questions too) until the teacher starts the battle.
+  const inSetup = !!battle?.on && !!battle.me && battle.phase !== "lobby" && !!battle.me.race && battle.q !== undefined && battle.q > 0;
   const heroShown = inSetup && heroTab;
 
   const advancesAt = view.kind === "result" ? (view.r.advancesAt ?? null) : null;
-  const now = useTicker(view.kind === "question" || advancesAt !== null || inSetup, useCallback(() => socket.current?.serverNow() ?? Date.now(), []));
+  const now = useTicker(view.kind === "question" || advancesAt !== null, useCallback(() => socket.current?.serverNow() ?? Date.now(), []));
 
   async function submit(q: QuestionStart, optionIds: number[], text: string | null) {
     if (!socket.current) return;

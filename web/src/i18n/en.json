@@ -601,8 +601,8 @@
     "notInExam": "Not available in exam mode",
     "open": "Open arena",
     "openHint": "Opens the arena in a new window: drag it to the projector.",
-    "fightNow": "Fight now",
-    "fightHint": "Start the fight without waiting for the setup timer",
+    "fightNow": "Battle start",
+    "fightHint": "Start the battle with every player's current setup",
     "phone": {
       "pickHero": "Choose your hero",
       "choose": "Choose…",
@@ -685,7 +685,11 @@
         "move": "Move speed"
       },
       "leader": "★ You lead a hero for your team.",
-      "notLeader": "Your team's leaders control the heroes. Just answer well: your answers power them."
+      "notLeader": "Your team's leaders control the heroes. Just answer well: your answers power them.",
+      "waitTeacher": "Set up your hero, then press Ready. The battle starts when your teacher says so.",
+      "nextBattle": "You can change your hero now. The next battle comes after the next question.",
+      "fighting": "The battle is on the big screen!",
+      "goldLost": "Spend your gold: what's left is lost when the next question's rewards arrive."
     }
   }
 }
