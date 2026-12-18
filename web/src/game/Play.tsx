@@ -35,7 +35,11 @@ export function deviceId(): string {
   const s = storage();
   let id = s?.getItem(DEVICE_KEY);
   if (!id) {
-    id = crypto.randomUUID();
+    // randomUUID exists only on https and localhost; a school LAN over plain http has getRandomValues only.
+    id =
+      typeof crypto.randomUUID === "function"
+        ? crypto.randomUUID()
+        : Array.from(crypto.getRandomValues(new Uint8Array(16)), (x) => x.toString(16).padStart(2, "0")).join("");
     s?.setItem(DEVICE_KEY, id);
   }
   return id;
