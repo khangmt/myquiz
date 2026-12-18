@@ -117,6 +117,9 @@ pub enum ClientMessage {
     HostFight(Empty),
     #[serde(rename = "battle:act")]
     BattleAct(BattleAct),
+    /// Battle Mode: the host picks hero owners (leaders) and teams.
+    #[serde(rename = "host:hero")]
+    HostHero(HostHero),
     /// Names, effects and prices of the skills and races, for the phone's hero setup. Answered in the ack.
     #[serde(rename = "battle:catalog")]
     BattleCatalog(Empty),
@@ -174,6 +177,23 @@ wire! {
         #[serde(default)]
         #[ts(optional)]
         pub ffa: Option<bool>,
+    }
+    /// The host changes one player in Battle Mode: `owner` makes them a hero leader (or not; the first
+    /// change switches to leaders picked by hand), `team` moves them ("A" or "B"). `auto` goes back to
+    /// automatic leaders (the first 5 of each team) and ignores the rest.
+    pub struct HostHero {
+        #[serde(default)]
+        #[ts(optional)]
+        pub id: Option<String>,
+        #[serde(default)]
+        #[ts(optional)]
+        pub owner: Option<bool>,
+        #[serde(default)]
+        #[ts(optional)]
+        pub team: Option<String>,
+        #[serde(default)]
+        #[ts(optional)]
+        pub auto: Option<bool>,
     }
     /// A phone's hero setup request: `{op, ...}` as in the battle rules (`buy`, `sell`, `pos`, ...).
     pub struct BattleAct {

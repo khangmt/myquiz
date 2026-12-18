@@ -587,6 +587,9 @@ impl Connection {
                         svc.set_battle(&pin, &b).await?.map(|_| json!({}))
                     }
                     ClientMessage::HostFight(_) => svc.battle_fight(&pin).await?.map(|_| json!({})),
+                    ClientMessage::HostHero(h) => {
+                        svc.battle_hero(&pin, &h).await?.map(|_| json!({}))
+                    }
                     ClientMessage::HostEnd(_) => {
                         svc.end_game(&pin, EndReason::HostEnded).await?;
                         ok()

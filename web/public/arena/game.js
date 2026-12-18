@@ -79,7 +79,7 @@ export const spotOf = (team, pos) => { const x = FIELD.w / 2 - (130 + pos.row * 
 const ROW = { thu: 0, nhan: 0, ma: 1, tien: 1, linh: 2, long: 0, khoi: 0, phuong: 1, moc: 2, huyet: 1 };
 const taken = (S, p, row, col) => Object.values(S.players).some(q => q !== p && q.team === p.team && (isOwner(S, q) || S.phase === 'lobby') && q.pos && q.pos.row === row && q.pos.col === col);
 // owners hold the heroes; a team with no more members than RULES.owners has everyone as an owner
-export const isOwner = (S, p) => p.owner || Object.values(S.players).filter(q => q.team === p.team).length <= RULES.owners;
+export const isOwner = (S, p) => S.serverOwners ? !!p.owner : p.owner || Object.values(S.players).filter(q => q.team === p.team).length <= RULES.owners;
 export const owners = (S, team) => Object.values(S.players).filter(p => (!team || p.team === team) && isOwner(S, p));
 // a new player takes the free slot nearest the middle of the row that suits their race
 export function placeDefault(S, p) {

@@ -40,7 +40,7 @@ function onPush(t, d) {
   else if (t === 'game:ended') setLink('Game over');
 }
 function onState(d) {
-  S.on = !!d.on; if (!d.on) { S.players = {}; changed(); return; }
+  S.serverOwners = true; S.manualOwners = !!d.manualOwners; S.on = !!d.on; if (!d.on) { S.players = {}; changed(); return; }
   S.serverPhase = d.phase; S.q = d.q || 0; S.theme = (d.theme && d.theme.id) || ''; S.wins = d.wins || S.wins; S.chosen = d.chosen || {};
   S.settings.pattern = d.pattern || S.settings.pattern; S.settings.ffa = d.ffa; S.deadline = d.endsAt ? d.endsAt - clockSkew : 0;
   S.players = Object.fromEntries((d.players || []).map(p => [p.id, { ...p, owner: !!p.owner, role: p.melee ? 'melee' : 'ranged', points: { str: 0, int: 0, agi: 0 }, bench: [] }]));
@@ -110,7 +110,10 @@ function renderSide() {
   } else if (S.phase === 'lobby') {
     h = `<h3>Game ${esc(S.code)}: players join on the quiz page</h3>
       <p class="muted">Students join with the PIN as usual and pick a hero on their phone. Keep this window on the big screen; run the quiz from the quiz page.</p>
-      ${roster(false)}
+      <p class="muted"><b>Hero leaders ★</b> control the heroes; everyone else just answers the quiz, and their answers still power their team.
+        ${S.manualOwners ? 'You picked the leaders: tap ☆/★ to change (up to ' + MAXOWN + ' per team).' : 'Now automatic: the first ' + MAXOWN + ' players of each team. Tap ☆ to pick the leaders yourself.'} ⇄ moves a player to the other team.</p>
+      ${roster(true)}
+      ${S.manualOwners ? '<div class="row"><button class="sec" id="autoOwn">Back to automatic leaders</button></div>' : ''}
       <div class="row"><label>Rounds <select id="pat">${Object.entries({ std: 'PvP, săn quái, PvP, boss', pvp: 'Chỉ PvP', pve: 'Săn quái, PvP', boss: 'PvP, PvP, boss' }).map(([k, n]) => `<option value="${k}"${PATTERNS[k].join() === S.settings.pattern.join() ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
         <label>Theme <select id="theme">${Object.entries(S.themeData).map(([k, th]) => `<option value="${k}"${k === S.theme ? ' selected' : ''}>${esc(th.name)}</option>`).join('')}</select></label></div>
       ${S.themeData[S.theme] && S.themeData[S.theme].desc ? `<p class="muted">${esc(S.themeData[S.theme].desc)}</p>` : ''}
@@ -146,6 +149,10 @@ function renderSide() {
   const fa = $('ffa'); if (fa) fa.onchange = () => { S.settings.ffa = fa.checked; sendSettings({}); };
   on('go', startFight); on('skip', () => { for (const f of [fight, fight2]) if (f) f.t = f.res.frames.length * 100; });
   el.querySelectorAll('[data-sp]').forEach(b => b.onclick = () => { speed = +b.dataset.sp; renderSide(); });
+  const hero = d => send('host:hero', d).then(a => { if (!a.ok) alert(a.code === 'TEAM_FULL' ? `That team already has ${MAXOWN} leaders.` : 'Not changed: ' + a.code); });
+  el.querySelectorAll('[data-own]').forEach(b => b.onclick = () => { const p = S.players[b.dataset.own]; if (p) hero({ id: p.id, owner: S.manualOwners ? !p.owner : true }); });
+  el.querySelectorAll('[data-mv]').forEach(b => b.onclick = () => { const p = S.players[b.dataset.mv]; if (p) hero({ id: p.id, team: p.team === 'A' ? 'B' : 'A' }); });
+  on('autoOwn', () => hero({ auto: true }));
 }
 function renderHeader() {
   $('phase').textContent = S.on ? { lobby: 'Lobby', question: 'Question', setup: 'Setup', fight: 'Fight!', result: 'Result' }[S.phase] : 'Battle Mode off';

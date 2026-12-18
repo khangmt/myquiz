@@ -683,7 +683,9 @@
         "aspd": "Attacks per second",
         "range": "Range",
         "move": "Move speed"
-      }
+      },
+      "leader": "★ You lead a hero for your team.",
+      "notLeader": "Your team's leaders control the heroes. Just answer well: your answers power them."
     }
   }
 }

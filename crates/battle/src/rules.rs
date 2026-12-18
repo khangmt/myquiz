@@ -559,6 +559,9 @@ pub struct Battle {
     pub chosen: BTreeMap<String, Option<String>>,
     pub wins: BTreeMap<String, u32>,
     pub outcome: Option<Outcome>,
+    /// The host picked the hero owners: only they lead heroes, everyone else just plays the quiz.
+    #[serde(default)]
+    pub manual_owners: bool,
 }
 
 /// `[...s].reduce((x, c) => (x * 31 + c.charCodeAt(0)) >>> 0, start)`.
@@ -603,6 +606,7 @@ impl Battle {
             chosen: BTreeMap::new(),
             wins: TEAMS.iter().map(|t| (t.to_string(), 0)).collect(),
             outcome: None,
+            manual_owners: false,
         }
     }
 
@@ -675,6 +679,9 @@ impl Battle {
 
     /// Marks the first [`OWNERS`] players of each team as hero owners (bigger teams share them).
     pub fn fill_owners(&mut self) {
+        if self.manual_owners {
+            return;
+        }
         for t in TEAMS {
             let mut n = self
                 .players
@@ -689,6 +696,67 @@ impl Battle {
                 n += 1;
             }
         }
+    }
+
+    /// The host makes a player a hero owner (leader) or not. The first pick switches the game to owners
+    /// chosen by hand: from then on only the starred players lead heroes, at most [`OWNERS`] per team.
+    pub fn set_owner(&mut self, id: &str, on: bool) -> Result<(), &'static str> {
+        if matches!(self.phase, Phase::Setup | Phase::Fight) {
+            return Err("BATTLE_BUSY");
+        }
+        let i = self.idx(id).ok_or("NOT_FOUND")?;
+        if !self.manual_owners {
+            self.manual_owners = true;
+            for p in self.players.iter_mut() {
+                p.owner = false;
+            }
+        }
+        let t = self.players[i].team.clone();
+        if on
+            && !self.players[i].owner
+            && self
+                .players
+                .iter()
+                .filter(|p| p.team == t && p.owner)
+                .count()
+                >= OWNERS
+        {
+            return Err("TEAM_FULL");
+        }
+        self.players[i].owner = on;
+        Ok(())
+    }
+
+    /// Back to automatic owners: the first [`OWNERS`] of each team (a small team: everyone).
+    pub fn auto_owners(&mut self) {
+        self.manual_owners = false;
+        for p in self.players.iter_mut() {
+            p.owner = false;
+        }
+        self.fill_owners();
+    }
+
+    /// The host moves a player to the other team (only outside the setup and the fight).
+    pub fn set_team(&mut self, id: &str, team: &str) -> Result<(), &'static str> {
+        if matches!(self.phase, Phase::Setup | Phase::Fight) {
+            return Err("BATTLE_BUSY");
+        }
+        if !TEAMS.contains(&team) {
+            return Err("INVALID");
+        }
+        let i = self.idx(id).ok_or("NOT_FOUND")?;
+        if self.players[i].team != team {
+            let was_owner = self.players[i].owner;
+            self.players[i].team = team.into();
+            self.players[i].owner = false;
+            self.players[i].pos_set = false;
+            self.place_default(i);
+            if was_owner && self.manual_owners {
+                let _ = self.set_owner(id, true);
+            }
+            self.fill_owners();
+        }
+        Ok(())
     }
 
     /// Shop cards: copies left in the pool for each card, for the phone.
@@ -716,7 +784,7 @@ impl Battle {
     }
     /// Owners hold the heroes; a team with no more members than [`OWNERS`] has everyone as an owner.
     pub fn is_owner(&self, p: &Player) -> bool {
-        p.owner || self.team_size(&p.team) <= OWNERS
+        p.owner || (!self.manual_owners && self.team_size(&p.team) <= OWNERS)
     }
     pub fn owner_ids(&self, team: Option<&str>) -> Vec<String> {
         self.players

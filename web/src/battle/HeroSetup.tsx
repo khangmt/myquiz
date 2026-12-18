@@ -61,7 +61,8 @@ export function HeroPick({ b, cat, act }: { b: BattleMe; cat: Catalog | null; ac
   if (!cat || !b.me) return null;
   return (
     <div className={`${panel} w-full p-3 text-left`}>
-      <h2 className="mb-2 text-lg font-black">{t("battle.phone.pickHero")}</h2>
+      <h2 className="mb-1 text-lg font-black">{t("battle.phone.pickHero")}</h2>
+      <p className={`mb-2 text-sm font-bold ${b.owner ? "text-leaf-deep" : "text-ink/70"}`}>{b.owner ? t("battle.phone.leader") : t("battle.phone.notLeader")}</p>
       <label className="sr-only" htmlFor="race">{t("battle.phone.pickHero")}</label>
       <select
         id="race"

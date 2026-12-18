@@ -8,7 +8,7 @@
 use anyhow::{Context, Result};
 use myquiz_battle::rules::{Action, AnswerResult, Battle, Phase, Plan, RoundKind, Settings};
 use myquiz_engine::GameState;
-use myquiz_protocol::ws::{BattlePush, HostBattle, ServerPush};
+use myquiz_protocol::ws::{BattlePush, HostBattle, HostHero, ServerPush};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
@@ -174,6 +174,34 @@ impl GameService {
     }
 
     /// `battle:act` from a phone.
+    /// The host picks hero leaders or moves a player between teams.
+    pub async fn battle_hero(&self, pin: &str, h: &HostHero) -> Result<Result<(), Code>> {
+        let r = self
+            .battle_update(pin, |d, _| {
+                if h.auto == Some(true) {
+                    d.battle.auto_owners();
+                    return Ok(());
+                }
+                let id = h.id.as_deref().ok_or("INVALID")?;
+                if let Some(t) = &h.team {
+                    d.battle.set_team(id, t)?;
+                }
+                if let Some(on) = h.owner {
+                    d.battle.set_owner(id, on)?;
+                }
+                Ok(())
+            })
+            .await?;
+        let out = match r {
+            None => return Ok(Err("NO_BATTLE")),
+            Some(r) => r,
+        };
+        if out.is_ok() {
+            self.push_battle_all(pin).await?;
+        }
+        Ok(out)
+    }
+
     pub async fn battle_act(&self, pin: &str, id: &str, raw: &Value) -> Result<Result<(), Code>> {
         let Ok(a) = serde_json::from_value::<Action>(raw.clone()) else {
             return Ok(Err("INVALID"));
@@ -387,7 +415,7 @@ pub fn host_view(d: &BattleDoc) -> Value {
         .collect();
     json!({ "on": true, "phase": b.phase, "q": b.q, "endsAt": d.ends_at, "round": b.round_kind(), "theme": b.theme_info(),
         "pattern": b.settings.pattern, "ffa": b.settings.ffa, "wins": b.wins, "outcome": b.outcome, "chosen": b.chosen,
-        "players": players })
+        "manualOwners": b.manual_owners, "players": players })
 }
 
 /// What one phone shows: its hero and setup, plus the little it needs of the rest.

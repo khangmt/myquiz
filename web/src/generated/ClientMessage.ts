@@ -6,6 +6,7 @@ import type { HostAttach } from "./HostAttach";
 import type { HostBan } from "./HostBan";
 import type { HostBattle } from "./HostBattle";
 import type { HostChat } from "./HostChat";
+import type { HostHero } from "./HostHero";
 import type { HostKick } from "./HostKick";
 import type { HostLock } from "./HostLock";
 import type { HostMode } from "./HostMode";
@@ -23,4 +24,4 @@ import type { TimePing } from "./TimePing";
 /**
  * Everything a client may send.
  */
-export type ClientMessage = { "t": "host:attach", "d": HostAttach } | { "t": "host:lock", "d": HostLock } | { "t": "host:theme", "d": HostTheme } | { "t": "host:kick", "d": HostKick } | { "t": "host:ban", "d": HostBan } | { "t": "host:mute", "d": HostMute } | { "t": "host:rejoin", "d": HostRejoin } | { "t": "host:start", "d": Empty } | { "t": "host:next", "d": HostNext } | { "t": "host:skip", "d": HostSkip } | { "t": "host:end", "d": Empty } | { "t": "host:chat", "d": HostChat } | { "t": "host:phones", "d": HostPhones } | { "t": "host:mode", "d": HostMode } | { "t": "player:join", "d": PlayerJoin } | { "t": "player:resume", "d": PlayerResume } | { "t": "answer:submit", "d": AnswerSubmit } | { "t": "player:chat", "d": PlayerChat } | { "t": "time:ping", "d": TimePing } | { "t": "host:battle", "d": HostBattle } | { "t": "host:fight", "d": Empty } | { "t": "battle:act", "d": BattleAct } | { "t": "battle:catalog", "d": Empty };
+export type ClientMessage = { "t": "host:attach", "d": HostAttach } | { "t": "host:lock", "d": HostLock } | { "t": "host:theme", "d": HostTheme } | { "t": "host:kick", "d": HostKick } | { "t": "host:ban", "d": HostBan } | { "t": "host:mute", "d": HostMute } | { "t": "host:rejoin", "d": HostRejoin } | { "t": "host:start", "d": Empty } | { "t": "host:next", "d": HostNext } | { "t": "host:skip", "d": HostSkip } | { "t": "host:end", "d": Empty } | { "t": "host:chat", "d": HostChat } | { "t": "host:phones", "d": HostPhones } | { "t": "host:mode", "d": HostMode } | { "t": "player:join", "d": PlayerJoin } | { "t": "player:resume", "d": PlayerResume } | { "t": "answer:submit", "d": AnswerSubmit } | { "t": "player:chat", "d": PlayerChat } | { "t": "time:ping", "d": TimePing } | { "t": "host:battle", "d": HostBattle } | { "t": "host:fight", "d": Empty } | { "t": "battle:act", "d": BattleAct } | { "t": "host:hero", "d": HostHero } | { "t": "battle:catalog", "d": Empty };

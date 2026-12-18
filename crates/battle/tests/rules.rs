@@ -151,3 +151,58 @@ fn teammates_can_share_a_square() {
     let res = Battle::run_fights(&b.fight_plans());
     assert!(!res.is_empty() && res.iter().all(|r| r["secs"].as_f64().unwrap() > 0.0));
 }
+
+#[test]
+fn the_host_picks_hero_leaders() {
+    let mut b = Battle::new("2", Settings::default());
+    for i in 0..8 {
+        let id = format!("p{i}");
+        b.join(&id, &id);
+        b.fill_owners();
+    }
+    // small teams: everyone leads until the host picks
+    assert!(b.players.iter().all(|p| b.is_owner(p)));
+    let a = b.players.iter().find(|p| p.team == "A").unwrap().id.clone();
+    b.set_owner(&a, true).unwrap();
+    let leaders: Vec<_> = b
+        .players
+        .iter()
+        .filter(|p| b.is_owner(p))
+        .map(|p| p.id.clone())
+        .collect();
+    assert_eq!(leaders, vec![a.clone()]);
+    // a late joiner just plays the quiz
+    b.join("late", "late");
+    b.fill_owners();
+    assert!(!b.is_owner(b.player("late").unwrap()));
+    // at most 5 per team
+    let mates: Vec<String> = b
+        .players
+        .iter()
+        .filter(|p| p.team == "A")
+        .map(|p| p.id.clone())
+        .collect();
+    for id in &mates {
+        let _ = b.set_owner(id, true);
+    }
+    assert!(
+        b.players
+            .iter()
+            .filter(|p| p.team == "A" && b.is_owner(p))
+            .count()
+            <= 5
+    );
+    // moving keeps the count right, and automatic brings everyone back
+    let bb = b.players.iter().find(|p| p.team == "B").unwrap().id.clone();
+    b.set_team(&bb, "A").unwrap();
+    assert_eq!(b.player(&bb).unwrap().team, "A");
+    b.auto_owners();
+    assert!(!b.manual_owners);
+    assert!(
+        b.players
+            .iter()
+            .filter(|p| p.team == "A" && b.is_owner(p))
+            .count()
+            <= 5
+    );
+}
