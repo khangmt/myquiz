@@ -663,6 +663,54 @@ impl Battle {
         &self.players[self.idx(id).unwrap()]
     }
 
+    /// Takes a player out (kicked): their skills go back to the pool.
+    pub fn remove(&mut self, id: &str) {
+        if let Some(i) = self.idx(id) {
+            let p = self.players.remove(i);
+            for k in p.skills.iter().chain(p.bench.iter()) {
+                self.pool_add(&k.id, k.taken as i64);
+            }
+        }
+    }
+
+    /// Marks the first [`OWNERS`] players of each team as hero owners (bigger teams share them).
+    pub fn fill_owners(&mut self) {
+        for t in TEAMS {
+            let mut n = self
+                .players
+                .iter()
+                .filter(|p| p.team == t && p.owner)
+                .count();
+            for p in self.players.iter_mut().filter(|p| p.team == t && !p.owner) {
+                if n >= OWNERS {
+                    break;
+                }
+                p.owner = true;
+                n += 1;
+            }
+        }
+    }
+
+    /// Shop cards: copies left in the pool for each card, for the phone.
+    pub fn pool_counts(&self, ids: &[String]) -> Vec<u32> {
+        ids.iter()
+            .map(|id| {
+                if id.is_empty() {
+                    0
+                } else {
+                    self.pool.as_ref().map_or(ROUNDS, |_| self.pool_left(id))
+                }
+            })
+            .collect()
+    }
+
+    /// The theme's name, text and favourite-skill factor, for the phones.
+    pub fn theme_info(&self) -> Value {
+        let t = self.theme_v();
+        json!({ "id": self.theme, "name": t.map(|t| t["name"].clone()).unwrap_or(json!("")), "desc": t.map(|t| t["desc"].clone()).unwrap_or(json!("")),
+            "fav": self.shop_rule("fav_x", 0.0), "chosen": t.is_some_and(|t| t["chosen"].is_object()) })
+    }
+
     fn team_size(&self, t: &str) -> usize {
         self.players.iter().filter(|p| p.team == t).count()
     }

@@ -51,6 +51,7 @@ static CLOCK: LazyLock<Script> = script!("clock");
 static CHAT: LazyLock<Script> = script!("chat");
 static MODE: LazyLock<Script> = script!("mode");
 static ADVANCE: LazyLock<Script> = script!("advance");
+static BATTLE_CAS: LazyLock<Script> = script!("battle_cas");
 
 /// A player as stored in `game:<pin>:players`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -767,6 +768,58 @@ impl LiveStore {
         let out = array(
             self.run(&DUE, vec![keys::DEADLINES.into()], vec![limit.to_string()])
                 .await?,
+        )?;
+        out.iter().map(text).collect()
+    }
+
+    /// Battle Mode: the state as stored and its version (0 when the game has no battle).
+    pub async fn battle(&self, pin: &str) -> Result<(u64, Option<String>)> {
+        let h: std::collections::HashMap<String, String> =
+            self.redis.hgetall(keys::battle(pin)).await?;
+        let v = h.get("v").and_then(|v| v.parse().ok()).unwrap_or(0);
+        Ok((v, h.get("s").cloned()))
+    }
+
+    /// Battle Mode: writes the state if it is still at `version`; `deadline_ms` (0 = none) is
+    /// when the sweep should end the setup time. Returns false if someone wrote first.
+    pub async fn battle_cas(
+        &self,
+        pin: &str,
+        version: u64,
+        state: &str,
+        deadline_ms: u64,
+    ) -> Result<bool> {
+        let out = self
+            .run(
+                &BATTLE_CAS,
+                vec![keys::battle(pin), keys::BATTLE_DEADLINES.into()],
+                vec![
+                    version.to_string(),
+                    state.into(),
+                    GAME_TTL_S.to_string(),
+                    pin.into(),
+                    deadline_ms.to_string(),
+                ],
+            )
+            .await?;
+        Ok(int(&out)? != 0)
+    }
+
+    /// Battle Mode: forgets a game's setup deadline.
+    pub async fn battle_drop_deadline(&self, pin: &str) -> Result<()> {
+        let _: i64 = self.redis.zrem(keys::BATTLE_DEADLINES, pin).await?;
+        Ok(())
+    }
+
+    /// Battle Mode: PINs whose setup time is over.
+    pub async fn battles_due(&self, limit: usize) -> Result<Vec<String>> {
+        let out = array(
+            self.run(
+                &DUE,
+                vec![keys::BATTLE_DEADLINES.into()],
+                vec![limit.to_string()],
+            )
+            .await?,
         )?;
         out.iter().map(text).collect()
     }

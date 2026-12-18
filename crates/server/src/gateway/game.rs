@@ -62,7 +62,7 @@ impl GameService {
         })
     }
 
-    async fn quiz(&self, pin: &str) -> Result<Arc<QuizSnapshot>> {
+    pub(crate) async fn quiz(&self, pin: &str) -> Result<Arc<QuizSnapshot>> {
         if let Some(q) = self.quizzes.lock().unwrap().get(pin) {
             return Ok(q.clone());
         }
@@ -298,6 +298,7 @@ impl GameService {
             )
             .await?;
         self.push_lobby_now(pin).await?;
+        self.battle_remove(pin, player_id).await?;
         Ok(Ok(()))
     }
 
@@ -342,6 +343,12 @@ impl GameService {
         if meta.state == GameState::Podium {
             self.end_game(pin, EndReason::Finished).await?;
             return Ok(Ok(()));
+        }
+        // Battle Mode: heroes are still being set up (the host can press Fight now).
+        if matches!(meta.state, GameState::Leaderboard { .. })
+            && self.battle_blocks_next(pin).await?
+        {
+            return Ok(Err("BATTLE_SETUP"));
         }
         // Exam mode has no leaderboard between questions: Next cuts the
         // pause short instead.
@@ -765,6 +772,8 @@ impl GameService {
             })
             .collect();
         self.hub.publish(pin, Delivery::Each { texts }).await?;
+        self.battle_after_question(pin, &outcome.results, q.time_limit_ms())
+            .await?;
         Ok(())
     }
 

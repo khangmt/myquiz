@@ -1666,6 +1666,7 @@ dependencies = [
  "http-body-util",
  "image",
  "lettre",
+ "myquiz-battle",
  "myquiz-bundle",
  "myquiz-engine",
  "myquiz-protocol",
