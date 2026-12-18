@@ -584,3 +584,49 @@ pub fn battle_json(input: &str) -> String {
 }
 
 // ---- WebAssembly interface ----
+
+/// What a phone needs to show the shop and the hero choice: skill names, effects, elements and prices,
+/// and the races. Small (a few KB) and the same for every game.
+pub fn phone_catalog() -> &'static serde_json::Value {
+    static CAT: std::sync::OnceLock<serde_json::Value> = std::sync::OnceLock::new();
+    CAT.get_or_init(|| {
+        let d = data();
+        let costs = team::costs(d);
+        let raw: serde_json::Value =
+            serde_json::from_str(include_str!("../data/skills.json")).unwrap_or_default();
+        let by_id = |id: &str| {
+            raw.as_array()
+                .and_then(|a| a.iter().find(|k| k["id"] == id))
+                .cloned()
+                .unwrap_or_default()
+        };
+        let skills: Vec<serde_json::Value> = d
+            .arena_skills()
+            .iter()
+            .map(|id| {
+                let k = by_id(id);
+                // Many skills have no written effect yet: fall back to the first level's text, then its visual note.
+                let text = |v: &serde_json::Value| v.as_str().filter(|t| !t.is_empty()).map(str::to_string);
+                let effect = text(&k["effect"])
+                    .or_else(|| text(&k["text"][0]))
+                    .or_else(|| text(&k["level_names"][0]["alts"][0]["why"]))
+                    .unwrap_or_default();
+                let els = match k["elements"].as_array() {
+                    Some(a) if !a.is_empty() => k["elements"].clone(),
+                    _ => k["subtypes"].clone(),
+                };
+                serde_json::json!({ "id": id, "name": k["name"], "type": k["type"], "elements": els,
+                    "effect": effect, "price": costs.get(id).copied().unwrap_or(3.0) })
+            })
+            .collect();
+        let races: Vec<serde_json::Value> = stats::races(d)
+            .iter()
+            .map(|r| {
+                let rv = d.heroes.get("races").get(r);
+                serde_json::json!({ "id": r, "name": rv.get("name").to_string().trim_matches('"'),
+                    "en": rv.get("en").to_string().trim_matches('"'), "note": rv.get("note").to_string().trim_matches('"') })
+            })
+            .collect();
+        serde_json::json!({ "skills": skills, "races": races })
+    })
+}

@@ -1,6 +1,6 @@
 //! Whole games played with the server rules end in exactly the state the arena pilot's game.js reaches
 //! (shop, gold, levels, skills, pool, fights, rewards). The expected end states were made by the pilot.
-use myquiz_battle::rules::{Action, AnswerResult, Battle, Settings};
+use myquiz_battle::rules::{Action, AnswerResult, Battle, Phase, Settings};
 use serde_json::{json, Value};
 
 fn play(sc: &Value) -> Vec<Value> {
@@ -51,6 +51,30 @@ fn play(sc: &Value) -> Vec<Value> {
                 av["skill"] = json!("none");
             }
             let act: Action = serde_json::from_value(av).unwrap();
+            // The pilot kept one hero per square; the server lets teammates share one. Moves onto a
+            // teammate's square were refused by the pilot, so they are skipped here to keep the replay the same.
+            if let Action::Pos { row, col } = act {
+                let me = b.player(a["id"].as_str().unwrap()).unwrap();
+                let shared = b.players.iter().any(|q| {
+                    q.id != me.id
+                        && q.team == me.team
+                        && (b.is_owner(q) || b.phase == Phase::Lobby)
+                        && q.pos.row as i64 == row
+                        && q.pos.col as i64 == col
+                });
+                if shared {
+                    out.push(
+                        out.last()
+                            .cloned()
+                            .map(|mut v: Value| {
+                                v["extra"] = json!("err");
+                                v
+                            })
+                            .unwrap_or(json!(null)),
+                    );
+                    continue;
+                }
+            }
             extra = json!(b
                 .apply(a["id"].as_str().unwrap(), &act)
                 .err()
@@ -82,4 +106,48 @@ fn games_match_the_pilot() {
         let got = play(g).pop().unwrap();
         assert_eq!(got, end[g["name"].as_str().unwrap()], "game {}", g["name"]);
     }
+}
+
+#[test]
+fn teammates_can_share_a_square() {
+    let mut b = Battle::new("1", Settings::default());
+    for (id, race) in [("a", "nhan"), ("b", "long"), ("c", "thu"), ("d", "linh")] {
+        b.join(id, id);
+        b.apply(
+            id,
+            &Action::Pick {
+                race: race.into(),
+                look: None,
+                role: None,
+                hero_name: None,
+            },
+        )
+        .unwrap();
+    }
+    b.fill_owners();
+    b.next_question();
+    b.start_setup();
+    let mates: Vec<String> = b
+        .players
+        .iter()
+        .filter(|p| p.team == "A")
+        .map(|p| p.id.clone())
+        .collect();
+    for id in &mates {
+        b.apply(id, &Action::Pos { row: 0, col: 2 }).unwrap();
+    }
+    assert!(b
+        .players
+        .iter()
+        .filter(|p| p.team == "A")
+        .all(|p| p.pos.row == 0 && p.pos.col == 2));
+    // the picked square survives the next setup, and the fight runs with the heroes stacked
+    b.start_setup();
+    assert!(b
+        .players
+        .iter()
+        .filter(|p| p.team == "A")
+        .all(|p| p.pos.row == 0 && p.pos.col == 2));
+    let res = Battle::run_fights(&b.fight_plans());
+    assert!(!res.is_empty() && res.iter().all(|r| r["secs"].as_f64().unwrap() > 0.0));
 }

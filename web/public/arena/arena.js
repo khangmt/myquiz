@@ -124,8 +124,9 @@ function renderSide() {
     const ps = owners(S).filter(p => p.race);
     h = `<h3>Setup: ${ps.filter(p => p.ready).length}/${ps.length} ready <span class="pill">${ROUND_NAME[roundType(S)]}</span></h3>
       <p class="muted">Players learn skills, place their hero and add attribute points on their phones. The fight starts when time is up or everyone is ready.</p>
-      <div class="row"><button class="main" id="go">Start the fight now</button></div>${roster(false)}
-      <table><tr><th>Owner</th><th>Lv</th><th>Skills</th></tr>${ps.map(p => `<tr><td class="${p.team}">${S.chosen && S.chosen[p.team] === p.id && themeHasChosen() ? '👑 ' : ''}${esc(p.name)}</td><td>${p.level}</td><td>${p.skills.map(s => esc((SK[s.id] || { name: s.id }).name) + ' ' + s.lv).join(', ')}</td></tr>`).join('')}</table>`;
+      <div class="row"><button class="main" id="go">Start the fight now</button></div>
+      <div class="teams">${TEAMS.map(t => { const m = ps.filter(p => p.team === t); return `<div class="col"><b class="${t}">${TEAM_NAME[t]}</b> <span class="muted">${m.filter(p => p.ready).length}/${m.length} ready</span></div>`; }).join('')}</div>
+      <p class="muted">Heroes, skills and positions stay hidden until the fight starts. Students pick a numbered square for their hero on their phone.</p>`;
   } else if (S.phase === 'fight' || S.phase === 'result') {
     const r = S.result, mode = r.mode || 'pvp'; const heroes = S.results.slice(0, S.phase === 'fight' ? S.fi + 1 : S.results.length).flatMap(x => x.units.filter(u => !u.summon)).sort((a, b) => b.stat.dmg - a.stat.dmg);
     const what = mode === 'pve' ? (fight2 ? `${ROUND_NAME.pve}: cả hai đội` : `${ROUND_NAME.pve}: ${TEAM_NAME[r.team]} (${S.fi + 1}/${S.results.length})`) : ROUND_NAME[mode];
@@ -248,7 +249,8 @@ function frame(now) {
 function drawPreview(now) {          // lobby / setup: heroes stand where their players put them
   const ps = (S.phase === 'lobby' ? Object.values(S.players) : owners(S)).filter(p => p.race);
   // the same spots the engine uses (game.js spotOf = wasm battle_json)
-  const list = ps.map(p => { const o = spotOf(p.team, p.pos); return { p, look: lookOf(p), team: p.team, x: o.x, y: o.y, dim: S.phase === 'setup' && !p.ready }; });
+  // during setup the positions are secret: the board shows only its numbers, no heroes
+  const list = S.phase === 'setup' ? [] : ps.map(p => { const o = spotOf(p.team, p.pos); return { p, look: lookOf(p), team: p.team, x: o.x, y: o.y, dim: S.phase === 'setup' && !p.ready }; });
   const P = ST.P, a = spotOf('A', { row: BOARD.rows - 1, col: 0 }), b = spotOf('B', { row: BOARD.rows - 1, col: BOARD.cols - 1 });
   ST.setView(camApply(ST.fit(P.px(a.x - 110, b.y), P.py(a.y) - 150, P.px(b.x + 110, b.y), P.py(b.y) + 60)));
   ST.board = BOARD; ST.slots = slotList();

@@ -1,0 +1,271 @@
+// Battle Mode on the phone: the hero choice in the lobby and the 20 s hero setup after each question.
+// The server owns the rules; this screen only shows `battle:me` and sends `battle:act`.
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { btn, panel } from "../game/ui";
+
+export type Catalog = {
+  skills: { id: string; name: string; type: string; elements: string[]; effect: string; price: number }[];
+  races: { id: string; name: string; en: string; note: string }[];
+};
+type Owned = { id: string; lv: number };
+type Mate = { id: string; name: string; pos: { row: number; col: number }; race: string | null };
+/** The `battle:me` push (see me_view on the server). */
+export type BattleMe = {
+  on: boolean;
+  phase?: "lobby" | "question" | "setup" | "fight" | "result";
+  endsAt?: number;
+  round?: "pvp" | "pve" | "boss";
+  owner?: boolean;
+  reroll?: number;
+  slotPrice?: number;
+  slotsMax?: number;
+  freePoints?: number;
+  sell?: Record<string, number>;
+  team?: { ready: number; owners: number; mates: Mate[] };
+  me?: {
+    id: string;
+    name: string;
+    team: string;
+    race: string | null;
+    gold: number;
+    level: number;
+    points: { str: number; int: number; agi: number };
+    skills: Owned[];
+    bench: Owned[];
+    shop: string[];
+    free: number | null;
+    slots: number;
+    pos: { row: number; col: number };
+    ready: boolean;
+    target: string | null;
+    got: { gold: number; levels: number; streak: number };
+  } | null;
+};
+export type Act = (a: { op: string } & Record<string, unknown>) => Promise<unknown>;
+
+const COLS = 5;
+/** The square number shown on the arena's board for a board position (game.js slotNo). */
+export const squareOf = (p: { row: number; col: number }) => p.row * COLS + p.col + 1;
+const posOf = (n: number) => ({ row: Math.floor((n - 1) / COLS), col: (n - 1) % COLS });
+
+const EL_COLOR: Record<string, string> = { "Hỏa": "#e4572e", "Thủy": "#2e86ab", "Mộc": "#3e8e41", "Thổ": "#a0785a", "Kim": "#8a8f99", "Phong": "#5fb3b3", "Lôi": "#8e6bd8", "Độc": "#6b8e23", "Băng": "#7fb7d8", "Quang": "#e0b000", "Ám": "#5a4a6a" };
+const dot = (els?: string[]) => EL_COLOR[els?.[0] ?? ""] ?? "#b8b2a2";
+const TARGETS = ["near", "far", "lowhp", "highhp", "lowpct", "support", "element", "focus", "heroes", "boss", "rand"] as const;
+
+/** Lobby: pick a race (the look and name come with it). */
+export function HeroPick({ b, cat, act }: { b: BattleMe; cat: Catalog | null; act: Act }) {
+  const { t } = useTranslation();
+  const chosen = b.me?.race ?? null;
+  if (!cat || !b.me) return null;
+  return (
+    <div className={`${panel} w-full p-3 text-left`}>
+      <h2 className="mb-2 text-lg font-black">{t("battle.phone.pickHero")}</h2>
+      <label className="sr-only" htmlFor="race">{t("battle.phone.pickHero")}</label>
+      <select
+        id="race"
+        className="min-h-12 w-full rounded-xl border-[3px] border-ink bg-white px-3 text-lg font-bold"
+        value={chosen ?? ""}
+        onChange={(e) => void act({ op: "pick", race: e.target.value }).catch(() => {})}
+      >
+        <option value="" disabled>{t("battle.phone.choose")}</option>
+        {cat.races.map((r) => (
+          <option key={r.id} value={r.id}>{r.en} · {r.name}</option>
+        ))}
+      </select>
+      {chosen && <p className="mt-2 text-sm font-semibold text-ink/75">{cat.races.find((r) => r.id === chosen)?.note}</p>}
+    </div>
+  );
+}
+
+/** The 20 s setup after a question. */
+export function HeroSetup({ b, cat, act, now }: { b: BattleMe; cat: Catalog | null; act: Act; now: number }) {
+  const { t } = useTranslation();
+  const [err, setErr] = useState<string | null>(null);
+  const [open, setOpen] = useState<string | null>(null); // a skill whose actions are shown
+  const [tactics, setTactics] = useState(false);
+  const me = b.me;
+  if (!me) return null;
+  if (!b.owner) {
+    return (
+      <div className={`${panel} w-full p-4`}>
+        <p className="text-lg font-bold">{t("battle.phone.notOwner")}</p>
+        <p className="text-ink/75">{t("battle.phone.teamReady", { n: b.team?.ready ?? 0, of: b.team?.owners ?? 0 })}</p>
+      </div>
+    );
+  }
+  const sk = (id: string) => cat?.skills.find((k) => k.id === id);
+  const go = (a: { op: string } & Record<string, unknown>) => {
+    setErr(null);
+    act(a).catch((e: unknown) => setErr(e instanceof Error ? e.message : String(e)));
+  };
+  const left = Math.max(0, Math.ceil(((b.endsAt ?? now) - now) / 1000));
+  const total = 20;
+  const ready = me.ready;
+  const square = squareOf(me.pos);
+  const mates = (b.team?.mates ?? []).filter((m) => m.id !== me.id);
+  const cards = me.shop.map((id, i) => ({ id, i })).filter((c) => c.id);
+  const owned = me.skills;
+
+  return (
+    <div className="flex w-full flex-col gap-3 text-left">
+      {/* top: round, timer, gold */}
+      <div className={`${panel} flex flex-col gap-2 p-3`}>
+        <div className="flex items-center gap-2">
+          <span className="rounded-full bg-sea px-3 py-1 text-sm font-black text-white">{t(`battle.phone.round.${b.round ?? "pvp"}`)}</span>
+          <span className="ml-auto text-2xl font-black tabular-nums" aria-label={t("battle.phone.secondsLeft", { s: left })}>{left}s</span>
+          <span className="rounded-full border-2 border-ink bg-sand px-3 py-0.5 text-lg font-black tabular-nums">{t("battle.phone.gold", { n: me.gold })}</span>
+        </div>
+        <div className="h-1.5 overflow-hidden rounded bg-ink/10"><div className="h-full bg-sea" style={{ width: `${Math.min(100, (left / total) * 100)}%` }} /></div>
+        {(me.got.gold > 0 || me.got.levels > 0) && (
+          <p className="text-sm font-bold text-leaf-deep">{t("battle.phone.earned", { gold: me.got.gold, levels: me.got.levels })}</p>
+        )}
+      </div>
+      {err && <p role="alert" className="rounded-xl border-2 border-coral bg-white px-3 py-2 text-sm font-bold text-coral">{err}</p>}
+
+      <div className="flex flex-col gap-3 md:flex-row md:items-start">
+        <div className="flex flex-col gap-3 md:flex-1">
+          {/* hero */}
+          <div className={`${panel} flex items-center gap-3 p-3`}>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-lg font-black">{me.name} · {t("battle.phone.level", { n: me.level })}</p>
+              <p className="text-sm font-semibold text-ink/70">
+                {cat?.races.find((r) => r.id === me.race)?.en}
+                {(b.freePoints ?? 0) > 0 && ` · ${t("battle.phone.points", { count: b.freePoints })}`}
+              </p>
+            </div>
+            <button type="button" className={`${btn.secondary} min-h-11 px-3 py-1 text-sm`} onClick={() => setTactics((x) => !x)} aria-expanded={tactics}>
+              {t("battle.phone.tactics")}
+            </button>
+          </div>
+          {tactics && (
+            <div className={`${panel} flex flex-col gap-3 p-3`}>
+              {(["str", "int", "agi"] as const).map((a) => (
+                <div key={a} className="flex items-center gap-2">
+                  <span className="flex-1 font-bold">{t(`battle.phone.attr.${a}`)}</span>
+                  <button type="button" disabled={ready || me.points[a] < 1} className={`${btn.secondary} h-11 w-11 p-0`} aria-label={t("battle.phone.less", { attr: t(`battle.phone.attr.${a}`) })} onClick={() => go({ op: "point", attr: a, d: -1 })}>−</button>
+                  <span className="w-8 text-center text-lg font-black tabular-nums">{me.points[a]}</span>
+                  <button type="button" disabled={ready || (b.freePoints ?? 0) < 1} className={`${btn.secondary} h-11 w-11 p-0`} aria-label={t("battle.phone.more", { attr: t(`battle.phone.attr.${a}`) })} onClick={() => go({ op: "point", attr: a, d: 1 })}>+</button>
+                </div>
+              ))}
+              <p className="text-xs font-semibold text-ink/70">{t("battle.phone.autoPoints")}</p>
+              <label className="flex items-center gap-2 font-bold">
+                {t("battle.phone.target")}
+                <select className="min-h-11 flex-1 rounded-xl border-2 border-ink bg-white px-2" value={me.target ?? "near"} disabled={ready} onChange={(e) => go({ op: "target", target: e.target.value })}>
+                  {TARGETS.map((x) => <option key={x} value={x}>{t(`battle.phone.targets.${x}`)}</option>)}
+                </select>
+              </label>
+            </div>
+          )}
+
+          {/* start square */}
+          <div className={`${panel} flex flex-col gap-2 p-3`}>
+            <label htmlFor="square" className="text-base font-black">{t("battle.phone.square")}</label>
+            <div className="flex items-center gap-2">
+              <select
+                id="square"
+                className="min-h-12 min-w-0 flex-1 rounded-xl border-[3px] border-ink bg-white px-3 text-lg font-black"
+                value={square}
+                disabled={ready}
+                onChange={(e) => go({ op: "pos", ...posOf(Number(e.target.value)) })}
+              >
+                {Array.from({ length: 25 }, (_, k) => k + 1).map((n) => (
+                  <option key={n} value={n}>
+                    {t("battle.phone.squareN", { n })}{n <= 5 ? ` · ${t("battle.phone.front")}` : n > 20 ? ` · ${t("battle.phone.back")}` : ""}
+                  </option>
+                ))}
+              </select>
+              <span className="max-w-32 text-xs font-extrabold leading-tight text-sea">{t("battle.phone.lookUp")}</span>
+            </div>
+            {mates.length > 0 && (
+              <p className="text-sm font-bold text-ink/80">
+                {t("battle.phone.mates")} {mates.map((m) => `${m.name} ${squareOf(m.pos)}`).join(" · ")}
+              </p>
+            )}
+            <p className="text-xs font-semibold text-ink/70">{t("battle.phone.squareHint")}</p>
+          </div>
+
+          {/* owned skills */}
+          <div>
+            <div className="mb-1 flex items-baseline gap-2">
+              <h2 className="text-base font-black">{t("battle.phone.skills")}</h2>
+              <span className="ml-auto text-xs font-bold text-ink/70">{t("battle.phone.slots", { n: owned.length, of: me.slots })}</span>
+            </div>
+            <div className="flex gap-2 overflow-x-auto pb-1">
+              {owned.map((k) => (
+                <button key={k.id} type="button" aria-expanded={open === k.id} onClick={() => setOpen(open === k.id ? null : k.id)}
+                  className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border-2 border-ink bg-white px-3 text-sm font-extrabold">
+                  <span aria-hidden className="h-2.5 w-2.5 rounded-full" style={{ background: dot(sk(k.id)?.elements) }} />
+                  {sk(k.id)?.name ?? k.id} <span className="text-ink/60">{"★".repeat(k.lv)}</span>
+                </button>
+              ))}
+              {owned.length === 0 && <span className="text-sm font-semibold text-ink/60">{t("battle.phone.noSkills")}</span>}
+            </div>
+            {open && owned.some((k) => k.id === open) && (
+              <div className="mt-2 flex flex-wrap items-center gap-2 rounded-2xl border-2 border-ink bg-white p-2">
+                <p className="w-full text-sm font-semibold">{sk(open)?.effect}</p>
+                <button type="button" disabled={ready} className={`${btn.secondary} min-h-11 px-3 py-1 text-sm`} onClick={() => go({ op: "bench", skill: open })}>{t("battle.phone.bench")}</button>
+                <button type="button" disabled={ready} className={`${btn.secondary} min-h-11 px-3 py-1 text-sm`} onClick={() => { go({ op: "sell", skill: open }); setOpen(null); }}>
+                  {t("battle.phone.sell", { n: b.sell?.[open] ?? 0 })}
+                </button>
+              </div>
+            )}
+            {me.bench.length > 0 && (
+              <p className="mt-1 text-xs font-bold text-ink/70">
+                {t("battle.phone.benched")}{" "}
+                {me.bench.map((k) => (
+                  <button key={k.id} type="button" disabled={ready} className="ml-1 underline" onClick={() => go({ op: "unbench", skill: k.id })}>{sk(k.id)?.name ?? k.id}</button>
+                ))}
+              </p>
+            )}
+          </div>
+        </div>
+
+        {/* shop */}
+        <div className="flex flex-col gap-2 md:flex-1">
+          <div className="flex items-center gap-2">
+            <h2 className="text-base font-black">{t("battle.phone.shop")}</h2>
+            <button type="button" disabled={ready || me.gold < (b.reroll ?? 2)} className={`${btn.secondary} ml-auto min-h-11 px-3 py-1 text-sm`} onClick={() => go({ op: "reroll" })}>
+              {t("battle.phone.reroll", { n: b.reroll ?? 2 })}
+            </button>
+            <button type="button" disabled={ready || me.slots >= (b.slotsMax ?? 8) || me.gold < (b.slotPrice ?? 3)} className={`${btn.secondary} min-h-11 px-3 py-1 text-sm`} onClick={() => go({ op: "slot" })}>
+              {t("battle.phone.slot", { n: b.slotPrice ?? 3 })}
+            </button>
+          </div>
+          <ul className="flex flex-col gap-2">
+            {cards.map(({ id, i }) => {
+              const k = sk(id);
+              const free = me.free === i;
+              const price = free ? 0 : (k?.price ?? 3);
+              const have = owned.find((o) => o.id === id) ?? me.bench.find((o) => o.id === id);
+              return (
+                <li key={`${i}-${id}`} className="flex items-center gap-3 rounded-2xl border-2 border-ink bg-white py-2 pl-3 pr-2">
+                  <span aria-hidden className="h-3 w-3 shrink-0 rounded-full" style={{ background: dot(k?.elements) }} />
+                  <div className="min-w-0 flex-1">
+                    <p className="font-black leading-tight">
+                      {k?.name ?? id} {have && <span className="text-xs font-extrabold text-sea">{t("battle.phone.levelsUp")}</span>}
+                    </p>
+                    <p className="line-clamp-2 text-sm font-semibold leading-snug text-ink/75">{k?.effect || k?.type}</p>
+                  </div>
+                  <button type="button" disabled={ready || me.gold < price} className="min-h-11 min-w-20 shrink-0 rounded-xl border-2 border-ink bg-sand px-2 font-black disabled:opacity-40" onClick={() => go({ op: "buy", i })}>
+                    {free ? t("battle.phone.free") : t("battle.phone.buy", { n: price })}
+                  </button>
+                </li>
+              );
+            })}
+            {cards.length === 0 && <li className="text-sm font-semibold text-ink/60">{t("battle.phone.shopEmpty")}</li>}
+          </ul>
+        </div>
+      </div>
+
+      {/* ready */}
+      <div className="sticky bottom-0 -mx-1 flex flex-col gap-1 bg-paper/95 px-1 pb-2 pt-2">
+        {left <= 5 && me.gold > 0 && !ready && <p className="text-center text-sm font-extrabold text-coral">{t("battle.phone.lostGold", { s: left })}</p>}
+        <button type="button" className={`${ready ? btn.secondary : btn.primary} min-h-14 w-full text-xl`} onClick={() => go({ op: "ready", on: !ready })}>
+          {ready ? t("battle.phone.readyOn") : t("battle.phone.ready")}
+        </button>
+        <p className="text-center text-xs font-bold text-ink/60">{t("battle.phone.teamReady", { n: b.team?.ready ?? 0, of: b.team?.owners ?? 0 })}</p>
+      </div>
+    </div>
+  );
+}

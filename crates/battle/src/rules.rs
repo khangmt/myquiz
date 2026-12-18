@@ -980,8 +980,9 @@ impl Battle {
             p.rolls = 0;
             p.ready = false;
             self.roll_shop(i);
+            // Only heroes placed automatically are spread out; a square a player picked may be shared.
             let pos = self.players[i].pos;
-            if self.taken(i, pos.row, pos.col) {
+            if !self.players[i].pos_set && self.taken(i, pos.row, pos.col) {
                 self.place_default(i);
             }
         }
@@ -1067,9 +1068,6 @@ impl Battle {
                 }
                 if *row < 0 || *row >= BOARD_ROWS as i64 || *col < 0 || *col >= BOARD_COLS as i64 {
                     return Err("No such slot");
-                }
-                if self.taken(i, *row as u32, *col as u32) {
-                    return Err("A teammate is in that slot");
                 }
                 let p = &mut self.players[i];
                 p.pos_set = true;

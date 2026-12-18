@@ -533,6 +533,8 @@ impl Connection {
                 None => Err("FORBIDDEN"),
             },
 
+            ClientMessage::BattleCatalog(_) => Ok(myquiz_battle::api::phone_catalog().clone()),
+
             ClientMessage::BattleAct(b) => match player {
                 Some((pin, id)) => svc.battle_act(&pin, &id, &b.a).await?.map(|_| json!({})),
                 None => Err("FORBIDDEN"),

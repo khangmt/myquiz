@@ -117,6 +117,9 @@ pub enum ClientMessage {
     HostFight(Empty),
     #[serde(rename = "battle:act")]
     BattleAct(BattleAct),
+    /// Names, effects and prices of the skills and races, for the phone's hero setup. Answered in the ack.
+    #[serde(rename = "battle:catalog")]
+    BattleCatalog(Empty),
 }
 
 /// A payload with no fields, `{}`.

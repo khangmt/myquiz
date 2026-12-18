@@ -403,7 +403,8 @@ pub fn me_view(d: &BattleDoc, id: &str) -> Value {
         .collect();
     json!({ "on": true, "phase": b.phase, "q": b.q, "endsAt": d.ends_at, "round": b.round_kind(), "theme": b.theme_info(),
         "owner": b.is_owner(p), "me": p, "basic": p.basic(), "melee": p.melee(), "look": p.look_of(),
-        "shopLeft": b.pool_counts(&p.shop), "slotPrice": p.slot_price(),
+        "shopLeft": b.pool_counts(&p.shop), "slotPrice": p.slot_price(), "reroll": myquiz_battle::rules::REROLL,
+        "slotsMax": myquiz_battle::rules::SLOTS_MAX, "freePoints": p.free_points(),
         "sell": p.skills.iter().chain(p.bench.iter()).map(|k| (k.id.clone(), b.sell_value(k))).collect::<std::collections::BTreeMap<_, _>>(),
         "team": { "ready": mates.iter().filter(|m| m.ready).count(), "owners": mates.len(),
             "mates": mates.iter().map(|m| json!({ "id": m.id, "name": m.name, "pos": m.pos, "race": m.race })).collect::<Vec<_>>() },

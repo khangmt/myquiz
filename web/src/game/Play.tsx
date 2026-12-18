@@ -16,6 +16,7 @@ import { asTheme, Avatar, AvatarPicker, randomAvatar, ThemeContext, type Theme }
 import { secondsLeft, useTicker } from "./useCountdown";
 import { asChatMode, ChatBar, type ChatMode } from "./chat";
 import { hasMedia, MediaZoom, QuestionMedia } from "../media/QuestionMedia";
+import { HeroPick, HeroSetup, type Act, type BattleMe, type Catalog } from "../battle/HeroSetup";
 
 const DEVICE_KEY = "myquiz.device";
 const AVATAR_KEY = "myquiz.avatar";
@@ -200,6 +201,10 @@ function Game({ pin, nickname, avatar, onLeave }: { pin: string; nickname: strin
   const [muted, setMuted] = useState(false);
   const [status, setStatus] = useState<SocketStatus>("connecting");
   const [submitError, setSubmitError] = useState<string | null>(null);
+  // Battle Mode: this player's hero state, the skill/race names, and whether the hero screen is in front.
+  const [battle, setBattle] = useState<BattleMe | null>(null);
+  const [catalog, setCatalog] = useState<Catalog | null>(null);
+  const [heroTab, setHeroTab] = useState(true);
   const socket = useRef<GameSocket | null>(null);
   // Kept past the question so the result can name the right answer.
   const lastQuestion = useRef<QuestionStart | null>(null);
@@ -259,6 +264,15 @@ function Game({ pin, nickname, avatar, onLeave }: { pin: string; nickname: strin
         return setShowQuestion(p.d.showQuestion);
       case "player:muted":
         return setMuted(p.d.muted);
+      case "battle:me": {
+        const b = p.d as BattleMe;
+        setBattle((old) => {
+          // A new setup brings the hero screen to the front.
+          if (b.phase === "setup" && old?.phase !== "setup") setHeroTab(true);
+          return b;
+        });
+        return;
+      }
       case "player:kicked":
         storage()?.removeItem(tokenKey(pin));
         socket.current?.close();
@@ -306,8 +320,16 @@ function Game({ pin, nickname, avatar, onLeave }: { pin: string; nickname: strin
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pin, onPush, fromSnapshot]);
 
+  useEffect(() => {
+    if (!battle?.on || catalog || status !== "open") return;
+    socket.current?.request<Catalog>({ t: "battle:catalog", d: {} }).then(setCatalog).catch(() => {});
+  }, [battle?.on, catalog, status]);
+  const act: Act = (a) => (socket.current ? socket.current.request({ t: "battle:act", d: { a } }) : Promise.reject(new AckError("DISCONNECTED")));
+  const inSetup = !!battle?.on && battle.phase === "setup" && !!battle.me;
+  const heroShown = inSetup && heroTab;
+
   const advancesAt = view.kind === "result" ? (view.r.advancesAt ?? null) : null;
-  const now = useTicker(view.kind === "question" || advancesAt !== null, useCallback(() => socket.current?.serverNow() ?? Date.now(), []));
+  const now = useTicker(view.kind === "question" || advancesAt !== null || inSetup, useCallback(() => socket.current?.serverNow() ?? Date.now(), []));
 
   async function submit(q: QuestionStart, optionIds: number[], text: string | null) {
     if (!socket.current) return;
@@ -344,8 +366,8 @@ function Game({ pin, nickname, avatar, onLeave }: { pin: string; nickname: strin
   return (
     <ThemeContext.Provider value={theme}>
     <Stage
-      narrow
-      tone={tone}
+      narrow={!heroShown}
+      tone={heroShown ? undefined : tone}
       theme={theme}
       left={
         me && !over ? (
@@ -356,17 +378,30 @@ function Game({ pin, nickname, avatar, onLeave }: { pin: string; nickname: strin
         ) : undefined
       }
       right={me && !over && <Chip>{t("game.points", { count: me.score })}</Chip>}
-      footer={chatShown && chatMode !== "off" && <ChatBar mode={chatMode} muted={muted} textAllowed={view.kind !== "question"} send={sendChat} />}
+      footer={chatShown && !heroShown && chatMode !== "off" && <ChatBar mode={chatMode} muted={muted} textAllowed={view.kind !== "question"} send={sendChat} />}
     >
       {status === "reconnecting" && <Notice kind="warn">{t("game.reconnecting")}</Notice>}
       {submitError && <Notice kind="error">{t(`game.errors.${submitError}`, { defaultValue: t("errors.INTERNAL") })}</Notice>}
 
+      {inSetup && (
+        <div className="flex w-full justify-center gap-2" role="tablist" aria-label={t("battle.phone.tabs")}>
+          {[false, true].map((h) => (
+            <button key={String(h)} type="button" role="tab" aria-selected={heroTab === h} onClick={() => setHeroTab(h)}
+              className={`min-h-11 rounded-full border-2 border-ink px-4 font-extrabold ${heroTab === h ? "bg-ink text-white" : "bg-white"}`}>
+              {h ? t("battle.phone.heroTab") : t("battle.phone.quizTab")}
+            </button>
+          ))}
+        </div>
+      )}
+      {heroShown && battle && <HeroSetup b={battle} cat={catalog} act={act} now={now} />}
+      {!heroShown && (<>
       {view.kind === "connecting" && <Muted>{t("common.loading")}</Muted>}
       {view.kind === "lobby" && (
         <>
           <span className="animate-pop">{me ? <Avatar id={me.avatar} size={120} /> : <Badge>✓</Badge>}</span>
           <Big>{t("game.youreIn")}</Big>
           <Muted>{t("game.waitForHost")}</Muted>
+          {battle?.on && battle.phase === "lobby" && <HeroPick b={battle} cat={catalog} act={act} />}
           <Waiting />
         </>
       )}
@@ -453,6 +488,7 @@ function Game({ pin, nickname, avatar, onLeave }: { pin: string; nickname: strin
         </>
       )}
       {view.kind === "banned" && <Big>{t("game.errors.BANNED")}</Big>}
+      </>)}
       {view.kind === "rejoinWait" && (
         <>
           <Big>{t("game.rejoin.waitTitle")}</Big>
