@@ -14,3 +14,7 @@ dump.rdb
 # Encrypted backups land here on the server (infra/backups by default).
 /infra/backups/
 *.age
+
+# Battle Mode: the wasm is built in release, the art stays outside git
+web/public/arena/arena.wasm
+web/public/battle-art

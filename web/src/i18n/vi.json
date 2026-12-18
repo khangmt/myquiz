@@ -324,7 +324,9 @@
       "LOCKED_REJOIN": "Phòng chờ đã khóa. Chỉ người chơi đã có trong trò chơi mới vào lại được, với đúng tên cũ.",
       "REJOIN_WAIT": "Đang chờ người tổ chức cho bạn vào lại.",
       "BANNED": "Chủ phòng đã chặn thiết bị này khỏi trò chơi.",
-      "REMOVED": "Chủ phòng đã mời bạn ra. Bạn có thể vào lại bằng tên khác."
+      "REMOVED": "Chủ phòng đã mời bạn ra. Bạn có thể vào lại bằng tên khác.",
+      "BATTLE_SETUP": "Các tướng đang chuẩn bị: bấm Đánh ngay, hoặc đợi hết giờ.",
+      "EXAM_MODE": "Chế độ đấu trường không dùng được ở chế độ kiểm tra."
     },
     "qr": "Mã QR để vào trò chơi",
     "cancel": "Huỷ",
@@ -583,5 +585,15 @@
     "close": "Đóng",
     "editorLabel": "Thẻ",
     "editorHint": "Chỉ bạn thấy thẻ của mình. Dùng thẻ để lọc danh sách, vd. IT001, Chương 7, Giữa kỳ."
+  },
+  "battle": {
+    "on": "Đấu trường: bật",
+    "off": "Đấu trường: tắt",
+    "hint": "Sau mỗi câu hỏi, câu trả lời giúp tướng của học sinh mạnh lên và một trận đấu đội diễn ra trong cửa sổ đấu trường.",
+    "notInExam": "Không dùng được ở chế độ kiểm tra",
+    "open": "Mở đấu trường",
+    "openHint": "Mở đấu trường ở cửa sổ mới: kéo sang màn chiếu.",
+    "fightNow": "Đánh ngay",
+    "fightHint": "Bắt đầu trận mà không đợi hết giờ chuẩn bị"
   }
 }

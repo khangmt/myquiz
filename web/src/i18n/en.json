@@ -331,7 +331,9 @@
       "LOCKED_REJOIN": "The lobby is locked. Only players already in the game can rejoin, under the same name.",
       "REJOIN_WAIT": "Waiting for the host to let you back in.",
       "BANNED": "The host blocked this device from the game.",
-      "REMOVED": "The host removed you. You can join again with a different name."
+      "REMOVED": "The host removed you. You can join again with a different name.",
+      "BATTLE_SETUP": "Heroes are still being set up: press Fight now, or wait for the timer.",
+      "EXAM_MODE": "Battle Mode does not work in exam mode."
     },
     "qr": "QR code to join the game",
     "cancel": "Cancel",
@@ -591,5 +593,15 @@
     "close": "Close",
     "editorLabel": "Tags",
     "editorHint": "Only you see your tags. Use them to filter My quizzes, e.g. IT001, Chapter 7, Midterm."
+  },
+  "battle": {
+    "on": "Battle Mode: on",
+    "off": "Battle Mode: off",
+    "hint": "After each question, answers power the students' heroes and a team fight plays in the arena window.",
+    "notInExam": "Not available in exam mode",
+    "open": "Open arena",
+    "openHint": "Opens the arena in a new window: drag it to the projector.",
+    "fightNow": "Fight now",
+    "fightHint": "Start the fight without waiting for the setup timer"
   }
 }

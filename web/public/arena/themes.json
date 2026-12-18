@@ -1,0 +1,109 @@
+{
+ "": {
+  "name": "Bình Thường",
+  "desc": "Luật thường, không có hiệu ứng.",
+  "battle": {},
+  "shop": {}
+ },
+ "bounty": {
+  "name": "Hậu Thưởng",
+  "desc": "Mọi phần thưởng vàng tăng 30%; phần thêm được cộng vượt trần vàng của lượt. Cấp thưởng cũng +30%.",
+  "reward_x": 1.3
+ },
+ "heal": {
+  "name": "Hồi Xuân",
+  "desc": "Trong trận, mọi tướng hồi 1% máu tối đa mỗi giây. Tướng được chọn của mỗi đội: sức hồi máu +30%.",
+  "battle": {
+   "regen_every_s": 1,
+   "regen_pct": 1
+  },
+  "chosen": {
+   "heal_x": 1.3
+  }
+ },
+ "damage": {
+  "name": "Cường Kích",
+  "desc": "Tướng được chọn của mỗi đội gây thêm 30% sát thương. Đổi tướng được chọn mỗi lượt.",
+  "chosen": {
+   "atk_x": 1.3
+  }
+ },
+ "health": {
+  "name": "Cường Thể",
+  "desc": "Mỗi lượt, tướng được chọn của mỗi đội tăng thêm 10% máu tối đa (cộng dồn qua các lượt).",
+  "chosen": {
+   "hp_grow": 0.1
+  }
+ },
+ "gift": {
+  "name": "Thiên Tứ",
+  "desc": "Mỗi lượt, 1 thẻ kỹ năng trong cửa hàng được miễn phí.",
+  "shop": {
+   "free_cards": 1
+  }
+ },
+ "favourite": {
+  "name": "Tâm Đắc",
+  "desc": "Mỗi chủ tướng chọn 1 kỹ năng yêu thích; ở mỗi thẻ, cơ hội ra kỹ năng đó gấp 3 lần bình thường (vẫn theo số bản còn lại trong kho chung).",
+  "shop": {
+   "fav_x": 3
+  }
+ },
+ "share": {
+  "name": "Đồng Tâm",
+  "desc": "Sát thương mà một tướng nhận được chia đều cho mọi tướng còn sống của đội (không tính thú triệu hồi, quái).",
+  "battle": {
+   "share": true
+  }
+ },
+ "wide": {
+  "name": "Đa Bảo",
+  "desc": "Mỗi lượt có thêm 2 thẻ trong cửa hàng (bắt đầu 5 thẻ). Số kỹ năng tối đa vẫn là 3 (mua thêm ô để tăng).",
+  "shop": {
+   "extra_cards": 2
+  }
+ },
+ "crit": {
+  "name": "Bạo Kích",
+  "desc": "Tướng được chọn của mỗi đội: +25% tỉ lệ chí mạng, +50% sát thương chí mạng.",
+  "chosen": {
+   "crit_add": 25,
+   "critd_add": 50
+  }
+ },
+ "resist": {
+  "name": "Hộ Thân",
+  "desc": "Mọi tướng +10% kháng (vật lý và phép), tối đa 75%.",
+  "all": {
+   "res_add": 10
+  }
+ },
+ "economy": {
+  "name": "Thương Đạo",
+  "desc": "Bán kỹ năng trong lúc chuẩn bị được hoàn lại đủ giá trị (thay vì 60%).",
+  "shop": {
+   "sell_pct": 1
+  }
+ },
+ "growth": {
+  "name": "Ngộ Đạo",
+  "desc": "Mỗi lượt, 1 kỹ năng ngẫu nhiên của mỗi chủ tướng (đang dùng hoặc dự bị) tự tăng 1 cấp. Cấp này tính như đã mua với giá 3 vàng khi bán.",
+  "shop": {
+   "grow_random": 3
+  }
+ },
+ "streak": {
+  "name": "Liên Hoàn",
+  "desc": "Đội có từ 50% thành viên trả lời đúng nhiều lượt liên tiếp: từ lượt thứ 2 được +1 vàng, lượt thứ 3 +2, tối đa +3 mỗi lượt, cộng vượt trần vàng.",
+  "shop": {
+   "streak_max": 3
+  }
+ },
+ "jump": {
+  "name": "Nhảy Hậu Tuyến",
+  "desc": "Tướng được chọn của mỗi đội nhảy ra sau hàng cuối của đối phương khi trận đấu bắt đầu, rồi đánh từ đó. Đổi tướng được chọn mỗi lượt.",
+  "chosen": {
+   "jump": true
+  }
+ }
+}

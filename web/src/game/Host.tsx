@@ -23,6 +23,7 @@ import type { SessionReport } from "../generated/SessionReport";
 import { asChatMode, ChatModePicker, ChatPopups, useChatPopups, type ChatMode } from "./chat";
 import { hasMedia, MediaZoom, QuestionMedia } from "../media/QuestionMedia";
 import { openMediaWindow, useMediaBroadcast } from "../media/popout";
+import { openArenaWindow } from "../battle/arena";
 
 /** The host's last choice of what phones show, kept for their next game. */
 const PHONES_KEY = "myquiz.host.phonesShowQuestion";
@@ -138,6 +139,8 @@ export function Host() {
   const [phonesShow, setPhonesShow] = useState(true);
   // Exam mode: the game moves on by itself after each question.
   const [exam, setExam] = useState(false);
+  // Battle Mode: on or off, and its phase (the arena window shows the fights).
+  const [battle, setBattle] = useState<{ on: boolean; phase?: string }>({ on: false });
   // The question's image or code, enlarged over the whole screen.
   const [zoomed, setZoomed] = useState(false);
   // Hides the popups on this screen only; players can still send. For when
@@ -230,6 +233,8 @@ export function Host() {
         return setPhonesShow(p.d.showQuestion);
       case "game:mode":
         return setExam(p.d.exam);
+      case "battle:state":
+        return setBattle({ on: !!p.d?.on, phase: p.d?.phase });
       case "chat:message":
         if (!hiddenRef.current) addChat(p.d);
         return;
@@ -374,6 +379,11 @@ export function Host() {
               )
             )}
             <div className="ml-auto flex min-w-0 flex-1 basis-full flex-wrap items-center justify-end gap-x-3 gap-y-2 sm:basis-0">
+              {battle.on && (
+                <button type="button" className={btn.ghost} onClick={() => openArenaWindow(pin)} title={t("battle.openHint")}>
+                  {t("battle.open")} ↗
+                </button>
+              )}
               {shownMedia && (
                 <button type="button" className={btn.ghost} onClick={() => openMediaWindow(pin)} title={t("media.popOutHint")}>
                   {t("media.popOut")} ↗
@@ -411,6 +421,16 @@ export function Host() {
               {view.kind === "lobby" && (
                 <>
                   <ModePicker exam={exam} disabled={busy} onChange={(e) => act({ t: "host:mode", d: { exam: e } })} />
+                  <button
+                    type="button"
+                    className={btn.secondary}
+                    aria-pressed={battle.on}
+                    disabled={busy || exam}
+                    title={t(exam ? "battle.notInExam" : "battle.hint")}
+                    onClick={() => act({ t: "host:battle", d: { on: !battle.on } })}
+                  >
+                    {battle.on ? t("battle.on") : t("battle.off")}
+                  </button>
                   <ThemePicker value={theme} disabled={busy} onChange={(th) => act({ t: "host:theme", d: { theme: th } })} />
                   <button type="button" className={btn.secondary} aria-pressed={locked} onClick={() => act({ t: "host:lock", d: { locked: !locked } })}>
                     {locked ? t("game.unlock") : t("game.lock")}
@@ -429,6 +449,11 @@ export function Host() {
                 <span className="font-bold text-ink/80" aria-live="polite">
                   {t(view.q && view.q.index + 1 >= view.q.total ? "game.mode.podiumIn" : "game.mode.nextIn", { s: secondsLeft(advancesAt, now) })}
                 </span>
+              )}
+              {battle.on && battle.phase === "setup" && view.kind !== "lobby" && (
+                <button type="button" className={btn.secondary} onClick={() => act({ t: "host:fight", d: {} })} title={t("battle.fightHint")}>
+                  {t("battle.fightNow")}
+                </button>
               )}
               {(view.kind === "reveal" || view.kind === "leaderboard" || view.kind === "between") &&
                 nextButton(advancesAt !== null ? t("game.mode.nextNow") : t("game.next"))}
