@@ -8,3 +8,7 @@ description = "Battle Mode engine (cultivation arena): skills, the seeded shop a
 
 [lib]
 crate-type = ["rlib"]
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true

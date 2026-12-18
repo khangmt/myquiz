@@ -1692,6 +1692,10 @@ dependencies = [
 [[package]]
 name = "myquiz-battle"
 version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
 
 [[package]]
 name = "myquiz-battle-wasm"

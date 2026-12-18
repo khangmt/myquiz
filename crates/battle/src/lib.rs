@@ -37,6 +37,7 @@ pub mod game;
 pub mod json;
 pub mod quiz;
 pub mod rng;
+pub mod rules;
 pub mod skill;
 pub mod stats;
 pub mod team;
