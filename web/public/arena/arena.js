@@ -38,13 +38,13 @@ function connect(wait = 500) {
 function onPush(t, d) {
   if (t === 'battle:state') onState(d);
   else if (t === 'battle:fight') onFight(d);
-  else if (t === 'battle:result') { S.wins = d.wins || S.wins; renderHeader(); }
+  else if (t === 'battle:result') { S.nextWins = d.wins || S.nextWins; if (S.phase !== 'fight') { S.wins = S.nextWins; renderHeader(); } }
   else if (t === 'game:ended') setLink('Game over');
 }
 function onState(d) {
   S.serverOwners = true; S.manualOwners = !!d.manualOwners; S.captains = d.captains || {}; S.on = !!d.on; if (!d.on) { S.players = {}; changed(); return; }
   if (Array.isArray(d.teams) && d.teams.join() !== TEAMS.join()) { TEAMS = d.teams.filter(t => ALL_TEAMS.includes(t)); S.teams = TEAMS; SLOTS = null; }
-  S.serverPhase = d.phase; S.q = d.q || 0; S.theme = (d.theme && d.theme.id) || ''; S.wins = d.wins || S.wins; S.chosen = d.chosen || {};
+  S.serverPhase = d.phase; S.q = d.q || 0; S.theme = (d.theme && d.theme.id) || ''; S.nextWins = d.wins || S.nextWins; if (S.phase !== 'fight') S.wins = S.nextWins || S.wins;   // the win count changes only when the fight has played here S.chosen = d.chosen || {};
   S.settings.pattern = d.pattern || S.settings.pattern; S.settings.ffa = d.ffa; S.deadline = d.endsAt ? d.endsAt - clockSkew : 0; S.setupAt = d.setupAt ? d.setupAt - clockSkew : 0;
   S.players = Object.fromEntries((d.players || []).map(p => [p.id, { ...p, owner: !!p.owner, role: p.melee ? 'melee' : 'ranged', points: { str: 0, int: 0, agi: 0 }, bench: [] }]));
   // the server's phase drives the screen, except while a fight is still playing here
@@ -66,7 +66,7 @@ function onFight(d) {
   if (isSplit()) playBoth(); else playFight(0);
 }
 function startFight() { send('host:fight').then(a => { if (!a.ok && a.code !== 'STALE') alert('Could not start the fight: ' + a.code); }); }
-function settleHere() { S.outcome = serverFight && serverFight.outcome; S.phase = 'result'; changed(); }
+function settleHere() { S.outcome = serverFight && serverFight.outcome; S.phase = 'result'; S.wins = S.nextWins || S.wins; changed(); }
 // mob rounds with both teams: the two fights play at the same time, side by side (each half has its own stage and camera)
 // with 3–4 teams the hunts play two at a time (A and B, then C and D)
 const isSplit = () => S.results.length >= 2 && S.results.every(r => r.mode === 'pve');
