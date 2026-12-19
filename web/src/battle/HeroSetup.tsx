@@ -23,6 +23,7 @@ export type BattleMe = {
   slotsMax?: number;
   freePoints?: number;
   sell?: Record<string, number>;
+  teams?: { id: string; n: number }[];
   stats?: { hp: number; mp: number; patk: number; matk: number; pres: number; mres: number; crit: number; aspd: number; range: number; move: number };
   team?: { ready: number; owners: number; mates: Mate[] };
   me?: {
@@ -62,6 +63,17 @@ export function HeroPick({ b, cat, act }: { b: BattleMe; cat: Catalog | null; ac
   if (!cat || !b.me) return null;
   return (
     <div className={`${panel} w-full p-3 text-left`}>
+      <label htmlFor="team" className="mb-1 block text-lg font-black">{t("battle.phone.pickTeam")}</label>
+      <select
+        id="team"
+        className="mb-3 min-h-12 w-full rounded-xl border-[3px] border-ink bg-white px-3 text-lg font-bold"
+        value={b.me.team}
+        onChange={(e) => void act({ op: "team", team: e.target.value }).catch(() => {})}
+      >
+        {(b.teams ?? []).map((tm) => (
+          <option key={tm.id} value={tm.id}>{t(`battle.phone.teamName.${tm.id}`, { defaultValue: tm.id })} · {t("battle.phone.players", { count: tm.n })}</option>
+        ))}
+      </select>
       <h2 className="mb-1 text-lg font-black">{t("battle.phone.pickHero")}</h2>
       <p className={`mb-2 text-sm font-bold ${b.owner ? "text-leaf-deep" : "text-ink/70"}`}>{b.owner ? t("battle.phone.leader") : t("battle.phone.notLeader")}</p>
       <label className="sr-only" htmlFor="race">{t("battle.phone.pickHero")}</label>

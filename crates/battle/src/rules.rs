@@ -528,6 +528,10 @@ pub enum Action {
     Choose {
         who: String,
     },
+    /// In the lobby: the player picks their team.
+    Team {
+        team: String,
+    },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -1069,6 +1073,15 @@ impl Battle {
         }
         const READY: &str = "You are ready: tap \"Change\" to edit";
         let ready = self.players[i].ready;
+        if let Action::Team { team } = a {
+            if !lobby {
+                return Err("Teams are set when the game starts");
+            }
+            return self.set_team(id, team).map_err(|e| match e {
+                "INVALID" => "No such team",
+                e => e,
+            });
+        }
         match a {
             Action::Pick {
                 race: r,

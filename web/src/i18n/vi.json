@@ -681,7 +681,16 @@
       "waitTeacher": "Chuẩn bị tướng rồi bấm Sẵn sàng. Trận đấu bắt đầu khi thầy cô cho phép.",
       "nextBattle": "Bạn có thể sửa tướng ngay. Trận tiếp theo diễn ra sau câu hỏi tới.",
       "fighting": "Trận đấu đang diễn ra trên màn hình lớn!",
-      "goldLost": "Hãy tiêu vàng: vàng còn lại sẽ mất khi phần thưởng câu hỏi tiếp theo đến."
+      "goldLost": "Hãy tiêu vàng: vàng còn lại sẽ mất khi phần thưởng câu hỏi tiếp theo đến.",
+      "pickTeam": "Đội của bạn",
+      "teamName": {
+        "A": "Đội Lam",
+        "B": "Đội Hồng",
+        "C": "Đội Lục",
+        "D": "Đội Vàng"
+      },
+      "players_one": "{{count}} người",
+      "players_other": "{{count}} người"
     }
   }
 }

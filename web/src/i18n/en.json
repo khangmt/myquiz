@@ -689,7 +689,16 @@
       "waitTeacher": "Set up your hero, then press Ready. The battle starts when your teacher says so.",
       "nextBattle": "You can change your hero now. The next battle comes after the next question.",
       "fighting": "The battle is on the big screen!",
-      "goldLost": "Spend your gold: what's left is lost when the next question's rewards arrive."
+      "goldLost": "Spend your gold: what's left is lost when the next question's rewards arrive.",
+      "pickTeam": "Your team",
+      "teamName": {
+        "A": "Team Lam (blue)",
+        "B": "Team Hồng (pink)",
+        "C": "Team Lục (green)",
+        "D": "Team Vàng (gold)"
+      },
+      "players_one": "{{count}} player",
+      "players_other": "{{count}} players"
     }
   }
 }

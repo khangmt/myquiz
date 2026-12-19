@@ -206,3 +206,23 @@ fn the_host_picks_hero_leaders() {
             <= 5
     );
 }
+
+#[test]
+fn players_pick_their_team_in_the_lobby() {
+    let mut b = Battle::new("3", Settings::default());
+    b.join("x", "x");
+    b.join("y", "y");
+    let other = if b.player("x").unwrap().team == "A" {
+        "B"
+    } else {
+        "A"
+    };
+    b.apply("x", &Action::Team { team: other.into() }).unwrap();
+    assert_eq!(b.player("x").unwrap().team, other);
+    assert!(b.apply("x", &Action::Team { team: "Z".into() }).is_err());
+    b.next_question();
+    assert!(
+        b.apply("x", &Action::Team { team: "A".into() }).is_err(),
+        "only in the lobby"
+    );
+}
