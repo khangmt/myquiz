@@ -198,6 +198,9 @@ impl GameService {
                 if let Some(on) = h.owner {
                     d.battle.set_owner(id, on)?;
                 }
+                if let Some(on) = h.captain {
+                    d.battle.set_captain(id, on)?;
+                }
                 Ok(())
             })
             .await?;
@@ -422,7 +425,9 @@ pub fn host_view(d: &BattleDoc) -> Value {
         .collect();
     json!({ "on": true, "phase": b.phase, "q": b.q, "endsAt": d.ends_at, "setupAt": d.setup_at, "round": b.round_kind(), "theme": b.theme_info(),
         "pattern": b.settings.pattern, "ffa": b.settings.ffa, "wins": b.wins, "outcome": b.outcome, "chosen": b.chosen,
-        "manualOwners": b.manual_owners, "teams": b.teams(), "players": players })
+        "manualOwners": b.manual_owners, "teams": b.teams(),
+        "captains": b.teams().iter().map(|t| (t.to_string(), b.captain_of(t).map(|p| p.id.clone()))).collect::<std::collections::BTreeMap<_, _>>(),
+        "players": players })
 }
 
 /// What one phone shows: its hero and setup, plus the little it needs of the rest.
@@ -444,5 +449,7 @@ pub fn me_view(d: &BattleDoc, id: &str) -> Value {
         "sell": p.skills.iter().chain(p.bench.iter()).map(|k| (k.id.clone(), b.sell_value(k))).collect::<std::collections::BTreeMap<_, _>>(),
         "team": { "ready": mates.iter().filter(|m| m.ready).count(), "owners": mates.len(),
             "mates": mates.iter().map(|m| json!({ "id": m.id, "name": m.name, "pos": m.pos, "race": m.race })).collect::<Vec<_>>() },
-        "chosen": b.chosen.get(&p.team), "outcome": b.outcome, "wins": b.wins })
+        "chosen": b.chosen.get(&p.team), "outcome": b.outcome, "wins": b.wins,
+        "captain": b.captain_of(&p.team).map(|c| json!({ "id": c.id, "name": c.name })),
+        "teamTarget": b.team_target.get(&p.team) })
 }

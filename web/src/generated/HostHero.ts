@@ -5,4 +5,8 @@
  * change switches to leaders picked by hand), `team` moves them ("A" or "B"). `auto` goes back to
  * automatic leaders (the first 5 of each team) and ignores the rest.
  */
-export type HostHero = { id?: string, owner?: boolean, team?: string, auto?: boolean, };
+export type HostHero = { id?: string, owner?: boolean, team?: string, auto?: boolean, 
+/**
+ * Makes this hero leader their team's captain (false: back to the first leader).
+ */
+captain?: boolean, };

@@ -553,6 +553,11 @@ pub enum Action {
     Team {
         team: String,
     },
+    /// The captain sets every hero of the team on one target.
+    #[serde(rename = "teamtarget")]
+    TeamTarget {
+        target: String,
+    },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -587,6 +592,12 @@ pub struct Battle {
     /// The host picked the hero owners: only they lead heroes, everyone else just plays the quiz.
     #[serde(default)]
     pub manual_owners: bool,
+    /// Captains picked by the host (team → player); a team without one has its first hero leader as captain.
+    #[serde(default)]
+    pub captains: BTreeMap<String, String>,
+    /// The attack target the captain set for the whole team (each hero can still change their own).
+    #[serde(default)]
+    pub team_target: BTreeMap<String, String>,
 }
 
 /// `[...s].reduce((x, c) => (x * 31 + c.charCodeAt(0)) >>> 0, start)`.
@@ -642,6 +653,8 @@ impl Battle {
             wins: TEAMS[..nt].iter().map(|t| (t.to_string(), 0)).collect(),
             outcome: None,
             manual_owners: false,
+            captains: BTreeMap::new(),
+            team_target: BTreeMap::new(),
         }
     }
 
@@ -805,6 +818,40 @@ impl Battle {
             return Err("TEAM_FULL");
         }
         self.players[i].owner = on;
+        Ok(())
+    }
+
+    /// The team's captain: the one the host picked while they still lead a hero there, else the team's first
+    /// hero leader. The captain makes the team-wide choices (the theme's champion, the team's target).
+    pub fn captain_of(&self, t: &str) -> Option<&Player> {
+        if let Some(p) = self
+            .captains
+            .get(t)
+            .and_then(|id| self.player(id))
+            .filter(|p| p.team == t && self.is_owner(p))
+        {
+            return Some(p);
+        }
+        self.players
+            .iter()
+            .find(|p| p.team == t && self.is_owner(p))
+    }
+
+    /// The host makes a hero leader their team's captain (`on: false` goes back to the first leader).
+    pub fn set_captain(&mut self, id: &str, on: bool) -> Result<(), &'static str> {
+        if self.phase == Phase::Fight {
+            return Err("BATTLE_BUSY");
+        }
+        let p = self.player(id).ok_or("NOT_FOUND")?;
+        let t = p.team.clone();
+        if on {
+            if !self.is_owner(p) {
+                return Err("NOT_LEADER");
+            }
+            self.captains.insert(t, id.into());
+        } else if self.captains.get(&t).is_some_and(|c| c == id) {
+            self.captains.remove(&t);
+        }
         Ok(())
     }
 
@@ -1150,6 +1197,23 @@ impl Battle {
         }
         const READY: &str = "You are ready: tap \"Change\" to edit";
         let ready = self.players[i].ready;
+        if let Action::TeamTarget { target } = a {
+            let t = self.players[i].team.clone();
+            if self.captain_of(&t).map(|c| c.id.as_str()) != Some(id) {
+                return Err("Only your captain sets the team's target");
+            }
+            if !TARGETS.contains(&target.as_str()) {
+                return Err("Unknown target");
+            }
+            if self.phase == Phase::Fight {
+                return Err("Wait for the setup time");
+            }
+            self.team_target.insert(t.clone(), target.clone());
+            for p in self.players.iter_mut().filter(|p| p.team == t) {
+                p.target = Some(target.clone());
+            }
+            return Ok(());
+        }
         if let Action::Team { team } = a {
             if !lobby {
                 return Err("Teams are set when the game starts");
@@ -1440,6 +1504,9 @@ impl Battle {
             }
             Action::Choose { who } => {
                 let t = self.players[i].team.clone();
+                if self.captain_of(&t).map(|c| c.id.as_str()) != Some(id) {
+                    return Err("Only your captain picks the champion");
+                }
                 let ok = self
                     .player(who)
                     .is_some_and(|q| q.team == t && self.is_owner(q));

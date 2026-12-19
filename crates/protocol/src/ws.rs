@@ -198,6 +198,10 @@ wire! {
         #[serde(default)]
         #[ts(optional)]
         pub auto: Option<bool>,
+        /// Makes this hero leader their team's captain (false: back to the first leader).
+        #[serde(default)]
+        #[ts(optional)]
+        pub captain: Option<bool>,
     }
     /// A phone's hero setup request: `{op, ...}` as in the battle rules (`buy`, `sell`, `pos`, ...).
     pub struct BattleAct {

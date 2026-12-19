@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 export const TEAM_COLOR: Record<string, string> = { A: "#4aa3ff", B: "#ff6a92", C: "#4fd17a", D: "#ffc43d" };
 
 /** A player's place in Battle Mode, for marking their icon. */
-export type BattleTag = { team: string; owner: boolean };
+export type BattleTag = { team: string; owner: boolean; captain?: boolean };
 
 /** An avatar ringed in its team's colour, with a ★ when the player leads a hero. */
 export function TeamMark({ tag, children, title }: { tag?: BattleTag | null; children: ReactNode; title?: string }) {
@@ -14,7 +14,7 @@ export function TeamMark({ tag, children, title }: { tag?: BattleTag | null; chi
       {children}
       {tag.owner && (
         <span aria-hidden className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full border-2 border-ink bg-sun text-[11px] leading-none">
-          ★
+          {tag.captain ? "🎖" : "★"}
         </span>
       )}
     </span>

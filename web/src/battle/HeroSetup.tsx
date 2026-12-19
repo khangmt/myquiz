@@ -26,6 +26,12 @@ export type BattleMe = {
   teams?: { id: string; n: number }[];
   stats?: { hp: number; mp: number; patk: number; matk: number; pres: number; mres: number; crit: number; aspd: number; range: number; move: number };
   team?: { ready: number; owners: number; mates: Mate[] };
+  /** The team's captain (sets the team target and the theme's champion). */
+  captain?: { id: string; name: string } | null;
+  teamTarget?: string | null;
+  /** The theme's champion of this team (a player id). */
+  chosen?: string | null;
+  theme?: { chosen?: boolean };
   me?: {
     id: string;
     name: string;
@@ -139,6 +145,32 @@ export function HeroSetup({ b, cat, act, now }: { b: BattleMe; cat: Catalog | nu
           <p className="text-sm font-bold text-leaf-deep">{t("battle.phone.earned", { gold: me.got.gold, levels: me.got.levels })}</p>
         )}
       </div>
+      {b.captain && b.captain.id === me.id ? (
+        <div className={`${panel} flex flex-col gap-2 p-3`}>
+          <p className="font-black">🎖 {t("battle.phone.youCaptain")}</p>
+          <label className="flex items-center gap-2 text-sm font-bold">
+            {t("battle.phone.teamTarget")}
+            <select id="team-target" className="min-h-11 flex-1 rounded-xl border-2 border-ink bg-white px-2" value={b.teamTarget ?? ""} disabled={fighting}
+              onChange={(e) => e.target.value && go({ op: "teamtarget", target: e.target.value })}>
+              <option value="">{t("battle.phone.choose")}</option>
+              {TARGETS.map((x) => <option key={x} value={x}>{t(`battle.phone.targets.${x}`)}</option>)}
+            </select>
+          </label>
+          {b.theme?.chosen && (
+            <label className="flex items-center gap-2 text-sm font-bold">
+              👑 {t("battle.phone.champion")}
+              <select id="champion" className="min-h-11 flex-1 rounded-xl border-2 border-ink bg-white px-2" value={b.chosen ?? ""} disabled={fighting}
+                onChange={(e) => e.target.value && go({ op: "choose", who: e.target.value })}>
+                <option value="">{t("battle.phone.choose")}</option>
+                {(b.team?.mates ?? []).filter((m) => m.race).map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+              </select>
+            </label>
+          )}
+          <p className="text-xs text-ink/60">{t("battle.phone.captainHint")}</p>
+        </div>
+      ) : (
+        b.captain && <p className="px-1 text-sm font-bold text-ink/70">🎖 {t("battle.phone.captainIs", { name: b.captain.name })}{b.teamTarget ? ` · ${t("battle.phone.teamTarget")}: ${t(`battle.phone.targets.${b.teamTarget}`)}` : ""}</p>
+      )}
       {err && <p role="alert" className="rounded-xl border-2 border-coral bg-white px-3 py-2 text-sm font-bold text-coral">{err}</p>}
 
       <div className="flex flex-col gap-3 md:flex-row md:items-start">

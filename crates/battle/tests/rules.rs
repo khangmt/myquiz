@@ -51,6 +51,10 @@ fn play(sc: &Value) -> Vec<Value> {
                 av["skill"] = json!("none");
             }
             let act: Action = serde_json::from_value(av).unwrap();
+            // The pilot let any hero leader pick the champion; the server leaves it to the captain.
+            if let Action::Choose { .. } = act {
+                let _ = b.set_captain(a["id"].as_str().unwrap(), true);
+            }
             // The pilot kept one hero per square; the server lets teammates share one. Moves onto a
             // teammate's square were refused by the pilot, so they are skipped here to keep the replay the same.
             if let Action::Pos { row, col } = act {
@@ -316,4 +320,59 @@ fn four_teams_free_for_all() {
     b.set_teams(2).unwrap();
     assert!(b.players.iter().all(|p| p.team == "A" || p.team == "B"));
     assert!(b.apply("p0", &Action::Team { team: "C".into() }).is_err());
+}
+
+/// Each team has a captain (the host's pick, else the first hero leader): only the captain sets the team
+/// target (every hero of the team follows it) and picks the theme's champion.
+#[test]
+fn the_captain_sets_team_choices() {
+    let mut b = Battle::new("6", Settings::default());
+    for i in 0..4 {
+        b.join(&format!("p{i}"), "x");
+    }
+    let a: Vec<String> = b
+        .players
+        .iter()
+        .filter(|p| p.team == "A")
+        .map(|p| p.id.clone())
+        .collect();
+    assert_eq!(
+        b.captain_of("A").unwrap().id,
+        a[0],
+        "first leader by default"
+    );
+    assert!(b
+        .apply(
+            &a[1],
+            &Action::TeamTarget {
+                target: "far".into()
+            }
+        )
+        .is_err());
+    b.apply(
+        &a[0],
+        &Action::TeamTarget {
+            target: "far".into(),
+        },
+    )
+    .unwrap();
+    assert!(b
+        .players
+        .iter()
+        .filter(|p| p.team == "A")
+        .all(|p| p.target.as_deref() == Some("far")));
+    assert!(b
+        .players
+        .iter()
+        .filter(|p| p.team == "B")
+        .all(|p| p.target.as_deref() != Some("far")));
+    b.set_captain(&a[1], true).unwrap();
+    assert_eq!(b.captain_of("A").unwrap().id, a[1]);
+    b.next_question();
+    b.start_setup();
+    assert!(b
+        .apply(&a[0], &Action::Choose { who: a[1].clone() })
+        .is_err());
+    b.apply(&a[1], &Action::Choose { who: a[0].clone() })
+        .unwrap();
 }

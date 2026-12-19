@@ -247,7 +247,10 @@ export function Host() {
         battlePhase.current = p.d?.phase;
         setBattleTags(
           Object.fromEntries(
-            ((p.d?.on && p.d.players) || []).map((q: { id: string; team: string; owner?: boolean }) => [q.id, { team: q.team, owner: !!q.owner }]),
+            ((p.d?.on && p.d.players) || []).map((q: { id: string; team: string; owner?: boolean }) => [
+              q.id,
+              { team: q.team, owner: !!q.owner, captain: p.d.captains?.[q.team] === q.id },
+            ]),
           ),
         );
         return setBattle({ on: !!p.d?.on, phase: p.d?.phase, teams: Array.isArray(p.d?.teams) ? p.d.teams.length : 2 });

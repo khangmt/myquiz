@@ -588,6 +588,9 @@
     "editorHint": "Chỉ bạn thấy thẻ của mình. Dùng thẻ để lọc danh sách, vd. IT001, Chương 7, Giữa kỳ."
   },
   "battle": {
+    "captainHint": "Đội trưởng chọn mục tiêu cả đội và tướng được chọn của chủ đề. Nếu không chọn, người dẫn tướng đầu tiên là đội trưởng.",
+    "captainOn": "Đội trưởng",
+    "captainOff": "Cho làm đội trưởng",
     "leaderHint": "Người dẫn tướng điều khiển một tướng khi đấu; người khác chỉ trả lời câu hỏi (câu trả lời vẫn tiếp sức cho đội).",
     "leaderOn": "★ Dẫn tướng",
     "leaderOff": "☆ Cho dẫn tướng",
@@ -604,6 +607,11 @@
     "teams": "Số đội",
     "teamsHint": "2 đội đấu nhau. Với 3 hoặc 4 đội, vòng PvP là hỗn chiến: đội trụ lại cuối cùng thắng.",
     "phone": {
+      "youCaptain": "Bạn là đội trưởng",
+      "teamTarget": "Mục tiêu cả đội",
+      "champion": "Tướng được chọn",
+      "captainHint": "Mục tiêu cả đội áp dụng cho mọi tướng trong đội (mỗi người vẫn đổi được của mình). Tướng được chọn nhận thưởng của chủ đề.",
+      "captainIs": "Đội trưởng: {{name}}",
       "pickHero": "Chọn tướng",
       "choose": "Chọn…",
       "notOwner": "Đồng đội của bạn điều khiển tướng ở vòng này. Câu trả lời của bạn vẫn giúp tướng mạnh lên.",

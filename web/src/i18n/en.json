@@ -596,6 +596,9 @@
     "editorHint": "Only you see your tags. Use them to filter My quizzes, e.g. IT001, Chapter 7, Midterm."
   },
   "battle": {
+    "captainHint": "The captain sets the team target and picks the theme's champion. Without a pick, the team's first hero leader is captain.",
+    "captainOn": "Captain",
+    "captainOff": "Make captain",
     "leaderHint": "Hero leaders control a hero in the battles; the others just answer the quiz (their answers still power the team).",
     "leaderOn": "★ Hero leader",
     "leaderOff": "☆ Make hero leader",
@@ -612,6 +615,11 @@
     "teams": "Teams",
     "teamsHint": "2 teams fight each other. With 3 or 4 teams, PvP rounds are a free-for-all: the last team standing wins.",
     "phone": {
+      "youCaptain": "You are your team's captain",
+      "teamTarget": "Team target",
+      "champion": "Champion",
+      "captainHint": "The team target sets every hero of your team on it (each can still change their own). The champion gets the theme's bonus.",
+      "captainIs": "Captain: {{name}}",
       "pickHero": "Choose your hero",
       "choose": "Choose…",
       "notOwner": "Your teammates control the heroes this round. Your answers still power them.",

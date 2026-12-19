@@ -42,7 +42,7 @@ function onPush(t, d) {
   else if (t === 'game:ended') setLink('Game over');
 }
 function onState(d) {
-  S.serverOwners = true; S.manualOwners = !!d.manualOwners; S.on = !!d.on; if (!d.on) { S.players = {}; changed(); return; }
+  S.serverOwners = true; S.manualOwners = !!d.manualOwners; S.captains = d.captains || {}; S.on = !!d.on; if (!d.on) { S.players = {}; changed(); return; }
   if (Array.isArray(d.teams) && d.teams.join() !== TEAMS.join()) { TEAMS = d.teams.filter(t => ALL_TEAMS.includes(t)); S.teams = TEAMS; SLOTS = null; }
   S.serverPhase = d.phase; S.q = d.q || 0; S.theme = (d.theme && d.theme.id) || ''; S.wins = d.wins || S.wins; S.chosen = d.chosen || {};
   S.settings.pattern = d.pattern || S.settings.pattern; S.settings.ffa = d.ffa; S.deadline = d.endsAt ? d.endsAt - clockSkew : 0; S.setupAt = d.setupAt ? d.setupAt - clockSkew : 0;
@@ -100,7 +100,7 @@ const star = (p, pick) => { const own = isOwner(S, p), auto = own && !p.owner; r
 function roster(move, pick = move) {
   const mem = t => Object.values(S.players).filter(p => p.team === t).sort((a, b) => isOwner(S, b) - isOwner(S, a));
   return `<div class="teams">${TEAMS.map(t => `<div class="col"><b class="${t}">${TEAM_NAME[t]}</b> <span class="muted">${mem(t).length} · ★ ${owners(S, t).length}/${MAXOWN}</span>
-    ${mem(t).map(p => `<div class="pl">${star(p, pick)}${face(p)}<span>${esc(p.name)}${p.bot ? ' 🤖' : ''}</span>
+    ${mem(t).map(p => `<div class="pl">${star(p, pick)}${face(p)}<span>${S.captains && S.captains[p.team] === p.id ? '🎖 ' : ''}${esc(p.name)}${p.bot ? ' 🤖' : ''}</span>${pick && isOwner(S, p) && !(S.captains && S.captains[p.team] === p.id) ? `<button class="mv" data-cap="${p.id}" title="Make team captain (sets the team target and the theme's champion)">🎖</button>` : ''}
       ${S.phase === 'setup' ? `<span class="muted">${p.ready ? '✔' : '…'}</span>` : `<span class="muted">Lv ${p.level}</span>`}
       ${move ? `<button class="mv" data-mv="${p.id}" title="Move to the next team">⇄</button>` : ''}</div>`).join('')}</div>`).join('')}</div>`;
 }
@@ -158,6 +158,7 @@ function renderSide() {
   const hero = d => send('host:hero', d).then(a => { if (!a.ok) alert(a.code === 'TEAM_FULL' ? `That team already has ${MAXOWN} leaders.` : 'Not changed: ' + a.code); });
   el.querySelectorAll('[data-own]').forEach(b => b.onclick = () => { const p = S.players[b.dataset.own]; if (p) hero({ id: p.id, owner: !isOwner(S, p) }); });
   el.querySelectorAll('[data-mv]').forEach(b => b.onclick = () => { const p = S.players[b.dataset.mv]; if (p) hero({ id: p.id, team: TEAMS[(TEAMS.indexOf(p.team) + 1) % TEAMS.length] }); });
+  el.querySelectorAll('[data-cap]').forEach(b => b.onclick = () => hero({ id: b.dataset.cap, captain: true }));
   on('autoOwn', () => hero({ auto: true }));
 }
 function renderHeader() {

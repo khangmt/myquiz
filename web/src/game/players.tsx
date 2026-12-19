@@ -147,6 +147,17 @@ export function LobbyPlayers({ players, act, battle }: { players: LobbyPlayer[];
             {battle[selected.id].owner ? t("battle.leaderOn") : t("battle.leaderOff")}
           </button>
         )}
+        {selected && battle?.[selected.id]?.owner && (
+          <button
+            type="button"
+            aria-pressed={!!battle[selected.id].captain}
+            title={t("battle.captainHint")}
+            className={`rounded-full border-2 border-ink px-3 py-1 text-sm font-extrabold ${battle[selected.id].captain ? "bg-sun" : "bg-white hover:bg-mint"}`}
+            onClick={() => void act({ t: "host:hero", d: { id: selected.id, captain: !battle[selected.id].captain } })}
+          >
+            🎖 {battle[selected.id].captain ? t("battle.captainOn") : t("battle.captainOff")}
+          </button>
+        )}
         <PlayerActions player={selected} act={act} />
       </div>
       <ul className="-mx-1 flex min-h-0 flex-1 flex-wrap content-start gap-2 overflow-y-auto px-1 pb-2 pt-1">
