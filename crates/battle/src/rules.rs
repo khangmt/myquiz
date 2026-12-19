@@ -785,9 +785,11 @@ impl Battle {
         }
         let i = self.idx(id).ok_or("NOT_FOUND")?;
         if !self.manual_owners {
+            // switching to leaders picked by hand starts from today's leaders, so one tap changes one player
+            let now: Vec<bool> = self.players.iter().map(|p| self.is_owner(p)).collect();
             self.manual_owners = true;
-            for p in self.players.iter_mut() {
-                p.owner = false;
+            for (p, o) in self.players.iter_mut().zip(now) {
+                p.owner = o;
             }
         }
         let t = self.players[i].team.clone();

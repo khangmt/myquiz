@@ -23,6 +23,9 @@ pub struct BattleDoc {
     pub ends_at: u64,
     /// The last round's fights, for the host's arena (and a reconnecting one).
     pub fight: Option<Value>,
+    /// When the current setup started (server clock, ms): the host's screen counts up from it.
+    #[serde(default)]
+    pub setup_at: u64,
 }
 
 /// Longest a phone action may wait for the optimistic lock before giving up.
@@ -118,6 +121,7 @@ impl GameService {
                     battle: b,
                     ends_at: 0,
                     fight: None,
+                    setup_at: 0,
                 }
             }
         };
@@ -250,7 +254,7 @@ impl GameService {
                 d.battle.give_rewards(&answers);
                 d.battle.start_setup();
                 // No timer: the teacher starts the battle when the class is ready (host:fight).
-                let _ = now;
+                d.setup_at = now;
                 d.ends_at = 0;
                 d.fight = None;
                 Ok(())
@@ -416,7 +420,7 @@ pub fn host_view(d: &BattleDoc) -> Value {
                 "skills": p.skills.iter().map(|k| json!({ "id": k.id, "lv": k.lv })).collect::<Vec<_>>() })
         })
         .collect();
-    json!({ "on": true, "phase": b.phase, "q": b.q, "endsAt": d.ends_at, "round": b.round_kind(), "theme": b.theme_info(),
+    json!({ "on": true, "phase": b.phase, "q": b.q, "endsAt": d.ends_at, "setupAt": d.setup_at, "round": b.round_kind(), "theme": b.theme_info(),
         "pattern": b.settings.pattern, "ffa": b.settings.ffa, "wins": b.wins, "outcome": b.outcome, "chosen": b.chosen,
         "manualOwners": b.manual_owners, "teams": b.teams(), "players": players })
 }
@@ -432,7 +436,7 @@ pub fn me_view(d: &BattleDoc, id: &str) -> Value {
         .into_iter()
         .filter_map(|i| b.player(&i))
         .collect();
-    json!({ "on": true, "phase": b.phase, "q": b.q, "endsAt": d.ends_at, "round": b.round_kind(), "theme": b.theme_info(),
+    json!({ "on": true, "phase": b.phase, "q": b.q, "endsAt": d.ends_at, "setupAt": d.setup_at, "round": b.round_kind(), "theme": b.theme_info(),
         "owner": b.is_owner(p), "me": p, "basic": p.basic(), "melee": p.melee(), "look": p.look_of(),
         "shopLeft": b.pool_counts(&p.shop), "slotPrice": p.slot_price(), "reroll": myquiz_battle::rules::REROLL,
         "slotsMax": myquiz_battle::rules::SLOTS_MAX,

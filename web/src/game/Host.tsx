@@ -23,7 +23,8 @@ import type { SessionReport } from "../generated/SessionReport";
 import { asChatMode, ChatModePicker, ChatPopups, useChatPopups, type ChatMode } from "./chat";
 import { hasMedia, MediaZoom, QuestionMedia } from "../media/QuestionMedia";
 import { openMediaWindow, useMediaBroadcast } from "../media/popout";
-import { openArenaWindow } from "../battle/arena";
+import { arenaWindowUrl } from "../battle/arena";
+import type { BattleTag } from "../battle/teams";
 
 /** The host's last choice of what phones show, kept for their next game. */
 const PHONES_KEY = "myquiz.host.phonesShowQuestion";
@@ -141,6 +142,11 @@ export function Host() {
   const [exam, setExam] = useState(false);
   // Battle Mode: on or off, and its phase (the arena window shows the fights).
   const [battle, setBattle] = useState<{ on: boolean; phase?: string; teams?: number }>({ on: false });
+  // Battle Mode: the arena shows on the host page itself (Quiz | Arena), and opens by itself when the setup starts
+  const [arenaTab, setArenaTab] = useState(false);
+  // each player's team and whether they lead a hero (their icon in the lobby shows it)
+  const [battleTags, setBattleTags] = useState<Record<string, BattleTag>>({});
+  const battlePhase = useRef<string | undefined>(undefined);
   // The question's image or code, enlarged over the whole screen.
   const [zoomed, setZoomed] = useState(false);
   // Hides the popups on this screen only; players can still send. For when
@@ -204,6 +210,8 @@ export function Host() {
       case "question:start":
         state.current = { state: "question", index: p.d.index };
         lastQuestion.current = p.d;
+        // the quiz comes back when the next question starts
+        setArenaTab(false);
         // A new question starts on a clean screen.
         clearChat();
         setZoomed(false);
@@ -234,6 +242,14 @@ export function Host() {
       case "game:mode":
         return setExam(p.d.exam);
       case "battle:state":
+        if (p.d?.on && p.d.phase === "setup" && battlePhase.current !== "setup") setArenaTab(true);
+        if (!p.d?.on) setArenaTab(false);
+        battlePhase.current = p.d?.phase;
+        setBattleTags(
+          Object.fromEntries(
+            ((p.d?.on && p.d.players) || []).map((q: { id: string; team: string; owner?: boolean }) => [q.id, { team: q.team, owner: !!q.owner }]),
+          ),
+        );
         return setBattle({ on: !!p.d?.on, phase: p.d?.phase, teams: Array.isArray(p.d?.teams) ? p.d.teams.length : 2 });
       case "chat:message":
         if (!hiddenRef.current) addChat(p.d);
@@ -327,6 +343,16 @@ export function Host() {
     <ThemeContext.Provider value={theme}>
     <Stage
       theme={theme}
+      overlay={
+        battle.on &&
+        live && (
+          <iframe
+            title={t("battle.arenaTab")}
+            src={arenaWindowUrl(pin)}
+            className={`absolute inset-0 z-20 h-full w-full border-0 bg-[#141824] ${arenaTab ? "" : "invisible"}`}
+          />
+        )
+      }
       center={current && t("game.questionOf", { n: current.index + 1, total: current.total })}
       right={
         live && (
@@ -380,9 +406,15 @@ export function Host() {
             )}
             <div className="ml-auto flex min-w-0 flex-1 basis-full flex-wrap items-center justify-end gap-x-3 gap-y-2 sm:basis-0">
               {battle.on && (
-                <button type="button" className={btn.ghost} onClick={() => openArenaWindow(pin)} title={t("battle.openHint")}>
-                  {t("battle.open")} ↗
-                </button>
+                <div role="tablist" aria-label={t("battle.open")} className="flex rounded-full border-2 border-ink bg-white p-0.5">
+                  {[false, true].map((a) => (
+                    <button key={String(a)} type="button" role="tab" aria-selected={arenaTab === a} title={a ? t("battle.openHint") : undefined}
+                      onClick={() => setArenaTab(a)}
+                      className={`min-h-9 rounded-full px-4 text-sm font-extrabold ${arenaTab === a ? "bg-ink text-white" : ""}`}>
+                      {a ? t("battle.arenaTab") : t("battle.quizTab")}
+                    </button>
+                  ))}
+                </div>
               )}
               {shownMedia && (
                 <button type="button" className={btn.ghost} onClick={() => openMediaWindow(pin)} title={t("media.popOutHint")}>
@@ -556,7 +588,7 @@ export function Host() {
                 <Muted>{t("game.waitingForPlayers")}</Muted>
               </div>
             ) : (
-              <LobbyPlayers players={players} act={act} />
+              <LobbyPlayers players={players} act={act} battle={battle.on ? battleTags : undefined} />
             )}
           </section>
         </div>

@@ -596,12 +596,17 @@
     "editorHint": "Only you see your tags. Use them to filter My quizzes, e.g. IT001, Chapter 7, Midterm."
   },
   "battle": {
+    "leaderHint": "Hero leaders control a hero in the battles; the others just answer the quiz (their answers still power the team).",
+    "leaderOn": "★ Hero leader",
+    "leaderOff": "☆ Make hero leader",
+    "quizTab": "Quiz",
+    "arenaTab": "Arena",
     "on": "Battle Mode: on",
     "off": "Battle Mode: off",
     "hint": "After each question, answers power the students' heroes and a team fight plays in the arena window.",
     "notInExam": "Not available in exam mode",
     "open": "Open arena",
-    "openHint": "Opens the arena in a new window: drag it to the projector.",
+    "openHint": "The Battle Mode arena: teams, hero setup and the fights.",
     "fightNow": "Battle start",
     "fightHint": "Start the battle with every player's current setup",
     "teams": "Teams",

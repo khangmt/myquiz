@@ -163,14 +163,13 @@ fn the_host_picks_hero_leaders() {
     // small teams: everyone leads until the host picks
     assert!(b.players.iter().all(|p| b.is_owner(p)));
     let a = b.players.iter().find(|p| p.team == "A").unwrap().id.clone();
+    // the first pick starts from today's leaders: taking one away leaves the others
+    b.set_owner(&a, false).unwrap();
+    assert!(b.manual_owners);
+    assert!(!b.is_owner(b.player(&a).unwrap()));
+    assert_eq!(b.players.iter().filter(|p| b.is_owner(p)).count(), 7);
     b.set_owner(&a, true).unwrap();
-    let leaders: Vec<_> = b
-        .players
-        .iter()
-        .filter(|p| b.is_owner(p))
-        .map(|p| p.id.clone())
-        .collect();
-    assert_eq!(leaders, vec![a.clone()]);
+    assert!(b.is_owner(b.player(&a).unwrap()));
     // a late joiner just plays the quiz
     b.join("late", "late");
     b.fill_owners();

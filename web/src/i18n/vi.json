@@ -588,12 +588,17 @@
     "editorHint": "Chỉ bạn thấy thẻ của mình. Dùng thẻ để lọc danh sách, vd. IT001, Chương 7, Giữa kỳ."
   },
   "battle": {
+    "leaderHint": "Người dẫn tướng điều khiển một tướng khi đấu; người khác chỉ trả lời câu hỏi (câu trả lời vẫn tiếp sức cho đội).",
+    "leaderOn": "★ Dẫn tướng",
+    "leaderOff": "☆ Cho dẫn tướng",
+    "quizTab": "Câu hỏi",
+    "arenaTab": "Đấu trường",
     "on": "Đấu trường: bật",
     "off": "Đấu trường: tắt",
     "hint": "Sau mỗi câu hỏi, câu trả lời giúp tướng của học sinh mạnh lên và một trận đấu đội diễn ra trong cửa sổ đấu trường.",
     "notInExam": "Không dùng được ở chế độ kiểm tra",
     "open": "Mở đấu trường",
-    "openHint": "Mở đấu trường ở cửa sổ mới: kéo sang màn chiếu.",
+    "openHint": "Đấu trường: các đội, chuẩn bị tướng và trận đấu.",
     "fightNow": "Bắt đầu trận",
     "fightHint": "Bắt đầu trận với thiết lập hiện tại của mọi người",
     "teams": "Số đội",

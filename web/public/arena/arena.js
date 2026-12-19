@@ -45,7 +45,7 @@ function onState(d) {
   S.serverOwners = true; S.manualOwners = !!d.manualOwners; S.on = !!d.on; if (!d.on) { S.players = {}; changed(); return; }
   if (Array.isArray(d.teams) && d.teams.join() !== TEAMS.join()) { TEAMS = d.teams.filter(t => ALL_TEAMS.includes(t)); S.teams = TEAMS; SLOTS = null; }
   S.serverPhase = d.phase; S.q = d.q || 0; S.theme = (d.theme && d.theme.id) || ''; S.wins = d.wins || S.wins; S.chosen = d.chosen || {};
-  S.settings.pattern = d.pattern || S.settings.pattern; S.settings.ffa = d.ffa; S.deadline = d.endsAt ? d.endsAt - clockSkew : 0;
+  S.settings.pattern = d.pattern || S.settings.pattern; S.settings.ffa = d.ffa; S.deadline = d.endsAt ? d.endsAt - clockSkew : 0; S.setupAt = d.setupAt ? d.setupAt - clockSkew : 0;
   S.players = Object.fromEntries((d.players || []).map(p => [p.id, { ...p, owner: !!p.owner, role: p.melee ? 'melee' : 'ranged', points: { str: 0, int: 0, agi: 0 }, bench: [] }]));
   // the server's phase drives the screen, except while a fight is still playing here
   if (!(S.phase === 'fight' && fight) && !(S.phase === 'result' && d.phase === 'result')) { S.phase = d.phase; if (d.phase !== 'result') { fight = null; fight2 = null; setSplit(false); } }
@@ -112,7 +112,7 @@ function renderSide() {
       <div class="row"><button class="main" id="turnOn">Turn Battle Mode on</button></div>`;
   } else if (S.phase === 'lobby') {
     h = `<h3>Game ${esc(S.code)}: players join on the quiz page</h3>
-      <p class="muted">Students join with the PIN as usual and pick a hero on their phone. Keep this window on the big screen; run the quiz from the quiz page.</p>
+      <p class="muted">Students join with the PIN as usual and pick a hero on their phone. Run the quiz from the Quiz tab; this Arena tab opens by itself when the hero setup starts.</p>
       <p class="muted"><b>Hero leaders ★</b> control the heroes; everyone else just answers the quiz, and their answers still power their team.
         ${S.manualOwners ? 'You picked the leaders: tap ☆/★ to change (up to ' + MAXOWN + ' per team).' : 'Now automatic: the first ' + MAXOWN + ' players of each team. Tap ☆ to pick the leaders yourself.'} ⇄ moves a player to the next team. Players can also pick their team on their phone.</p>
       ${roster(true)}
@@ -156,7 +156,7 @@ function renderSide() {
   on('go', startFight); on('skip', () => { for (const f of [fight, fight2]) if (f) f.t = f.res.frames.length * 100; });
   el.querySelectorAll('[data-sp]').forEach(b => b.onclick = () => { speed = +b.dataset.sp; renderSide(); });
   const hero = d => send('host:hero', d).then(a => { if (!a.ok) alert(a.code === 'TEAM_FULL' ? `That team already has ${MAXOWN} leaders.` : 'Not changed: ' + a.code); });
-  el.querySelectorAll('[data-own]').forEach(b => b.onclick = () => { const p = S.players[b.dataset.own]; if (p) hero({ id: p.id, owner: S.manualOwners ? !p.owner : true }); });
+  el.querySelectorAll('[data-own]').forEach(b => b.onclick = () => { const p = S.players[b.dataset.own]; if (p) hero({ id: p.id, owner: !isOwner(S, p) }); });
   el.querySelectorAll('[data-mv]').forEach(b => b.onclick = () => { const p = S.players[b.dataset.mv]; if (p) hero({ id: p.id, team: TEAMS[(TEAMS.indexOf(p.team) + 1) % TEAMS.length] }); });
   on('autoOwn', () => hero({ auto: true }));
 }
@@ -165,13 +165,14 @@ function renderHeader() {
   $('qinfo').textContent = (S.q ? 'Q' + S.q + ' · ' + ROUND_NAME[roundType(S)] : 'Game ' + S.code) + (S.theme && S.themeData[S.theme] ? ' · ' + S.themeData[S.theme].name : '');
   const md = S.result && S.result.mode || 'pvp'; $('hpAn').textContent = md === 'pvp' ? 'Lam' : md === 'boss' ? 'Anh hùng' : TEAM_NAME[S.result.team]; $('hpBn').textContent = md === 'pvp' ? 'Hồng' : md === 'boss' ? 'Boss' : fight2 ? TEAM_NAME[fight2.res.team] : 'Quái';
   // free-for-all: a bar for every team
-  const many = md === 'pvp' && TEAMS.length > 2; $('thpC').hidden = !(many && TEAMS.includes('C')); $('thpD').hidden = !(many && TEAMS.includes('D'));
+  const many = md === 'pvp' && TEAMS.length > 2; $('thpC').style.display = many && TEAMS.includes('C') ? '' : 'none'; $('thpD').style.display = many && TEAMS.includes('D') ? '' : 'none';
   $('wins').textContent = TEAMS.length > 2 ? 'Wins · ' + TEAMS.map(t => `${SHORT[t]} ${S.wins[t] || 0}`).join(' · ') : `Wins · Lam ${S.wins.A || 0} : ${S.wins.B || 0} Hồng`;
   const b = $('banner');
   if (S.phase === 'result' && S.outcome) { const o = S.outcome; b.hidden = false; b.className = 'banner ' + o.cls; b.innerHTML = esc(o.title) + `<small>${esc(o.sub)}</small>`; }
   else if (S.phase === 'fight' && fight && !fight2 && fight.done && fight.k + 1 < S.results.length) { b.hidden = false; b.className = 'banner'; const r = fight.res;
     b.innerHTML = `${TEAM_NAME[r.team]}: ${cleared(r) ? 'dọn sạch sau ' + r.secs + ' s' : 'chưa dọn xong'}<small>Tiếp theo: ${TEAM_NAME[S.results[fight.k + 1].team]}</small>`; }
-  else if (S.phase === 'setup') { b.hidden = false; b.className = 'banner'; b.innerHTML = 'Chuẩn bị đội hình<small>Players set up their heroes on their phones</small>'; }
+  else if (S.phase === 'setup') { const ps = owners(S).filter(p => p.race); b.hidden = false; b.className = 'banner setup';
+    b.innerHTML = `⚔ Set up your heroes and press Ready!<small>Chuẩn bị tướng rồi bấm Sẵn sàng</small><span class="up" id="upT">${upText()}</span><small>${ps.filter(p => p.ready).length}/${ps.length} ready</small>`; }
   else b.hidden = true;
   halfBanners();
 }
@@ -181,8 +182,11 @@ const cleared = r => { const L = r.frames[r.frames.length - 1]; return !r.units.
 function halfBanners() { [fight, fight2].forEach((f, k) => { const e = $('hb' + k); if (!fight2 || !f || !f.done || S.phase !== 'fight') { e.hidden = true; return; }
   const r = f.res, won = cleared(r); e.hidden = false; e.className = 'hb ' + (won ? 'win' : 'lose');
   e.innerHTML = `${TEAM_NAME[r.team]}: ${won ? 'dọn sạch!' : 'hết giờ'}<small>${won ? 'sau ' + r.secs + ' s' : 'còn quái sống'}${(fight.done && fight2.done) ? '' : ' · đợi đội kia'}</small>`; }); }
+// setup: the time counts up from the end of the question (the teacher decides when to start the battle)
+const upText = () => { if (!S.setupAt) return ''; const s = Math.max(0, Math.floor((Date.now() - S.setupAt) / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 function renderTimer() {
-  let t = ''; if (S.phase === 'setup' && S.deadline) t = Math.max(0, Math.ceil((S.deadline - Date.now()) / 1000)) + 's';
+  if (S.phase === 'setup') { const u = $('upT'); if (u) u.textContent = upText(); }
+  let t = ''; if (S.phase === 'setup') t = S.deadline ? Math.max(0, Math.ceil((S.deadline - Date.now()) / 1000)) + 's' : upText();
   if (S.phase === 'fight' && fight) { const m = (fight.res.field || {}).march_ms || 0; t = fight.t < m ? 'Vào trận' : ((fight.t - m) / 1000).toFixed(0) + 's'; }
   $('timer').textContent = t;
 }
@@ -225,7 +229,9 @@ function camShow() { $('camZ').textContent = Math.round(CAM.z * 100) + '%'; $('c
 // the base view (still, follow or the lobby board) → the shown view: zoom about the base centre, moved by the host, kept on the map
 function camApply(v, SS = ST) { const P = SS.P, A = SS.aspect || 1.6; SS._cb = v; if (SS === ST) CAM.base = v; let w = Math.min(v.w / CAM.z, P.PW, P.PH * A); const h = w / A;
   const cx = v.x + v.w / 2 + CAM.dx, cy = v.y + v.w / A / 2 + CAM.dy; let x = Math.max(0, Math.min(P.PW - w, cx - w / 2)), y = Math.max(0, Math.min(P.PH - h, cy - h / 2));
-  CAM.dx = x + w / 2 - (v.x + v.w / 2); CAM.dy = y + h / 2 - (v.y + v.w / A / 2);   // a pan past the map edge does not pile up
+  // a pan past the map edge does not pile up; only the main stage keeps that (the two halves of a split screen
+  // would otherwise undo each other's correction every frame, which made the picture shake)
+  if (SS === ST) { CAM.dx = x + w / 2 - (v.x + v.w / 2); CAM.dy = y + h / 2 - (v.y + v.w / A / 2); }
   const view = { x, y, w, h }; SS._cv = view; if (SS === ST) CAM.view = view; return view; }
 function camZoom(z, mx, my, SS = ST) {   // mx, my: fraction (0..1) of that stage's canvas that stays put, default the middle
   const v = SS._cv, B = SS._cb, nz = Math.max(ZMIN, Math.min(ZMAX, z)); if (!v || !B) { CAM.z = nz; camShow(); return; }
@@ -317,7 +323,7 @@ function drawFight(f, now) {
   for (let i = 0; i < R.units.length; i++) { const a = A[i]; if (!a) { F.pos[i] = null; continue; } const b = B[i] || a;
     const far = Math.abs(b[0] - a[0]) + Math.abs(b[1] - a[1]) > 160; F.pos[i] = far ? (k < 0.5 ? [a[0], a[1]] : [b[0], b[1]]) : [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; const died = f.died[i];
     F.alpha[i] = a[4] & 1 ? 1 : died != null ? Math.max(0, 1 - (t - died) / 700) : 0; F.face[i] = a[5]; F.state[i] = a[3]; F.stun[i] = a[4] & 2; }
-    SS.setView(camApply(CAM.mode === 'follow' ? SS.camAt(fi, k) : SS.still, SS)); const order = drawFightFrame(SS, F, R.units, now, now);
+    SS.setView(camApply(CAM.mode === 'follow' ? smoothCam(f, SS.camAt(fi, k), dt) : SS.still, SS)); const order = drawFightFrame(SS, F, R.units, now, now);
   octx.save(); if (fight2) { octx.beginPath(); octx.rect(ox, 0, SS.cv.width, ov.height); octx.clip(); } octx.translate(ox, 0);
   // bars and names on the top layer (over the foliage)
   const boxes = []; for (const i of [...order].reverse()) { const u = R.units[i], a = A[i], P = F.pos[i]; if (!(F.alpha[i] >= 1)) continue;
@@ -333,6 +339,9 @@ function drawFight(f, now) {
     const [sx_, sy_] = SS.toScreen(P[0], P[1], h + (x.name ? 30 : 18) + age * 30); octx.globalAlpha = 1 - age; blitC(x.c, sx_, sy_); } f.nums.length = w; octx.globalAlpha = 1; octx.restore();
   if (!f.done && f.t >= end) finishFight(f);
 }
+// follow mode: the view glides toward the fighters (about 0.4 s to catch up) instead of jumping when someone runs out of it
+function smoothCam(f, v, dt) { const c = f.cam; if (!c) { f.cam = { ...v }; return f.cam; } const e = 1 - Math.exp(-dt / 400);
+  c.x += (v.x - c.x) * e; c.y += (v.y - c.y) * e; c.w += (v.w - c.w) * e; c.h = v.h * c.w / (v.w || 1); return c; }
 // at most a few numbers per unit at once: an old one makes room for a new one
 function push(f, n) { f.per = f.per || {}; if ((f.per[n.u] || 0) >= NUM_PER_UNIT && !n.name) { const j = f.nums.findIndex(x => x.u === n.u && !x.name); if (j >= 0) { f.nums.splice(j, 1); f.per[n.u]--; } } f.nums.push(n); f.per[n.u] = (f.per[n.u] || 0) + 1; }
 // the phones place their hero on the real battle map: a picture of each team's half of the field (from the painted

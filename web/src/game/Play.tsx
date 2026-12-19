@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { TeamMark } from "../battle/teams";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { api, ApiFailure } from "../api/client";
@@ -209,6 +210,7 @@ function Game({ pin, nickname, avatar, onLeave }: { pin: string; nickname: strin
   const [battle, setBattle] = useState<BattleMe | null>(null);
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [heroTab, setHeroTab] = useState(false);
+  const setupSeen = useRef<number | null>(null);
   const socket = useRef<GameSocket | null>(null);
   // Kept past the question so the result can name the right answer.
   const lastQuestion = useRef<QuestionStart | null>(null);
@@ -272,7 +274,12 @@ function Game({ pin, nickname, avatar, onLeave }: { pin: string; nickname: strin
         return setMuted(p.d.muted);
       case "battle:me": {
         const b = p.d as BattleMe;
-        // Players switch between the quiz and their hero freely; nothing switches for them.
+        // When a question ends and the hero setup starts, a hero leader's phone opens the Hero tab
+        // (once; after that they switch freely). Players without a hero stay on the quiz.
+        if (b?.phase === "setup" && b.owner && b.me?.race && setupSeen.current !== b.q) {
+          setupSeen.current = b.q ?? 0;
+          setHeroTab(true);
+        }
         setBattle(b);
         return;
       }
@@ -376,7 +383,9 @@ function Game({ pin, nickname, avatar, onLeave }: { pin: string; nickname: strin
       left={
         me && !over ? (
           <span className="flex min-w-0 items-center gap-2 font-semibold">
-            <Avatar id={me.avatar} size={36} />
+            <TeamMark tag={battle?.me?.team ? { team: battle.me.team, owner: !!battle.owner } : null}>
+              <Avatar id={me.avatar} size={36} />
+            </TeamMark>
             <span className="truncate">{me.nickname}</span>
           </span>
         ) : undefined
