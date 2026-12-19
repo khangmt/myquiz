@@ -7,6 +7,9 @@ fn play(sc: &Value) -> Vec<Value> {
     let st = Settings {
         rounds: sc["rounds"].as_u64().unwrap_or(10) as u32,
         pattern: serde_json::from_value(sc["pattern"].clone()).unwrap(),
+        // the pilot had no comeback help
+        catch_up: false,
+        boss_hp: 1.0,
         ..Default::default()
     };
     let mut b = Battle::new(sc["code"].as_str().unwrap(), st);

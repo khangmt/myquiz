@@ -123,29 +123,50 @@ const COL_Y0: f64 = 380.0;
 const COL_DY: f64 = 85.0;
 const MARCH: f64 = 380.0;
 
-/// Board slot → spot when 3–4 teams fight at once (must match game.js spotOf): A top-left, B top-right
-/// (front rows face the centre, columns run down), C bottom-left and D bottom-right with 4 teams; with 3, C stands
-/// bottom-centre with its front row facing up. Row 0 is the front.
+/// Board slot → spot when 3–4 teams fight at once (must match game.js spotOf). The boards stand around the
+/// field's centre at equal distance (on the ground, where y counts twice), each facing the centre: 3 teams at
+/// 210°, 330° and 90° (A upper left, B upper right, C bottom), 4 teams in the corners (A upper left, B upper
+/// right, C lower left, D lower right). Row 0 is the front (nearest the centre), rows 75 apart, columns 120.
 pub fn board_spot(team: char, row: f64, col: f64, teams: usize) -> (f64, f64) {
-    let x = FIELD_W / 2.0 - (ROW_X0 + row * ROW_DX);
+    let (r, t) = (
+        MULTI_R0[teams.min(4)] + row * ROW_DX,
+        (col - 2.0) * MULTI_COL,
+    );
+    let a = board_angle(team, teams).to_radians();
+    let (gx, gy) = (r * a.cos() - t * a.sin(), r * a.sin() + t * a.cos());
+    (FIELD_W / 2.0 + gx, MULTI_CY + gy / 2.0)
+}
+/// The direction (degrees, y down) from the field's centre to a team's board when 3–4 teams fight.
+pub fn board_angle(team: char, teams: usize) -> f64 {
     match (team, teams) {
-        ('C', 3) => (FIELD_W / 2.0 + (col - 2.0) * 90.0, 640.0 + row * 65.0),
-        ('A', _) => (x, 230.0 + col * 60.0),
-        ('B', _) => (FIELD_W - x, 230.0 + col * 60.0),
-        ('C', _) => (x, 630.0 + col * 60.0),
-        _ => (FIELD_W - x, 630.0 + col * 60.0),
+        ('A', 3) => 210.0,
+        ('B', 3) => 330.0,
+        (_, 3) => 90.0,
+        ('A', _) => 225.0,
+        ('B', _) => 315.0,
+        ('C', _) => 135.0,
+        _ => 45.0,
+    }
+}
+const MULTI_R0: [f64; 5] = [0.0, 0.0, 0.0, 280.0, 300.0];
+const MULTI_COL: f64 = 120.0;
+const MULTI_CY: f64 = 550.0;
+
+/// Where a team runs in from: "L", "R" or "" (already standing there; a board in the middle).
+pub fn board_enter(team: char, teams: usize) -> &'static str {
+    if teams <= 2 {
+        return if team == 'A' { "L" } else { "R" };
+    }
+    let c = board_angle(team, teams).to_radians().cos();
+    if c < -0.3 {
+        "L"
+    } else if c > 0.3 {
+        "R"
+    } else {
+        ""
     }
 }
 
-/// Where a team runs in from: "L", "R" or "" (already standing there).
-pub fn board_enter(team: char, teams: usize) -> &'static str {
-    match (team, teams) {
-        ('A', _) => "L",
-        ('C', 3) => "",
-        ('C', _) => "L",
-        _ => "R",
-    }
-}
 pub fn battle_json(input: &str) -> String {
     let d = data();
     let v = match json::parse(input) {

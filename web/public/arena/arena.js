@@ -1,7 +1,7 @@
 import './config.js';
 import { loadEngine } from './engine.js';
 import { Stage, loadArt, drawFightFrame, drawStanding, loadCasterSheets, MAPS, MS } from './stage.js';
-import { RULES, ALL_TEAMS, TEAM_NAME, LOOK, LOOKS, lookOf, BOARD, slotNo, spotOf, roundType, ROUND_NAME, isOwner, owners } from './game.js';
+import { RULES, ALL_TEAMS, TEAM_NAME, slotQuad, LOOK, LOOKS, lookOf, BOARD, slotNo, spotOf, roundType, ROUND_NAME, isOwner, owners } from './game.js';
 
 const E = await loadEngine('arena.wasm'); const CAT = E.catalog();
 const SK = Object.fromEntries(CAT.skills.map(k => [k.id, k]));
@@ -68,11 +68,13 @@ function onFight(d) {
 function startFight() { send('host:fight').then(a => { if (!a.ok && a.code !== 'STALE') alert('Could not start the fight: ' + a.code); }); }
 function settleHere() { S.outcome = serverFight && serverFight.outcome; S.phase = 'result'; changed(); }
 // mob rounds with both teams: the two fights play at the same time, side by side (each half has its own stage and camera)
-const isSplit = () => S.results.length === 2 && S.results.every(r => r.mode === 'pve');
+// with 3–4 teams the hunts play two at a time (A and B, then C and D)
+const isSplit = () => S.results.length >= 2 && S.results.every(r => r.mode === 'pve');
 const newFight = (res, k, st) => ({ res, k, S: st, t: 0, last: performance.now(), ei: 0, fx: [], nums: [], act: {}, died: {}, hit: {}, done: false });
-function playBoth() {
-  setSplit(true); $('stageWrap').classList.add('wait'); S.result = S.results[0]; S.fi = 1;   /* hide both halves until both are drawn once: no old picture in between */
-  fight = newFight(S.results[0], 0, ST); fight2 = newFight(S.results[1], 1, stage2());
+function playBoth(k = 0) {
+  if (!S.results[k + 1]) { playFight(k); return; }   // an odd one out plays alone
+  setSplit(true); $('stageWrap').classList.add('wait'); S.result = S.results[k]; S.fi = k + 1;   /* hide both halves until both are drawn once: no old picture in between */
+  fight = newFight(S.results[k], k, ST); fight2 = newFight(S.results[k + 1], k + 1, stage2());
   const p0 = performance.now(); changed();
   Promise.all([prepareFight(fight), prepareFight(fight2)]).then(() => { requestAnimationFrame(() => requestAnimationFrame(() => $('stageWrap').classList.remove('wait'))); const ms = performance.now() - p0; S.results.forEach(r => r.prepMs = ms / 2); changed(); });
 }
@@ -84,7 +86,7 @@ function playFight(k) {
 }
 function finishFight(f = fight) {
   if (!f || f.done) return; f.done = true;
-  if (fight2) { changed(); if (fight.done && fight2.done) setTimeout(() => { if (S.phase === 'fight') settleHere(); }, 1500 / speed); return; }
+  if (fight2) { changed(); if (fight.done && fight2.done) { const k = fight2.k + 1; setTimeout(() => { if (S.phase !== 'fight') return; if (k < S.results.length) playBoth(k); else settleHere(); }, 1500 / speed); } return; }
   if (fight.k + 1 < S.results.length) { const k = fight.k + 1; setTimeout(() => { if (S.phase === 'fight') playFight(k); }, 1800 / speed); changed(); return; }
   settleHere();
 }
@@ -137,7 +139,7 @@ function renderSide() {
       <p class="muted">Heroes, skills and positions stay hidden until the fight starts. Students pick a numbered square for their hero on their phone.</p>`;
   } else if (S.phase === 'fight' || S.phase === 'result') {
     const r = S.result, mode = r.mode || 'pvp'; const heroes = S.results.slice(0, S.phase === 'fight' ? S.fi + 1 : S.results.length).flatMap(x => x.units.filter(u => !u.summon)).sort((a, b) => b.stat.dmg - a.stat.dmg);
-    const what = mode === 'pve' ? (fight2 ? `${ROUND_NAME.pve}: cả hai đội` : `${ROUND_NAME.pve}: ${TEAM_NAME[r.team]} (${S.fi + 1}/${S.results.length})`) : ROUND_NAME[mode];
+    const what = mode === 'pve' ? (fight2 ? `${ROUND_NAME.pve}: ${TEAM_NAME[fight.res.team]} · ${TEAM_NAME[fight2.res.team]}` : `${ROUND_NAME.pve}: ${TEAM_NAME[r.team]} (${S.fi + 1}/${S.results.length})`) : ROUND_NAME[mode];
     h = `<h3>${S.phase === 'fight' ? what : 'Result'}</h3>
       <div class="row">Speed ${[1, 2, 4].map(v => `<button class="sec ${speed === v ? 'on' : ''}" data-sp="${v}">${v}×</button>`).join('')}${S.phase === 'fight' ? '<button class="sec" id="skip">Skip ⏭</button>' : ''}</div>
       ${S.phase === 'result' && S.outcome ? `<p><b class="${S.outcome.cls}">${esc(S.outcome.title)}</b> · ${esc(S.outcome.sub)}</p>
@@ -284,7 +286,7 @@ function drawPreview(now) {          // lobby / setup: heroes stand where their 
 // once per fight (labels again after a resize)
 const TSZ = () => 14 * ST.cv.width / 1400;
 // every slot of both boards as field spots with its number, for the board drawn on the ground during lobby / setup
-let SLOTS = null; function slotList() { if (SLOTS) return SLOTS; SLOTS = []; for (const t of TEAMS) for (let r = 0; r < BOARD.rows; r++) for (let c = 0; c < BOARD.cols; c++) { const o = spotOf(t, { row: r, col: c }, TEAMS.length); SLOTS.push({ team: t, x: o.x, y: o.y, n: slotNo({ row: r, col: c }), dk: (r + c) % 2 }); } return SLOTS; }
+let SLOTS = null; function slotList() { if (SLOTS) return SLOTS; SLOTS = []; for (const t of TEAMS) for (let r = 0; r < BOARD.rows; r++) for (let c = 0; c < BOARD.cols; c++) { const o = spotOf(t, { row: r, col: c }, TEAMS.length); SLOTS.push({ team: t, x: o.x, y: o.y, q: slotQuad(t, TEAMS.length), n: slotNo({ row: r, col: c }), dk: (r + c) % 2 }); } return SLOTS; }
 function labels(f) { const R = f.res; f.names = R.units.map(u => u.summon ? null : txt((S.captains && S.captains[u.club] === u.tag ? '★★ ' : '') + (S.chosen && S.chosen[u.club] === u.tag && themeHasChosen() ? '🌟 ' : '') + u.name, CLUB[clubOf(u)].name, TSZ() * (u.size > 1.2 ? 1.25 : 1), 600)); }
 async function prepareFight(f) {
   const R = f.res; const n = Math.max(...ALL_TEAMS.map(tm => R.units.filter(u => u.team === tm && !u.summon).length)); f.crowd = n > 8;

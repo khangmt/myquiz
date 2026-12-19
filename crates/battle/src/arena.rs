@@ -982,12 +982,24 @@ impl<'d> Arena<'d> {
             }
         }
         if self.limit > 0.0 && now >= self.limit {
-            let mut sh: Vec<(char, f64)> = teams.iter().map(|t| (*t, self.hp_share(*t))).collect();
+            // HP left as a share of the team's heroes (a small team is not behind for being small)
+            let mut sh: Vec<(char, f64)> = teams
+                .iter()
+                .map(|t| {
+                    let n = self
+                        .units
+                        .iter()
+                        .filter(|u| u.team == *t && !u.summon)
+                        .count()
+                        .max(1);
+                    (*t, self.hp_share(*t) / n as f64)
+                })
+                .collect();
             sh.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap());
             self.over = Some(match sh.as_slice() {
                 [] => "draw".into(),
                 [w] => w.0.to_string(),
-                [w, r, ..] if (w.1 - r.1).abs() >= 0.01 => w.0.to_string(),
+                [w, r, ..] if (w.1 - r.1).abs() >= 0.002 => w.0.to_string(),
                 _ => "draw".into(),
             });
             self.t_end = now;

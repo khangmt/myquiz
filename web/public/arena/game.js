@@ -76,10 +76,14 @@ export function newPlayer(id, name, team) {
 export const BOARD = { rows: 5, cols: 5 };
 export const slotNo = pos => pos.row * BOARD.cols + pos.col + 1;
 export const FIELD = { w: 1800, h: 1000 };
+export const boardAngle = (team, n) => n === 3 ? { A: 210, B: 330 }[team] ?? 90 : { A: 225, B: 315, C: 135 }[team] ?? 45;
+// a point on a team's board (r: out from the centre, t: across) as ground offsets from the field's centre
+const boardGround = (team, n, r, t) => { const a = boardAngle(team, n) * Math.PI / 180; return [r * Math.cos(a) - t * Math.sin(a), r * Math.sin(a) + t * Math.cos(a)]; };
+// the corners of a slot's square around its spot, as field offsets (2 teams: the boards stand square to the screen)
+export const slotQuad = (team, n) => n > 2 ? [[-37, -55], [37, -55], [37, 55], [-37, 55]].map(([r, t]) => { const [gx, gy] = boardGround(team, n, r, t); return [gx, gy / 2]; }) : null;
 export const spotOf = (team, pos, n = 2) => { const x = FIELD.w / 2 - (130 + pos.row * 75);
-  // 3–4 teams share the field (wasm board_spot): A top-left, B top-right, C bottom-left, D bottom-right; with 3, C bottom-centre
-  if (n > 2) { if (team === 'C' && n === 3) return { x: FIELD.w / 2 + (pos.col - 2) * 90, y: 640 + pos.row * 65 };
-    return { x: team === 'A' || team === 'C' ? x : FIELD.w - x, y: (team === 'A' || team === 'B' ? 230 : 630) + pos.col * 60 }; }
+  // 3–4 teams (wasm board_spot): boards around the centre at the same ground distance, facing it
+  if (n > 2) { const [gx, gy] = boardGround(team, n, (n === 3 ? 280 : 300) + pos.row * 75, (pos.col - 2) * 120); return { x: FIELD.w / 2 + gx, y: 550 + gy / 2 }; }
   return { x: team === 'A' ? x : FIELD.w - x, y: 380 + pos.col * 85 }; };
 const ROW = { thu: 0, nhan: 0, ma: 1, tien: 1, linh: 2, long: 0, khoi: 0, phuong: 1, moc: 2, huyet: 1 };
 const taken = (S, p, row, col) => Object.values(S.players).some(q => q !== p && q.team === p.team && (isOwner(S, q) || S.phase === 'lobby') && q.pos && q.pos.row === row && q.pos.col === col);

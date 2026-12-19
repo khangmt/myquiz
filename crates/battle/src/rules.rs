@@ -49,6 +49,13 @@ pub fn team_name(t: &str) -> &'static str {
 fn short_name(t: &str) -> &'static str {
     team_name(t).trim_start_matches("Đội ")
 }
+pub const BOSS_HP: f64 = 0.4;
+fn boss_hp() -> f64 {
+    BOSS_HP
+}
+fn yes() -> bool {
+    true
+}
 fn two_teams() -> usize {
     2
 }
@@ -255,6 +262,12 @@ pub struct Settings {
     /// Number of teams, 2–4. With 3–4, a pvp round is a free-for-all: the last team standing wins.
     #[serde(default = "two_teams")]
     pub teams: usize,
+    /// Comeback help: losing pvp teams get the draw gold, and a team behind in levels levels up faster.
+    #[serde(default = "yes")]
+    pub catch_up: bool,
+    /// Boss HP: ×(2 + heroes × this). The pilot used 1: a class of 10 felled it 3 times in 10; at 0.4, 2 in 3 (examples/boss.rs).
+    #[serde(default = "boss_hp")]
+    pub boss_hp: f64,
 }
 impl Default for Settings {
     fn default() -> Self {
@@ -272,6 +285,8 @@ impl Default for Settings {
             range_scale: RANGE_SCALE,
             ffa: true,
             teams: 2,
+            catch_up: true,
+            boss_hp: BOSS_HP,
         }
     }
 }
@@ -1688,7 +1703,7 @@ impl Battle {
             let s = seed as usize;
             let boss = json!({ "name": "Boss", "race": "thu", "level": (lv + 5.0).min(100.0), "points": { "str": 20, "int": 20, "agi": 5 },
                 "tag": "boss", "look": MOB_LOOKS[s % MOB_LOOKS.len()], "attack": "ranged", "basic": RANGED_BASICS[s % RANGED_BASICS.len()],
-                "el": ELEMENTS[s % ELEMENTS.len()], "mob": true, "club": "M", "hp_x": 2.0 + n_all as f64, "atk_x": 1.2, "size": 1.7,
+                "el": ELEMENTS[s % ELEMENTS.len()], "mob": true, "club": "M", "hp_x": 2.0 + n_all as f64 * self.settings.boss_hp, "atk_x": 1.2, "size": 1.7,
                 "skills": skills, "spot": { "x": FIELD_W / 2.0, "y": 550 }, "enter": "" });
             let team_a: Vec<Value> = all
                 .into_iter()
@@ -1795,10 +1810,37 @@ impl Battle {
                 }
             }
         }
+        // catch-up: a team whose heroes are behind the strongest team's average level gets up to twice the
+        // round's level share (full at 5 levels behind), so one early win does not decide the whole game
+        let avg = |b: &Battle, t: &str| -> Option<f64> {
+            let ls: Vec<f64> = b
+                .owner_ids(Some(t))
+                .iter()
+                .filter_map(|id| b.player(id))
+                .map(|p| p.level as f64)
+                .collect();
+            (!ls.is_empty()).then(|| ls.iter().sum::<f64>() / ls.len() as f64)
+        };
+        let top = teams
+            .iter()
+            .filter_map(|t| avg(self, t))
+            .fold(f64::MIN, f64::max);
+        let behind: BTreeMap<&str, f64> = teams
+            .iter()
+            .map(|t| {
+                let gap = if self.settings.catch_up {
+                    avg(self, t).map_or(0.0, |a| top - a)
+                } else {
+                    0.0
+                };
+                (*t, (gap / 5.0).clamp(0.0, 1.0))
+            })
+            .collect();
         for &t in teams {
             for id in self.owner_ids(Some(t)) {
                 let i = self.idx(&id).unwrap();
-                let dl = self.players[i].gain_levels(rx * budget * (LV_ROUND + LV_KILLS * kf[t]));
+                let dl = self.players[i]
+                    .gain_levels(rx * budget * (LV_ROUND * (1.0 + behind[t]) + LV_KILLS * kf[t]));
                 self.players[i].got.fight_levels = dl;
             }
         }
@@ -1937,6 +1979,12 @@ impl Battle {
             } else {
                 give(self, &w, WIN_GOLD);
                 *self.wins.entry(w.clone()).or_insert(0) += 1;
+                // catch-up: the losing teams still get the draw gold
+                if self.settings.catch_up {
+                    for &t in teams.iter().filter(|t| **t != w) {
+                        give(self, t, DRAW_GOLD);
+                    }
+                }
             }
             let sub = if res["reason"] == "time" {
                 format!(

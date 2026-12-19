@@ -442,7 +442,7 @@ const BOARD_COL = { A: ['rgba(40,90,160,.30)', 'rgba(120,180,255,.16)', 'rgba(14
   C: ['rgba(40,140,70,.30)', 'rgba(120,230,150,.16)', 'rgba(140,235,165,.55)'], D: ['rgba(170,130,20,.32)', 'rgba(255,210,90,.16)', 'rgba(255,215,110,.6)'] };
 function boardPic(st) { const v = st.view, sl = st.slots || [], key = [v.x, v.y, v.w, st.cv.width, st.cv.height, sl.length, sl.length && sl[sl.length - 1].y].map(Math.round).join(); if (st._bk === key) return st._bp; st._bk = key;
   const c = st._bp || (st._bp = mk(1, 1)); c._ver = (c._ver || 0) + 1; c.width = st.cv.width; c.height = st.cv.height; const g = c.getContext('2d'); g.lineJoin = 'round';
-  for (const o of st.slots || []) { const q = [[-37, -42], [37, -42], [37, 42], [-37, 42]].map(([dx, dy]) => st.toScreen(o.x + dx, o.y + dy)); const [cx, cy, sc] = st.toScreen(o.x, o.y);
+  for (const o of st.slots || []) { const q = (o.q || [[-37, -42], [37, -42], [37, 42], [-37, 42]]).map(([dx, dy]) => st.toScreen(o.x + dx, o.y + dy)); const [cx, cy, sc] = st.toScreen(o.x, o.y);
     g.beginPath(); q.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath();
     const bc = BOARD_COL[o.team] || BOARD_COL.B; g.fillStyle = o.dk ? bc[0] : bc[1]; g.fill();
     g.lineWidth = Math.max(1, 1.5 * sc); g.strokeStyle = bc[2]; g.stroke();
