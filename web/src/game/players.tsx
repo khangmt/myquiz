@@ -155,7 +155,7 @@ export function LobbyPlayers({ players, act, battle }: { players: LobbyPlayer[];
             className={`rounded-full border-2 border-ink px-3 py-1 text-sm font-extrabold ${battle[selected.id].captain ? "bg-sun" : "bg-white hover:bg-mint"}`}
             onClick={() => void act({ t: "host:hero", d: { id: selected.id, captain: !battle[selected.id].captain } })}
           >
-            👑 {battle[selected.id].captain ? t("battle.captainOn") : t("battle.captainOff")}
+            ★★ {battle[selected.id].captain ? t("battle.captainOn") : t("battle.captainOff")}
           </button>
         )}
         <PlayerActions player={selected} act={act} />
