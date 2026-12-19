@@ -175,7 +175,8 @@ function renderHeader() {
   else if (S.phase === 'fight' && fight && !fight2 && fight.done && fight.k + 1 < S.results.length) { b.hidden = false; b.className = 'banner'; const r = fight.res;
     b.innerHTML = `${TEAM_NAME[r.team]}: ${cleared(r) ? 'dọn sạch sau ' + r.secs + ' s' : 'chưa dọn xong'}<small>Tiếp theo: ${TEAM_NAME[S.results[fight.k + 1].team]}</small>`; }
   else if (S.phase === 'setup') { const ps = owners(S).filter(p => p.race); b.hidden = false; b.className = 'banner setup';
-    b.innerHTML = `⚔ Set up your heroes and press Ready!<small>Chuẩn bị tướng rồi bấm Sẵn sàng</small><span class="up" id="upT">${upText()}</span><small>${ps.filter(p => p.ready).length}/${ps.length} ready</small>`; }
+    // one line at the top, so the boards and their numbers stay in sight
+    b.innerHTML = `⚔ Set up your heroes and press Ready! <span class="up" id="upT">${upText()}</span> <span class="rd">${ps.filter(p => p.ready).length}/${ps.length} ready</span><small>Chuẩn bị tướng rồi bấm Sẵn sàng</small>`; }
   else b.hidden = true;
   halfBanners();
 }
