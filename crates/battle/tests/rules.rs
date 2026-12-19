@@ -226,3 +226,95 @@ fn players_pick_their_team_in_the_lobby() {
         "only in the lobby"
     );
 }
+
+/// 3–4 teams: the host sets the count in the lobby; pvp is one free-for-all fight, the last team standing
+/// wins; monster hunts are one fight per team; the boss fights everyone at once.
+#[test]
+fn four_teams_free_for_all() {
+    use myquiz_battle::rules::RoundKind;
+    let st = Settings {
+        pattern: vec![RoundKind::Pvp, RoundKind::Pve, RoundKind::Boss],
+        ..Default::default()
+    };
+    let mut b = Battle::new("4", st);
+    for i in 0..8 {
+        b.join(&format!("p{i}"), &format!("P{i}"));
+    }
+    assert!(b.set_teams(5).is_err());
+    b.set_teams(4).unwrap();
+    for (i, t) in ["A", "B", "C", "D", "A", "B", "C", "D"].iter().enumerate() {
+        b.apply(
+            &format!("p{i}"),
+            &Action::Team {
+                team: t.to_string(),
+            },
+        )
+        .unwrap();
+    }
+    for t in ["A", "B", "C", "D"] {
+        assert_eq!(b.players.iter().filter(|p| p.team == t).count(), 2);
+    }
+    for i in 0..8 {
+        b.apply(
+            &format!("p{i}"),
+            &Action::Pick {
+                race: ["nhan", "thu", "linh", "ma"][i % 4].into(),
+                look: None,
+                role: None,
+                hero_name: None,
+            },
+        )
+        .unwrap_or_else(|e| panic!("{e}"));
+    }
+    let answers: Vec<AnswerResult> = (0..8)
+        .map(|i| AnswerResult {
+            id: format!("p{i}"),
+            correct: true,
+            fast: false,
+        })
+        .collect();
+    let mut winners = vec![];
+    for kind in ["pvp", "pve", "boss"] {
+        b.next_question();
+        b.give_rewards(&answers);
+        b.start_setup();
+        let plans = b.fight_plans();
+        match kind {
+            "pvp" => {
+                assert_eq!(plans.len(), 1);
+                assert_eq!(plans[0].setup["team_d"].as_array().unwrap().len(), 2);
+            }
+            "pve" => assert_eq!(plans.len(), 4),
+            _ => assert_eq!(plans[0].setup["team_a"].as_array().unwrap().len(), 8),
+        }
+        let res = Battle::run_fights(&plans);
+        if kind == "pvp" {
+            let w = res[0]["winner"].as_str().unwrap().to_string();
+            assert!(["A", "B", "C", "D", "draw"].contains(&w.as_str()), "{w}");
+            assert_eq!(res[0]["hp_pct"].as_object().unwrap().len(), 4);
+            let teams: std::collections::BTreeSet<&str> = res[0]["units"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter(|u| !u["summon"].as_bool().unwrap_or(false))
+                .map(|u| u["team"].as_str().unwrap())
+                .collect();
+            assert_eq!(teams.len(), 4, "every team fights for itself");
+            winners.push(w);
+        }
+        let out = b.settle(&res);
+        assert_eq!(out.won.len(), 4);
+    }
+    // teams go away: their players move to the teams left (lobby only)
+    assert!(b.set_teams(2).is_err(), "not during the game");
+    let mut b = Battle::new("5", Settings::default());
+    for i in 0..6 {
+        b.join(&format!("p{i}"), "x");
+    }
+    b.set_teams(3).unwrap();
+    b.apply("p0", &Action::Team { team: "C".into() }).unwrap();
+    b.apply("p1", &Action::Team { team: "C".into() }).unwrap();
+    b.set_teams(2).unwrap();
+    assert!(b.players.iter().all(|p| p.team == "A" || p.team == "B"));
+    assert!(b.apply("p0", &Action::Team { team: "C".into() }).is_err());
+}

@@ -5,4 +5,8 @@
  * `pattern` lists round kinds in order ("pvp", "pve", "boss"), repeated; `theme` is a
  * battle theme id ("" = normal rules); `ffa`: in boss rounds the teams may hit each other.
  */
-export type HostBattle = { on: boolean, pattern?: Array<string>, theme?: string, ffa?: boolean, };
+export type HostBattle = { on: boolean, pattern?: Array<string>, theme?: string, ffa?: boolean, 
+/**
+ * Number of teams, 2–4 (lobby only). 3–4 teams fight pvp rounds as a free-for-all.
+ */
+teams?: number, };

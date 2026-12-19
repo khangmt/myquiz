@@ -130,6 +130,11 @@ impl GameService {
         if let Some(f) = hb.ffa {
             doc.battle.settings.ffa = f;
         }
+        if let Some(n) = hb.teams {
+            if let Err(e) = doc.battle.set_teams(n as usize) {
+                return Ok(Err(e));
+            }
+        }
         if !self
             .store
             .battle_cas(pin, v, &serde_json::to_string(&doc)?, 0)
@@ -413,7 +418,7 @@ pub fn host_view(d: &BattleDoc) -> Value {
         .collect();
     json!({ "on": true, "phase": b.phase, "q": b.q, "endsAt": d.ends_at, "round": b.round_kind(), "theme": b.theme_info(),
         "pattern": b.settings.pattern, "ffa": b.settings.ffa, "wins": b.wins, "outcome": b.outcome, "chosen": b.chosen,
-        "manualOwners": b.manual_owners, "players": players })
+        "manualOwners": b.manual_owners, "teams": b.teams(), "players": players })
 }
 
 /// What one phone shows: its hero and setup, plus the little it needs of the rest.
@@ -431,7 +436,7 @@ pub fn me_view(d: &BattleDoc, id: &str) -> Value {
         "owner": b.is_owner(p), "me": p, "basic": p.basic(), "melee": p.melee(), "look": p.look_of(),
         "shopLeft": b.pool_counts(&p.shop), "slotPrice": p.slot_price(), "reroll": myquiz_battle::rules::REROLL,
         "slotsMax": myquiz_battle::rules::SLOTS_MAX,
-        "teams": myquiz_battle::rules::TEAMS.iter().map(|t| json!({ "id": t, "n": b.players.iter().filter(|q| q.team == *t).count() })).collect::<Vec<_>>(), "freePoints": p.free_points(), "stats": b.hero_stats(p),
+        "teams": b.teams().iter().map(|t| json!({ "id": t, "n": b.players.iter().filter(|q| q.team == *t).count() })).collect::<Vec<_>>(), "freePoints": p.free_points(), "stats": b.hero_stats(p),
         "sell": p.skills.iter().chain(p.bench.iter()).map(|k| (k.id.clone(), b.sell_value(k))).collect::<std::collections::BTreeMap<_, _>>(),
         "team": { "ready": mates.iter().filter(|m| m.ready).count(), "owners": mates.len(),
             "mates": mates.iter().map(|m| json!({ "id": m.id, "name": m.name, "pos": m.pos, "race": m.race })).collect::<Vec<_>>() },

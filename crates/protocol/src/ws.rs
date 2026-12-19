@@ -177,6 +177,10 @@ wire! {
         #[serde(default)]
         #[ts(optional)]
         pub ffa: Option<bool>,
+        /// Number of teams, 2–4 (lobby only). 3–4 teams fight pvp rounds as a free-for-all.
+        #[serde(default)]
+        #[ts(optional)]
+        pub teams: Option<u8>,
     }
     /// The host changes one player in Battle Mode: `owner` makes them a hero leader (or not; the first
     /// change switches to leaders picked by hand), `team` moves them ("A" or "B"). `auto` goes back to

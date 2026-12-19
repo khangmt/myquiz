@@ -122,6 +122,30 @@ const ROW_DX: f64 = 75.0;
 const COL_Y0: f64 = 380.0;
 const COL_DY: f64 = 85.0;
 const MARCH: f64 = 380.0;
+
+/// Board slot → spot when 3–4 teams fight at once (must match game.js spotOf): A top-left, B top-right
+/// (front rows face the centre, columns run down), C bottom-left and D bottom-right with 4 teams; with 3, C stands
+/// bottom-centre with its front row facing up. Row 0 is the front.
+pub fn board_spot(team: char, row: f64, col: f64, teams: usize) -> (f64, f64) {
+    let x = FIELD_W / 2.0 - (ROW_X0 + row * ROW_DX);
+    match (team, teams) {
+        ('C', 3) => (FIELD_W / 2.0 + (col - 2.0) * 90.0, 640.0 + row * 65.0),
+        ('A', _) => (x, 230.0 + col * 60.0),
+        ('B', _) => (FIELD_W - x, 230.0 + col * 60.0),
+        ('C', _) => (x, 630.0 + col * 60.0),
+        _ => (FIELD_W - x, 630.0 + col * 60.0),
+    }
+}
+
+/// Where a team runs in from: "L", "R" or "" (already standing there).
+pub fn board_enter(team: char, teams: usize) -> &'static str {
+    match (team, teams) {
+        ('A', _) => "L",
+        ('C', 3) => "",
+        ('C', _) => "L",
+        _ => "R",
+    }
+}
 pub fn battle_json(input: &str) -> String {
     let d = data();
     let v = match json::parse(input) {
@@ -134,6 +158,20 @@ pub fn battle_json(input: &str) -> String {
     let mut a = Arena::new(d, spec.seed);
     a.add_team('A', &spec.team_a);
     a.add_team('B', &spec.team_b);
+    // 3–4 team free-for-all (pvp): `team_c`, `team_d` join as teams 'C' and 'D'; the last team standing wins
+    let multi = v.get("team_c").is_set() || v.get("team_d").is_set();
+    if multi {
+        for (t, key) in [('C', "team_c"), ('D', "team_d")] {
+            let list: Vec<_> = v
+                .get(key)
+                .arr()
+                .iter()
+                .map(crate::quiz::hero_from)
+                .collect();
+            a.add_team(t, &list);
+        }
+        a.multi = true;
+    }
     // Where everyone stands. A unit with `spot:{x,y}` goes there (the page lays out boards, mob waves and bosses);
     // otherwise its board slot (row, col) gives the spot. `enter`: "L"/"R" = runs in from that side (the opening march),
     // "" = already there. Default: each team runs in from its own edge.
@@ -157,7 +195,12 @@ pub fn battle_json(input: &str) -> String {
     );
     let cd_scale = v.get("cd_scale").f(1.0).max(0.1);
     let mut extra: Vec<(String, bool, f64)> = vec![(String::new(), false, 1.0); a.units.len()];
-    for (team, key) in [('A', "team_a"), ('B', "team_b")] {
+    for (team, key) in [
+        ('A', "team_a"),
+        ('B', "team_b"),
+        ('C', "team_c"),
+        ('D', "team_d"),
+    ] {
         let list = v.get(key).arr();
         let mut i = 0;
         for (ui, u) in a
@@ -188,19 +231,31 @@ pub fn battle_json(input: &str) -> String {
                 } else {
                     ((i / 5 % 5) as f64, (i % 5) as f64)
                 };
-                let x = FIELD_W / 2.0 - (ROW_X0 + row * ROW_DX);
-                (
-                    if team == 'A' { x } else { FIELD_W - x },
-                    COL_Y0 + col * COL_DY,
-                )
+                if multi {
+                    board_spot(team, row, col, if v.get("team_d").is_set() { 4 } else { 3 })
+                } else {
+                    let x = FIELD_W / 2.0 - (ROW_X0 + row * ROW_DX);
+                    (
+                        if team == 'A' { x } else { FIELD_W - x },
+                        COL_Y0 + col * COL_DY,
+                    )
+                }
             };
             i += 1;
             let enter = if h.get("enter").is_null() {
-                if team == 'A' {
-                    "L".to_string()
-                } else {
-                    "R".to_string()
-                }
+                board_enter(
+                    team,
+                    if multi {
+                        if v.get("team_d").is_set() {
+                            4
+                        } else {
+                            3
+                        }
+                    } else {
+                        2
+                    },
+                )
+                .to_string()
             } else {
                 h.get("enter").s().to_string()
             };
@@ -311,8 +366,19 @@ pub fn battle_json(input: &str) -> String {
     if v.get("mode").s() == "boss" && v.get("ffa").f(1.0) != 0.0 {
         // `ffa`: 0 turns it off (host setting)
         for (ui, u) in a.units.iter_mut().enumerate() {
-            if u.team == 'A' && !u.summon && extra.get(ui).map_or(false, |e| e.0 == "B" && !e.1) {
-                u.team = 'C';
+            if u.team == 'A' && !u.summon {
+                if let Some(t) = extra
+                    .get(ui)
+                    .filter(|e| !e.1)
+                    .and_then(|e| match e.0.as_str() {
+                        "B" => Some('C'),
+                        "C" => Some('D'),
+                        "D" => Some('E'),
+                        _ => None,
+                    })
+                {
+                    u.team = t;
+                }
             }
         }
     }
@@ -449,6 +515,16 @@ pub fn battle_json(input: &str) -> String {
         }
     };
     let (pa, pb) = (pct(&a, 'A'), pct(&a, 'B'));
+    let out_teams: Vec<(&str, char)> = [("A", 'A'), ("B", 'B'), ("C", 'C'), ("D", 'D')]
+        .into_iter()
+        .take(if !multi {
+            2
+        } else if v.get("team_d").is_set() {
+            4
+        } else {
+            3
+        })
+        .collect();
     let (winner, reason) = match a.over.clone() {
         Some(w) => (w, "knockout"),
         None => (
@@ -539,17 +615,21 @@ pub fn battle_json(input: &str) -> String {
         ),
         (
             "hp_pct",
-            json::obj(vec![
-                ("A", n((pa * 10.0).round() / 10.0)),
-                ("B", n((pb * 10.0).round() / 10.0)),
-            ]),
+            json::obj(
+                out_teams
+                    .iter()
+                    .map(|(k, t)| (*k, n((pct(&a, *t) * 10.0).round() / 10.0)))
+                    .collect(),
+            ),
         ),
         (
             "alive",
-            json::obj(vec![
-                ("A", n(a.alive_heroes('A') as f64)),
-                ("B", n(a.alive_heroes('B') as f64)),
-            ]),
+            json::obj(
+                out_teams
+                    .iter()
+                    .map(|(k, t)| (*k, n(a.alive_heroes(*t) as f64)))
+                    .collect(),
+            ),
         ),
         ("units", Value::Arr(units)),
         ("frames", Value::Arr(frames)),

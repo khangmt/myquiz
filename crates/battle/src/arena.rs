@@ -143,6 +143,8 @@ pub struct Arena<'d> {
     /// Opening march: each unit runs to its spot (unit index -> spot) before anyone acts; ends when all arrive or at `march_until` ms.
     pub march: Vec<Option<(f64, f64)>>,
     pub march_until: f64,
+    /// Free-for-all between 3–4 hero teams (pvp): the last team standing wins.
+    pub multi: bool,
     pub march_end: f64,
     /// Normal-attack reach per unit index (0 or missing = the default: hero range capped at ATTACK_REACH_MAX).
     pub atk_reach: Vec<f64>,
@@ -199,6 +201,7 @@ impl<'d> Arena<'d> {
             vis_keys: HashMap::new(),
             march: vec![],
             march_until: 0.0,
+            multi: false,
             march_end: 0.0,
             atk_reach: vec![],
             heal_x: vec![],
@@ -916,17 +919,24 @@ impl<'d> Arena<'d> {
                 }
             }
         }
-        // boss free-for-all: the other hero team is 'C'; heroes of either team count against the boss ('B')
+        if self.multi {
+            self.end_multi(now);
+            return;
+        }
+        // boss free-for-all: the other hero teams are 'C', 'D', 'E'; heroes of any team count against the boss ('B')
         let ffa = self.units.iter().any(|u| u.team == 'C');
+        let heroes = |a: &Self, f: &dyn Fn(&Self, char) -> f64| -> f64 {
+            if ffa {
+                ['A', 'C', 'D', 'E']
+                    .iter()
+                    .map(|t| f(a, *t))
+                    .fold(0.0, f64::max)
+            } else {
+                f(a, 'A')
+            }
+        };
         if self.over.is_none() && self.limit > 0.0 && now >= self.limit {
-            let (a, b) = (
-                if ffa {
-                    self.hp_share('A').max(self.hp_share('C'))
-                } else {
-                    self.hp_share('A')
-                },
-                self.hp_share('B'),
-            );
+            let (a, b) = (heroes(self, &|a, t| a.hp_share(t)), self.hp_share('B'));
             self.over = Some(
                 if (a - b).abs() < 0.01 {
                     "draw"
@@ -941,7 +951,7 @@ impl<'d> Arena<'d> {
         }
         if self.over.is_none() {
             let (a, b) = (
-                self.alive_heroes('A') + if ffa { self.alive_heroes('C') } else { 0 } > 0,
+                heroes(self, &|a, t| a.alive_heroes(t) as f64) > 0.0,
                 self.alive_heroes('B') > 0,
             );
             if !a || !b {
@@ -957,6 +967,44 @@ impl<'d> Arena<'d> {
                 );
                 self.t_end = now;
             }
+        }
+    }
+
+    /// The end of a free-for-all: one team left (or none, a draw); at the time limit the team with the most HP share.
+    fn end_multi(&mut self, now: f64) {
+        if self.over.is_some() {
+            return;
+        }
+        let mut teams: Vec<char> = vec![];
+        for u in self.units.iter().filter(|u| !u.summon) {
+            if !teams.contains(&u.team) {
+                teams.push(u.team);
+            }
+        }
+        if self.limit > 0.0 && now >= self.limit {
+            let mut sh: Vec<(char, f64)> = teams.iter().map(|t| (*t, self.hp_share(*t))).collect();
+            sh.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap());
+            self.over = Some(match sh.as_slice() {
+                [] => "draw".into(),
+                [w] => w.0.to_string(),
+                [w, r, ..] if (w.1 - r.1).abs() >= 0.01 => w.0.to_string(),
+                _ => "draw".into(),
+            });
+            self.t_end = now;
+            return;
+        }
+        let alive: Vec<char> = teams
+            .into_iter()
+            .filter(|t| self.alive_heroes(*t) > 0)
+            .collect();
+        if alive.len() <= 1 {
+            self.over = Some(
+                alive
+                    .first()
+                    .map(|t| t.to_string())
+                    .unwrap_or_else(|| "draw".into()),
+            );
+            self.t_end = now;
         }
     }
 

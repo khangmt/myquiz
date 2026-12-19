@@ -140,7 +140,7 @@ export function Host() {
   // Exam mode: the game moves on by itself after each question.
   const [exam, setExam] = useState(false);
   // Battle Mode: on or off, and its phase (the arena window shows the fights).
-  const [battle, setBattle] = useState<{ on: boolean; phase?: string }>({ on: false });
+  const [battle, setBattle] = useState<{ on: boolean; phase?: string; teams?: number }>({ on: false });
   // The question's image or code, enlarged over the whole screen.
   const [zoomed, setZoomed] = useState(false);
   // Hides the popups on this screen only; players can still send. For when
@@ -234,7 +234,7 @@ export function Host() {
       case "game:mode":
         return setExam(p.d.exam);
       case "battle:state":
-        return setBattle({ on: !!p.d?.on, phase: p.d?.phase });
+        return setBattle({ on: !!p.d?.on, phase: p.d?.phase, teams: Array.isArray(p.d?.teams) ? p.d.teams.length : 2 });
       case "chat:message":
         if (!hiddenRef.current) addChat(p.d);
         return;
@@ -431,6 +431,24 @@ export function Host() {
                   >
                     {battle.on ? t("battle.on") : t("battle.off")}
                   </button>
+                  {battle.on && (
+                    <label className="flex items-center gap-2 rounded-2xl border-[3px] border-ink bg-white px-3 py-1.5 text-sm font-bold shadow-[0_3px_0_var(--color-ink)]" title={t("battle.teamsHint")}>
+                      {t("battle.teams")}
+                      <select
+                        id="battle-teams"
+                        className="rounded-lg bg-sand px-2 py-1 font-bold"
+                        value={battle.teams ?? 2}
+                        disabled={busy}
+                        onChange={(e) => act({ t: "host:battle", d: { on: true, teams: Number(e.target.value) } })}
+                      >
+                        {[2, 3, 4].map((n) => (
+                          <option key={n} value={n}>
+                            {n}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
                   <ThemePicker value={theme} disabled={busy} onChange={(th) => act({ t: "host:theme", d: { theme: th } })} />
                   <button type="button" className={btn.secondary} aria-pressed={locked} onClick={() => act({ t: "host:lock", d: { locked: !locked } })}>
                     {locked ? t("game.unlock") : t("game.lock")}

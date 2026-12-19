@@ -437,20 +437,22 @@ function drawHero(st, g, u, i, f, t, now, c, im, X, Y, s, al, act, ang, hit, sha
   g.restore();
 }
 // lobby / setup: heroes standing where their players put them (field spots)
-// the formation boards on the ground (numbered slots), drawn once per view into a picture
-function boardPic(st) { const v = st.view, key = [v.x, v.y, v.w, st.cv.width, st.cv.height].map(Math.round).join(); if (st._bk === key) return st._bp; st._bk = key;
+// the formation boards on the ground (numbered slots), drawn once per view into a picture; each team its colour (dark, light, edge)
+const BOARD_COL = { A: ['rgba(40,90,160,.30)', 'rgba(120,180,255,.16)', 'rgba(140,195,255,.55)'], B: ['rgba(160,40,80,.30)', 'rgba(255,140,175,.16)', 'rgba(255,150,180,.55)'],
+  C: ['rgba(40,140,70,.30)', 'rgba(120,230,150,.16)', 'rgba(140,235,165,.55)'], D: ['rgba(170,130,20,.32)', 'rgba(255,210,90,.16)', 'rgba(255,215,110,.6)'] };
+function boardPic(st) { const v = st.view, sl = st.slots || [], key = [v.x, v.y, v.w, st.cv.width, st.cv.height, sl.length, sl.length && sl[sl.length - 1].y].map(Math.round).join(); if (st._bk === key) return st._bp; st._bk = key;
   const c = st._bp || (st._bp = mk(1, 1)); c._ver = (c._ver || 0) + 1; c.width = st.cv.width; c.height = st.cv.height; const g = c.getContext('2d'); g.lineJoin = 'round';
   for (const o of st.slots || []) { const q = [[-37, -42], [37, -42], [37, 42], [-37, 42]].map(([dx, dy]) => st.toScreen(o.x + dx, o.y + dy)); const [cx, cy, sc] = st.toScreen(o.x, o.y);
     g.beginPath(); q.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath();
-    g.fillStyle = o.team === 'A' ? (o.dk ? 'rgba(40,90,160,.30)' : 'rgba(120,180,255,.16)') : (o.dk ? 'rgba(160,40,80,.30)' : 'rgba(255,140,175,.16)'); g.fill();
-    g.lineWidth = Math.max(1, 1.5 * sc); g.strokeStyle = o.team === 'A' ? 'rgba(140,195,255,.55)' : 'rgba(255,150,180,.55)'; g.stroke();
+    const bc = BOARD_COL[o.team] || BOARD_COL.B; g.fillStyle = o.dk ? bc[0] : bc[1]; g.fill();
+    g.lineWidth = Math.max(1, 1.5 * sc); g.strokeStyle = bc[2]; g.stroke();
     g.font = `700 ${Math.round(15 * sc)}px system-ui,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(255,255,255,.55)'; g.fillText(o.n, cx - 24 * sc, cy - 22 * sc); }
   return c; }
 export function drawStanding(st, list, now) {
   const g = st.begin(), P = st.P; list.sort((a, b) => a.y - b.y);
   if (st.slots) { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(boardPic(st), 0, 0); g.restore(); }
   for (const o of list) { const c = st.art.C[o.look], im = st.cimg && st.cimg[o.look], s = P.sc(o.y), X = P.px(o.x, o.y), Y = P.py(o.y); shadow(g, X, Y, s, o.team, 1);
-    if (!c || !im) continue; const A = c.acts.stand, kf = Math.floor(now / CMS + o.x) % A.n, dd = pickDir(o.team === 'A' ? 0 : Math.PI), D = cell(c, 'stand', dd.d);
+    if (!c || !im) continue; const A = c.acts.stand, kf = Math.floor(now / CMS + o.x) % A.n, dd = pickDir(o.x < 900 ? 0 : Math.PI), D = cell(c, 'stand', dd.d);
     const k = s * (c.k || 1); g.globalAlpha = o.dim ? 0.6 : 1; g.save(); g.translate(X, Y); g.scale(dd.m ? -k : k, k); g.drawImage(im, kf * D.w + D.x, D.y, D.w, D.h, -D.ax, -D.ay, D.w, D.h); g.restore(); }
   st.end();
 }

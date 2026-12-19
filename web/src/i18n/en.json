@@ -332,6 +332,7 @@
       "REJOIN_WAIT": "Waiting for the host to let you back in.",
       "BANNED": "The host blocked this device from the game.",
       "REMOVED": "The host removed you. You can join again with a different name.",
+      "BATTLE_BUSY": "Teams can only be changed in the lobby.",
       "BATTLE_SETUP": "Heroes are still being set up: press Fight now, or wait for the timer.",
       "EXAM_MODE": "Battle Mode does not work in exam mode."
     },
@@ -603,6 +604,8 @@
     "openHint": "Opens the arena in a new window: drag it to the projector.",
     "fightNow": "Battle start",
     "fightHint": "Start the battle with every player's current setup",
+    "teams": "Teams",
+    "teamsHint": "2 teams fight each other. With 3 or 4 teams, PvP rounds are a free-for-all: the last team standing wins.",
     "phone": {
       "pickHero": "Choose your hero",
       "choose": "Choose…",

@@ -52,7 +52,8 @@ export const roundType = S => (S.settings.pattern || RULES.pattern)[(Math.max(1,
 // themes come from themes.json (loaded by the host page into S.themeData)
 export const themeOf = S => (S.themeData && S.themeData[S.theme]) || null;
 export const TEAMS = ['A', 'B'];
-export const TEAM_NAME = { A: 'Đội Lam', B: 'Đội Hồng' };
+export const TEAM_NAME = { A: 'Đội Lam', B: 'Đội Hồng', C: 'Đội Lục', D: 'Đội Vàng' };
+export const ALL_TEAMS = ['A', 'B', 'C', 'D'];
 // Hero looks (art/heroes, from the workshop's race data; tools/make_heroes.py). Each race has its own looks; the sect
 // looks (H01–H12) fit any race. LOOK = the default per race. The older C01–C13 art still draws if a saved player has it.
 export const RACE_LOOKS = { nhan: ['H21', 'H15'], linh: ['H24', 'H20', 'H35'], thu: ['H22'], tien: ['H18'], ma: ['H14', 'H19', 'H29', 'H38'], long: ['H25', 'H36'],
@@ -75,7 +76,11 @@ export function newPlayer(id, name, team) {
 export const BOARD = { rows: 5, cols: 5 };
 export const slotNo = pos => pos.row * BOARD.cols + pos.col + 1;
 export const FIELD = { w: 1800, h: 1000 };
-export const spotOf = (team, pos) => { const x = FIELD.w / 2 - (130 + pos.row * 75); return { x: team === 'A' ? x : FIELD.w - x, y: 380 + pos.col * 85 }; };
+export const spotOf = (team, pos, n = 2) => { const x = FIELD.w / 2 - (130 + pos.row * 75);
+  // 3–4 teams share the field (wasm board_spot): A top-left, B top-right, C bottom-left, D bottom-right; with 3, C bottom-centre
+  if (n > 2) { if (team === 'C' && n === 3) return { x: FIELD.w / 2 + (pos.col - 2) * 90, y: 640 + pos.row * 65 };
+    return { x: team === 'A' || team === 'C' ? x : FIELD.w - x, y: (team === 'A' || team === 'B' ? 230 : 630) + pos.col * 60 }; }
+  return { x: team === 'A' ? x : FIELD.w - x, y: 380 + pos.col * 85 }; };
 const ROW = { thu: 0, nhan: 0, ma: 1, tien: 1, linh: 2, long: 0, khoi: 0, phuong: 1, moc: 2, huyet: 1 };
 const taken = (S, p, row, col) => Object.values(S.players).some(q => q !== p && q.team === p.team && (isOwner(S, q) || S.phase === 'lobby') && q.pos && q.pos.row === row && q.pos.col === col);
 // owners hold the heroes; a team with no more members than RULES.owners has everyone as an owner

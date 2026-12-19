@@ -257,7 +257,7 @@ fn team_dmg(a: &Arena) -> (f64, f64) {
 
 // ---------- JSON in, JSON out ----------
 
-fn hero_from(v: &Value) -> HeroSpec {
+pub(crate) fn hero_from(v: &Value) -> HeroSpec {
     let pt = if v.get("points").is_set() {
         Some(Points {
             str_: v.get("points").get("str").f(0.0),

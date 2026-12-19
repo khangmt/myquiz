@@ -1,7 +1,7 @@
 import './config.js';
 import { loadEngine } from './engine.js';
 import { Stage, loadArt, drawFightFrame, drawStanding, loadCasterSheets, MAPS, MS } from './stage.js';
-import { RULES, TEAMS, TEAM_NAME, LOOK, LOOKS, lookOf, BOARD, slotNo, spotOf, roundType, ROUND_NAME, isOwner, owners } from './game.js';
+import { RULES, ALL_TEAMS, TEAM_NAME, LOOK, LOOKS, lookOf, BOARD, slotNo, spotOf, roundType, ROUND_NAME, isOwner, owners } from './game.js';
 
 const E = await loadEngine('arena.wasm'); const CAT = E.catalog();
 const SK = Object.fromEntries(CAT.skills.map(k => [k.id, k]));
@@ -10,12 +10,14 @@ const $ = id => document.getElementById(id);
 // server's state (battle:state) and replays the fights it sends (battle:fight) with the same engine, which gives the
 // same fight from the same input.
 const PIN = new URLSearchParams(location.search).get('pin') || '';
-const S = { code: PIN, phase: 'lobby', serverPhase: 'lobby', q: 0, players: {}, wins: { A: 0, B: 0 }, deadline: 0,
+const S = { code: PIN, phase: 'lobby', serverPhase: 'lobby', q: 0, players: {}, wins: { A: 0, B: 0 }, deadline: 0, teams: ['A', 'B'],
   settings: { pattern: RULES.pattern, grid: true }, result: null, results: [], quiz: false, theme: '', themeData: {}, outcome: null, on: false, chosen: {} };
 S.themeData = await fetch('themes.json').then(r => r.json()).catch(() => ({ '': { name: 'Không chủ đề', battle: {}, shop: {} } }));
 const PATTERNS = { std: ['pvp', 'pve', 'pvp', 'boss'], pvp: ['pvp'], pve: ['pve', 'pvp'], boss: ['pvp', 'pvp', 'boss'] };
 const MAXOWN = RULES.owners;
-const CLUB = { A: { bar: '#4aa3ff', name: '#bfe0ff' }, B: { bar: '#ff6a92', name: '#ffd0dc' }, M: { bar: '#ff9a3c', name: '#ffd9a8' } };
+const CLUB = { A: { bar: '#4aa3ff', name: '#bfe0ff' }, B: { bar: '#ff6a92', name: '#ffd0dc' }, C: { bar: '#4fd17a', name: '#c9f5d5' }, D: { bar: '#ffc43d', name: '#ffeab0' }, M: { bar: '#ff9a3c', name: '#ffd9a8' } };
+// the game's teams (the host picks 2–4 in the lobby); with 3–4 a pvp round is one free-for-all
+let TEAMS = ['A', 'B']; const SHORT = { A: 'Lam', B: 'Hồng', C: 'Lục', D: 'Vàng' };
 const themeHasChosen = () => !!(S.themeData[S.theme] && S.themeData[S.theme].chosen);
 // colours by real team: mobs and the boss 'M'; in a boss free-for-all the engine puts team B's units on side 'C'
 const clubOf = u => CLUB[u.club] ? u.club : u.mob ? 'M' : u.team === 'C' ? 'B' : CLUB[u.team] ? u.team : 'A';
@@ -41,6 +43,7 @@ function onPush(t, d) {
 }
 function onState(d) {
   S.serverOwners = true; S.manualOwners = !!d.manualOwners; S.on = !!d.on; if (!d.on) { S.players = {}; changed(); return; }
+  if (Array.isArray(d.teams) && d.teams.join() !== TEAMS.join()) { TEAMS = d.teams.filter(t => ALL_TEAMS.includes(t)); S.teams = TEAMS; SLOTS = null; }
   S.serverPhase = d.phase; S.q = d.q || 0; S.theme = (d.theme && d.theme.id) || ''; S.wins = d.wins || S.wins; S.chosen = d.chosen || {};
   S.settings.pattern = d.pattern || S.settings.pattern; S.settings.ffa = d.ffa; S.deadline = d.endsAt ? d.endsAt - clockSkew : 0;
   S.players = Object.fromEntries((d.players || []).map(p => [p.id, { ...p, owner: !!p.owner, role: p.melee ? 'melee' : 'ranged', points: { str: 0, int: 0, agi: 0 }, bench: [] }]));
@@ -99,7 +102,7 @@ function roster(move, pick = move) {
   return `<div class="teams">${TEAMS.map(t => `<div class="col"><b class="${t}">${TEAM_NAME[t]}</b> <span class="muted">${mem(t).length} · ★ ${owners(S, t).length}/${MAXOWN}</span>
     ${mem(t).map(p => `<div class="pl">${star(p, pick)}${face(p)}<span>${esc(p.name)}${p.bot ? ' 🤖' : ''}</span>
       ${S.phase === 'setup' ? `<span class="muted">${p.ready ? '✔' : '…'}</span>` : `<span class="muted">Lv ${p.level}</span>`}
-      ${move ? `<button class="mv" data-mv="${p.id}" title="Move to the other team">⇄</button>` : ''}</div>`).join('')}</div>`).join('')}</div>`;
+      ${move ? `<button class="mv" data-mv="${p.id}" title="Move to the next team">⇄</button>` : ''}</div>`).join('')}</div>`).join('')}</div>`;
 }
 function renderSide() {
   document.body.classList.toggle('fighting', S.phase === 'fight');
@@ -111,13 +114,15 @@ function renderSide() {
     h = `<h3>Game ${esc(S.code)}: players join on the quiz page</h3>
       <p class="muted">Students join with the PIN as usual and pick a hero on their phone. Keep this window on the big screen; run the quiz from the quiz page.</p>
       <p class="muted"><b>Hero leaders ★</b> control the heroes; everyone else just answers the quiz, and their answers still power their team.
-        ${S.manualOwners ? 'You picked the leaders: tap ☆/★ to change (up to ' + MAXOWN + ' per team).' : 'Now automatic: the first ' + MAXOWN + ' players of each team. Tap ☆ to pick the leaders yourself.'} ⇄ moves a player to the other team.</p>
+        ${S.manualOwners ? 'You picked the leaders: tap ☆/★ to change (up to ' + MAXOWN + ' per team).' : 'Now automatic: the first ' + MAXOWN + ' players of each team. Tap ☆ to pick the leaders yourself.'} ⇄ moves a player to the next team. Players can also pick their team on their phone.</p>
       ${roster(true)}
       ${S.manualOwners ? '<div class="row"><button class="sec" id="autoOwn">Back to automatic leaders</button></div>' : ''}
       <div class="row"><label>Rounds <select id="pat">${Object.entries({ std: 'PvP, săn quái, PvP, boss', pvp: 'Chỉ PvP', pve: 'Săn quái, PvP', boss: 'PvP, PvP, boss' }).map(([k, n]) => `<option value="${k}"${PATTERNS[k].join() === S.settings.pattern.join() ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
         <label>Theme <select id="theme">${Object.entries(S.themeData).map(([k, th]) => `<option value="${k}"${k === S.theme ? ' selected' : ''}>${esc(th.name)}</option>`).join('')}</select></label></div>
       ${S.themeData[S.theme] && S.themeData[S.theme].desc ? `<p class="muted">${esc(S.themeData[S.theme].desc)}</p>` : ''}
-      <div class="row"><label><input type="checkbox" id="ffa" ${S.settings.ffa === false ? '' : 'checked'} style="width:auto"> Boss rounds: the two teams can also hit each other</label></div>
+      <div class="row"><label>Teams <select id="nteams">${[2, 3, 4].map(n => `<option value="${n}"${n === TEAMS.length ? ' selected' : ''}>${n}</option>`).join('')}</select></label></div>
+      ${TEAMS.length > 2 ? '<p class="muted">PvP rounds: all teams fight at once and the last team standing wins. Monster hunts: one fight per team. Boss rounds: every team against the boss.</p>' : ''}
+      <div class="row"><label><input type="checkbox" id="ffa" ${S.settings.ffa === false ? '' : 'checked'} style="width:auto"> Boss rounds: the teams can also hit each other</label></div>
       <div class="row"><label>Map <select id="map">${Object.entries(MAPS).map(([k, m]) => `<option value="${k}"${k === MAP_THEME ? ' selected' : ''}>${m.name}</option>`).join('')}</select></label></div>
       <div class="row"><button class="sec" id="turnOff">Turn Battle Mode off</button></div>
       <p class="muted">New players join the smaller team. On a team of more than ${MAXOWN}, the first ${MAXOWN} to join own the heroes; everyone's answers count.</p>`;
@@ -146,18 +151,22 @@ function renderSide() {
   const pt = $('pat'); if (pt) pt.onchange = () => { S.settings.pattern = PATTERNS[pt.value]; sendSettings({}); };
   const thm = $('theme'); if (thm) thm.onchange = () => { S.theme = thm.value; sendSettings({}); };
   const ms = $('map'); if (ms) ms.onchange = () => { MAP_THEME = ms.value; ST.setMap(ms.value); ov.width = cv.width; ov.height = cv.height; makeBoards(); };
+  const nt = $('nteams'); if (nt) nt.onchange = () => sendSettings({ teams: +nt.value });
   const fa = $('ffa'); if (fa) fa.onchange = () => { S.settings.ffa = fa.checked; sendSettings({}); };
   on('go', startFight); on('skip', () => { for (const f of [fight, fight2]) if (f) f.t = f.res.frames.length * 100; });
   el.querySelectorAll('[data-sp]').forEach(b => b.onclick = () => { speed = +b.dataset.sp; renderSide(); });
   const hero = d => send('host:hero', d).then(a => { if (!a.ok) alert(a.code === 'TEAM_FULL' ? `That team already has ${MAXOWN} leaders.` : 'Not changed: ' + a.code); });
   el.querySelectorAll('[data-own]').forEach(b => b.onclick = () => { const p = S.players[b.dataset.own]; if (p) hero({ id: p.id, owner: S.manualOwners ? !p.owner : true }); });
-  el.querySelectorAll('[data-mv]').forEach(b => b.onclick = () => { const p = S.players[b.dataset.mv]; if (p) hero({ id: p.id, team: p.team === 'A' ? 'B' : 'A' }); });
+  el.querySelectorAll('[data-mv]').forEach(b => b.onclick = () => { const p = S.players[b.dataset.mv]; if (p) hero({ id: p.id, team: TEAMS[(TEAMS.indexOf(p.team) + 1) % TEAMS.length] }); });
   on('autoOwn', () => hero({ auto: true }));
 }
 function renderHeader() {
   $('phase').textContent = S.on ? { lobby: 'Lobby', question: 'Question', setup: 'Setup', fight: 'Fight!', result: 'Result' }[S.phase] : 'Battle Mode off';
   $('qinfo').textContent = (S.q ? 'Q' + S.q + ' · ' + ROUND_NAME[roundType(S)] : 'Game ' + S.code) + (S.theme && S.themeData[S.theme] ? ' · ' + S.themeData[S.theme].name : '');
-  const md = S.result && S.result.mode || 'pvp'; $('hpAn').textContent = md === 'pvp' ? 'Lam' : md === 'boss' ? 'Anh hùng' : TEAM_NAME[S.result.team]; $('hpBn').textContent = md === 'pvp' ? 'Hồng' : md === 'boss' ? 'Boss' : fight2 ? TEAM_NAME[fight2.res.team] : 'Quái'; $('wins').textContent = `Wins · Lam ${S.wins.A} : ${S.wins.B} Hồng`;
+  const md = S.result && S.result.mode || 'pvp'; $('hpAn').textContent = md === 'pvp' ? 'Lam' : md === 'boss' ? 'Anh hùng' : TEAM_NAME[S.result.team]; $('hpBn').textContent = md === 'pvp' ? 'Hồng' : md === 'boss' ? 'Boss' : fight2 ? TEAM_NAME[fight2.res.team] : 'Quái';
+  // free-for-all: a bar for every team
+  const many = md === 'pvp' && TEAMS.length > 2; $('thpC').hidden = !(many && TEAMS.includes('C')); $('thpD').hidden = !(many && TEAMS.includes('D'));
+  $('wins').textContent = TEAMS.length > 2 ? 'Wins · ' + TEAMS.map(t => `${SHORT[t]} ${S.wins[t] || 0}`).join(' · ') : `Wins · Lam ${S.wins.A || 0} : ${S.wins.B || 0} Hồng`;
   const b = $('banner');
   if (S.phase === 'result' && S.outcome) { const o = S.outcome; b.hidden = false; b.className = 'banner ' + o.cls; b.innerHTML = esc(o.title) + `<small>${esc(o.sub)}</small>`; }
   else if (S.phase === 'fight' && fight && !fight2 && fight.done && fight.k + 1 < S.results.length) { b.hidden = false; b.className = 'banner'; const r = fight.res;
@@ -257,21 +266,24 @@ function drawPreview(now) {          // lobby / setup: heroes stand where their 
   const ps = (S.phase === 'lobby' ? Object.values(S.players) : owners(S)).filter(p => p.race);
   // the same spots the engine uses (game.js spotOf = wasm battle_json)
   // after the lobby the positions are secret (players change them any time): the board shows only its numbers
-  const list = S.phase !== 'lobby' ? [] : ps.map(p => { const o = spotOf(p.team, p.pos); return { p, look: lookOf(p), team: p.team, x: o.x, y: o.y, dim: S.phase === 'setup' && !p.ready }; });
-  const P = ST.P, a = spotOf('A', { row: BOARD.rows - 1, col: 0 }), b = spotOf('B', { row: BOARD.rows - 1, col: BOARD.cols - 1 });
-  ST.setView(camApply(ST.fit(P.px(a.x - 110, b.y), P.py(a.y) - 150, P.px(b.x + 110, b.y), P.py(b.y) + 60)));
+  const list = S.phase !== 'lobby' ? [] : ps.map(p => { const o = spotOf(p.team, p.pos, TEAMS.length); return { p, look: lookOf(p), team: p.team, x: o.x, y: o.y, dim: S.phase === 'setup' && !p.ready }; });
+  // frame every board: the outermost slots (the back rows, the first and last columns) of every team
+  const P = ST.P, sl = slotList(), x0 = Math.min(...sl.map(s => s.x)), x1 = Math.max(...sl.map(s => s.x)), y0 = Math.min(...sl.map(s => s.y)), y1 = Math.max(...sl.map(s => s.y));
+  ST.setView(camApply(ST.fit(P.px(x0 - 110, y1), P.py(y0) - 150, P.px(x1 + 110, y1), P.py(y1) + 60)));
   ST.board = BOARD; ST.slots = slotList();
   drawStanding(ST, list, now);
-  for (const o of list) { const h = ART.C[o.look] ? ART.C[o.look].ht : 80, [x, y, sc] = ST.toScreen(o.x, o.y, h + 12); blitC(txt(o.p.name + (S.phase === 'setup' && o.p.ready ? ' ✔' : ''), o.team === 'A' ? '#bfe0ff' : '#ffd0dc', 14 * ST.cv.width / 1400, 600), x, y); }
+  for (const o of list) { const h = ART.C[o.look] ? ART.C[o.look].ht : 80, [x, y, sc] = ST.toScreen(o.x, o.y, h + 12); blitC(txt(o.p.name + (S.phase === 'setup' && o.p.ready ? ' ✔' : ''), (CLUB[o.team] || CLUB.A).name, 14 * ST.cv.width / 1400, 600), x, y); }
 }
 // once per fight (labels again after a resize)
 const TSZ = () => 14 * ST.cv.width / 1400;
 // every slot of both boards as field spots with its number, for the board drawn on the ground during lobby / setup
-let SLOTS = null; function slotList() { if (SLOTS) return SLOTS; SLOTS = []; for (const t of TEAMS) for (let r = 0; r < BOARD.rows; r++) for (let c = 0; c < BOARD.cols; c++) { const o = spotOf(t, { row: r, col: c }); SLOTS.push({ team: t, x: o.x, y: o.y, n: slotNo({ row: r, col: c }), dk: (r + c) % 2 }); } return SLOTS; }
+let SLOTS = null; function slotList() { if (SLOTS) return SLOTS; SLOTS = []; for (const t of TEAMS) for (let r = 0; r < BOARD.rows; r++) for (let c = 0; c < BOARD.cols; c++) { const o = spotOf(t, { row: r, col: c }, TEAMS.length); SLOTS.push({ team: t, x: o.x, y: o.y, n: slotNo({ row: r, col: c }), dk: (r + c) % 2 }); } return SLOTS; }
 function labels(f) { const R = f.res; f.names = R.units.map(u => u.summon ? null : txt((S.chosen && S.chosen[u.club] === u.tag && themeHasChosen() ? '👑 ' : '') + u.name, CLUB[clubOf(u)].name, TSZ() * (u.size > 1.2 ? 1.25 : 1), 600)); }
 async function prepareFight(f) {
-  const R = f.res; const n = Math.max(...TEAMS.map(tm => R.units.filter(u => u.team === tm && !u.summon).length)); f.crowd = n > 8;
-  f.hp = {}; for (const tm of TEAMS) { const idx = []; let mx = 0; R.units.forEach((u, i) => { if ((u.team === 'C' ? 'A' : u.team) === tm && !u.summon) { idx.push(i); mx += u.max; } });
+  const R = f.res; const n = Math.max(...ALL_TEAMS.map(tm => R.units.filter(u => u.team === tm && !u.summon).length)); f.crowd = n > 8;
+  // free-for-all (3–4 teams): one bar per team; otherwise heroes ('A', and a boss free-for-all's 'C'…'E') against side 'B'
+  const many = R.mode === 'pvp' && Object.keys(R.hp_pct || {}).length > 2, side = u => many ? u.team : u.team === 'B' ? 'B' : 'A';
+  f.hp = {}; for (const tm of many ? TEAMS : ['A', 'B']) { const idx = []; let mx = 0; R.units.forEach((u, i) => { if (side(u) === tm && !u.summon) { idx.push(i); mx += u.max; } });
     f.hp[tm] = R.frames.map(fr => { let hp = 0; for (const i of idx) { const a = fr[i]; if (a && a[4] & 1) hp += R.units[i].max * a[2] / 1000; } return mx ? Math.round(hp / mx * 100) : 0; }); }
   const SS = f.S || ST; if (R.field) SS.setField(R.field.w, R.field.h);
   SS.zoom = 1.5; CAM.dx = CAM.dy = 0;   // follow mode frames everyone, never closer than ~470 px of field; each fight starts centred
@@ -300,7 +312,7 @@ function drawFight(f, now) {
   const fi = Math.min(R.frames.length - 1, Math.floor(t / R.frame_ms)), k = (t - fi * R.frame_ms) / R.frame_ms;
   const A = R.frames[fi], B = R.frames[Math.min(R.frames.length - 1, fi + 1)];
   // header bars: both sides of one fight, or (split) each half's heroes
-  for (const tm of fight2 ? ['A'] : TEAMS) { const v = f.hp[tm][fi], bar = fight2 ? (f === fight ? 'A' : 'B') : tm; if (f.shown[tm] !== v) { f.shown[tm] = v; $('hp' + bar).style.width = v + '%'; $('hp' + bar + 't').textContent = v + '%'; } }
+  for (const tm of fight2 ? ['A'] : Object.keys(f.hp)) { const v = f.hp[tm][fi], bar = fight2 ? (f === fight ? 'A' : 'B') : tm; if (f.shown[tm] !== v) { f.shown[tm] = v; $('hp' + bar).style.width = v + '%'; $('hp' + bar + 't').textContent = v + '%'; } }
   F.t = t;
   for (let i = 0; i < R.units.length; i++) { const a = A[i]; if (!a) { F.pos[i] = null; continue; } const b = B[i] || a;
     const far = Math.abs(b[0] - a[0]) + Math.abs(b[1] - a[1]) > 160; F.pos[i] = far ? (k < 0.5 ? [a[0], a[1]] : [b[0], b[1]]) : [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; const died = f.died[i];

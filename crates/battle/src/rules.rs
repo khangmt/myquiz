@@ -34,7 +34,24 @@ const LV_ANSWER: f64 = 0.5;
 const LV_ROUND: f64 = 0.25;
 const LV_KILLS: f64 = 0.25;
 
-pub const TEAMS: [&str; 2] = ["A", "B"];
+/// Every team a game can have; a game uses the first `settings.teams` (2–4).
+pub const TEAMS: [&str; 4] = ["A", "B", "C", "D"];
+pub const MAX_TEAMS: usize = 4;
+/// Team names for results: Lam, Hồng, Lục, Vàng.
+pub fn team_name(t: &str) -> &'static str {
+    match t {
+        "A" => "Đội Lam",
+        "B" => "Đội Hồng",
+        "C" => "Đội Lục",
+        _ => "Đội Vàng",
+    }
+}
+fn short_name(t: &str) -> &'static str {
+    team_name(t).trim_start_matches("Đội ")
+}
+fn two_teams() -> usize {
+    2
+}
 pub const BOARD_ROWS: u32 = 5;
 pub const BOARD_COLS: u32 = 5;
 pub const FIELD_W: f64 = 1800.0;
@@ -235,6 +252,9 @@ pub struct Settings {
     pub range_scale: f64,
     /// Boss rounds: the two teams may also hit each other.
     pub ffa: bool,
+    /// Number of teams, 2–4. With 3–4, a pvp round is a free-for-all: the last team standing wins.
+    #[serde(default = "two_teams")]
+    pub teams: usize,
 }
 impl Default for Settings {
     fn default() -> Self {
@@ -251,6 +271,7 @@ impl Default for Settings {
             cd_scale: CD_SCALE,
             range_scale: RANGE_SCALE,
             ffa: true,
+            teams: 2,
         }
     }
 }
@@ -587,6 +608,15 @@ fn to_u32(d: f64) -> u32 {
     d.rem_euclid(4294967296.0) as u32
 }
 
+/// A board slot's spot when `teams` teams share the field (3–4: [`api::board_spot`]).
+pub fn spot_of_n(team: &str, pos: Pos, teams: usize) -> (f64, f64) {
+    if teams > 2 {
+        let t = team.chars().next().unwrap_or('A');
+        return api::board_spot(t, pos.row as f64, pos.col as f64, teams);
+    }
+    spot_of(team, pos)
+}
+
 pub fn spot_of(team: &str, pos: Pos) -> (f64, f64) {
     let x = FIELD_W / 2.0 - (130.0 + pos.row as f64 * 75.0);
     (
@@ -597,6 +627,7 @@ pub fn spot_of(team: &str, pos: Pos) -> (f64, f64) {
 
 impl Battle {
     pub fn new(code: &str, settings: Settings) -> Battle {
+        let nt = settings.teams.clamp(2, MAX_TEAMS);
         Battle {
             code: code.into(),
             q: 0,
@@ -608,10 +639,52 @@ impl Battle {
             bank: BTreeMap::new(),
             streak: BTreeMap::new(),
             chosen: BTreeMap::new(),
-            wins: TEAMS.iter().map(|t| (t.to_string(), 0)).collect(),
+            wins: TEAMS[..nt].iter().map(|t| (t.to_string(), 0)).collect(),
             outcome: None,
             manual_owners: false,
         }
+    }
+
+    /// The teams in this game (A, B, then C and D when the host asks for 3 or 4).
+    pub fn teams(&self) -> &'static [&'static str] {
+        &TEAMS[..self.settings.teams.clamp(2, MAX_TEAMS)]
+    }
+
+    /// The host sets the number of teams (lobby only). Players on a team that goes away move to the smallest
+    /// team left; new teams start empty, so players pick them (or the host moves them).
+    pub fn set_teams(&mut self, n: usize) -> Result<(), &'static str> {
+        if !(2..=MAX_TEAMS).contains(&n) {
+            return Err("INVALID");
+        }
+        if self.phase != Phase::Lobby {
+            return Err("BATTLE_BUSY");
+        }
+        self.settings.teams = n;
+        for &t in self.teams() {
+            self.wins.entry(t.to_string()).or_insert(0);
+        }
+        self.wins.retain(|t, _| TEAMS[..n].contains(&t.as_str()));
+        let gone: Vec<String> = self
+            .players
+            .iter()
+            .filter(|p| !TEAMS[..n].contains(&p.team.as_str()))
+            .map(|p| p.id.clone())
+            .collect();
+        for id in gone {
+            let i = self.idx(&id).unwrap();
+            self.players[i].team = String::new();
+            let t = self.balance_team();
+            let was_owner = self.players[i].owner;
+            self.players[i].team = t.into();
+            self.players[i].owner = false;
+            self.players[i].pos_set = false;
+            self.place_default(i);
+            if was_owner && self.manual_owners {
+                let _ = self.set_owner(&id, true);
+            }
+        }
+        self.fill_owners();
+        Ok(())
     }
 
     pub fn player(&self, id: &str) -> Option<&Player> {
@@ -653,11 +726,13 @@ impl Battle {
     /// The smaller team gets the next player.
     pub fn balance_team(&self) -> &'static str {
         let n = |t: &str| self.players.iter().filter(|p| p.team == t).count();
-        if n("B") < n("A") {
-            "B"
-        } else {
-            "A"
+        let mut best = "A";
+        for &t in self.teams() {
+            if n(t) < n(best) {
+                best = t;
+            }
         }
+        best
     }
     /// Adds a player (lobby or a late join) on the smaller team.
     pub fn join(&mut self, id: &str, name: &str) -> &Player {
@@ -686,7 +761,7 @@ impl Battle {
         if self.manual_owners {
             return;
         }
-        for t in TEAMS {
+        for &t in self.teams() {
             let mut n = self
                 .players
                 .iter()
@@ -745,7 +820,7 @@ impl Battle {
         if matches!(self.phase, Phase::Setup | Phase::Fight) {
             return Err("BATTLE_BUSY");
         }
-        if !TEAMS.contains(&team) {
+        if !self.teams().contains(&team) {
             return Err("INVALID");
         }
         let i = self.idx(id).ok_or("NOT_FOUND")?;
@@ -857,7 +932,7 @@ impl Battle {
     pub fn give_rewards(&mut self, results: &[AnswerResult]) {
         let rx = self.reward_x();
         let budget = self.lv_budget();
-        for t in TEAMS {
+        for &t in self.teams() {
             let mem: Vec<usize> = (0..self.players.len())
                 .filter(|&i| self.players[i].team == t)
                 .collect();
@@ -1003,7 +1078,7 @@ impl Battle {
     /// The setup time starts: round gold, a fresh shop and a free slot for every owner.
     pub fn start_setup(&mut self) {
         self.phase = Phase::Setup;
-        for t in TEAMS {
+        for &t in self.teams() {
             if self.chosen_of(t).is_none() {
                 let mut best: Option<&Player> = None;
                 for id in self.owner_ids(Some(t)) {
@@ -1435,7 +1510,7 @@ impl Battle {
         let seed = hash31(&format!("{}:{}", self.code, self.q), 7);
         let ch = th.map(|t| &t["chosen"]).filter(|c| c.is_object());
         if let Some(g) = ch.and_then(|c| c["hp_grow"].as_f64()).filter(|g| *g != 0.0) {
-            for t in TEAMS {
+            for &t in self.teams() {
                 if let Some(id) = self.chosen_of(t).map(|p| p.id.clone()) {
                     let i = self.idx(&id).unwrap();
                     let q = self.q;
@@ -1464,7 +1539,7 @@ impl Battle {
                         h["res_add"] = json!(r);
                     }
                     if share {
-                        h["share"] = json!(if t == "A" { 0 } else { 1 });
+                        h["share"] = json!(TEAMS.iter().position(|x| *x == t).unwrap_or(0));
                     }
                     if let (Some(ch), Some(c)) = (ch, chosen.as_deref()) {
                         if c == p.id {
@@ -1481,12 +1556,20 @@ impl Battle {
                 })
                 .collect()
         };
-        let at = |t: &str, mut h: Value| -> Value {
+        let nt = self.teams().len();
+        // `n` teams share the field: their boards (and where they run in from)
+        let at = |t: &str, n: usize, mut h: Value| -> Value {
             let pos: Pos =
                 serde_json::from_value(h["pos"].clone()).unwrap_or(Pos { row: 0, col: 2 });
-            let (x, y) = spot_of(t, pos);
+            let (x, y) = spot_of_n(t, pos, n);
             h["spot"] = json!({ "x": x, "y": y });
-            h["enter"] = json!(if t == "A" { "L" } else { "R" });
+            h["enter"] = json!(if n > 2 {
+                api::board_enter(t.chars().next().unwrap_or('A'), n)
+            } else if t == "A" {
+                "L"
+            } else {
+                "R"
+            });
             h
         };
         let with = |extra: Value| -> Value {
@@ -1496,12 +1579,16 @@ impl Battle {
             }
             s
         };
-        let (ha, hb) = (heroes("A"), heroes("B"));
+        let all: Vec<(&str, Vec<Value>)> = self.teams().iter().map(|t| (*t, heroes(t))).collect();
         if mode == RoundKind::Pvp {
+            let mut s = json!({ "seed": seed });
+            for (t, h) in &all {
+                s[format!("team_{}", t.to_lowercase())] = json!(h);
+            }
             return vec![Plan {
                 label: "pvp".into(),
                 team: None,
-                setup: with(json!({ "seed": seed, "team_a": ha, "team_b": hb })),
+                setup: with(s),
             }];
         }
         let atk: Vec<&str> = catalog()
@@ -1509,10 +1596,10 @@ impl Battle {
             .filter(|k| k.typ == "attack" && !k.melee)
             .map(|k| k.id.as_str())
             .collect();
-        let n_all = ha.len() + hb.len();
+        let n_all: usize = all.iter().map(|(_, h)| h.len()).sum();
         let lv = if n_all > 0 {
-            (ha.iter()
-                .chain(hb.iter())
+            (all.iter()
+                .flat_map(|(_, h)| h.iter())
                 .map(|h| h["level"].as_f64().unwrap_or(10.0))
                 .sum::<f64>()
                 / n_all as f64)
@@ -1534,10 +1621,10 @@ impl Battle {
                 "tag": "boss", "look": MOB_LOOKS[s % MOB_LOOKS.len()], "attack": "ranged", "basic": RANGED_BASICS[s % RANGED_BASICS.len()],
                 "el": ELEMENTS[s % ELEMENTS.len()], "mob": true, "club": "M", "hp_x": 2.0 + n_all as f64, "atk_x": 1.2, "size": 1.7,
                 "skills": skills, "spot": { "x": FIELD_W / 2.0, "y": 550 }, "enter": "" });
-            let team_a: Vec<Value> = ha
+            let team_a: Vec<Value> = all
                 .into_iter()
-                .map(|h| at("A", h))
-                .chain(hb.into_iter().map(|h| at("B", h)))
+                .flat_map(|(t, hs)| hs.into_iter().map(move |h| (t, h)))
+                .map(|(t, h)| at(t, nt, h))
                 .collect();
             return vec![Plan {
                 label: "boss".into(),
@@ -1547,10 +1634,12 @@ impl Battle {
                 ),
             }];
         }
-        // pve: a wave as big as the bigger team (at least 3), a bit weaker than the heroes, on the other team's board
-        let n = ha.len().max(hb.len());
+        // pve: a wave as big as the biggest team (at least 3), a bit weaker than the heroes, on the other side's board.
+        // Each team fights alone, so it stands on the left (A, C) or right (B, D) board of the 2-team field.
+        let n = all.iter().map(|(_, h)| h.len()).max().unwrap_or(0);
+        let side = |t: &str| if t == "A" || t == "C" { "A" } else { "B" };
         let wave = |t: &str| -> Vec<Value> {
-            let other = if t == "A" { "B" } else { "A" };
+            let other = if side(t) == "A" { "B" } else { "A" };
             let s = seed as usize;
             (0..n.max(3))
                 .map(|i| {
@@ -1566,13 +1655,12 @@ impl Battle {
                 })
                 .collect()
         };
-        [("A", ha), ("B", hb)]
-            .into_iter()
+        all.into_iter()
             .filter(|(_, h)| !h.is_empty())
             .map(|(t, h)| Plan {
                 label: format!("pve{t}"),
                 team: Some(t.into()),
-                setup: with(json!({ "seed": seed, "team_a": h.into_iter().map(|x| at(t, x)).collect::<Vec<_>>(), "team_b": wave(t) })),
+                setup: with(json!({ "seed": seed, "team_a": h.into_iter().map(|x| at(side(t), 2, x)).collect::<Vec<_>>(), "team_b": wave(t) })),
             })
             .collect()
     }
@@ -1599,11 +1687,12 @@ impl Battle {
     pub fn settle(&mut self, results: &[Value]) -> Outcome {
         let rx = self.reward_x();
         let budget = self.lv_budget();
-        let mut kf: BTreeMap<&str, f64> = TEAMS.iter().map(|t| (*t, 0.0)).collect();
+        let teams = self.teams();
+        let mut kf: BTreeMap<&str, f64> = teams.iter().map(|t| (*t, 0.0)).collect();
         for res in results {
             let mode = res["mode"].as_str().unwrap_or("pvp");
             let units = res["units"].as_array().cloned().unwrap_or_default();
-            for t in TEAMS {
+            for &t in teams {
                 if mode == "pve" && res["team"].as_str() != Some(t) {
                     continue;
                 }
@@ -1626,15 +1715,8 @@ impl Battle {
                 }
                 if mode == "boss" {
                     let bd = mob_dmg(res);
-                    kf.insert(
-                        t,
-                        bd[t]
-                            / if bd["A"] + bd["B"] != 0.0 {
-                                bd["A"] + bd["B"]
-                            } else {
-                                1.0
-                            },
-                    );
+                    let sum: f64 = teams.iter().map(|x| bd[x]).sum();
+                    kf.insert(t, bd[t] / if sum != 0.0 { sum } else { 1.0 });
                 } else {
                     let kills: f64 = mine
                         .iter()
@@ -1644,7 +1726,7 @@ impl Battle {
                 }
             }
         }
-        for t in TEAMS {
+        for &t in teams {
             for id in self.owner_ids(Some(t)) {
                 let i = self.idx(&id).unwrap();
                 let dl = self.players[i].gain_levels(rx * budget * (LV_ROUND + LV_KILLS * kf[t]));
@@ -1670,13 +1752,6 @@ impl Battle {
                 b.earn(i, g);
             }
         };
-        let team_name = |t: &str| {
-            if t == "A" {
-                "Đội Lam"
-            } else {
-                "Đội Hồng"
-            }
-        };
         let mode = results
             .first()
             .and_then(|r| r["mode"].as_str())
@@ -1688,14 +1763,14 @@ impl Battle {
                 cls: "draw".into(),
                 title: "Không có trận".into(),
                 sub: "Chưa có tướng nào".into(),
-                won: TEAMS.iter().map(|t| (t.to_string(), false)).collect(),
+                won: teams.iter().map(|t| (t.to_string(), false)).collect(),
             }
         } else if mode == "pve" {
-            let mut cl: BTreeMap<&str, Option<f64>> = TEAMS.iter().map(|t| (*t, None)).collect();
+            let mut cl: BTreeMap<&str, Option<f64>> = teams.iter().map(|t| (*t, None)).collect();
             for r in results {
                 if let Some(t) = r["team"]
                     .as_str()
-                    .and_then(|t| TEAMS.iter().find(|x| **x == t))
+                    .and_then(|t| teams.iter().find(|x| **x == t))
                 {
                     cl.insert(
                         t,
@@ -1707,9 +1782,9 @@ impl Battle {
                     );
                 }
             }
-            let mut done: Vec<&str> = TEAMS.iter().copied().filter(|t| cl[t].is_some()).collect();
+            let mut done: Vec<&str> = teams.iter().copied().filter(|t| cl[t].is_some()).collect();
             done.sort_by(|a, b| cl[a].partial_cmp(&cl[b]).unwrap());
-            for t in TEAMS {
+            for &t in teams {
                 if let Some(s) = cl[t] {
                     let faster =
                         done.first() == Some(&t) && done.len() > 1 && s < cl[done[1]].unwrap();
@@ -1718,7 +1793,7 @@ impl Battle {
                     give(self, t, DRAW_GOLD);
                 }
             }
-            let sub = TEAMS
+            let sub = teams
                 .iter()
                 .map(|t| {
                     format!(
@@ -1736,7 +1811,7 @@ impl Battle {
                 cls: done.first().copied().unwrap_or("draw").into(),
                 title: "Săn quái".into(),
                 sub,
-                won: TEAMS
+                won: teams
                     .iter()
                     .map(|t| (t.to_string(), cl[t].is_some()))
                     .collect(),
@@ -1744,13 +1819,16 @@ impl Battle {
         } else if mode == "boss" {
             let res = &results[0];
             let d = mob_dmg(res);
-            let tot = if d["A"] + d["B"] != 0.0 {
-                d["A"] + d["B"]
-            } else {
-                1.0
-            };
+            let sum: f64 = teams.iter().map(|x| d[x]).sum();
+            let tot = if sum != 0.0 { sum } else { 1.0 };
+            let mut top = "A";
+            for &t in teams {
+                if d[t] > d[top] {
+                    top = t;
+                }
+            }
             let killed = wave_cleared(res);
-            for t in TEAMS {
+            for &t in teams {
                 give(
                     self,
                     t,
@@ -1759,7 +1837,7 @@ impl Battle {
             }
             Outcome {
                 mode: RoundKind::Boss,
-                cls: if d["A"] >= d["B"] { "A" } else { "B" }.into(),
+                cls: top.into(),
                 title: if killed {
                     "Boss bị hạ!"
                 } else {
@@ -1767,17 +1845,24 @@ impl Battle {
                 }
                 .into(),
                 sub: format!(
-                    "Sát thương lên boss: Lam {}% · Hồng {}%",
-                    fmt_num((100.0 * d["A"] / tot).round()),
-                    fmt_num((100.0 * d["B"] / tot).round())
+                    "Sát thương lên boss: {}",
+                    teams
+                        .iter()
+                        .map(|t| format!(
+                            "{} {}%",
+                            short_name(t),
+                            fmt_num((100.0 * d[t] / tot).round())
+                        ))
+                        .collect::<Vec<_>>()
+                        .join(" · ")
                 ),
-                won: TEAMS.iter().map(|t| (t.to_string(), killed)).collect(),
+                won: teams.iter().map(|t| (t.to_string(), killed)).collect(),
             }
         } else {
             let res = &results[0];
             let w = res["winner"].as_str().unwrap_or("draw").to_string();
             if w == "draw" {
-                for t in TEAMS {
+                for &t in teams {
                     give(self, t, DRAW_GOLD);
                 }
             } else {
@@ -1786,9 +1871,16 @@ impl Battle {
             }
             let sub = if res["reason"] == "time" {
                 format!(
-                    "Hết giờ · HP còn lại: Lam {}% · Hồng {}%",
-                    fmt_num(res["hp_pct"]["A"].as_f64().unwrap_or(0.0)),
-                    fmt_num(res["hp_pct"]["B"].as_f64().unwrap_or(0.0))
+                    "Hết giờ · HP còn lại: {}",
+                    teams
+                        .iter()
+                        .map(|t| format!(
+                            "{} {}%",
+                            short_name(t),
+                            fmt_num(res["hp_pct"][*t].as_f64().unwrap_or(0.0))
+                        ))
+                        .collect::<Vec<_>>()
+                        .join(" · ")
                 )
             } else {
                 format!(
@@ -1804,7 +1896,7 @@ impl Battle {
                     format!("{} thắng!", team_name(&w))
                 },
                 sub,
-                won: TEAMS.iter().map(|t| (t.to_string(), w == *t)).collect(),
+                won: teams.iter().map(|t| (t.to_string(), w == *t)).collect(),
                 cls: w,
             }
         };

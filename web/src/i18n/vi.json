@@ -325,6 +325,7 @@
       "REJOIN_WAIT": "Đang chờ người tổ chức cho bạn vào lại.",
       "BANNED": "Chủ phòng đã chặn thiết bị này khỏi trò chơi.",
       "REMOVED": "Chủ phòng đã mời bạn ra. Bạn có thể vào lại bằng tên khác.",
+      "BATTLE_BUSY": "Chỉ đổi đội được ở phòng chờ.",
       "BATTLE_SETUP": "Các tướng đang chuẩn bị: bấm Đánh ngay, hoặc đợi hết giờ.",
       "EXAM_MODE": "Chế độ đấu trường không dùng được ở chế độ kiểm tra."
     },
@@ -595,6 +596,8 @@
     "openHint": "Mở đấu trường ở cửa sổ mới: kéo sang màn chiếu.",
     "fightNow": "Bắt đầu trận",
     "fightHint": "Bắt đầu trận với thiết lập hiện tại của mọi người",
+    "teams": "Số đội",
+    "teamsHint": "2 đội đấu nhau. Với 3 hoặc 4 đội, vòng PvP là hỗn chiến: đội trụ lại cuối cùng thắng.",
     "phone": {
       "pickHero": "Chọn tướng",
       "choose": "Chọn…",
