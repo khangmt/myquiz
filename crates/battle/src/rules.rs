@@ -371,6 +371,9 @@ pub struct Player {
     pub bonus: i64,
     pub pos: Pos,
     pub pos_set: bool,
+    /// The player (or the host) chose this team; a new team count deals out only the others.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub team_picked: bool,
     /// Shop cards: skill ids, "" for a card already bought.
     pub shop: Vec<String>,
     /// Index of the free card (theme), if any.
@@ -411,6 +414,7 @@ impl Player {
             bonus: 0,
             pos: Pos { row: 1, col: 2 },
             pos_set: false,
+            team_picked: false,
             shop: vec![],
             free: None,
             slots: SLOTS_START,
@@ -687,28 +691,44 @@ impl Battle {
         if self.phase != Phase::Lobby {
             return Err("BATTLE_BUSY");
         }
+        if n == self.settings.teams {
+            return Ok(());
+        }
         self.settings.teams = n;
         for &t in self.teams() {
             self.wins.entry(t.to_string()).or_insert(0);
         }
         self.wins.retain(|t, _| TEAMS[..n].contains(&t.as_str()));
-        let gone: Vec<String> = self
+        // Who moves: players on a team that went away, and everyone who never picked a team (they are dealt
+        // out again over the new teams, in join order, onto the smallest team each time).
+        let moving: Vec<String> = self
             .players
             .iter()
-            .filter(|p| !TEAMS[..n].contains(&p.team.as_str()))
+            .filter(|p| !p.team_picked || !TEAMS[..n].contains(&p.team.as_str()))
             .map(|p| p.id.clone())
             .collect();
-        for id in gone {
-            let i = self.idx(&id).unwrap();
+        let was: Vec<(String, String, bool)> = moving
+            .iter()
+            .map(|id| {
+                let p = self.player(id).unwrap();
+                (id.clone(), p.team.clone(), p.owner)
+            })
+            .collect();
+        for id in &moving {
+            let i = self.idx(id).unwrap();
             self.players[i].team = String::new();
+        }
+        for (id, old, was_owner) in was {
+            let i = self.idx(&id).unwrap();
             let t = self.balance_team();
-            let was_owner = self.players[i].owner;
             self.players[i].team = t.into();
-            self.players[i].owner = false;
-            self.players[i].pos_set = false;
-            self.place_default(i);
-            if was_owner && self.manual_owners {
-                let _ = self.set_owner(&id, true);
+            if t != old {
+                self.players[i].owner = false;
+                self.players[i].pos_set = false;
+                self.place_default(i);
+                if was_owner && self.manual_owners {
+                    let _ = self.set_owner(&id, true);
+                }
             }
         }
         self.fill_owners();
@@ -888,6 +908,7 @@ impl Battle {
             return Err("INVALID");
         }
         let i = self.idx(id).ok_or("NOT_FOUND")?;
+        self.players[i].team_picked = true;
         if self.players[i].team != team {
             let was_owner = self.players[i].owner;
             self.players[i].team = team.into();

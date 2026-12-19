@@ -322,7 +322,17 @@ fn four_teams_free_for_all() {
     b.apply("p1", &Action::Team { team: "C".into() }).unwrap();
     b.set_teams(2).unwrap();
     assert!(b.players.iter().all(|p| p.team == "A" || p.team == "B"));
-    assert!(b.apply("p0", &Action::Team { team: "C".into() }).is_err());
+    // more teams: players who never picked a team are dealt out again, the ones who picked stay
+    b.apply("p2", &Action::Team { team: "A".into() }).unwrap();
+    b.set_teams(4).unwrap();
+    for t in ["A", "B", "C", "D"] {
+        assert!(
+            b.players.iter().any(|p| p.team == t),
+            "team {t} has players"
+        );
+    }
+    assert_eq!(b.player("p2").unwrap().team, "A");
+    assert!(b.apply("p0", &Action::Team { team: "E".into() }).is_err());
 }
 
 /// Each team has a captain (the host's pick, else the first hero leader): only the captain sets the team
