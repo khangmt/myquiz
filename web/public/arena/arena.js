@@ -96,11 +96,11 @@ setInterval(() => {
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 let face = p => p.race ? `<img src="img/${LOOK[p.race]}.png" alt="">` : '<span style="width:22px;text-align:center">?</span>';
 // hero owners: the host stars up to 5 players per team; a team of 5 or fewer owns all its heroes
-const star = (p, pick) => { const own = isOwner(S, p), auto = own && !p.owner; return pick ? `<button class="mv own${own ? ' on' : ''}" data-own="${p.id}" title="${auto ? 'Owner (team has 5 or fewer players)' : own ? 'Hero owner: tap to remove' : 'Make a hero owner'}">${own ? '★' : '☆'}</button>` : own ? '<span title="Hero owner">★</span>' : ''; };
+const star = (p, pick) => { const own = isOwner(S, p), auto = own && !p.owner; return pick ? `<button class="mv own${own ? ' on' : ''}" data-own="${p.id}" title="${auto ? 'Owner (team has 5 or fewer players)' : own ? 'Hero owner: tap to remove' : 'Make a hero owner'}">${own ? '⚔' : '⚔'}</button>` : own ? '<span title="Hero owner">⚔</span>' : ''; };
 function roster(move, pick = move) {
   const mem = t => Object.values(S.players).filter(p => p.team === t).sort((a, b) => isOwner(S, b) - isOwner(S, a));
-  return `<div class="teams">${TEAMS.map(t => `<div class="col"><b class="${t}">${TEAM_NAME[t]}</b> <span class="muted">${mem(t).length} · ★ ${owners(S, t).length}/${MAXOWN}</span>
-    ${mem(t).map(p => `<div class="pl">${star(p, pick)}${face(p)}<span>${S.captains && S.captains[p.team] === p.id ? '🎖 ' : ''}${esc(p.name)}${p.bot ? ' 🤖' : ''}</span>${pick && isOwner(S, p) && !(S.captains && S.captains[p.team] === p.id) ? `<button class="mv" data-cap="${p.id}" title="Make team captain (sets the team target and the theme's champion)">🎖</button>` : ''}
+  return `<div class="teams">${TEAMS.map(t => `<div class="col"><b class="${t}">${TEAM_NAME[t]}</b> <span class="muted">${mem(t).length} · ⚔ ${owners(S, t).length}/${MAXOWN}</span>
+    ${mem(t).map(p => `<div class="pl">${star(p, pick)}${face(p)}<span>${S.captains && S.captains[p.team] === p.id ? '👑 ' : ''}${esc(p.name)}${p.bot ? ' 🤖' : ''}</span>${pick && isOwner(S, p) && !(S.captains && S.captains[p.team] === p.id) ? `<button class="mv" data-cap="${p.id}" title="Make team captain (sets the team target and the theme's champion)">👑</button>` : ''}
       ${S.phase === 'setup' ? `<span class="muted">${p.ready ? '✔' : '…'}</span>` : `<span class="muted">Lv ${p.level}</span>`}
       ${move ? `<button class="mv" data-mv="${p.id}" title="Move to the next team">⇄</button>` : ''}</div>`).join('')}</div>`).join('')}</div>`;
 }
@@ -113,8 +113,8 @@ function renderSide() {
   } else if (S.phase === 'lobby') {
     h = `<h3>Game ${esc(S.code)}: players join on the quiz page</h3>
       <p class="muted">Students join with the PIN as usual and pick a hero on their phone. Run the quiz from the Quiz tab; this Arena tab opens by itself when the hero setup starts.</p>
-      <p class="muted"><b>Hero leaders ★</b> control the heroes; everyone else just answers the quiz, and their answers still power their team.
-        ${S.manualOwners ? 'You picked the leaders: tap ☆/★ to change (up to ' + MAXOWN + ' per team).' : 'Now automatic: the first ' + MAXOWN + ' players of each team. Tap ☆ to pick the leaders yourself.'} ⇄ moves a player to the next team. Players can also pick their team on their phone.</p>
+      <p class="muted"><b>Hero leaders ⚔</b> control the heroes; everyone else just answers the quiz, and their answers still power their team.
+        ${S.manualOwners ? 'You picked the leaders: tap ⚔ to change (up to ' + MAXOWN + ' per team).' : 'Now automatic: the first ' + MAXOWN + ' players of each team. Tap ⚔ to pick the leaders yourself.'} ⇄ moves a player to the next team. Players can also pick their team on their phone.</p>
       ${roster(true)}
       ${S.manualOwners ? '<div class="row"><button class="sec" id="autoOwn">Back to automatic leaders</button></div>' : ''}
       <div class="row"><label>Rounds <select id="pat">${Object.entries({ std: 'PvP, săn quái, PvP, boss', pvp: 'Chỉ PvP', pve: 'Săn quái, PvP', boss: 'PvP, PvP, boss' }).map(([k, n]) => `<option value="${k}"${PATTERNS[k].join() === S.settings.pattern.join() ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
@@ -279,13 +279,13 @@ function drawPreview(now) {          // lobby / setup: heroes stand where their 
   ST.setView(camApply(ST.fit(P.px(x0 - 110, y1), P.py(y0) - 150, P.px(x1 + 110, y1), P.py(y1) + 60)));
   ST.board = BOARD; ST.slots = slotList();
   drawStanding(ST, list, now);
-  for (const o of list) { const h = ART.C[o.look] ? ART.C[o.look].ht : 80, [x, y, sc] = ST.toScreen(o.x, o.y, h + 12); blitC(txt(o.p.name + (S.phase === 'setup' && o.p.ready ? ' ✔' : ''), (CLUB[o.team] || CLUB.A).name, 14 * ST.cv.width / 1400, 600), x, y); }
+  for (const o of list) { const h = ART.C[o.look] ? ART.C[o.look].ht : 80, [x, y, sc] = ST.toScreen(o.x, o.y, h + 12); blitC(txt((S.captains && S.captains[o.p.team] === o.p.id ? '👑 ' : isOwner(S, o.p) ? '⚔ ' : '') + o.p.name + (S.phase === 'setup' && o.p.ready ? ' ✔' : ''), (CLUB[o.team] || CLUB.A).name, 14 * ST.cv.width / 1400, 600), x, y); }
 }
 // once per fight (labels again after a resize)
 const TSZ = () => 14 * ST.cv.width / 1400;
 // every slot of both boards as field spots with its number, for the board drawn on the ground during lobby / setup
 let SLOTS = null; function slotList() { if (SLOTS) return SLOTS; SLOTS = []; for (const t of TEAMS) for (let r = 0; r < BOARD.rows; r++) for (let c = 0; c < BOARD.cols; c++) { const o = spotOf(t, { row: r, col: c }, TEAMS.length); SLOTS.push({ team: t, x: o.x, y: o.y, n: slotNo({ row: r, col: c }), dk: (r + c) % 2 }); } return SLOTS; }
-function labels(f) { const R = f.res; f.names = R.units.map(u => u.summon ? null : txt((S.chosen && S.chosen[u.club] === u.tag && themeHasChosen() ? '👑 ' : '') + u.name, CLUB[clubOf(u)].name, TSZ() * (u.size > 1.2 ? 1.25 : 1), 600)); }
+function labels(f) { const R = f.res; f.names = R.units.map(u => u.summon ? null : txt((S.captains && S.captains[u.club] === u.tag ? '👑 ' : '') + (S.chosen && S.chosen[u.club] === u.tag && themeHasChosen() ? '🌟 ' : '') + u.name, CLUB[clubOf(u)].name, TSZ() * (u.size > 1.2 ? 1.25 : 1), 600)); }
 async function prepareFight(f) {
   const R = f.res; const n = Math.max(...ALL_TEAMS.map(tm => R.units.filter(u => u.team === tm && !u.summon).length)); f.crowd = n > 8;
   // free-for-all (3–4 teams): one bar per team; otherwise heroes ('A', and a boss free-for-all's 'C'…'E') against side 'B'
