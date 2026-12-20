@@ -115,6 +115,16 @@ fn games_match_the_pilot() {
     let games: Vec<Value> =
         serde_json::from_str(include_str!("fixtures/pilot_games.json")).unwrap();
     let end: Value = serde_json::from_str(include_str!("fixtures/pilot_games_end.json")).unwrap();
+    // After a deliberate rules or skill-data change, re-record with UPDATE_PILOT=1 and review the diff.
+    if std::env::var("UPDATE_PILOT").is_ok() {
+        let mut all = serde_json::Map::new();
+        for g in &games {
+            all.insert(g["name"].as_str().unwrap().into(), play(g).pop().unwrap());
+        }
+        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/pilot_games_end.json");
+        std::fs::write(path, serde_json::to_string(&Value::Object(all)).unwrap()).unwrap();
+        return;
+    }
     for g in &games {
         let got = play(g).pop().unwrap();
         assert_eq!(got, end[g["name"].as_str().unwrap()], "game {}", g["name"]);

@@ -735,7 +735,8 @@ pub fn phone_catalog() -> &'static serde_json::Value {
                 let ck = skill::compile(d, id);
                 let first = |v: Option<&Vec<f64>>| v.and_then(|x| x.first().copied());
                 serde_json::json!({ "id": id, "name": k["name"], "type": k["type"], "elements": els,
-                    "effect": effect, "price": costs.get(id).copied().unwrap_or(3.0),
+                    "effect": effect, "effect_vi": text(&k["effect_vi"]), "tiers_en": k["tiers_en"], "tiers_vi": k["tiers_vi"],
+                    "price": costs.get(id).copied().unwrap_or(3.0),
                     "mp": first(ck.as_ref().map(|c| &c.mp)),
                     "cd": first(ck.as_ref().map(|c| &c.cd)).map(|c| c.max(crate::rules::CD_MIN)) })
             })

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { btn, panel } from "../game/ui";
-import { SkillIcon, SkillMeta, type SkillInfo } from "./SkillIcon";
+import { SkillIcon, SkillMeta, effectOf, tierOf, tierText, type SkillInfo } from "./SkillIcon";
 
 export type Catalog = {
   skills: SkillInfo[];
@@ -149,7 +149,8 @@ export function HeroPick({ b, cat, act }: { b: BattleMe; cat: Catalog | null; ac
 
 /** The 20 s setup after a question. */
 export function HeroSetup({ b, cat, act, now }: { b: BattleMe; cat: Catalog | null; act: Act; now: number }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language ?? "vi";
   const [err, setErr] = useState<string | null>(null);
   const [open, setOpen] = useState<string | null>(null); // a skill whose actions are shown
   const [peek, setPeek] = useState<number | null>(null); // a shop card shown in full
@@ -335,7 +336,12 @@ export function HeroSetup({ b, cat, act, now }: { b: BattleMe; cat: Catalog | nu
                     <SkillMeta k={sk(open)} />
                   </div>
                 </div>
-                {sk(open)?.effect && <p className="text-sm font-semibold leading-snug">{sk(open)?.effect}</p>}
+                {effectOf(sk(open), lang) && <p className="text-sm font-semibold leading-snug">{effectOf(sk(open), lang)}</p>}
+                {(() => {
+                  const lv = (owned.find((k) => k.id === open) ?? me.bench.find((k) => k.id === open))?.lv ?? 1;
+                  const tt = tierText(sk(open), lang, lv);
+                  return tt ? <p className="text-xs font-bold leading-snug text-sea">T{tierOf(lv) + 1}: {tt}</p> : null;
+                })()}
                 <div className="flex flex-wrap gap-2">
                   {owned.some((k) => k.id === open) ? (
                     <button type="button" disabled={ready} className={`${btn.secondary} min-h-11 px-3 py-1 text-sm`} onClick={() => go({ op: "bench", skill: open })}>{t("battle.phone.bench")}</button>
@@ -389,7 +395,7 @@ export function HeroSetup({ b, cat, act, now }: { b: BattleMe; cat: Catalog | nu
                         {k?.name ?? id} {have && <span className="text-xs font-extrabold text-sea">{t("battle.phone.levelsUp")}</span>}
                       </span>
                       <SkillMeta k={k} />
-                      {k?.effect && <span className={`block text-xs font-semibold leading-snug text-ink/75 ${peek === i ? "" : "truncate"}`}>{k.effect}</span>}
+                      {effectOf(k, lang) && <span className={`block text-xs font-semibold leading-snug text-ink/75 ${peek === i ? "" : "truncate"}`}>{effectOf(k, lang)}</span>}
                     </span>
                   </button>
                   <button type="button" disabled={ready || me.gold < price} className="min-h-11 min-w-[4.5rem] shrink-0 rounded-xl border-2 border-ink bg-sand px-2 font-black disabled:opacity-40" onClick={() => go({ op: "buy", i })}>

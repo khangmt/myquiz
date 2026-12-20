@@ -3,7 +3,15 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-export type SkillInfo = { id: string; name: string; type: string; elements: string[]; effect: string; price: number; mp?: number | null; cd?: number | null };
+export type SkillInfo = { id: string; name: string; type: string; elements: string[]; effect: string; effect_vi?: string; tiers_en?: string[]; tiers_vi?: string[]; price: number; mp?: number | null; cd?: number | null };
+
+/** The tier (0–3) a skill level reaches: Lv 1–2 T1, 3–5 T2, 6–9 T3, 10 T4. */
+export const tierOf = (lv: number) => (lv >= 10 ? 3 : lv >= 6 ? 2 : lv >= 3 ? 1 : 0);
+/** A skill's effect in the phone's language (Vietnamese falls back to English). */
+export const effectOf = (k: SkillInfo | undefined, lang: string) => (lang.startsWith("vi") && k?.effect_vi) || k?.effect || "";
+/** What the skill does at the tier its level reaches, in the phone's language. */
+export const tierText = (k: SkillInfo | undefined, lang: string, lv: number) =>
+  ((lang.startsWith("vi") ? k?.tiers_vi : k?.tiers_en) ?? k?.tiers_en)?.[tierOf(lv)] ?? "";
 
 export const EL_COLOR: Record<string, string> = { "Hỏa": "#e4572e", "Thủy": "#2e86ab", "Mộc": "#3e8e41", "Thổ": "#a0785a", "Kim": "#8a8f99", "Phong": "#5fb3b3", "Lôi": "#8e6bd8", "Độc": "#6b8e23", "Băng": "#7fb7d8", "Quang": "#e0b000", "Ám": "#5a4a6a" };
 export const elColor = (els?: string[]) => EL_COLOR[els?.[0] ?? ""] ?? "#b8b2a2";
