@@ -814,6 +814,13 @@ async fn avatars_and_theme() {
     host.ok("host:theme", json!({ "theme": "anime" })).await;
     assert_eq!(a.push("game:theme").await["theme"], "anime");
     assert_eq!(host.push("game:theme").await["theme"], "anime");
+    // Thủy mặc ink wash is a look too.
+    host.ok("host:theme", json!({ "theme": "ink" })).await;
+    assert_eq!(a.push("game:theme").await["theme"], "ink");
+    assert_eq!(host.push("game:theme").await["theme"], "ink");
+    host.ok("host:theme", json!({ "theme": "anime" })).await;
+    assert_eq!(a.push("game:theme").await["theme"], "anime");
+    assert_eq!(host.push("game:theme").await["theme"], "anime");
     // Players may not change it.
     assert_eq!(
         a.req("host:theme", json!({ "theme": "cute" })).await["code"],

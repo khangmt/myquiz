@@ -13,6 +13,7 @@ import { LanguageSelect } from "../components/LanguageSelect";
 import { AckError, GameSocket, type SocketStatus } from "./socket";
 import { Badge, Big, btn, Chip, Countdown, Logo, Muted, Notice, optionStyle, outline, panel, Podium, Scores, Shape, Stage, timeFraction, Waiting, type Tone } from "./ui";
 import { asTheme, Avatar, AvatarPicker, randomAvatar, ThemeContext, type Theme } from "./avatars";
+import { themePreference } from "../theme/preference";
 import { secondsLeft, useTicker } from "./useCountdown";
 import { asChatMode, ChatBar, type ChatMode } from "./chat";
 import { hasMedia, MediaZoom, QuestionMedia } from "../media/QuestionMedia";
@@ -100,7 +101,7 @@ export function Play() {
   return (
     <Stage
       narrow
-      theme={stage.kind === "nickname" ? asTheme(stage.game.theme) : undefined}
+      theme={stage.kind === "nickname" ? asTheme(stage.game.theme) : themePreference()}
       left={
         <Link to="/" aria-label={t("app.name")}>
           <Logo />

@@ -1,18 +1,18 @@
-// The players' avatars, drawn with the game's ink outline in two looks the
-// host picks from: "cute" round animal faces and "anime" chibi kids, all
-// original. The ids must match `AVATARS` in crates/protocol/src/ws.rs; each
+// The players' avatars, drawn with the game's ink outline in three looks the
+// host picks from: "cute" round animal faces, "anime" chibi kids and "ink",
+// the animal faces brushed in thủy mặc ink wash, all original. The ids must match `AVATARS` in crates/protocol/src/ws.rs; each
 // look draws its own character for an id, so a player keeps their slot when
 // the host switches looks.
-import { createContext, useContext } from "react";
+import { createContext, useContext, useId } from "react";
 
-export type Theme = "cute" | "anime";
-export const THEMES: Theme[] = ["cute", "anime"];
+export type Theme = "cute" | "anime" | "ink";
+export const THEMES: Theme[] = ["cute", "anime", "ink"];
 
 /** The game's look, for every avatar on screen. */
 export const ThemeContext = createContext<Theme>("cute");
 
 export function asTheme(t: string | null | undefined): Theme {
-  return t === "anime" ? "anime" : "cute";
+  return t === "anime" || t === "ink" ? t : "cute";
 }
 
 const INK = "#3b3a36";
@@ -211,11 +211,22 @@ function Face({ s }: { s: Spec }) {
 /** A player's avatar, in the game's look. Unknown ids fall back to the first. */
 export function Avatar({ id, size = 40, className = "", theme }: { id?: string | null; size?: number; className?: string; theme?: Theme }) {
   const current = useContext(ThemeContext);
-  if ((theme ?? current) === "anime") return <AnimeAvatar id={id} size={size} className={className} />;
+  const look = theme ?? current;
+  if (look === "anime") return <AnimeAvatar id={id} size={size} className={className} />;
+  if (look === "ink") return <InkAvatar id={id} size={size} className={className} />;
   const s = SPECS[id ?? ""] ?? SPECS.bunny;
   return (
     <svg aria-hidden viewBox="0 0 100 100" width={size} height={size} className={`shrink-0 ${className}`}>
       <circle cx={50} cy={50} r={47} fill={s.bg} {...line} />
+      <AnimalFace s={s} />
+    </svg>
+  );
+}
+
+/** The animal's head, without the round background. */
+function AnimalFace({ s }: { s: Spec }) {
+  return (
+    <>
       <EarShapes s={s} />
       <circle cx={50} cy={58} r={29} fill={s.face} {...line} />
       {s.stripes && <path d="M50 30 L50 38 M41 32 L43 39 M59 32 L57 39 M22 56 L29 57 M78 56 L71 57" {...line} strokeWidth={2.6} />}
@@ -227,6 +238,43 @@ export function Avatar({ id, size = 40, className = "", theme }: { id?: string |
         </>
       )}
       <Face s={s} />
+    </>
+  );
+}
+
+/**
+ * Thủy mặc: the same animal, brushed in ink on rice paper. The colours fade
+ * to a faint wash, the outlines wobble like a brush stroke, and a small red
+ * seal sits in the corner, as on a painting.
+ */
+function InkAvatar({ id, size, className }: { id?: string | null; size: number; className: string }) {
+  const s = SPECS[id ?? ""] ?? SPECS.bunny;
+  const f = `ink-${useId().replace(/:/g, "")}`;
+  return (
+    <svg aria-hidden viewBox="0 0 100 100" width={size} height={size} className={`shrink-0 ${className}`}>
+      <defs>
+        <filter id={f} x="-10%" y="-10%" width="120%" height="120%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves={2} seed={7} result="n" />
+          <feDisplacementMap in="SourceGraphic" in2="n" scale={2.6} result="d" />
+          <feColorMatrix in="d" type="saturate" values="0" result="g" />
+          <feComponentTransfer in="g">
+            <feFuncR type="gamma" amplitude={1.05} exponent={1.6} />
+            <feFuncG type="gamma" amplitude={1.05} exponent={1.6} />
+            <feFuncB type="gamma" amplitude={1.05} exponent={1.6} />
+          </feComponentTransfer>
+        </filter>
+        <radialGradient id={`${f}-w`} cx="45%" cy="40%" r="60%">
+          <stop offset="0%" stopColor="#ffffff" />
+          <stop offset="75%" stopColor="#f3f2ee" />
+          <stop offset="100%" stopColor="#dcdad4" />
+        </radialGradient>
+      </defs>
+      <circle cx={50} cy={50} r={47} fill={`url(#${f}-w)`} stroke="#111111" strokeWidth={2.4} strokeDasharray="210 8 60 10" strokeLinecap="round" />
+      <g filter={`url(#${f})`}>
+        <AnimalFace s={s} />
+      </g>
+      <rect x={76} y={76} width={13} height={13} rx={2} fill="#b0261b" transform="rotate(-6 82.5 82.5)" />
+      <path d="M79.5 80 L85.5 80 M79.5 83 L85.5 83 M82.5 79 L82.5 87" stroke="#ffffff" strokeWidth={1.3} strokeLinecap="round" transform="rotate(-6 82.5 82.5)" />
     </svg>
   );
 }
