@@ -1190,8 +1190,10 @@ impl Battle {
         pool[pool.len() - 1].0.clone()
     }
     fn roll_shop(&mut self, i: usize) {
-        let nc = (SLOTS_MAX + 2)
-            .min(self.players[i].slots + self.shop_rule(&self.players[i].team, "extra_cards", 0.0) as usize);
+        let nc = (SLOTS_MAX + 2).min(
+            self.players[i].slots
+                + self.shop_rule(&self.players[i].team, "extra_cards", 0.0) as usize,
+        );
         let rolls = self.players[i].rolls;
         let shop: Vec<String> = (0..nc).map(|k| self.card(i, k, rolls)).collect();
         let free = self
@@ -1232,7 +1234,11 @@ impl Battle {
                 self.chosen.insert(t.into(), id);
             }
         }
-        let (base_max, cap) = if self.settings.economy { (BASE_MAX_V2, GOLD_CAP_V2) } else { (BASE_MAX, GOLD_CAP) };
+        let (base_max, cap) = if self.settings.economy {
+            (BASE_MAX_V2, GOLD_CAP_V2)
+        } else {
+            (BASE_MAX, GOLD_CAP)
+        };
         let base = base_max.min(BASE_START + self.q as i64);
         for id in self.owner_ids(None) {
             let i = self.idx(&id).unwrap();
@@ -1701,7 +1707,9 @@ impl Battle {
         }
         let seed = hash31(&format!("{}:{}", self.code, self.q), 7);
         for &t in self.teams() {
-            let grow = self.theme_v(t).and_then(|v| v["chosen"]["hp_grow"].as_f64());
+            let grow = self
+                .theme_v(t)
+                .and_then(|v| v["chosen"]["hp_grow"].as_f64());
             if let Some(g) = grow.filter(|g| *g != 0.0) {
                 if let Some(id) = self.chosen_of(t).map(|p| p.id.clone()) {
                     let i = self.idx(&id).unwrap();
@@ -1722,7 +1730,12 @@ impl Battle {
                 .filter(|x| *x != 0.0);
             let share = th.is_some_and(|v| v["battle"]["share"].as_bool().unwrap_or(false));
             let regen = th
-                .map(|v| (v["battle"]["regen_every_s"].as_f64().unwrap_or(0.0), v["battle"]["regen_pct"].as_f64().unwrap_or(0.0)))
+                .map(|v| {
+                    (
+                        v["battle"]["regen_every_s"].as_f64().unwrap_or(0.0),
+                        v["battle"]["regen_pct"].as_f64().unwrap_or(0.0),
+                    )
+                })
                 .filter(|(e, p)| *e > 0.0 && *p > 0.0);
             let chosen = self.chosen_of(t).map(|p| p.id.clone());
             self.owner_ids(Some(t))
@@ -1842,7 +1855,11 @@ impl Battle {
         let fair = self.settings.fair_rounds;
         let own: BTreeMap<&str, usize> = all.iter().map(|(t, h)| (*t, h.len())).collect();
         let wave = |t: &str| -> Vec<Value> {
-            let size = if fair { own.get(t).copied().unwrap_or(0).max(2) } else { n.max(3) };
+            let size = if fair {
+                own.get(t).copied().unwrap_or(0).max(2)
+            } else {
+                n.max(3)
+            };
             let other = if side(t) == "A" { "B" } else { "A" };
             let s = seed as usize;
             (0..size)
