@@ -291,6 +291,10 @@ pub struct Settings {
     /// The pilot: off (base 7, cap 10, a wrong answer 1 gold, 8th slot 11).
     #[serde(default = "yes")]
     pub economy: bool,
+    /// 2026-12 rounds: each team's monster wave is its own size (at least 2) and the boss is the
+    /// heroes' average level. The pilot: off (waves as big as the biggest team, boss level +5).
+    #[serde(default = "yes")]
+    pub fair_rounds: bool,
 }
 fn skills_max() -> usize {
     SLOTS_MAX
@@ -320,6 +324,7 @@ impl Default for Settings {
             skills_max: SLOTS_MAX,
             skill_power: true,
             economy: true,
+            fair_rounds: true,
         }
     }
 }
@@ -1809,7 +1814,7 @@ impl Battle {
                 .map(|_| json!({ "id": pick(), "skill_level": 8 }))
                 .collect();
             let s = seed as usize;
-            let boss = json!({ "name": "Boss", "race": "thu", "level": (lv + 5.0).min(100.0), "points": { "str": 20, "int": 20, "agi": 5 },
+            let boss = json!({ "name": "Boss", "race": "thu", "level": (lv + if self.settings.fair_rounds { 0.0 } else { 5.0 }).min(100.0), "points": { "str": 20, "int": 20, "agi": 5 },
                 "tag": "boss", "look": MOB_LOOKS[s % MOB_LOOKS.len()], "attack": "ranged", "basic": RANGED_BASICS[s % RANGED_BASICS.len()],
                 "el": ELEMENTS[s % ELEMENTS.len()], "mob": true, "club": "M", "hp_x": 2.0 + n_all as f64 * self.settings.boss_hp, "atk_x": 1.2, "size": 1.7,
                 "skills": skills, "spot": { "x": FIELD_W / 2.0, "y": 550 }, "enter": "" });
@@ -1830,10 +1835,13 @@ impl Battle {
         // Each team fights alone, so it stands on the left (A, C) or right (B, D) board of the 2-team field.
         let n = all.iter().map(|(_, h)| h.len()).max().unwrap_or(0);
         let side = |t: &str| if t == "A" || t == "C" { "A" } else { "B" };
+        let fair = self.settings.fair_rounds;
+        let own: BTreeMap<&str, usize> = all.iter().map(|(t, h)| (*t, h.len())).collect();
         let wave = |t: &str| -> Vec<Value> {
+            let size = if fair { own.get(t).copied().unwrap_or(0).max(2) } else { n.max(3) };
             let other = if side(t) == "A" { "B" } else { "A" };
             let s = seed as usize;
-            (0..n.max(3))
+            (0..size)
                 .map(|i| {
                     let pos = Pos { row: [0, 0, 1, 1, 2][i % 5] + (i as u32 / 5) % 3, col: [2, 0, 4, 1, 3][i % 5] };
                     let ranged = i % 3 == 2;

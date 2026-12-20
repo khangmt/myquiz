@@ -15,6 +15,7 @@ fn play(sc: &Value) -> Vec<Value> {
         skills_max: 3,
         skill_power: false,
         economy: false,
+        fair_rounds: false,
         ..Default::default()
     };
     let mut b = Battle::new(sc["code"].as_str().unwrap(), st);
