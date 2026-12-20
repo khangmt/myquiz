@@ -148,7 +148,7 @@ function renderSide() {
       ${S.phase === 'result' && S.outcome ? `<p><b class="${S.outcome.cls}">${esc(S.outcome.title)}</b> · ${esc(S.outcome.sub)}</p>
         <p class="muted">Press Next on the quiz page for the next question.</p>` : ''}
       <table><tr><th>Hero</th><th>Dmg</th><th>Heal</th><th>KO</th><th>Taken</th></tr>${heroes.map(u => `<tr><td class="${clubOf(u)}">${esc(u.name)}</td><td>${u.stat.dmg}</td><td>${u.stat.heal}</td><td>${u.stat.kills}</td><td>${u.stat.taken}</td></tr>`).join('')}</table>
-      <p class="muted">Engine: ${r.frames.length - 1} steps of 100 ms (${r.secs} s of fight) worked out in ${r.computeMs.toFixed(0)} ms, drawing prepared in ${(r.prepMs || 0).toFixed(0)} ms. The fight then plays back in real time.</p>`;
+      ${new URLSearchParams(location.search).has('debug') ? `<p class="muted">Engine: ${r.frames.length - 1} steps of 100 ms (${r.secs} s of fight) worked out in ${r.computeMs.toFixed(0)} ms, drawing prepared in ${(r.prepMs || 0).toFixed(0)} ms. The fight then plays back in real time.</p>` : ''}`;
   }
   el.innerHTML = h;
   const on = (id, f) => { const b = $(id); if (b) b.onclick = f; };
