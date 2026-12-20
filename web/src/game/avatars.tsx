@@ -256,25 +256,25 @@ function InkAvatar({ id, size, className }: { id?: string | null; size: number; 
         <filter id={f} x="-10%" y="-10%" width="120%" height="120%">
           <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves={2} seed={7} result="n" />
           <feDisplacementMap in="SourceGraphic" in2="n" scale={2.6} result="d" />
-          <feColorMatrix in="d" type="saturate" values="0.16" result="g" />
+          <feColorMatrix in="d" type="saturate" values="0" result="g" />
           <feComponentTransfer in="g">
-            <feFuncR type="linear" slope={0.97} intercept={0.03} />
-            <feFuncG type="linear" slope={0.95} intercept={0.02} />
-            <feFuncB type="linear" slope={0.88} />
+            <feFuncR type="gamma" amplitude={1.05} exponent={1.6} />
+            <feFuncG type="gamma" amplitude={1.05} exponent={1.6} />
+            <feFuncB type="gamma" amplitude={1.05} exponent={1.6} />
           </feComponentTransfer>
         </filter>
         <radialGradient id={`${f}-w`} cx="45%" cy="40%" r="60%">
-          <stop offset="0%" stopColor="#f7f1e3" />
-          <stop offset="70%" stopColor="#ece3cf" />
-          <stop offset="100%" stopColor="#d9cfba" />
+          <stop offset="0%" stopColor="#ffffff" />
+          <stop offset="75%" stopColor="#f3f2ee" />
+          <stop offset="100%" stopColor="#dcdad4" />
         </radialGradient>
       </defs>
-      <circle cx={50} cy={50} r={47} fill={`url(#${f}-w)`} stroke="#1f1d1b" strokeWidth={2.2} strokeDasharray="210 8 60 10" strokeLinecap="round" />
+      <circle cx={50} cy={50} r={47} fill={`url(#${f}-w)`} stroke="#111111" strokeWidth={2.4} strokeDasharray="210 8 60 10" strokeLinecap="round" />
       <g filter={`url(#${f})`}>
         <AnimalFace s={s} />
       </g>
-      <rect x={76} y={76} width={13} height={13} rx={2} fill="#b8382a" transform="rotate(-6 82.5 82.5)" />
-      <path d="M79.5 80 L85.5 80 M79.5 83 L85.5 83 M82.5 79 L82.5 87" stroke="#f7f1e3" strokeWidth={1.3} strokeLinecap="round" transform="rotate(-6 82.5 82.5)" />
+      <rect x={76} y={76} width={13} height={13} rx={2} fill="#b0261b" transform="rotate(-6 82.5 82.5)" />
+      <path d="M79.5 80 L85.5 80 M79.5 83 L85.5 83 M82.5 79 L82.5 87" stroke="#ffffff" strokeWidth={1.3} strokeLinecap="round" transform="rotate(-6 82.5 82.5)" />
     </svg>
   );
 }
