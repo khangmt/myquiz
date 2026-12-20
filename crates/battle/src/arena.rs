@@ -163,6 +163,9 @@ pub struct Arena<'d> {
     pub cd_min: f64,
     /// Skills a hero fights with, from the start of its list (the workshop: 3; Battle Mode: every slot).
     pub skills_max: usize,
+    /// Battle Mode: skills hit (and heal) with Skill Power = (physical + magic attack) / 2; only Kim (and pieces typed
+    /// "phys") are physical, every other element is elemental and meets magic resist. Off: the workshop's rule.
+    pub skill_power: bool,
     /// lifesteal % per unit (Huyết tộc): that share of the damage it deals comes back as HP
     pub lifesteal: Vec<f64>,
     /// target choice per unit (0 nearest, 1 farthest, 2 least HP, 3 most HP, 4 random, 5 lowest HP %, 6 healers / casters
@@ -218,6 +221,7 @@ impl<'d> Arena<'d> {
             cd_x: vec![],
             cd_min: 0.0,
             skills_max: 3,
+            skill_power: false,
             lifesteal: vec![],
             tgt_mode: vec![],
             el: vec![],
@@ -1880,14 +1884,23 @@ impl<'d> Arena<'d> {
         } else {
             l.ptype.clone()
         };
-        let res_class = self.data.res_of_type(&t);
+        let mut res_class = self.data.res_of_type(&t);
+        if self.skill_power && res_class == "phys" && t != "phys" && t != "Kim" {
+            res_class = "elem".into();
+        }
         let tf = self.data.type_fx(&t);
         let pois_t = tf.get("kind").s() == "poison";
         for &q in &vs {
             let mut raw = 0.0;
             if l.impacts > 0 && !l.no_dmg {
                 let by = &self.units[c.by];
-                let atk = if t == "phys" { by.hs.patk } else { by.hs.matk };
+                let atk = if self.skill_power {
+                    by.skill_power()
+                } else if t == "phys" {
+                    by.hs.patk
+                } else {
+                    by.hs.matk
+                };
                 let (cc, cdm) = by.crit(now);
                 let dmgb = (1.0 + by.buff_sum("dmg", now, "") / 100.0).max(0.0);
                 let cm = if self.rng.roll(cc) { cdm / 100.0 } else { 0.0 };
@@ -2066,7 +2079,7 @@ impl<'d> Arena<'d> {
         for q in who {
             if f.share > 0.0 {
                 let by = &self.units[c.by];
-                let amt = by.hs.matk * c.power / 100.0 * c.lvm * f.share / 100.0
+                let amt = (if self.skill_power { by.skill_power() } else { by.hs.matk }) * c.power / 100.0 * c.lvm * f.share / 100.0
                     * (0.9 + self.rng.next() * 0.2);
                 self.heal(q, amt, c.by);
             }

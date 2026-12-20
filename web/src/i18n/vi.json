@@ -690,7 +690,8 @@
         "crit": "Tỉ lệ chí mạng",
         "aspd": "Tốc đánh mỗi giây",
         "range": "Tầm đánh",
-        "move": "Tốc chạy"
+        "move": "Tốc chạy",
+        "spow": "Công lực"
       },
       "leader": "★ Bạn điều khiển một tướng của đội.",
       "notLeader": "Đội trưởng của đội bạn điều khiển tướng. Bạn chỉ cần trả lời tốt: câu trả lời của bạn giúp tướng mạnh lên.",

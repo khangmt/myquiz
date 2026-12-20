@@ -698,7 +698,8 @@
         "crit": "Critical chance",
         "aspd": "Attacks per second",
         "range": "Range",
-        "move": "Move speed"
+        "move": "Move speed",
+        "spow": "Skill power"
       },
       "leader": "★ You lead a hero for your team.",
       "notLeader": "Your team's leaders control the heroes. Just answer well: your answers power them.",

@@ -25,7 +25,7 @@ export type BattleMe = {
   freePoints?: number;
   sell?: Record<string, number>;
   teams?: { id: string; n: number }[];
-  stats?: { hp: number; mp: number; patk: number; matk: number; pres: number; mres: number; crit: number; aspd: number; range: number; move: number };
+  stats?: { hp: number; mp: number; spow?: number; patk: number; matk: number; pres: number; mres: number; crit: number; aspd: number; range: number; move: number };
   team?: { ready: number; owners: number; mates: Mate[] };
   /** The team's captain (sets the team target and the theme's champion). */
   captain?: { id: string; name: string } | null;
@@ -240,7 +240,7 @@ export function HeroSetup({ b, cat, act, now }: { b: BattleMe; cat: Catalog | nu
             </div>
             <p className="text-sm font-semibold text-ink/70">
               {cat?.races.find((r) => r.id === me.race)?.en}
-              {b.stats && ` · ${t("battle.phone.stat.hp")} ${b.stats.hp} · ${t("battle.phone.stat.atk")} ${Math.max(b.stats.patk, b.stats.matk)}`}
+              {b.stats && ` · ${t("battle.phone.stat.hp")} ${b.stats.hp} · ${b.stats.spow != null ? `${t("battle.phone.stat.spow")} ${b.stats.spow}` : `${t("battle.phone.stat.atk")} ${Math.max(b.stats.patk, b.stats.matk)}`}`}
               {(b.freePoints ?? 0) > 0 && ` · ${t("battle.phone.points", { count: b.freePoints })}`}
             </p>
           </div>
@@ -248,7 +248,7 @@ export function HeroSetup({ b, cat, act, now }: { b: BattleMe; cat: Catalog | nu
             <div className={`${panel} p-3`}>
               <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm">
                 {([
-                  ["hp", b.stats.hp], ["mp", b.stats.mp], ["patk", b.stats.patk], ["matk", b.stats.matk],
+                  ["hp", b.stats.hp], ["mp", b.stats.mp], ...(b.stats.spow != null ? [["spow", b.stats.spow] as const] : []), ["patk", b.stats.patk], ["matk", b.stats.matk],
                   ["pres", `${b.stats.pres}%`], ["mres", `${b.stats.mres}%`], ["crit", `${b.stats.crit}%`], ["aspd", b.stats.aspd],
                   ["range", b.stats.range], ["move", b.stats.move],
                 ] as const).map(([k, v]) => (

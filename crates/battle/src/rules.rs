@@ -278,6 +278,9 @@ pub struct Settings {
     /// Skills a hero fights with: every active slot ([`SLOTS_MAX`]); the pilot used the first 3.
     #[serde(default = "skills_max")]
     pub skills_max: usize,
+    /// Skills use Skill Power (half physical + half magic attack); only Kim is physical. The pilot: off.
+    #[serde(default = "yes")]
+    pub skill_power: bool,
 }
 fn skills_max() -> usize {
     SLOTS_MAX
@@ -305,6 +308,7 @@ impl Default for Settings {
             boss_hp: BOSS_HP,
             cd_min: CD_MIN,
             skills_max: SLOTS_MAX,
+            skill_power: true,
         }
     }
 }
@@ -1648,7 +1652,7 @@ impl Battle {
         );
         let r = |v: f64| (v * 10.0).round() / 10.0;
         json!({ "hp": (s.hp * (1.0 + p.hp_grow)).round(), "mp": s.mp.round(), "patk": s.patk.round(), "matk": s.matk.round(),
-            "pres": r(s.pres), "mres": r(s.mres), "crit": r(s.crit), "aspd": r(s.aspd), "range": s.range.round(), "move": s.mv.round() })
+            "spow": ((s.patk + s.matk) / 2.0).round(), "pres": r(s.pres), "mres": r(s.mres), "crit": r(s.crit), "aspd": r(s.aspd), "range": s.range.round(), "move": s.mv.round() })
     }
 
     /// The fights of this round. pvp: one fight. pve: each team against its own copy of the same wave.
@@ -1663,6 +1667,9 @@ impl Battle {
         let mut base = base;
         if self.settings.cd_min > 0.0 {
             base["cd_min"] = json!(self.settings.cd_min);
+        }
+        if self.settings.skill_power {
+            base["skill_power"] = json!(1);
         }
         if self.settings.skills_max != 3 {
             base["skills_max"] = json!(self.settings.skills_max);

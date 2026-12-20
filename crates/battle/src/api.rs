@@ -178,6 +178,7 @@ pub fn battle_json(input: &str) -> String {
     let fms = v.get("frame_ms").f(100.0).max(50.0);
     let mut a = Arena::new(d, spec.seed);
     a.skills_max = v.get("skills_max").f(3.0).max(1.0) as usize;
+    a.skill_power = v.get("skill_power").truthy();
     a.add_team('A', &spec.team_a);
     a.add_team('B', &spec.team_b);
     // 3–4 team free-for-all (pvp): `team_c`, `team_d` join as teams 'C' and 'D'; the last team standing wins

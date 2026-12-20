@@ -13,6 +13,7 @@ fn play(sc: &Value) -> Vec<Value> {
         // the pilot used each skill's own cooldown
         cd_min: 0.0,
         skills_max: 3,
+        skill_power: false,
         ..Default::default()
     };
     let mut b = Battle::new(sc["code"].as_str().unwrap(), st);

@@ -144,6 +144,10 @@ impl Unit {
             .map(|b| b.val)
             .sum()
     }
+    /// Battle Mode's Skill Power: physical and magic attack count half each.
+    pub fn skill_power(&self) -> f64 {
+        (self.hs.patk + self.hs.matk) / 2.0
+    }
     /// Resistance to a class (phys, ice, fire, light, poison): physical uses pres, the rest mres; plus buffs, minus lowering, capped.
     pub fn res(&self, class: &str, now: f64) -> f64 {
         let base = if class == "phys" {
