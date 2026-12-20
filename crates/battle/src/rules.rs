@@ -577,7 +577,7 @@ pub enum Action {
     TeamTarget {
         target: String,
     },
-    /// The captain picks the team's theme (lobby or setup time).
+    /// The captain picks the team's theme, in the lobby before the first question.
     Theme {
         theme: String,
     },
@@ -1255,8 +1255,9 @@ impl Battle {
             if !themes().contains_key(theme.as_str()) {
                 return Err("Unknown theme");
             }
-            if self.phase == Phase::Fight {
-                return Err("Wait for the setup time");
+            // picked once, before the quiz starts; the setup screens only show it
+            if self.phase != Phase::Lobby || self.q > 0 {
+                return Err("The theme is picked before the quiz starts");
             }
             self.team_theme.insert(t, theme.clone());
             return Ok(());

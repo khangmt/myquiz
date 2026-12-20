@@ -81,7 +81,8 @@ export function TeamTheme({ b, act, disabled }: { b: BattleMe; act: Act; disable
   const { t } = useTranslation();
   const list = useThemes();
   const [err, setErr] = useState<string | null>(null);
-  const captain = !!b.me && b.captain?.id === b.me.id;
+  // the captain picks it once, in the lobby; from the first question on everyone just sees it
+  const captain = !!b.me && b.captain?.id === b.me.id && b.phase === "lobby" && !b.q;
   const id = b.theme?.id ?? "";
   const desc = b.theme?.desc || list?.[id]?.desc;
   return (
@@ -196,7 +197,7 @@ export function HeroSetup({ b, cat, act, now }: { b: BattleMe; cat: Catalog | nu
       {b.captain && b.captain.id === me.id ? (
         <div className={`${panel} flex flex-col gap-2 p-3`}>
           <p className="font-black">★★ {t("battle.phone.youCaptain")}</p>
-          <TeamTheme b={b} act={act} disabled={fighting} />
+          <TeamTheme b={b} act={act} />
           <label className="flex items-center gap-2 text-sm font-bold">
             {t("battle.phone.teamTarget")}
             <select id="team-target" className="min-h-11 flex-1 rounded-xl border-2 border-ink bg-white px-2" value={b.teamTarget ?? ""} disabled={fighting}

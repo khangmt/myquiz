@@ -416,7 +416,9 @@ fn each_captain_picks_their_team_theme() {
     assert_eq!(b.theme_of("B"), "heal");
     assert_eq!(b.theme_info("A")["id"], "gift");
     b.next_question();
+    assert!(b.apply(&ca, &theme("heal")).is_err(), "fixed once the quiz starts");
     b.start_setup();
+    assert!(b.apply(&ca, &theme("heal")).is_err(), "not in the setup either");
     for p in &b.players {
         if b.is_owner(p) {
             assert_eq!(p.free.is_some(), p.team == "A", "free card only for the gift team");
