@@ -278,7 +278,8 @@ function Game({ pin, nickname, avatar, onLeave }: { pin: string; nickname: strin
         // (once; after that they switch freely). Players without a hero stay on the quiz.
         if (b?.phase === "setup" && b.owner && b.me?.race && setupSeen.current !== b.q) {
           setupSeen.current = b.q ?? 0;
-          setHeroTab(true);
+          // let the student see Correct / Incorrect first, then open the Hero tab
+          setTimeout(() => setHeroTab(true), 3000);
         }
         setBattle(b);
         return;

@@ -330,7 +330,12 @@ impl GameService {
 
     pub async fn start(&self, pin: &str) -> Result<Result<(), Code>> {
         let r = self.store.command(pin, Command::Start).await?;
-        self.after_command(pin, r).await
+        let out = self.after_command(pin, r).await?;
+        if out.is_ok() {
+            // Battle Mode: the lobby closes with the first question (theme and teams lock)
+            self.battle_quiz_started(pin).await?;
+        }
+        Ok(out)
     }
 
     /// `host:next`. Podium → Ended goes through [`Self::end_game`] so the

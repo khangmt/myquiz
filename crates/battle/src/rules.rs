@@ -14,8 +14,12 @@ pub const START_LEVEL: u32 = 10;
 pub const MAX_LEVEL: u32 = 100;
 pub const END_LEVEL: f64 = 60.0;
 pub const GOLD_CAP: i64 = 10;
+/// Gold cap with the 2026-12 economy (room for answering well to pay).
+pub const GOLD_CAP_V2: i64 = 14;
 pub const BASE_START: i64 = 4;
 pub const BASE_MAX: i64 = 7;
+/// Base round gold cap with the 2026-12 economy.
+pub const BASE_MAX_V2: i64 = 5;
 pub const BENCH: usize = 3;
 pub const ROUNDS: u32 = 10;
 pub const REROLL: i64 = 2;
@@ -30,6 +34,8 @@ pub const RANGE_SCALE: f64 = 1.8;
 pub const SLOTS_START: usize = 3;
 pub const SLOTS_MAX: usize = 8;
 pub const SLOT_PRICE: [i64; 5] = [3, 5, 7, 9, 11];
+/// Slot prices with the 2026-12 economy: the 8th slot fits under the gold cap.
+pub const SLOT_PRICE_V2: [i64; 5] = [3, 5, 7, 9, 10];
 pub const OWNERS: usize = 5;
 pub const WIN_GOLD: f64 = 3.0;
 pub const DRAW_GOLD: f64 = 1.0;
@@ -281,6 +287,10 @@ pub struct Settings {
     /// Skills use Skill Power (half physical + half magic attack); only Kim is physical. The pilot: off.
     #[serde(default = "yes")]
     pub skill_power: bool,
+    /// 2026-12 economy: a wrong answer pays no gold, base gold up to 5, cap 14, 8th slot 10.
+    /// The pilot: off (base 7, cap 10, a wrong answer 1 gold, 8th slot 11).
+    #[serde(default = "yes")]
+    pub economy: bool,
 }
 fn skills_max() -> usize {
     SLOTS_MAX
@@ -309,6 +319,7 @@ impl Default for Settings {
             cd_min: CD_MIN,
             skills_max: SLOTS_MAX,
             skill_power: true,
+            economy: true,
         }
     }
 }
@@ -491,8 +502,9 @@ impl Player {
         self.level = (self.level + dl).min(MAX_LEVEL);
         dl
     }
-    pub fn slot_price(&self) -> i64 {
-        SLOT_PRICE[self.slot_buys.min(SLOT_PRICE.len() - 1)]
+    pub fn slot_price(&self, economy: bool) -> i64 {
+        let t = if economy { &SLOT_PRICE_V2 } else { &SLOT_PRICE };
+        t[self.slot_buys.min(t.len() - 1)]
     }
 }
 
@@ -1065,7 +1077,7 @@ impl Battle {
                 let (rg, rl) = match r {
                     Some(r) if r.correct && r.fast => (3.0, 1.0),
                     Some(r) if r.correct => (2.0, 0.8),
-                    _ => (1.0, 0.4),
+                    _ => (if self.settings.economy { 0.0 } else { 1.0 }, 0.4),
                 };
                 g += rg;
                 l += rl;
@@ -1211,14 +1223,15 @@ impl Battle {
                 self.chosen.insert(t.into(), id);
             }
         }
-        let base = BASE_MAX.min(BASE_START + self.q as i64);
+        let (base_max, cap) = if self.settings.economy { (BASE_MAX_V2, GOLD_CAP_V2) } else { (BASE_MAX, GOLD_CAP) };
+        let base = base_max.min(BASE_START + self.q as i64);
         for id in self.owner_ids(None) {
             let i = self.idx(&id).unwrap();
             let grow = self.shop_rule(&self.players[i].team, "grow_random", 0.0);
             let hq = hash31(&format!("{}{}{}", self.code, id, self.q), 5);
             let p = &mut self.players[i];
             p.lost = p.gold;
-            p.gold = GOLD_CAP.min(base + p.income) + p.bonus;
+            p.gold = cap.min(base + p.income) + p.bonus;
             p.income = 0;
             p.bonus = 0;
             if grow != 0.0 {
@@ -1416,6 +1429,8 @@ impl Battle {
                 }
                 let pr = price(&sid);
                 let c = if p.free == Some(*ci) { 0.0 } else { pr };
+                // the sale value books what was paid (a free card sells for the minimum)
+                let booked = if self.settings.economy { c } else { pr };
                 if (p.gold as f64) < c {
                     return Err("Not enough gold");
                 }
@@ -1432,14 +1447,14 @@ impl Battle {
                     .chain(p.bench.iter_mut())
                     .find(|s| s.id == sid)
                 {
-                    o.val += pr;
+                    o.val += booked;
                     o.lv += 1;
                     o.taken += 1;
                 } else {
                     let k = OwnedSkill {
                         id: sid.clone(),
                         lv: 1,
-                        val: pr,
+                        val: booked,
                         taken: 1,
                     };
                     if p.skills.len() < p.slots {
@@ -1455,11 +1470,12 @@ impl Battle {
                 Ok(())
             }
             Action::Slot => {
+                let economy = self.settings.economy;
                 let p = &self.players[i];
                 if p.slots >= SLOTS_MAX {
                     return Err("Already 8 slots");
                 }
-                let c = p.slot_price();
+                let c = p.slot_price(economy);
                 if p.gold < c {
                     return Err("Not enough gold");
                 }

@@ -168,6 +168,23 @@ impl GameService {
         Ok(())
     }
 
+    /// The quiz started: the battle leaves the lobby, so the theme and teams are fixed.
+    pub async fn battle_quiz_started(&self, pin: &str) -> Result<()> {
+        let r = self
+            .battle_update(pin, |d, _| {
+                if d.battle.phase != Phase::Lobby {
+                    return Err("SAME");
+                }
+                d.battle.phase = Phase::Question;
+                Ok(())
+            })
+            .await?;
+        if matches!(r, Some(Ok(()))) {
+            self.push_battle_all(pin).await?;
+        }
+        Ok(())
+    }
+
     pub async fn battle_remove(&self, pin: &str, id: &str) -> Result<()> {
         let r = self
             .battle_update(pin, |d, _| {
@@ -444,7 +461,7 @@ pub fn me_view(d: &BattleDoc, id: &str) -> Value {
         .collect();
     json!({ "on": true, "phase": b.phase, "q": b.q, "endsAt": d.ends_at, "setupAt": d.setup_at, "round": b.round_kind(), "theme": b.theme_info(&p.team),
         "owner": b.is_owner(p), "me": p, "basic": p.basic(), "melee": p.melee(), "look": p.look_of(),
-        "shopLeft": b.pool_counts(&p.shop), "slotPrice": p.slot_price(), "reroll": myquiz_battle::rules::REROLL,
+        "shopLeft": b.pool_counts(&p.shop), "slotPrice": p.slot_price(b.settings.economy), "reroll": myquiz_battle::rules::REROLL,
         "slotsMax": myquiz_battle::rules::SLOTS_MAX,
         "teams": b.teams().iter().map(|t| json!({ "id": t, "n": b.players.iter().filter(|q| q.team == *t).count() })).collect::<Vec<_>>(), "freePoints": p.free_points(), "stats": b.hero_stats(p),
         "sell": p.skills.iter().chain(p.bench.iter()).map(|k| (k.id.clone(), b.sell_value(&p.team, k))).collect::<std::collections::BTreeMap<_, _>>(),
