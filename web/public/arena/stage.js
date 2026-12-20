@@ -289,6 +289,7 @@ export class Stage {
         else if (mv === 'chain') { it.move = false; it.dur = anim; it.at = 'unit'; }
         else { const dir = tx >= fx ? 1 : -1; it.start = [fx + 30 * dir, fy - 35 + dy]; if (mv === 'overhead') { it.start = [fx + (copy - (n - 1) / 2) * 34, fy - ((R.units[by] && R.units[by].h) || 80) - 40 + dy]; it.hold = +L.hold || 250; it.turnAlways = true; }
           if (mv === 'appear') { const ang = rnd() * 6.283, r = +L.r || 180; it.start = [tx + Math.cos(ang) * r, ty - 35 + Math.sin(ang) * r / 2]; it.hold = +L.hold || 250; it.turnAlways = true; }
+          if (+L._hold) it.hold = +L._hold;   // a second move (next) first waits where the first move ended
           it.endUnit = unit >= 0; it.end = [tx, ty - 35];
           if (mv === 'fan') { const spread = (+L.spread || 30) * Math.PI / 180, k = n > 1 ? copy / (n - 1) - 0.5 : 0; it.bend = k * spread * 200; }
           if (mv === 'home') it.curve = +L.curve || 100;

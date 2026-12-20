@@ -1754,17 +1754,28 @@ impl<'d> Arena<'d> {
                 } else {
                     l.impacts
                 };
-                for k in 0..imp {
-                    self.pending.push(Pending {
-                        at: first + k as f64 * l.every,
-                        cast: c.clone(),
-                        job: Job::Impact {
-                            layer: l.clone(),
-                            anchor: a,
-                            k,
-                            from,
-                        },
-                    });
+                // with a second move the first one hits where it ends only with `nextHit1`
+                // (and not with impact "touch", which hits only what it meets on the way)
+                let hit_first = l
+                    .next
+                    .as_ref()
+                    .is_none_or(|n| n.hit1 && l.raw.get("impact").s() != "touch");
+                if hit_first {
+                    for k in 0..imp {
+                        self.pending.push(Pending {
+                            at: first + k as f64 * l.every,
+                            cast: c.clone(),
+                            job: Job::Impact {
+                                layer: l.clone(),
+                                anchor: a,
+                                k,
+                                from,
+                            },
+                        });
+                    }
+                }
+                if let Some(nx) = &l.next {
+                    self.second_move(c, &l, nx, a, from, start, first, ci, copies, imp);
                 }
                 if let Some(f) = &l.friend {
                     for k in 0..f.x {
@@ -1779,6 +1790,115 @@ impl<'d> Arena<'d> {
                     }
                 }
             }
+        }
+    }
+
+    /// The second move of one copy (`next`): it waits where the first move ended, flies to its target and hits there.
+    #[allow(clippy::too_many_arguments)]
+    fn second_move(
+        &mut self,
+        c: &Rc<Cast>,
+        l: &Rc<Layer>,
+        nx: &crate::skill::Next,
+        a: Anchor,
+        from: (f64, f64),
+        start: f64,
+        first: f64,
+        ci: u32,
+        copies: u32,
+        imp: u32,
+    ) {
+        // where and when the first move ends (a ring spreads out around where it started, as the arena draws it)
+        let (end, t_end) = if l.raw.get("d").s() == "ring" {
+            let ang = ci as f64 / copies.max(1) as f64 * std::f64::consts::TAU;
+            let r = match l.raw.get("r").f(0.0) {
+                v if v > 0.0 => v,
+                _ => 300.0,
+            };
+            let sp = l.speed.unwrap_or(750.0);
+            (
+                (from.0 + ang.cos() * r, from.1 + ang.sin() * r / 2.0),
+                start + (r / sp * 1000.0).max(200.0) + l.raw.get("hold").f(0.0),
+            )
+        } else {
+            (self.pos(a), first)
+        };
+        let team = self.units[c.by].team;
+        let foes: Vec<usize> = (0..self.units.len())
+            .filter(|&j| self.units[j].team != team && self.units[j].alive())
+            .collect();
+        let tgt = match nx.kind.as_str() {
+            "near" => foes.iter().copied().min_by(|x, y| {
+                gdist(end, (self.units[*x].x, self.units[*x].y))
+                    .partial_cmp(&gdist(end, (self.units[*y].x, self.units[*y].y)))
+                    .unwrap()
+            }),
+            "spread" if !foes.is_empty() => Some(foes[ci as usize % foes.len()]),
+            _ => c
+                .main
+                .filter(|&m| foes.contains(&m))
+                .or(match a {
+                    Anchor::Unit(u) if foes.contains(&u) => Some(u),
+                    _ => None,
+                })
+                .or_else(|| foes.first().copied()),
+        };
+        let Some(u) = tgt else { return };
+        let to = (self.units[u].x, self.units[u].y);
+        let travel = (gdist(end, to) / nx.speed * 1000.0).max(120.0);
+        let land = t_end + nx.wait + travel;
+        if self.log_events {
+            // drawn as a flight of the same piece that first waits `nextWait` where the first move ended
+            let mut raw = l.raw.clone();
+            for k in [
+                "next",
+                "nextWait",
+                "nextSpd",
+                "nextCurve",
+                "nextHit1",
+                "hit",
+                "rep",
+                "hold",
+                "n",
+                "nMax",
+                "rndN",
+            ] {
+                raw.set(k, Value::Null);
+            }
+            raw.set("d", Value::Str("fly".into()));
+            raw.set("_hold", Value::Num(nx.wait));
+            let key = raw.to_string();
+            let li = match self.vis_keys.get(&key) {
+                Some(&i) => i,
+                None => {
+                    self.vis_layers.push(raw);
+                    self.vis_keys.insert(key, self.vis_layers.len() - 1);
+                    self.vis_layers.len() - 1
+                }
+            };
+            self.vis.push(Vis {
+                t: t_end,
+                layer: li,
+                mv: "fly".into(),
+                by: c.by,
+                from: end,
+                unit: Some(u),
+                to,
+                travel: nx.wait + travel,
+                copy: ci,
+            });
+        }
+        for k in 0..imp {
+            self.pending.push(Pending {
+                at: land + k as f64 * l.every,
+                cast: c.clone(),
+                job: Job::Impact {
+                    layer: l.clone(),
+                    anchor: Anchor::Unit(u),
+                    k,
+                    from: end,
+                },
+            });
         }
     }
 

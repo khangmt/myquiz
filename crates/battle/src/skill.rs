@@ -181,9 +181,28 @@ pub struct Layer {
     /// Sub-pieces that play at each impact, with their chance % and exclusive group.
     pub hits: Vec<(Layer, f64, String)>,
     pub summon: Option<Summon>,
+    /// A second move (`next`): after the first move ends, every copy waits, then flies to a target and hits there.
+    pub next: Option<Next>,
     /// The piece's own settings (with defaults), for drawing it: scale, alpha, tint, rotation, duration…
     pub raw: Value,
 }
+
+/// The second move of a piece (the workshop's `next`): where it goes after the first move, and how.
+#[derive(Clone, Debug)]
+pub struct Next {
+    /// `home` / `conv`: the cast's target; `near`: the enemy nearest where the first move ended; `spread`: one enemy per copy.
+    pub kind: String,
+    /// Pause in ms where the first move ended.
+    pub wait: f64,
+    /// Speed px/s of the second move.
+    pub speed: f64,
+    /// Also hit where the first move ends.
+    pub hit1: bool,
+}
+/// Moves that can have a second move (the workshop's `NEXT_OK`).
+const NEXT_OK: &[&str] = &[
+    "fly", "home", "fan", "ring", "sky", "scatter", "appear", "overhead", "pierce", "wall",
+];
 
 /// A compiled skill: its numbers and its four levels.
 #[derive(Clone, Debug)]
@@ -614,6 +633,30 @@ pub fn compile_layers(d: &Data, ls: &Value, child: bool) -> Vec<Layer> {
             })
             .flat_map(|(ls, p, g)| ls.into_iter().map(move |x| (x, p, g.clone())))
             .collect();
+        let d0 = l.get("d").s();
+        let next = if !l.get("next").s().is_empty()
+            && NEXT_OK.contains(&d0)
+            && !l.get("back").truthy()
+            && !(d0 == "ring" && l.get("still").truthy())
+        {
+            let sp1 = l
+                .get("speed")
+                .f(if mv == "sky" { 900.0 } else { 750.0 })
+                .max(50.0);
+            let sp2 = l.get("nextSpd").f(0.0);
+            Some(Next {
+                kind: l.get("next").s().into(),
+                wait: l.get("nextWait").f(0.0).max(0.0),
+                speed: if sp2 > 0.0 { sp2.max(50.0) } else { sp1 },
+                hit1: l.get("nextHit1").truthy(),
+            })
+        } else {
+            None
+        };
+        // repeats (`rep`, `repGap`): each repeat is a full copy of the piece that starts repGap ms later
+        let reps = (l.get("rep").f(1.0).round() as i64).clamp(1, 20) as u32;
+        let rep_gap = l.get("repGap").f(250.0).max(0.0);
+        let first_out = out.len();
         out.push(Layer {
             piece: l.get("p").s().into(),
             mv: mv.clone(),
@@ -652,8 +695,14 @@ pub fn compile_layers(d: &Data, ls: &Value, child: bool) -> Vec<Layer> {
             friend,
             hits,
             summon,
+            next,
             raw: l.clone(),
         });
+        for r in 1..reps {
+            let mut c = out[first_out].clone();
+            c.start += r as f64 * rep_gap;
+            out.push(c);
+        }
     }
     out
 }

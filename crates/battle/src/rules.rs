@@ -1160,6 +1160,10 @@ impl Battle {
         let w: Vec<f64> = pool
             .iter()
             .map(|(id, c)| {
+                // a skill removed from the data (a game started before an update) is never dealt
+                if !catalog().iter().any(|k| &k.id == id) {
+                    return 0.0;
+                }
                 *c as f64
                     * if fx != 0.0 && p.fav.as_deref() == Some(id) {
                         fx

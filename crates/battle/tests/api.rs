@@ -48,3 +48,50 @@ fn fight_is_deterministic() {
     assert!(a.contains("\"winner\""), "{}", &a[..300.min(a.len())]);
     assert_eq!(a, battle_json(&input));
 }
+
+/// Workshop update 2026-12-20: `rep` plays a piece again, `next` gives it a second move, and K023 is gone.
+#[test]
+fn repeats_second_moves_and_removed_skills() {
+    let d = myquiz_battle::api::data();
+    // K009 T4: the strike circle plays twice, 1 s apart
+    let k = myquiz_battle::skill::compile(d, "K009").unwrap();
+    let starts: Vec<f64> = k.tiers[3]
+        .iter()
+        .filter(|l| l.piece == "P040")
+        .map(|l| l.start)
+        .collect();
+    assert_eq!(starts, vec![0.0, 1000.0]);
+    // K005 T4: the ring of swords has a second move to the target
+    let k = myquiz_battle::skill::compile(d, "K005").unwrap();
+    assert!(k.tiers[3][0].next.as_ref().is_some_and(|n| n.kind == "conv" && n.wait == 500.0));
+    // K023 was removed: not sold, and K037's beast that still lists it in a slot fights on
+    assert!(!catalog_json().contains("\"K023\""));
+    assert!(d.skill("K023").is_none());
+    let team = |sk: &str, lv: u32| {
+        (0..3)
+            .map(|i| {
+                format!(
+                    r#"{{"name":"H{i}","race":"nhan","level":30,"points":{{"str":10,"int":10,"agi":9}},"skills":[{{"id":"{sk}","skill_level":{lv}}}],"pos":{{"row":{i},"col":2}}}}"#
+                )
+            })
+            .collect::<Vec<_>>()
+            .join(",")
+    };
+    for (sk, lv) in [("K005", 10), ("K009", 10), ("K022", 6), ("K037", 10)] {
+        let r = battle_json(&format!(
+            r#"{{"seed":3,"limit_s":30,"skill_power":true,"skills_max":8,"cd_scale":1.5,"cd_min":5,"team_a":[{}],"team_b":[{}]}}"#,
+            team(sk, lv),
+            team("K004", 3)
+        ));
+        let v: serde_json::Value = serde_json::from_str(&r).unwrap();
+        assert!(v.get("error").is_none(), "{sk}: {r:.200}");
+        let dealt: f64 = v["events"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|e| e[1] == "dmg" && v["units"][e[2].as_u64().unwrap() as usize]["team"] == "A")
+            .map(|e| e[4].as_f64().unwrap())
+            .sum();
+        assert!(dealt > 0.0, "{sk} dealt no damage");
+    }
+}

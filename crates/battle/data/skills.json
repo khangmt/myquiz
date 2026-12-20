@@ -137,7 +137,7 @@
        "dy": -5,
        "every": 500,
        "fOn": 0,
-       "imp": 1,
+       "imp": 2,
        "life": "dur",
        "n": 1,
        "p": "P151",
@@ -216,9 +216,9 @@
       "why": "Homing arrow streaks and dark sparks"
      }
     ],
-    "by": "ChatGPT",
+    "by": "you",
     "han": "星雨連飛",
-    "vi": "Tinh Vũ Liên Phi"
+    "vi": "NHiếp Hồn Nguyệt Ảnh"
    },
    {
     "alts": [
@@ -235,9 +235,9 @@
       "why": "Homing blade darts, claws, and tendrils"
      }
     ],
-    "by": "ChatGPT",
+    "by": "you",
     "han": "幽木鬼刃",
-    "vi": "U Mộc Quỷ Nhận"
+    "vi": "Nhiếp Hồn Loạn Tâm "
    }
   ],
   "effect_vi": "Phóng 1 phi đao gây sát thương Mộc lên 1 địch; 5% làm yếu (-15% sát thương) 5 giây.",
@@ -245,13 +245,13 @@
    "T1: 1 blade, 100% on 1 enemy",
    "T2: 5 blades, 83% each",
    "T3: 10 blades 44%, each bursts 3x22% in an area; cd 10s",
-   "T4: 5 blades 176% at nearest enemy + 168% poison cloud"
+   "T4: 5 blades 176% at the nearest enemy + poison cloud 2x168% (poisons 6s)"
   ],
   "tiers_vi": [
    "T1: 1 phi đao 100% lên 1 địch",
    "T2: 5 phi đao, mỗi đao 83%",
    "T3: 10 phi đao 44%, mỗi đao nổ lan 3 lần 22%; hồi 10s",
-   "T4: 5 đao 176% vào địch gần nhất + mây độc lan 168%"
+   "T4: 5 đao 176% vào địch gần nhất + mây độc lan 2 lần 168% (độc 6 giây)"
   ]
  },
  {
@@ -1093,34 +1093,26 @@
    ],
    [
     {
-     "d": "overhead",
+     "d": "ring",
      "gap": 200,
      "gapMax": 500,
      "hit": [
       {
-       "att": "stay",
        "d": "show",
-       "hit": [
-        {
-         "att": "stay",
-         "d": "show",
-         "p": "P330",
-         "pos": "chest",
-         "raw": 1,
-         "share": 53
-        }
-       ],
-       "p": "P310",
-       "pos": "chest",
-       "raw": 1,
-       "share": 53
+       "p": "P335",
+       "pos": "feet",
+       "tint": "#ffffff"
       }
      ],
      "hold": 100,
-     "n": 2,
+     "impact": "touch",
+     "n": 8,
      "nMax": 3,
+     "next": "conv",
+     "nextHit1": 1,
+     "nextWait": 500,
      "p": "P334",
-     "rndN": 1,
+     "rndN": 0,
      "share": 107,
      "speed": 500
     }
@@ -1209,13 +1201,13 @@
    "T1: 1 sword, 100% on 1 enemy",
    "T2: 5 falling swords 62%, each bursts 31% in an area",
    "T3: 5 falling swords 78%, each bursts 39% + 39%",
-   "T4: 3 swords 107%, each bursts 3x(53% + 53%); cd 12s"
+   "T4: 8 swords fly out in a ring, then converge on the target: 107% each + 155% area burst (may root); cd 12s"
   ],
   "tiers_vi": [
    "T1: 1 kiếm 100% lên 1 địch",
    "T2: 5 kiếm rơi 62%, mỗi kiếm nổ lan 31%",
    "T3: 5 kiếm rơi 78%, mỗi kiếm nổ lan 39% + 39%",
-   "T4: 3 kiếm 107%, mỗi kiếm nổ lan 3x(53% + 53%); hồi 12s"
+   "T4: 8 kiếm bay vòng ra rồi chụm vào mục tiêu: mỗi kiếm 107% + nổ lan 155% (có thể trói); hồi 12s"
   ]
  },
  {
@@ -1232,7 +1224,7 @@
   "power": 0,
   "effect": "Raises all of the caster's resistances by 20% for 8s (10s cooldown).",
   "desc": "",
-  "levels": 3,
+  "levels": 4,
   "text": [
    "",
    "",
@@ -1248,8 +1240,16 @@
   "tiers": [
    [
     {
-     "d": "aura",
+     "att": "stay",
+     "d": "show",
+     "dy": -5,
+     "life": "dur",
+     "n": 1,
      "p": "P331",
+     "pos": "chest",
+     "raw": 1,
+     "rr": 0,
+     "to": "caster",
      "fOn": 1,
      "fbuffs": [
       {
@@ -1264,72 +1264,214 @@
    ],
    [
     {
-     "d": "aura",
-     "p": "P331",
+     "att": "stay",
+     "d": "show",
+     "dy": -5,
      "fOn": 1,
      "fbuffs": [
       {
        "chance": 100,
+       "secs": 10,
+       "stat": "maxmp",
+       "val": 50
+      },
+      {
+       "chance": 100,
        "stat": "res",
-       "val": 27,
+       "val": 22,
        "secs": 8,
        "type": "all"
       }
-     ]
+     ],
+     "ftype": "single",
+     "life": "dur",
+     "n": 1,
+     "p": "P331",
+     "pos": "chest",
+     "raw": 1,
+     "rr": 0,
+     "to": "caster"
     },
     {
-     "d": "aura",
-     "dy": 25,
-     "p": "P318"
+     "_dmg": "auto",
+     "att": "stay",
+     "d": "show",
+     "dmg": "none",
+     "dy": 20,
+     "fOn": 1,
+     "fbuffs": [
+      {
+       "chance": 100,
+       "secs": 10,
+       "stat": "aspd",
+       "val": 20
+      }
+     ],
+     "ftype": "single",
+     "life": "dur",
+     "n": 1,
+     "p": "P318",
+     "pos": "chest",
+     "raw": 1,
+     "rr": 0,
+     "to": "caster"
     }
    ],
    [
     {
-     "d": "aura",
-     "p": "P331",
+     "att": "stay",
+     "d": "show",
+     "dy": -5,
      "fOn": 1,
      "fbuffs": [
+      {
+       "chance": 100,
+       "secs": 10,
+       "stat": "maxmp",
+       "val": 50
+      },
+      {
+       "chance": 100,
+       "stat": "res",
+       "val": 28,
+       "secs": 9,
+       "type": "all"
+      }
+     ],
+     "ftype": "single",
+     "life": "dur",
+     "n": 1,
+     "p": "P331",
+     "pos": "chest",
+     "raw": 1,
+     "rr": 0,
+     "to": "caster"
+    },
+    {
+     "_dmg": "auto",
+     "att": "stay",
+     "d": "show",
+     "dmg": "none",
+     "dy": 20,
+     "fOn": 1,
+     "fbuffs": [
+      {
+       "chance": 100,
+       "secs": 10,
+       "stat": "aspd",
+       "val": 20
+      }
+     ],
+     "ftype": "single",
+     "life": "dur",
+     "n": 1,
+     "p": "P318",
+     "pos": "chest",
+     "raw": 1,
+     "rr": 0,
+     "to": "caster"
+    },
+    {
+     "_dmg": "auto",
+     "att": "follow",
+     "d": "show",
+     "dmg": "none",
+     "fOn": 1,
+     "fbuffs": [
+      {
+       "chance": 100,
+       "secs": 10,
+       "stat": "move",
+       "val": 20
+      }
+     ],
+     "life": "dur",
+     "p": "P332",
+     "pos": "feet",
+     "to": "caster"
+    }
+   ],
+   [
+    {
+     "att": "stay",
+     "d": "show",
+     "dy": -5,
+     "fOn": 1,
+     "fbuffs": [
+      {
+       "chance": 100,
+       "secs": 10,
+       "stat": "maxmp",
+       "val": 50
+      },
       {
        "chance": 100,
        "stat": "res",
        "val": 36,
-       "secs": 9,
+       "secs": 10,
        "type": "all"
       }
-     ]
+     ],
+     "ftype": "single",
+     "life": "dur",
+     "n": 1,
+     "p": "P331",
+     "pos": "chest",
+     "raw": 1,
+     "rr": 0,
+     "to": "caster"
     },
     {
-     "d": "aura",
-     "dy": 25,
-     "p": "P319"
-    }
-   ],
-   [
-    {
-     "d": "aura",
-     "p": "P331",
+     "_dmg": "auto",
+     "att": "stay",
+     "d": "show",
+     "dmg": "none",
+     "dy": 20,
      "fOn": 1,
      "fbuffs": [
       {
        "chance": 100,
-       "stat": "res",
-       "val": 48,
        "secs": 10,
-       "type": "all"
+       "stat": "aspd",
+       "val": 20
       }
-     ]
+     ],
+     "ftype": "single",
+     "life": "dur",
+     "n": 1,
+     "p": "P318",
+     "pos": "chest",
+     "raw": 1,
+     "rr": 0,
+     "to": "caster"
     },
     {
-     "d": "aura",
-     "dy": 25,
-     "p": "P319"
+     "_dmg": "auto",
+     "att": "follow",
+     "d": "show",
+     "dmg": "none",
+     "fOn": 1,
+     "fbuffs": [
+      {
+       "chance": 100,
+       "secs": 10,
+       "stat": "move",
+       "val": 20
+      }
+     ],
+     "life": "dur",
+     "p": "P332",
+     "pos": "feet",
+     "to": "caster"
     },
     {
-     "d": "aura",
-     "dmg": "single",
-     "imp": 0,
-     "p": "P062",
-     "share": 100
+     "att": "follow",
+     "d": "show",
+     "imp": 2,
+     "life": "dur",
+     "p": "P310",
+     "pos": "chest",
+     "to": "caster"
     }
    ]
   ],
@@ -1406,23 +1548,23 @@
       "why": "Ribbons and gold electric scribble aura"
      }
     ],
-    "by": "ChatGPT",
+    "by": "you",
     "han": "太極雷罡",
-    "vi": "Thái Cực Lôi Cương"
+    "vi": "Thái Cực Kiếm Ảnh"
    }
   ],
   "effect_vi": "Tăng 20% mọi kháng cho bản thân trong 8 giây (hồi chiêu 10 giây).",
   "tiers_en": [
    "T1: +20% all resistances, 8s",
-   "T2: +27% all resistances, 8s",
-   "T3: +36% all resistances, 9s",
-   "T4: +48% all resistances, 10s"
+   "T2: +22% all resistances 8s; +20% attack speed and +50% max MP 10s",
+   "T3: +28% all resistances 9s; +20% attack and move speed, +50% max MP 10s",
+   "T4: +36% all resistances 10s; +20% attack and move speed, +50% max MP 10s"
   ],
   "tiers_vi": [
    "T1: +20% mọi kháng, 8 giây",
-   "T2: +27% mọi kháng, 8 giây",
-   "T3: +36% mọi kháng, 9 giây",
-   "T4: +48% mọi kháng, 10 giây"
+   "T2: +22% mọi kháng 8 giây; +20% tốc đánh và +50% MP tối đa 10 giây",
+   "T3: +28% mọi kháng 9 giây; +20% tốc đánh, +20% tốc chạy, +50% MP tối đa 10 giây",
+   "T4: +36% mọi kháng 10 giây; +20% tốc đánh, +20% tốc chạy, +50% MP tối đa 10 giây"
   ]
  },
  {
@@ -1439,7 +1581,7 @@
   "type": "attack",
   "mp": 25,
   "power": 150,
-  "effect": "A Lôi seal on 1 enemy (105%): paralyze 0.6s and slow 40% for 2s.",
+  "effect": "A Lôi seal on 1 enemy (105%); 30% to flinch, small chance to paralyze.",
   "desc": "",
   "levels": 4,
   "text": [
@@ -1461,28 +1603,14 @@
      "d": "show",
      "dmg": "single",
      "dur": 2600,
+     "flinch": 30,
      "imp": 1,
      "life": "dur",
      "n": 1,
      "p": "P062",
      "pos": "head",
      "raw": 1,
-     "share": 105,
-     "dbOn": 1,
-     "debuffs": [
-      {
-       "chance": 100,
-       "secs": 0.6,
-       "stat": "paralyze",
-       "val": 1
-      },
-      {
-       "chance": 100,
-       "secs": 2,
-       "stat": "move",
-       "val": -40
-      }
-     ]
+     "share": 105
     }
    ],
    [
@@ -1493,27 +1621,27 @@
      "dur": 2600,
      "dx": 0,
      "dy": 0,
-     "imp": 9,
+     "imp": 3,
      "life": "dur",
      "n": 1,
      "p": "P330",
      "pos": "feet",
      "raw": 1,
      "rr": 0,
-     "share": 28,
+     "share": 59,
      "dbOn": 1,
      "debuffs": [
-      {
-       "chance": 15,
-       "secs": 0.6,
-       "stat": "paralyze",
-       "val": 1
-      },
       {
        "chance": 100,
        "secs": 2,
        "stat": "move",
        "val": -40
+      },
+      {
+       "chance": 15,
+       "secs": 0.6,
+       "stat": "paralyze",
+       "val": 1
       }
      ]
     },
@@ -1522,13 +1650,14 @@
      "d": "show",
      "dmg": "single",
      "dur": 2600,
-     "imp": 0,
+     "flinch": 30,
+     "imp": 1,
      "life": "dur",
      "n": 1,
      "p": "P062",
      "pos": "head",
      "raw": 1,
-     "share": 100
+     "share": 63
     }
    ],
    [
@@ -1539,27 +1668,27 @@
      "dur": 2600,
      "dx": 0,
      "dy": 0,
-     "imp": 9,
+     "imp": 3,
      "life": "dur",
      "n": 1,
      "p": "P330",
      "pos": "feet",
      "raw": 1,
      "rr": 0,
-     "share": 44,
+     "share": 101,
      "dbOn": 1,
      "debuffs": [
-      {
-       "chance": 15,
-       "secs": 0.6,
-       "stat": "paralyze",
-       "val": 1
-      },
       {
        "chance": 100,
        "secs": 2,
        "stat": "move",
        "val": -40
+      },
+      {
+       "chance": 15,
+       "secs": 0.6,
+       "stat": "paralyze",
+       "val": 1
       }
      ]
     },
@@ -1570,37 +1699,26 @@
      "dur": 2600,
      "dy": -5,
      "every": 389,
-     "imp": 7,
+     "imp": 3,
      "life": "dur",
      "n": 1,
      "p": "P038",
      "pos": "ground",
      "raw": 1,
      "s": 0.5,
-     "share": 74
+     "share": 170
     }
    ],
    [
     {
      "att": "follow",
      "d": "show",
-     "dmg": "aoe",
-     "dur": 2600,
-     "dx": 0,
-     "dy": 0,
-     "imp": 9,
-     "life": "dur",
-     "n": 1,
-     "p": "P330",
-     "pos": "feet",
-     "raw": 1,
-     "rr": 0,
-     "share": 52,
      "dbOn": 1,
      "debuffs": [
       {
-       "chance": 15,
-       "secs": 0.6,
+       "chance": 100,
+       "dk": "paralyze",
+       "secs": 1,
        "stat": "paralyze",
        "val": 1
       },
@@ -1610,7 +1728,19 @@
        "stat": "move",
        "val": -40
       }
-     ]
+     ],
+     "dmg": "aoe",
+     "dur": 2600,
+     "dx": 0,
+     "dy": 0,
+     "imp": 2,
+     "life": "dur",
+     "n": 1,
+     "p": "P330",
+     "pos": "feet",
+     "raw": 1,
+     "rr": 0,
+     "share": 146
     },
     {
      "att": "stay",
@@ -1619,14 +1749,14 @@
      "dur": 2600,
      "dy": -5,
      "every": 389,
-     "imp": 7,
+     "imp": 3,
      "life": "dur",
      "n": 1,
      "p": "P243",
      "pos": "ground",
      "raw": 1,
      "s": 1,
-     "share": 88
+     "share": 246
     }
    ]
   ],
@@ -1688,20 +1818,23 @@
     "han": "天雷封魂",
     "vi": "Thiên Lôi Phong Hồn"
    },
-   null
+   {
+    "by": "you",
+    "vi": "Đạo Cực loạn tâm"
+   }
   ],
-  "effect_vi": "Ấn Lôi lên 1 địch (105%): tê liệt 0.6 giây và làm chậm 40% trong 2 giây.",
+  "effect_vi": "Ấn Lôi lên 1 địch (105%); 30% làm khựng, có cơ hội nhỏ gây tê liệt.",
   "tiers_en": [
-   "T1: 105% on 1 enemy, sure paralyze 0.6s + slow 40%",
-   "T2: area seal 9x28%, slow 40%; 15% paralyze per tick",
-   "T3: like T2 but 9x44% + second area 7x74%",
-   "T4: like T2 but 9x52% + second area 7x88%"
+   "T1: seal 105% on 1 enemy; 30% flinch",
+   "T2: area seal 3x59%, slow 40% 2s, 15% paralyze 0.6s; + 63% seal on the target",
+   "T3: area seal 3x101% (slow 40%, 15% paralyze) + second field 3x170%",
+   "T4: area seal 2x146%, sure paralyze 1s + slow 40%; second field 3x246%"
   ],
   "tiers_vi": [
-   "T1: 105% lên 1 địch, chắc chắn tê liệt 0.6s + chậm 40%",
-   "T2: vùng ấn 9 nhịp 28%, chậm 40%; 15% tê liệt mỗi nhịp",
-   "T3: như T2 nhưng 9x44% + vùng thứ hai 7 nhịp 74%",
-   "T4: như T2 nhưng 9x52% + vùng thứ hai 7 nhịp 88%"
+   "T1: ấn 105% lên 1 địch; 30% làm khựng",
+   "T2: vùng ấn 3 nhịp 59%, chậm 40% 2s, 15% tê liệt 0.6s; + ấn 63% lên mục tiêu",
+   "T3: vùng ấn 3 nhịp 101% (chậm 40%, 15% tê liệt) + vùng thứ hai 3 nhịp 170%",
+   "T4: vùng ấn 2 nhịp 146%, chắc chắn tê liệt 1s + chậm 40%; vùng thứ hai 3 nhịp 246%"
   ]
  },
  {
@@ -1989,7 +2122,7 @@
  },
  {
   "id": "K009",
-  "name": "Vạn lôi chi nộ",
+  "name": "Cửu thiên thần lôi",
   "han": "",
   "elements": [],
   "subtypes": [
@@ -2017,20 +2150,31 @@
   "tiers": [
    [
     {
-     "d": "cast",
-     "p": "P451"
+     "att": "stay",
+     "d": "show",
+     "dy": 5,
+     "p": "P451",
+     "pos": "chest",
+     "raw": 1,
+     "to": "caster"
     },
     {
      "d": "home",
      "hit": [
       {
-       "d": "at",
+       "att": "stay",
+       "d": "show",
        "p": "P043",
+       "pos": "chest",
+       "raw": 1,
        "share": 30
       },
       {
-       "d": "at",
-       "p": "P060"
+       "att": "stay",
+       "d": "show",
+       "p": "P060",
+       "pos": "chest",
+       "raw": 1
       }
      ],
      "p": "P045",
@@ -2044,16 +2188,22 @@
      "gap": 200,
      "hit": [
       {
-       "d": "at",
-       "p": "P060"
+       "att": "stay",
+       "d": "show",
+       "p": "P060",
+       "pos": "chest",
+       "raw": 1
       },
       {
        "chain": 1,
        "d": "chain",
        "hit": [
         {
-         "d": "at",
-         "p": "P060"
+         "att": "stay",
+         "d": "show",
+         "p": "P060",
+         "pos": "chest",
+         "raw": 1
         }
        ],
        "p": "P045",
@@ -2070,31 +2220,44 @@
      "spreadR": 100
     },
     {
-     "d": "cast",
-     "p": "P451"
+     "att": "stay",
+     "d": "show",
+     "dy": 5,
+     "p": "P451",
+     "pos": "chest",
+     "raw": 1,
+     "to": "caster"
     }
    ],
    [
     {
      "area": 10,
-     "d": "around",
+     "arr": "circle",
+     "att": "stay",
+     "d": "show",
      "dmg": "aoe",
      "dur": 5000,
+     "dx": 0,
+     "dy": 5,
      "gap": 90,
      "gapMax": 300,
      "hit": [
       {
-       "d": "at",
+       "att": "stay",
+       "d": "show",
        "p": "P062",
+       "pos": "chest",
+       "raw": 1,
        "share": 24
       }
      ],
      "imp": 1,
-     "loop": 1,
      "n": 10,
      "nMax": 20,
      "p": "P040",
+     "pos": "chest",
      "r": 100,
+     "raw": 1,
      "rndN": 1,
      "rr": 100,
      "share": 48,
@@ -2102,37 +2265,57 @@
      "spreadR": 50
     },
     {
-     "d": "cast",
+     "att": "stay",
+     "d": "show",
      "dx": 0,
-     "dy": 25,
-     "p": "P057"
+     "dy": 30,
+     "p": "P057",
+     "pos": "chest",
+     "raw": 1,
+     "to": "caster"
     }
    ],
    [
     {
      "area": 10,
-     "d": "around",
+     "arr": "circle",
+     "att": "stay",
+     "d": "show",
      "dmg": "aoe",
      "dur": 5000,
+     "dx": 0,
+     "dy": 5,
      "gap": 90,
      "gapMax": 300,
      "hit": [
       {
-       "d": "field",
+       "att": "stay",
+       "d": "show",
+       "dy": -5,
+       "life": "dur",
+       "n": 1,
        "p": "P437",
+       "pos": "ground",
+       "raw": 1,
        "share": 10
       },
       {
-       "d": "at",
-       "p": "P325"
+       "att": "stay",
+       "d": "show",
+       "p": "P325",
+       "pos": "chest",
+       "raw": 1
       }
      ],
      "imp": 1,
-     "loop": 1,
-     "n": 10,
-     "nMax": 20,
+     "n": 5,
+     "nMax": 10,
      "p": "P040",
+     "pos": "chest",
      "r": 100,
+     "raw": 1,
+     "rep": 2,
+     "repGap": 1000,
      "rndN": 1,
      "rr": 100,
      "s": 1,
@@ -2141,8 +2324,13 @@
      "spreadR": 50
     },
     {
-     "d": "cast",
-     "p": "P057"
+     "att": "stay",
+     "d": "show",
+     "dy": 5,
+     "p": "P057",
+     "pos": "chest",
+     "raw": 1,
+     "to": "caster"
     }
    ]
   ],
@@ -2229,13 +2417,13 @@
    "T1: 1 bolt 60% + area burst 30%",
    "T2: 5 area strikes 47%, each +28% chaining to 1 enemy",
    "T3: 20 area strikes 48%, each bursts 24% more; cd 10s",
-   "T4: 20 area strikes 51%, each adds a field of 4x10%"
+   "T4: 2 waves 1s apart, each 10 area strikes 51% + electric field 4x10%; cd 10s"
   ],
   "tiers_vi": [
    "T1: 1 tia 60% + nổ lan 30%",
    "T2: 5 sét lan 47%, mỗi sét thêm 28% nảy sang 1 địch",
    "T3: 20 sét lan 48%, mỗi sét nổ thêm 24%; hồi 10s",
-   "T4: 20 sét lan 51%, mỗi sét thêm vùng điện 4 lần 10%"
+   "T4: 2 đợt cách nhau 1 giây, mỗi đợt 10 sét lan 51% + vùng điện 4 lần 10%; hồi 10s"
   ]
  },
  {
@@ -2481,7 +2669,7 @@
   "type": "attack",
   "mp": 20,
   "power": 150,
-  "effect": "Fires 1 Độc dart at 1 enemy (77%) and poisons for another 100% of that hit over 6s.",
+  "effect": "Fires 1 dart at 1 enemy (77%); small chance to flinch.",
   "desc": "",
   "levels": 4,
   "text": [
@@ -2502,18 +2690,24 @@
      "d": "fly",
      "hit": [
       {
-       "d": "at",
+       "att": "follow",
+       "d": "show",
        "p": "P351",
-       "stick": 1
+       "pos": "chest",
+       "raw": 1
       }
      ],
      "p": "P344",
      "share": 77
     },
     {
-     "d": "cast",
-     "dy": 25,
-     "p": "P406"
+     "att": "stay",
+     "d": "show",
+     "dy": 30,
+     "p": "P406",
+     "pos": "chest",
+     "raw": 1,
+     "to": "caster"
     }
    ],
    [
@@ -2523,10 +2717,13 @@
      "gapMax": 300,
      "hit": [
       {
-       "d": "at",
+       "att": "stay",
+       "d": "show",
        "dmg": "aoe",
        "imp": 0,
        "p": "P317",
+       "pos": "chest",
+       "raw": 1,
        "share": 100
       }
      ],
@@ -2539,9 +2736,13 @@
      "speed": 200
     },
     {
-     "d": "cast",
-     "dy": 25,
-     "p": "P406"
+     "att": "stay",
+     "d": "show",
+     "dy": 30,
+     "p": "P406",
+     "pos": "chest",
+     "raw": 1,
+     "to": "caster"
     }
    ],
    [
@@ -2551,16 +2752,23 @@
      "gapMax": 300,
      "hit": [
       {
-       "d": "at",
+       "att": "stay",
+       "d": "show",
        "hit": [
         {
-         "d": "at",
+         "att": "stay",
+         "d": "show",
          "p": "P123",
+         "pos": "chest",
+         "raw": 1,
          "s": 1
         }
        ],
+       "imp": 3,
        "p": "P443",
-       "share": 18
+       "pos": "chest",
+       "raw": 1,
+       "share": 50
       }
      ],
      "multi": 1,
@@ -2573,22 +2781,28 @@
      "speed": 200
     },
     {
-     "d": "cast",
-     "dy": 25,
-     "p": "P406"
+     "att": "stay",
+     "d": "show",
+     "dy": 30,
+     "p": "P406",
+     "pos": "chest",
+     "raw": 1,
+     "to": "caster"
     }
    ],
    [
     {
      "area": 5,
-     "d": "at",
+     "att": "stay",
+     "d": "show",
      "dmg": "aoe",
      "gap": 100,
      "gapMax": 500,
      "hit": [
       {
        "areaR": 20,
-       "d": "at",
+       "att": "stay",
+       "d": "show",
        "dmg": "aoe",
        "every": 667,
        "flinch": 40,
@@ -2604,8 +2818,11 @@
          "gapMax": 0,
          "hit": [
           {
-           "d": "at",
+           "att": "stay",
+           "d": "show",
            "p": "P123",
+           "pos": "chest",
+           "raw": 1,
            "s": 0.5
           }
          ],
@@ -2617,21 +2834,26 @@
          "r": 360,
          "rndSpot": 0,
          "s": 1,
-         "share": 8.8,
+         "share": 20,
          "speed": 200,
          "t": 100
         }
        ],
-       "imp": 1,
+       "imp": 3,
        "n": 1,
-       "nMax": 1,
+       "nMax": 2,
        "p": "P423",
+       "pos": "chest",
+       "raw": 1,
        "rndN": 1,
-       "share": 88
+       "share": 60
       },
       {
-       "d": "at",
-       "p": "P123"
+       "att": "stay",
+       "d": "show",
+       "p": "P123",
+       "pos": "chest",
+       "raw": 1
       }
      ],
      "imp": 1,
@@ -2640,6 +2862,8 @@
      "nMax": 10,
      "p": "P458",
      "pass": 0,
+     "pos": "chest",
+     "raw": 1,
      "rndN": 1,
      "s": 1,
      "share": 88,
@@ -2647,9 +2871,13 @@
      "spreadR": 50
     },
     {
-     "d": "cast",
-     "dy": 25,
-     "p": "P406"
+     "att": "stay",
+     "d": "show",
+     "dy": 30,
+     "p": "P406",
+     "pos": "chest",
+     "raw": 1,
+     "to": "caster"
     }
    ]
   ],
@@ -2726,23 +2954,23 @@
       "why": "Spinning shurikens, blade star, and dart ring"
      }
     ],
-    "by": "ChatGPT",
+    "by": "you",
     "han": "金輪萬箭",
-    "vi": "Kim Luân Vạn Tiễn"
+    "vi": "Bạo Vũ Lê Hoa"
    }
   ],
-  "effect_vi": "Bắn 1 tiễn Độc vào 1 địch (77%), gây trúng độc thêm 100% sát thương đó trong 6 giây.",
+  "effect_vi": "Bắn 1 tiễn vào 1 địch (77%); có cơ hội nhỏ làm khựng.",
   "tiers_en": [
-   "T1: 1 dart 77% + poison for 100% of the hit over 6s",
+   "T1: 1 dart 77% on 1 enemy",
    "T2: 7 homing darts, 83% each",
-   "T3: 7 darts 91%, each bursts 5x18% more",
-   "T4: 10 blasts 88% + 88% + 8 needles 9%; 40% flinch"
+   "T3: 7 homing darts 91%, each bursts 3x50% in an area",
+   "T4: 10 blasts 88%, each sets off 2 bursts of 3x60% (40% flinch) that shoot 8 Độc needles x20%"
   ],
   "tiers_vi": [
-   "T1: 1 tiễn 77% + độc thêm 100% đòn đó trong 6s",
+   "T1: 1 tiễn 77% lên 1 địch",
    "T2: 7 tiễn đuổi, mỗi tiễn 83%",
-   "T3: 7 tiễn 91%, mỗi tiễn nổ thêm 5 lần 18%",
-   "T4: 10 đợt nổ 88% + 88% + 8 kim 9%; 40% khựng 0.33s"
+   "T3: 7 tiễn đuổi 91%, mỗi tiễn nổ lan 3 lần 50%",
+   "T4: 10 đợt nổ 88%, mỗi đợt thêm 2 vụ nổ 3 lần 60% (40% khựng) bắn ra 8 kim Độc x20%"
   ]
  },
  {
@@ -2781,8 +3009,11 @@
      "gapMax": 200,
      "hit": [
       {
-       "d": "at",
-       "p": "P218"
+       "att": "stay",
+       "d": "show",
+       "p": "P218",
+       "pos": "chest",
+       "raw": 1
       }
      ],
      "n": 2,
@@ -2800,8 +3031,11 @@
      "gapMax": 200,
      "hit": [
       {
-       "d": "at",
-       "p": "P218"
+       "att": "stay",
+       "d": "show",
+       "p": "P218",
+       "pos": "chest",
+       "raw": 1
       }
      ],
      "multi": 1,
@@ -2823,12 +3057,22 @@
      "gapMax": 200,
      "hit": [
       {
-       "d": "at",
-       "p": "P218"
+       "att": "stay",
+       "d": "show",
+       "p": "P218",
+       "pos": "chest",
+       "raw": 1
       },
       {
-       "d": "at",
-       "p": "P418"
+       "att": "stay",
+       "d": "show",
+       "dmg": "aoe",
+       "flinch": 10,
+       "imp": 1,
+       "p": "P418",
+       "pos": "chest",
+       "raw": 1,
+       "share": 22
       }
      ],
      "imp": 1,
@@ -2838,7 +3082,7 @@
      "p": "P434",
      "pass": 0,
      "rndN": 1,
-     "share": 76,
+     "share": 50,
      "turn": 1,
      "zone": "caster"
     }
@@ -2853,14 +3097,26 @@
      "hit": [
       {
        "a": 0.5,
-       "d": "at",
+       "att": "stay",
+       "d": "show",
        "p": "P063",
-       "share": 10
+       "pos": "chest",
+       "raw": 1,
+       "share": 4.5
       },
       {
        "a": 0.5,
-       "d": "at",
-       "p": "P059"
+       "att": "stay",
+       "d": "show",
+       "dbOn": 1,
+       "dmg": "aoe",
+       "flinch": 5,
+       "hPct": 50,
+       "imp": 2,
+       "p": "P059",
+       "pos": "chest",
+       "raw": 1,
+       "share": 9.0
       }
      ],
      "multi": 0,
@@ -2868,7 +3124,7 @@
      "nMax": 10,
      "p": "P432",
      "rndN": 1,
-     "share": 50,
+     "share": 45,
      "speed": 400,
      "turn": 0,
      "zone": "caster"
@@ -2948,23 +3204,23 @@
       "why": "Overhead dots, firework sparks, and lightning web"
      }
     ],
-    "by": "ChatGPT",
+    "by": "you",
     "han": "九宮雷鏢",
-    "vi": "Cửu Cung Lôi Tiêu"
+    "vi": "Cửu Cung Phi Tinh"
    }
   ],
   "effect_vi": "Ném 2 phi tiêu Mộc vào 1 địch (mỗi tiêu 50%); 5% làm khựng 0.33 giây.",
   "tiers_en": [
    "T1: 2 darts x 50%",
    "T2: 5 darts x 84%",
-   "T3: 7 darts x 76%, each chains to 1 more enemy",
-   "T4: 10 darts x 50% chaining to 2, each bursts 2x10%"
+   "T3: 7 shurikens 50%, each chains to 1 more enemy + 22% burst",
+   "T4: 10 shurikens 45% chaining to 2 more enemies, small bursts 2x5% (half the time +2x9%)"
   ],
   "tiers_vi": [
    "T1: 2 tiêu x 50%",
    "T2: 5 tiêu x 84%",
-   "T3: 7 tiêu x 76%, mỗi tiêu nảy sang 1 địch khác",
-   "T4: 10 tiêu x 50% nảy 2 địch, mỗi tiêu nổ lan 2 lần 10%"
+   "T3: 7 phi tiêu 50%, mỗi tiêu nảy sang 1 địch khác + nổ lan 22%",
+   "T4: 10 phi tiêu 45% nảy sang 2 địch khác, nổ nhỏ 2 lần 5% (một nửa số lần thêm 2 lần 9%)"
   ]
  },
  {
@@ -3344,7 +3600,7 @@
        "p": "P082",
        "pos": "chest",
        "raw": 1,
-       "share": 20
+       "share": 14
       }
      ],
      "imp": 1,
@@ -3354,9 +3610,9 @@
      "pos": "feet",
      "rndN": 1,
      "s": 3,
-     "share": 100,
+     "share": 68,
      "spread": 180,
-     "to": ""
+     "to": "rndE"
     },
     {
      "att": "stay",
@@ -3512,13 +3768,13 @@
   "tiers_en": [
    "T1: 1 ice sword, 1 enemy, 100% damage",
    "T2: 3 swords at 130% each (about 4x T1)",
-   "T3: 5 slashes pass through enemies, small blasts (~7x T1)",
+   "T3: 5 piercing slashes 68% at random enemies, each bursts 2x14% (frost)",
    "T4: 10 swords + 8 shards, blasts (~30x T1), 10 s cooldown"
   ],
   "tiers_vi": [
    "T1: 1 kiếm băng, 1 địch, 100% sát thương",
    "T2: 3 kiếm, mỗi kiếm 130% (tổng ~4 lần T1)",
-   "T3: 5 nhát chém xuyên hàng địch, nổ lan nhỏ (~7 lần T1)",
+   "T3: 5 nhát chém xuyên 68% vào địch ngẫu nhiên, mỗi nhát nổ lan 2 lần 14% (đóng băng)",
    "T4: 10 kiếm + 8 mảnh băng, nổ lan (~30 lần T1), hồi 10 giây"
   ]
  },
@@ -4315,7 +4571,7 @@
   "type": "buff",
   "mp": 20,
   "power": 150,
-  "effect": "+20% attack speed for the caster and adjacent allies for 10 s.",
+  "effect": "+30% attack speed for the caster for 10 s (30 s cooldown).",
   "desc": "",
   "levels": 4,
   "text": [
@@ -4345,9 +4601,10 @@
        "chance": 100,
        "secs": 10,
        "stat": "aspd",
-       "val": 20
+       "val": 30
       }
      ],
+     "ftype": "single",
      "imp": 0,
      "life": "dur",
      "n": 1,
@@ -4373,6 +4630,12 @@
        "secs": 10,
        "stat": "crit",
        "val": 10
+      },
+      {
+       "chance": 100,
+       "secs": 10,
+       "stat": "aspd",
+       "val": 20
       }
      ],
      "imp": 0,
@@ -4400,6 +4663,24 @@
        "secs": 5,
        "stat": "res",
        "val": 20
+      },
+      {
+       "chance": 100,
+       "secs": 5,
+       "stat": "dmg",
+       "val": 20
+      },
+      {
+       "chance": 100,
+       "secs": 5,
+       "stat": "aspd",
+       "val": 20
+      },
+      {
+       "chance": 100,
+       "secs": 5,
+       "stat": "crit",
+       "val": 10
       }
      ],
      "life": "dur",
@@ -4426,6 +4707,18 @@
        "secs": 10,
        "stat": "res",
        "val": 20
+      },
+      {
+       "chance": 100,
+       "secs": 5,
+       "stat": "crit",
+       "val": 20
+      },
+      {
+       "chance": 100,
+       "secs": 5,
+       "stat": "critd",
+       "val": 100
       }
      ],
      "life": "dur",
@@ -4525,18 +4818,18 @@
     "vi": "Điệp Vũ hộ thân"
    }
   ],
-  "effect_vi": "Tăng 20% tốc đánh cho bản thân và đồng đội đứng sát trong 10 giây.",
+  "effect_vi": "Tăng 30% tốc đánh cho bản thân trong 10 giây (hồi chiêu 30 giây).",
   "tiers_en": [
-   "T1: +20% attack speed 10 s (self, adjacent allies)",
-   "T2: becomes +10% crit chance 10 s (no attack speed)",
-   "T3: becomes +20 all resist, only 5 s",
-   "T4: +20 all resist for the whole team, 10 s"
+   "T1: +30% attack speed 10 s (self)",
+   "T2: +20% attack speed and +10% crit 10 s (self and nearby allies)",
+   "T3: +20% resist, damage and attack speed, +10% crit, 5 s (nearby allies)",
+   "T4: whole team: +20% resist 10 s, +20% crit and +100% crit damage 5 s"
   ],
   "tiers_vi": [
-   "T1: +20% tốc đánh 10 giây (bản thân, đồng đội sát bên)",
-   "T2: đổi thành +10% chí mạng 10 giây (mất tốc đánh)",
-   "T3: đổi thành +20 kháng mọi loại, chỉ 5 giây",
-   "T4: +20 kháng mọi loại cho cả đội trong 10 giây"
+   "T1: +30% tốc đánh 10 giây (bản thân)",
+   "T2: +20% tốc đánh và +10% chí mạng 10 giây (bản thân và đồng đội gần)",
+   "T3: +20% kháng, sát thương, tốc đánh và +10% chí mạng trong 5 giây (đồng đội gần)",
+   "T4: cả đội: +20% kháng 10 giây, +20% chí mạng và +100% sát thương chí mạng 5 giây"
   ]
  },
  {
@@ -4605,8 +4898,10 @@
    ],
    [
     {
+     "back": 1,
+     "conv": 1,
      "converge": 1,
-     "d": "fan",
+     "d": "wall",
      "hit": [
       {
        "att": "stay",
@@ -4615,12 +4910,15 @@
        "pos": "chest",
        "raw": 1,
        "s": 0.5,
-       "share": 81
+       "share": 146
       }
      ],
-     "n": 8,
+     "n": 4,
+     "next": "",
+     "nextHit1": 1,
      "p": "P014",
-     "share": 164,
+     "share": 295,
+     "speed": 400,
      "spread": 120,
      "turn": 1
     }
@@ -4743,13 +5041,13 @@
   "tiers_en": [
    "T1: 1 fire orb, 1 enemy, 100% damage",
    "T2: 16 beams at 35% + 17% blast each, 10 s cooldown",
-   "T3: 8 beams at 164% each on 1 enemy, 8 s cooldown",
+   "T3: a wall of 4 fire beams 295% each sweeps out and back, 8 s cooldown",
    "T4: 10 overhead beams 130% + 2x26% blast, 8 s cooldown"
   ],
   "tiers_vi": [
    "T1: 1 cầu lửa, 1 địch, 100% sát thương",
    "T2: 16 tia lửa mỗi tia 35% + nổ lan 17%, hồi 10 giây",
-   "T3: 8 tia lửa mỗi tia 164% vào 1 địch, hồi 8 giây",
+   "T3: bức tường 4 tia lửa, mỗi tia 295%, quét ra rồi quay về, hồi 8 giây",
    "T4: 10 tia từ trên cao 130% + nổ lan 2x26%, hồi 8 giây"
   ]
  },
@@ -5362,117 +5660,179 @@
   "tiers": [
    [
     {
-     "d": "at",
+     "att": "stay",
+     "d": "show",
      "hit": [
       {
-       "d": "at",
+       "att": "stay",
+       "d": "show",
        "dmg": "aoe",
        "every": 10,
        "imp": 2,
        "p": "P438",
+       "pos": "chest",
        "ptype": "Độc",
+       "raw": 1,
        "share": 11
       }
      ],
      "p": "P444",
+     "pos": "chest",
+     "raw": 1,
      "share": 52
     }
    ],
    [
     {
-     "d": "at",
+     "att": "stay",
+     "d": "show",
      "hit": [
       {
-       "d": "at",
+       "att": "stay",
+       "d": "show",
        "hit": [
         {
-         "d": "at",
-         "p": "P126"
+         "att": "stay",
+         "d": "show",
+         "p": "P126",
+         "pos": "chest",
+         "raw": 1
         }
        ],
        "p": "P121",
+       "pos": "chest",
+       "raw": 1,
        "share": 25
       }
      ],
      "imp": 1,
-     "p": "P351",
+     "p": "P123",
+     "pos": "chest",
+     "raw": 1,
+     "rep": 1,
+     "repGap": 1000,
      "share": 130
     }
    ],
    [
     {
-     "d": "at",
-     "dmg": "aoe",
-     "every": 300,
+     "att": "stay",
+     "d": "show",
      "hit": [
       {
-       "d": "at",
-       "dmg": "single",
-       "every": 1000,
+       "att": "stay",
+       "d": "show",
        "hit": [
         {
-         "d": "at",
-         "dmg": "single",
-         "every": 1000,
-         "imp": 1,
-         "p": "P118",
-         "share": 117
-        },
-        {
-         "d": "at",
-         "dmg": "aoe",
-         "every": 300,
-         "imp": 4,
-         "p": "P150",
-         "share": 23
+         "att": "stay",
+         "d": "show",
+         "p": "P126",
+         "pos": "chest",
+         "raw": 1
         }
        ],
-       "imp": 1,
-       "p": "P118",
-       "share": 117
+       "p": "P121",
+       "pos": "chest",
+       "raw": 1,
+       "share": 25
       }
      ],
      "imp": 1,
-     "p": "P151",
-     "share": 117
+     "p": "P351",
+     "pos": "chest",
+     "raw": 1,
+     "rep": 3,
+     "repGap": 1000,
+     "share": 130
     }
    ],
    [
     {
-     "d": "at",
+     "att": "stay",
+     "d": "show",
      "dmg": "aoe",
      "every": 300,
      "hit": [
       {
-       "d": "at",
+       "att": "stay",
+       "d": "show",
        "dmg": "single",
        "every": 1000,
        "hit": [
         {
-         "d": "at",
+         "att": "stay",
+         "d": "show",
          "dmg": "single",
          "every": 1000,
          "imp": 1,
          "p": "P118",
-         "share": 129
+         "pos": "chest",
+         "raw": 1,
+         "share": 51
         },
         {
-         "d": "at",
+         "att": "stay",
+         "d": "show",
+         "dbOn": 1,
+         "debuffs": [
+          {
+           "chance": 100,
+           "secs": 6,
+           "stat": "poison",
+           "val": 100
+          },
+          {
+           "chance": 10,
+           "dk": "weaken",
+           "secs": 5,
+           "stat": "dmg",
+           "val": -15
+          },
+          {
+           "chance": 5,
+           "dk": "weaken",
+           "secs": 10,
+           "stat": "res",
+           "type": "all",
+           "val": -10
+          }
+         ],
          "dmg": "aoe",
          "every": 300,
          "imp": 4,
          "p": "P150",
-         "share": 25
+         "pos": "chest",
+         "raw": 1,
+         "share": 10
         }
        ],
        "imp": 1,
        "p": "P118",
-       "share": 129
+       "pos": "chest",
+       "raw": 1,
+       "share": 51
       }
      ],
      "imp": 1,
      "p": "P151",
-     "share": 129
+     "pos": "chest",
+     "raw": 1,
+     "share": 51
+    },
+    {
+     "d": "ring",
+     "from": "target",
+     "hold": 500,
+     "impact": "touch",
+     "inner": 300,
+     "inward": 1,
+     "n": 4,
+     "p": "P142",
+     "pass": 1,
+     "r": 150,
+     "speed": 300,
+     "spin": 0.5,
+     "still": 0
     }
    ]
   ],
@@ -5530,211 +5890,27 @@
       "why": "Ghost tendrils, green sparks, and poison"
      }
     ],
-    "by": "ChatGPT",
+    "by": "you",
     "han": "幽藤噬魄",
-    "vi": "U Đằng Phệ Phách"
+    "vi": "Liên hoàn độc vụ"
    },
-   null
+   {
+    "by": "you",
+    "vi": "Tâm độc"
+   }
   ],
   "effect_vi": "Nổ độc tại mục tiêu: 52% + 2 nhịp 11% trong vùng nhỏ, gây độc 6 giây.",
   "tiers_en": [
    "T1: 52% burst + 2 ticks of 11% (74% total)",
    "T2: 130% burst + 2 ticks of 25% (180% total)",
-   "T3: 117% burst + 2 single hits 117% + 4 ticks 23% (443%)",
-   "T4: 129% burst + 2 single hits 129% + 4 ticks 25% (487%)"
+   "T3: 3 bursts 1 s apart, each 130% + 2 ticks of 25% (465% total)",
+   "T4: 51% burst + 2 hits 51% + poison cloud 4x10% (poisons 6 s) + 4 piercing blades 120%"
   ],
   "tiers_vi": [
    "T1: nổ độc 52% + 2 nhịp 11% (tổng 74%)",
    "T2: nổ độc 130% + 2 nhịp 25% (tổng 180%)",
-   "T3: nổ 117% + 2 đòn đơn 117% + 4 nhịp 23% (tổng 443%)",
-   "T4: nổ 129% + 2 đòn đơn 129% + 4 nhịp 25% (tổng 487%)"
-  ]
- },
- {
-  "id": "K023",
-  "name": "Tâm độc",
-  "han": "",
-  "elements": [
-   "Mộc"
-  ],
-  "subtypes": [
-   "Độc"
-  ],
-  "realm": "",
-  "type": "passive",
-  "mp": 20,
-  "power": 150,
-  "effect": "+12% damage and +5% crit chance for the caster and adjacent allies for 60 s.",
-  "desc": "When this hero with this type of buff being attacked, the attackers will get the debuff give him posionus effect (50 % of hero base damge over 6 seconds) at T1 and increase length of the poisonous status to 30 % T2",
-  "levels": 4,
-  "text": [
-   "",
-   "",
-   "",
-   ""
-  ],
-  "cd": [
-   10,
-   10,
-   10,
-   10
-  ],
-  "tiers": [
-   [
-    {
-     "d": "aura",
-     "dy": 0,
-     "p": "P129",
-     "fOn": 1,
-     "fbuffs": [
-      {
-       "chance": 100,
-       "stat": "dmg",
-       "val": 12,
-       "secs": 60
-      },
-      {
-       "chance": 100,
-       "stat": "crit",
-       "val": 5,
-       "secs": 60
-      }
-     ]
-    }
-   ],
-   [
-    {
-     "d": "aura",
-     "p": "P351",
-     "fOn": 1,
-     "fbuffs": [
-      {
-       "chance": 100,
-       "stat": "dmg",
-       "val": 16,
-       "secs": 60
-      },
-      {
-       "chance": 100,
-       "stat": "crit",
-       "val": 8,
-       "secs": 60
-      }
-     ]
-    },
-    {
-     "d": "aura",
-     "dy": 10,
-     "p": "P149"
-    }
-   ],
-   [
-    {
-     "d": "aura",
-     "p": "P351",
-     "fOn": 1,
-     "fbuffs": [
-      {
-       "chance": 100,
-       "stat": "dmg",
-       "val": 22,
-       "secs": 60
-      },
-      {
-       "chance": 100,
-       "stat": "crit",
-       "val": 11,
-       "secs": 60
-      }
-     ]
-    },
-    {
-     "d": "aura",
-     "dy": 10,
-     "p": "P149"
-    }
-   ],
-   [
-    {
-     "d": "aura",
-     "p": "P351",
-     "fOn": 1,
-     "fbuffs": [
-      {
-       "chance": 100,
-       "stat": "dmg",
-       "val": 30,
-       "secs": 60
-      },
-      {
-       "chance": 100,
-       "stat": "crit",
-       "val": 15,
-       "secs": 60
-      }
-     ]
-    },
-    {
-     "d": "aura",
-     "dy": 10,
-     "p": "P149"
-    }
-   ]
-  ],
-  "level_names": [
-   {
-    "alts": [
-     {
-      "by": "ChatGPT",
-      "han": "清心毒印",
-      "vi": "Thanh Tâm Độc Ấn",
-      "why": "Cyan aura marks the hidden poison affinity"
-     },
-     {
-      "by": "Gemini",
-      "han": "青毒潛氣",
-      "vi": "Thanh Độc Tiềm Khí",
-      "why": "Cyan glow puff on caster's chest"
-     }
-    ],
-    "by": "ChatGPT",
-    "han": "清心毒印",
-    "vi": "Thanh Tâm Độc Ấn"
-   },
-   {
-    "alts": [
-     {
-      "by": "ChatGPT",
-      "han": "幽木毒靈",
-      "vi": "U Mộc Độc Linh",
-      "why": "Green wisps awaken the latent poison essence"
-     },
-     {
-      "by": "Gemini",
-      "han": "綠靈繞體",
-      "vi": "Lục Linh Nhiễu Thể",
-      "why": "Green dot and spinning green-white wisp"
-     }
-    ],
-    "by": "ChatGPT",
-    "han": "幽木毒靈",
-    "vi": "U Mộc Độc Linh"
-   },
-   null,
-   null
-  ],
-  "effect_vi": "Tăng 12% sát thương và 5% chí mạng cho bản thân, đồng đội đứng sát trong 60 giây.",
-  "tiers_en": [
-   "T1: +12% damage, +5% crit chance for 60 s",
-   "T2: +16% damage, +8% crit chance",
-   "T3: +22% damage, +11% crit chance",
-   "T4: +30% damage, +15% crit chance"
-  ],
-  "tiers_vi": [
-   "T1: +12% sát thương, +5% chí mạng trong 60 giây",
-   "T2: +16% sát thương, +8% chí mạng",
-   "T3: +22% sát thương, +11% chí mạng",
-   "T4: +30% sát thương, +15% chí mạng"
+   "T3: 3 lần nổ cách nhau 1 giây, mỗi lần 130% + 2 nhịp 25% (tổng 465%)",
+   "T4: nổ 51% + 2 đòn 51% + mây độc 4 nhịp 10% (độc 6 giây) + 4 lưỡi xuyên 120%"
   ]
  },
  {
@@ -5800,17 +5976,50 @@
     {
      "att": "follow",
      "d": "show",
+     "dbOn": 1,
+     "debuffs": [
+      {
+       "chance": 100,
+       "dk": "weaken",
+       "secs": 5,
+       "stat": "res",
+       "type": "poison",
+       "val": -30
+      }
+     ],
      "dmg": "single",
      "dur": 15000,
      "dy": -5,
      "life": "dur",
      "n": 1,
      "p": "P130",
-     "pos": "ground",
-     "raw": 1,
-     "imp": 8,
+     "pos": "chest",
+     "raw": 0,
+     "to": "target",
      "every": 1000,
-     "share": 80
+     "imp": 8,
+     "share": 53
+    },
+    {
+     "att": "follow",
+     "d": "show",
+     "dbOn": 1,
+     "debuffs": [
+      {
+       "chance": 100,
+       "dk": "weaken",
+       "secs": 6,
+       "stat": "poison",
+       "val": 100
+      }
+     ],
+     "dmg": "auto",
+     "imp": 1,
+     "life": "dur",
+     "p": "P118",
+     "pos": "chest",
+     "to": "target",
+     "share": 86
     }
    ],
    [
@@ -5844,8 +6053,8 @@
       }
      ],
      "from": "target",
-     "gap": 80,
-     "gapMax": 1000,
+     "gap": 300,
+     "gapMax": 500,
      "goal": "enemies",
      "hit": [
       {
@@ -5881,9 +6090,11 @@
       }
      ],
      "hold": 300,
-     "n": 20,
+     "n": 10,
+     "nMax": 15,
      "p": "P142",
      "r": 250,
+     "rndN": 1,
      "speed": 50
     }
    ]
@@ -5969,15 +6180,15 @@
   "effect_vi": "Tạo vùng độc dưới chân địch 5 giây: 22 nhịp x 9% sát thương Độc, gây độc.",
   "tiers_en": [
    "T1: 5 s patch, 22 ticks x 9% (about 200% total)",
-   "T2: sticks to 1 enemy, 8 ticks x 80% over 8 s, 10 s cooldown",
+   "T2: sticks to 1 enemy, 8 ticks x 53% over 8 s, -30% poison resist 5 s; + 86% hit that poisons 6 s",
    "T3: 15 s patch, 50 ticks x 48%, 15 s cooldown",
-   "T4: 20 crawlers 120% + 2x90% blast, 150% poison, 12 s cd"
+   "T4: 15 crawlers 120% + 2x90% blast, 150% poison 6 s, 12 s cd"
   ],
   "tiers_vi": [
    "T1: vùng độc 5 giây, 22 nhịp x 9% (tổng ~200%)",
-   "T2: bám 1 địch, 8 nhịp x 80% trong 8 giây, hồi 10 giây",
+   "T2: bám 1 địch, 8 nhịp x 53% trong 8 giây, -30% kháng độc 5 giây; + đòn 86% gây độc 6 giây",
    "T3: vùng độc 15 giây, 50 nhịp x 48%, hồi 15 giây",
-   "T4: 20 độc trùng 120% + nổ 2x90%, độc 150%, hồi 12 giây"
+   "T4: 15 độc trùng 120% + nổ 2x90%, độc 150% trong 6 giây, hồi 12 giây"
   ]
  },
  {
@@ -6068,10 +6279,82 @@
      "to": "caster"
     },
     {
+     "_dmg": "auto",
+     "att": "follow",
+     "d": "show",
+     "dmg": "none",
+     "fOn": 1,
+     "fbuffs": [
+      {
+       "chance": 0,
+       "secs": 5,
+       "stat": "reflect",
+       "val": 1000
+      },
+      {
+       "chance": 100,
+       "secs": 5,
+       "stat": "reflect",
+       "val": 40
+      }
+     ],
+     "life": "dur",
+     "p": "P242",
+     "pos": "feet",
+     "to": "caster"
+    }
+   ],
+   [
+    {
+     "_dmg": "single",
+     "a": 0.8,
      "att": "stay",
      "d": "show",
+     "dmg": "none",
+     "dur": 15000,
+     "dy": 35,
+     "fOn": 1,
+     "fbuffs": [
+      {
+       "chance": 100,
+       "secs": 10,
+       "stat": "maxhp",
+       "val": 20
+      }
+     ],
+     "ftype": "single",
+     "imp": 0,
+     "p": "P240",
+     "pos": "chest",
+     "raw": 1,
+     "share": 100,
+     "to": "caster"
+    },
+    {
+     "att": "stay",
+     "d": "show",
+     "dbOn": 0,
+     "debuffs": [
+      {
+       "chance": 20,
+       "dk": "flinch",
+       "secs": 0.33,
+       "stat": "regen",
+       "val": 1
+      }
+     ],
      "dur": 15000,
      "dy": 25,
+     "fOn": 1,
+     "fbuffs": [
+      {
+       "chance": 100,
+       "secs": 10,
+       "stat": "regen",
+       "val": 1
+      }
+     ],
+     "ftype": "single",
      "life": "dur",
      "n": 1,
      "p": "P349",
@@ -6125,11 +6408,12 @@
      "fbuffs": [
       {
        "chance": 100,
-       "secs": 5,
+       "secs": 10,
        "stat": "maxhp",
-       "val": 27
+       "val": 20
       }
      ],
+     "ftype": "single",
      "imp": 0,
      "p": "P240",
      "pos": "chest",
@@ -6140,8 +6424,28 @@
     {
      "att": "stay",
      "d": "show",
+     "dbOn": 0,
+     "debuffs": [
+      {
+       "chance": 20,
+       "dk": "flinch",
+       "secs": 0.33,
+       "stat": "regen",
+       "val": 1
+      }
+     ],
      "dur": 15000,
      "dy": 25,
+     "fOn": 1,
+     "fbuffs": [
+      {
+       "chance": 100,
+       "secs": 10,
+       "stat": "regen",
+       "val": 1
+      }
+     ],
+     "ftype": "single",
      "life": "dur",
      "n": 1,
      "p": "P349",
@@ -6161,82 +6465,43 @@
        "chance": 100,
        "secs": 5,
        "stat": "reflect",
-       "val": 50
+       "val": 40
       },
       {
        "chance": 10,
        "secs": 5,
        "stat": "reflect",
        "val": 100
+      },
+      {
+       "chance": 0,
+       "secs": 5,
+       "stat": "reflect",
+       "val": 1000
       }
      ],
      "life": "dur",
      "p": "P242",
      "pos": "feet",
      "to": "caster"
-    }
-   ],
-   [
-    {
-     "_dmg": "single",
-     "a": 0.8,
-     "att": "stay",
-     "d": "show",
-     "dmg": "none",
-     "dur": 15000,
-     "dy": 35,
-     "fOn": 1,
-     "fbuffs": [
-      {
-       "chance": 100,
-       "secs": 5,
-       "stat": "maxhp",
-       "val": 36
-      }
-     ],
-     "imp": 0,
-     "p": "P240",
-     "pos": "chest",
-     "raw": 1,
-     "share": 100,
-     "to": "caster"
     },
     {
-     "att": "stay",
-     "d": "show",
-     "dur": 15000,
-     "dy": 25,
-     "life": "dur",
-     "n": 1,
-     "p": "P349",
-     "pos": "chest",
-     "raw": 1,
-     "rr": 0,
-     "to": "caster"
-    },
-    {
-     "_dmg": "auto",
      "att": "follow",
      "d": "show",
-     "dmg": "none",
-     "fOn": 1,
-     "fbuffs": [
+     "dbOn": 1,
+     "debuffs": [
       {
-       "chance": 100,
-       "secs": 5,
-       "stat": "reflect",
-       "val": 60
-      },
-      {
-       "chance": 10,
-       "secs": 5,
-       "stat": "reflect",
-       "val": 100
+       "chance": 30,
+       "dk": "flinch",
+       "secs": 0.33,
+       "stat": "flinch",
+       "val": 1
       }
      ],
-     "life": "dur",
-     "p": "P242",
-     "pos": "feet",
+     "dur": 5000,
+     "life": "",
+     "p": "P229",
+     "pos": "chest",
      "to": "caster"
     }
    ]
@@ -6280,21 +6545,27 @@
     "han": "金佛靜心",
     "vi": "Kim Phật Tĩnh Tâm"
    },
-   null,
-   null
+   {
+    "by": "you",
+    "vi": "Vô Tâm quyết"
+   },
+   {
+    "by": "you",
+    "vi": "Kim quang hộ thể"
+   }
   ],
   "effect_vi": "Phản lại 40% sát thương nhận vào trong 5 giây (10% cơ hội phản thêm 100%).",
   "tiers_en": [
    "T1: reflect 40% for 5 s, 10% chance of +100%",
-   "T2: reflect 40% and +20% max HP for 5 s",
-   "T3: reflect 50%, +27% max HP",
-   "T4: reflect 60%, +36% max HP"
+   "T2: reflect 40% and +20% max HP for 5 s; 2x60% around self",
+   "T3: reflect 40% (10%: +100%) 5 s; +20% max HP and 1% HP/s for 10 s; 2x60% around self",
+   "T4: as T3, plus an 85% blast around self (30% flinch)"
   ],
   "tiers_vi": [
    "T1: phản 40% sát thương 5 giây, 10% phản thêm 100%",
-   "T2: phản 40% và thêm +20% máu tối đa trong 5 giây",
-   "T3: phản 50%, +27% máu tối đa",
-   "T4: phản 60%, +36% máu tối đa"
+   "T2: phản 40% và +20% máu tối đa trong 5 giây; 2 lần 60% quanh mình",
+   "T3: phản 40% (10%: thêm 100%) 5 giây; +20% máu tối đa và hồi 1% máu/giây trong 10 giây; 2 lần 60% quanh mình",
+   "T4: như T3, thêm vụ nổ 85% quanh mình (30% làm khựng)"
   ]
  },
  {
@@ -6309,7 +6580,7 @@
   "type": "buff",
   "mp": 20,
   "power": 150,
-  "effect": "Raises max HP by 20% for the caster and nearby allies for 6 seconds.",
+  "effect": "Raises the caster's max HP by 35% for 6 seconds.",
   "desc": "",
   "levels": 4,
   "text": [
@@ -6329,6 +6600,33 @@
     {
      "att": "stay",
      "d": "show",
+     "dmg": "none",
+     "dur": 15000,
+     "dy": 15,
+     "fOn": 1,
+     "fbuffs": [
+      {
+       "chance": 100,
+       "secs": 6,
+       "stat": "maxhp",
+       "val": 35
+      }
+     ],
+     "ftype": "single",
+     "heal": 0,
+     "life": "dur",
+     "n": 1,
+     "p": "P197",
+     "pos": "chest",
+     "raw": 1,
+     "rr": 0,
+     "to": "caster"
+    }
+   ],
+   [
+    {
+     "att": "stay",
+     "d": "show",
      "dmg": "single",
      "dy": 5,
      "every": 300,
@@ -6336,25 +6634,35 @@
      "fbuffs": [
       {
        "chance": 100,
-       "secs": 6,
+       "secs": 10,
+       "stat": "maxhp",
+       "val": 10
+      }
+     ],
+     "ftype": "",
+     "imp": 0,
+     "p": "P250",
+     "pos": "chest",
+     "raw": 1,
+     "share": 100,
+     "to": "caster"
+    },
+    {
+     "att": "stay",
+     "d": "show",
+     "dmg": "none",
+     "dur": 15000,
+     "dy": 15,
+     "fOn": 1,
+     "fbuffs": [
+      {
+       "chance": 100,
+       "secs": 5,
        "stat": "maxhp",
        "val": 20
       }
      ],
-     "imp": 0,
-     "p": "P250",
-     "pos": "chest",
-     "raw": 1,
-     "share": 100,
-     "to": "caster"
-    },
-    {
-     "att": "stay",
-     "d": "show",
-     "dmg": "none",
-     "dur": 15000,
-     "dy": 15,
-     "fOn": 1,
+     "ftype": "single",
      "heal": 0,
      "life": "dur",
      "n": 1,
@@ -6376,105 +6684,106 @@
      "fbuffs": [
       {
        "chance": 100,
-       "secs": 6,
+       "secs": 10,
+       "stat": "maxhp",
+       "val": 14
+      },
+      {
+       "chance": 100,
+       "secs": 2,
+       "stat": "dmg",
+       "val": 50
+      }
+     ],
+     "ftype": "",
+     "imp": 0,
+     "p": "P319",
+     "pos": "chest",
+     "raw": 1,
+     "share": 100,
+     "to": "caster"
+    },
+    {
+     "att": "stay",
+     "d": "show",
+     "dmg": "none",
+     "dur": 15000,
+     "dy": 15,
+     "fOn": 1,
+     "fbuffs": [
+      {
+       "chance": 100,
+       "secs": 5,
+       "stat": "maxhp",
+       "val": 20
+      }
+     ],
+     "ftype": "single",
+     "heal": 0,
+     "life": "dur",
+     "n": 1,
+     "p": "P197",
+     "pos": "chest",
+     "raw": 1,
+     "rr": 0,
+     "to": "caster"
+    }
+   ],
+   [
+    {
+     "att": "stay",
+     "d": "show",
+     "dbOn": 1,
+     "debuffs": [
+      {
+       "chance": 100,
+       "secs": 2,
+       "stat": "dmg",
+       "val": 50
+      }
+     ],
+     "dmg": "single",
+     "dy": 5,
+     "every": 300,
+     "fOn": 1,
+     "fbuffs": [
+      {
+       "chance": 100,
+       "secs": 20,
+       "stat": "regen",
+       "val": 1
+      },
+      {
+       "chance": 100,
+       "secs": 3,
+       "stat": "dmg",
+       "val": 50
+      }
+     ],
+     "ftype": "",
+     "imp": 0,
+     "p": "P252",
+     "pos": "chest",
+     "raw": 1,
+     "share": 100,
+     "to": "caster"
+    },
+    {
+     "att": "stay",
+     "d": "show",
+     "dmg": "none",
+     "dur": 15000,
+     "dy": 15,
+     "fOn": 1,
+     "fbuffs": [
+      {
+       "chance": 100,
+       "secs": 5,
        "stat": "maxhp",
        "val": 27
       }
      ],
-     "imp": 0,
-     "p": "P250",
-     "pos": "chest",
-     "raw": 1,
-     "share": 100,
-     "to": "caster"
-    },
-    {
-     "att": "stay",
-     "d": "show",
-     "dmg": "none",
-     "dur": 15000,
-     "dy": 15,
-     "fOn": 1,
-     "heal": 0,
-     "life": "dur",
-     "n": 1,
-     "p": "P197",
-     "pos": "chest",
-     "raw": 1,
-     "rr": 0,
-     "to": "caster"
-    }
-   ],
-   [
-    {
-     "att": "stay",
-     "d": "show",
-     "dmg": "single",
-     "dy": 5,
-     "every": 300,
-     "fOn": 1,
-     "fbuffs": [
-      {
-       "chance": 100,
-       "secs": 7,
-       "stat": "maxhp",
-       "val": 36
-      }
-     ],
-     "imp": 0,
-     "p": "P250",
-     "pos": "chest",
-     "raw": 1,
-     "share": 100,
-     "to": "caster"
-    },
-    {
-     "att": "stay",
-     "d": "show",
-     "dmg": "none",
-     "dur": 15000,
-     "dy": 15,
-     "fOn": 1,
-     "heal": 0,
-     "life": "dur",
-     "n": 1,
-     "p": "P197",
-     "pos": "chest",
-     "raw": 1,
-     "rr": 0,
-     "to": "caster"
-    }
-   ],
-   [
-    {
-     "att": "stay",
-     "d": "show",
-     "dmg": "single",
-     "dy": 5,
-     "every": 300,
-     "fOn": 1,
-     "fbuffs": [
-      {
-       "chance": 100,
-       "secs": 8,
-       "stat": "maxhp",
-       "val": 48
-      }
-     ],
-     "imp": 0,
-     "p": "P250",
-     "pos": "chest",
-     "raw": 1,
-     "share": 100,
-     "to": "caster"
-    },
-    {
-     "att": "stay",
-     "d": "show",
-     "dmg": "none",
-     "dur": 15000,
-     "dy": 15,
-     "fOn": 1,
+     "ftype": "single",
      "heal": 0,
      "life": "dur",
      "n": 1,
@@ -6506,22 +6815,31 @@
     "han": "金鐘護體",
     "vi": "Kim Chung Hộ Thể"
    },
-   null,
-   null,
-   null
+   {
+    "by": "you",
+    "vi": "Hổ thuẫn"
+   },
+   {
+    "by": "you",
+    "vi": "Long thuẫn"
+   },
+   {
+    "by": "you",
+    "vi": "Phật tâm chi thuẫn"
+   }
   ],
-  "effect_vi": "Tăng 20% máu tối đa cho bản thân và đồng đội đứng gần trong 6 giây.",
+  "effect_vi": "Tăng 35% máu tối đa cho bản thân trong 6 giây.",
   "tiers_en": [
-   "+20% max HP for 6 s; 10 s cooldown",
-   "+27% max HP for 6 s",
-   "+36% max HP for 7 s",
-   "+48% max HP for 8 s"
+   "+35% max HP for 6 s (self); 10 s cooldown",
+   "+10% max HP 10 s (self and nearby allies) + 20% max HP 5 s (self)",
+   "+14% max HP 10 s and +50% damage 2 s (nearby allies) + 20% max HP 5 s (self)",
+   "+1% HP/s for 20 s and +50% damage 3 s (nearby allies) + 27% max HP 5 s (self)"
   ],
   "tiers_vi": [
-   "+20% máu tối đa trong 6 giây; hồi chiêu 10 giây",
-   "+27% máu tối đa trong 6 giây",
-   "+36% máu tối đa trong 7 giây",
-   "+48% máu tối đa trong 8 giây"
+   "+35% máu tối đa trong 6 giây (bản thân); hồi chiêu 10 giây",
+   "+10% máu tối đa 10 giây (bản thân và đồng đội gần) + 20% máu tối đa 5 giây (bản thân)",
+   "+14% máu tối đa 10 giây và +50% sát thương 2 giây (đồng đội gần) + 20% máu tối đa 5 giây (bản thân)",
+   "Hồi 1% máu/giây trong 20 giây và +50% sát thương 3 giây (đồng đội gần) + 27% máu tối đa 5 giây (bản thân)"
   ]
  },
  {
@@ -6810,7 +7128,7 @@
   "type": "attack",
   "mp": 20,
   "power": 150,
-  "effect": "Throws 5 spears at 1 enemy, each dealing 123% Skill Power Kim (physical) damage.",
+  "effect": "Throws 5 spears at 1 enemy, each dealing 44% Skill Power Kim (physical) damage.",
   "desc": "",
   "levels": 4,
   "text": [
@@ -6846,7 +7164,7 @@
      "nMax": 5,
      "p": "P210",
      "rndN": 1,
-     "share": 82,
+     "share": 29,
      "speed": 200
     }
    ],
@@ -6870,7 +7188,7 @@
        "p": "P251",
        "pos": "chest",
        "raw": 1,
-       "share": 41
+       "share": 20
       }
      ],
      "imp": 1,
@@ -6879,7 +7197,7 @@
      "p": "P193",
      "pass": 0,
      "rndN": 1,
-     "share": 82,
+     "share": 41,
      "speed": 200
     }
    ],
@@ -6898,7 +7216,7 @@
        "p": "P340",
        "pos": "chest",
        "raw": 1,
-       "share": 41
+       "share": 24
       },
       {
        "att": "stay",
@@ -6907,7 +7225,7 @@
        "pos": "chest",
        "raw": 1,
        "s": 0.5,
-       "share": 16
+       "share": 9.3
       }
      ],
      "imp": 1,
@@ -6916,7 +7234,7 @@
      "p": "P188",
      "pass": 0,
      "rndN": 1,
-     "share": 82,
+     "share": 48,
      "speed": 200
     }
    ],
@@ -6936,7 +7254,7 @@
        "pos": "chest",
        "raw": 1,
        "s": 0.5,
-       "share": 55
+       "share": 40
       }
      ],
      "inward": 1,
@@ -6945,7 +7263,7 @@
      "p": "P188",
      "r": 150,
      "rndN": 1,
-     "share": 109,
+     "share": 80,
      "speed": 200,
      "spread": 45
     }
@@ -7006,9 +7324,9 @@
       "why": "Blade-light comets, spark burst, and Buddha dome"
      }
     ],
-    "by": "ChatGPT",
+    "by": "you",
     "han": "金光佛印",
-    "vi": "Kim Quang Phật Ấn"
+    "vi": "Thương Hổ chi bạo"
    },
    {
     "alts": [
@@ -7030,18 +7348,18 @@
     "vi": "Thiên Thương Liệt Nhật"
    }
   ],
-  "effect_vi": "Phóng 5 mũi thương vào 1 địch, mỗi mũi 123% Công lực sát thương Kim (vật lý).",
+  "effect_vi": "Phóng 5 mũi thương vào 1 địch, mỗi mũi 44% Công lực sát thương Kim (vật lý).",
   "tiers_en": [
-   "5 spears × 123% on 1 enemy; 10% to flinch 0.33 s",
-   "5 spears × 166%, each blasts 83% around the target",
-   "5 spears × 221%, blast 111% plus 3 area ticks × 43%",
-   "5 spears converge on target × 392%, area blast 198%"
+   "5 spears × 44% on 1 enemy; small chance to flinch",
+   "5 spears × 62%, each blasts 30% around the target",
+   "5 spears × 72%, blast 36% plus 3 area ticks × 14%",
+   "5 spears ring the target and pierce × 120%, blast 60% (may root)"
   ],
   "tiers_vi": [
-   "5 mũi × 123% vào 1 địch; 10% làm khựng 0,33 giây",
-   "5 mũi × 166%, mỗi mũi nổ lan 83% quanh mục tiêu",
-   "5 mũi × 221%, nổ lan 111% và 3 nhịp lan × 43%",
-   "5 thương chụm vào mục tiêu × 392%, nổ lan 198%"
+   "5 mũi × 44% vào 1 địch; có cơ hội nhỏ làm khựng",
+   "5 mũi × 62%, mỗi mũi nổ lan 30% quanh mục tiêu",
+   "5 mũi × 72%, nổ lan 36% và 3 nhịp lan × 14%",
+   "5 thương vây quanh mục tiêu, đâm xuyên × 120%, nổ lan 60% (có thể trói)"
   ]
  },
  {
@@ -8172,6 +8490,7 @@
      "fevery": 300,
      "fimp": 1,
      "fromAt": "feet",
+     "ftype": "single",
      "gap": 445,
      "gapMax": 445,
      "heal": 200,
@@ -8193,7 +8512,7 @@
      "fbuffs": [
       {
        "chance": 100,
-       "secs": 2,
+       "secs": 1,
        "stat": "res",
        "val": 100
       }
@@ -8260,13 +8579,13 @@
    "Heal 300% + 1% max HP/s for 8 s; area around caster",
    "Heal 405%, also a random ally; enemies beside them take 111%",
    "Heal 540%, weakest ally max resist 1 s; 10 s cooldown",
-   "Weakest ally: 3 heals × 720%, max resist for 2 s"
+   "Weakest ally: 3 heals × 300% + 1% max HP/s for 8 s; max resist 1 s around"
   ],
   "tiers_vi": [
    "Hồi 300% + 1% máu tối đa/giây trong 8 giây; vùng quanh mình",
    "Hồi 405%, thêm 1 đồng đội ngẫu nhiên; địch sát bên chịu 111%",
    "Hồi 540%, đồng đội yếu nhất kháng tối đa 1 giây; hồi 10s",
-   "Đồng đội yếu nhất: hồi 3 × 720%, kháng tối đa 2 giây"
+   "Đồng đội yếu nhất: hồi 3 × 300% + 1% máu tối đa/giây trong 8 giây; kháng tối đa 1 giây xung quanh"
   ]
  },
  {
@@ -8678,7 +8997,7 @@
   "type": "attack",
   "mp": 20,
   "power": 150,
-  "effect": "One ice blade hits 1 enemy for 128% Skill Power Băng damage; 50% to halve its healing 3 s.",
+  "effect": "Throws 3 ice blades at 1 enemy, each 63% Skill Power Băng damage; may slow.",
   "desc": "",
   "levels": 4,
   "text": [
@@ -8697,13 +9016,17 @@
    [
     {
      "d": "fly",
+     "gap": 300,
+     "gapMax": 300,
      "hit": [
       {
        "d": "show",
        "p": "P300"
       }
      ],
-     "p": "P277"
+     "n": 3,
+     "p": "P277",
+     "share": 42
     }
    ],
    [
@@ -8753,7 +9076,7 @@
        "d": "show",
        "imp": 1,
        "p": "P285",
-       "share": 30
+       "share": 24
       }
      ],
      "n": 2,
@@ -8766,7 +9089,15 @@
      "shape": "arc",
      "speed": 50,
      "spin": 4,
-     "then": ""
+     "then": "",
+     "share": 124
+    },
+    {
+     "att": "stay",
+     "d": "show",
+     "p": "P086",
+     "pos": "ground",
+     "share": 160
     }
    ],
    [
@@ -8783,7 +9114,7 @@
        "dmg": "aoe",
        "imp": 1,
        "p": "P266",
-       "share": 75
+       "share": 88
       },
       {
        "arr": "circle",
@@ -8804,7 +9135,7 @@
        "rndSpot": 1,
        "rr": 30,
        "s": 1,
-       "share": 75,
+       "share": 88,
        "speed": 400,
        "spread": 60,
        "t": 0,
@@ -8815,31 +9146,40 @@
      "pass": 1,
      "s": 2,
      "speed": 400,
-     "share": 250
+     "share": 292
     }
    ]
   ],
   "level_names": [
-   null,
-   null,
-   null,
    {
     "by": "you",
-    "vi": "Bộ Bộ Sinh Liên"
+    "vi": "Mê Tâm trái ảnh"
+   },
+   {
+    "by": "you",
+    "vi": "Băng cốt tuyết tâm"
+   },
+   {
+    "by": "you",
+    "vi": "Băng tâm tiên tử"
+   },
+   {
+    "by": "you",
+    "vi": "Đao pháp Sinh Liên"
    }
   ],
-  "effect_vi": "1 đao băng vào 1 địch: 128% Công lực sát thương Băng; 50% giảm nửa hồi máu 3 giây.",
+  "effect_vi": "Phóng 3 đao băng vào 1 địch, mỗi đao 63% Công lực sát thương Băng; có thể làm chậm.",
   "tiers_en": [
-   "1 blade × 128% on 1 enemy; 50% to halve healing 3 s",
-   "4 blades spin at the target × 233%, each blasts 45%",
-   "4 blades spin × 419%, each blasts 81%",
-   "1 piercing blade 900%, blast 270%, 6 ice ticks × 270%"
+   "3 blades × 63% on 1 enemy; may slow",
+   "4 blades spin at the target × 173%, each blasts 33%",
+   "4 blades spin × 186%, each blasts 36%, + 240% ice burst on the target",
+   "1 piercing blade 438%, blast 132%, 3 ice spikes 2 × 132%"
   ],
   "tiers_vi": [
-   "1 đao × 128% vào 1 địch; 50% giảm nửa hồi máu 3 giây",
-   "4 đao xoáy quanh mục tiêu × 233%, mỗi đao nổ lan 45%",
-   "4 đao xoáy × 419%, mỗi đao nổ lan 81%",
-   "1 đao xuyên 900%, nổ lan 270%, 6 nhịp băng × 270%"
+   "3 đao × 63% vào 1 địch; có thể làm chậm",
+   "4 đao xoáy quanh mục tiêu × 173%, mỗi đao nổ lan 33%",
+   "4 đao xoáy × 186%, mỗi đao nổ lan 36%, + nổ băng 240% tại mục tiêu",
+   "1 đao xuyên 438%, nổ lan 132%, 3 gai băng 2 × 132%"
   ]
  },
  {
@@ -9600,6 +9940,7 @@
       ]
      },
      "d": "summon",
+     "imp": 1,
      "p": "B15",
      "uStr": 40
     }
@@ -9644,6 +9985,7 @@
       ]
      },
      "d": "summon",
+     "hit": [],
      "imp": 1,
      "p": "B16",
      "uStr": 130
@@ -9869,6 +10211,7 @@
    "Thanh Trúc Xà: 65% máu, 65% công, cắn gần gây độc; tối đa 3",
    "2 Độc Chu (nhện): 108% máu, 149% công, cắn xa trói 1,5 giây",
    "1 Thanh Trúc Xà + 2 Độc Chu + 1 Nhím (72-90% máu); hồi 30s"
-  ]
+  ],
+  "dtype": "Độc"
  }
 ]
