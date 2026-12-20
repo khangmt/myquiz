@@ -389,3 +389,37 @@ fn the_captain_sets_team_choices() {
     b.apply(&a[1], &Action::Choose { who: a[0].clone() })
         .unwrap();
 }
+
+/// Each team's captain picks that team's theme; the other team keeps its own, and a theme's shop rule
+/// (the gift theme's free card) reaches only the team that picked it.
+#[test]
+fn each_captain_picks_their_team_theme() {
+    let mut b = Battle::new("7", Settings::default());
+    for i in 0..4 {
+        b.join(&format!("p{i}"), "x");
+    }
+    let cap = |b: &Battle, t: &str| b.captain_of(t).unwrap().id.clone();
+    let (ca, cb) = (cap(&b, "A"), cap(&b, "B"));
+    let other_a = b
+        .players
+        .iter()
+        .find(|p| p.team == "A" && p.id != ca)
+        .unwrap()
+        .id
+        .clone();
+    let theme = |t: &str| Action::Theme { theme: t.into() };
+    assert!(b.apply(&other_a, &theme("gift")).is_err(), "only the captain");
+    assert!(b.apply(&ca, &theme("nope")).is_err(), "unknown theme");
+    b.apply(&ca, &theme("gift")).unwrap();
+    b.apply(&cb, &theme("heal")).unwrap();
+    assert_eq!(b.theme_of("A"), "gift");
+    assert_eq!(b.theme_of("B"), "heal");
+    assert_eq!(b.theme_info("A")["id"], "gift");
+    b.next_question();
+    b.start_setup();
+    for p in &b.players {
+        if b.is_owner(p) {
+            assert_eq!(p.free.is_some(), p.team == "A", "free card only for the gift team");
+        }
+    }
+}

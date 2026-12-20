@@ -715,7 +715,8 @@
       },
       "mp": "{{n}} MP",
       "cd": "{{n}} giây",
-      "use": "Dùng"
+      "use": "Dùng",
+      "theme": "Chủ đề của đội"
     }
   }
 }

@@ -1,6 +1,6 @@
 // Battle Mode on the phone: the hero choice in the lobby and the 20 s hero setup after each question.
 // The server owns the rules; this screen only shows `battle:me` and sends `battle:act`.
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { btn, panel } from "../game/ui";
 import { SkillIcon, SkillMeta, type SkillInfo } from "./SkillIcon";
@@ -32,7 +32,8 @@ export type BattleMe = {
   teamTarget?: string | null;
   /** The theme's champion of this team (a player id). */
   chosen?: string | null;
-  theme?: { chosen?: boolean };
+  /** This team theme (its captain picks it). */
+  theme?: { id?: string; name?: string; desc?: string; chosen?: boolean };
   me?: {
     id: string;
     name: string;
@@ -60,6 +61,47 @@ export const squareOf = (p: { row: number; col: number }) => p.row * COLS + p.co
 const posOf = (n: number) => ({ row: Math.floor((n - 1) / COLS), col: (n - 1) % COLS });
 
 const TARGETS = ["near", "far", "lowhp", "highhp", "lowpct", "support", "element", "focus", "heroes", "boss", "rand"] as const;
+
+type ThemeList = Record<string, { name: string; desc?: string }>;
+let themeList: Promise<ThemeList> | null = null;
+/** The theme list the arena uses (public/arena/themes.json), fetched once. */
+function useThemes() {
+  const [list, setList] = useState<ThemeList | null>(null);
+  useEffect(() => {
+    themeList ??= fetch("/arena/themes.json").then((r) => r.json() as Promise<ThemeList>).catch(() => ({}));
+    let live = true;
+    void themeList.then((l) => live && setList(l));
+    return () => { live = false; };
+  }, []);
+  return list;
+}
+
+/** The team theme: the captain picks it, everyone else sees it. */
+export function TeamTheme({ b, act, disabled }: { b: BattleMe; act: Act; disabled?: boolean }) {
+  const { t } = useTranslation();
+  const list = useThemes();
+  const [err, setErr] = useState<string | null>(null);
+  const captain = !!b.me && b.captain?.id === b.me.id;
+  const id = b.theme?.id ?? "";
+  const desc = b.theme?.desc || list?.[id]?.desc;
+  return (
+    <div className="flex flex-col gap-1">
+      {captain ? (
+        <label className="flex items-center gap-2 text-sm font-bold">
+          {t("battle.phone.theme")}
+          <select id="team-theme" className="min-h-11 min-w-0 flex-1 rounded-xl border-2 border-ink bg-white px-2" value={id} disabled={disabled || !list}
+            onChange={(e) => { setErr(null); act({ op: "theme", theme: e.target.value }).catch((x: unknown) => setErr(x instanceof Error ? x.message : String(x))); }}>
+            {Object.entries(list ?? { [id]: { name: b.theme?.name || id } }).map(([k, th]) => <option key={k} value={k}>{th.name}</option>)}
+          </select>
+        </label>
+      ) : (
+        <p className="text-sm font-bold">{t("battle.phone.theme")}: {b.theme?.name || list?.[id]?.name || "—"}</p>
+      )}
+      {desc && <p className="text-xs font-semibold text-ink/70">{desc}</p>}
+      {err && <p role="alert" className="text-xs font-bold text-coral">{err}</p>}
+    </div>
+  );
+}
 
 /** Lobby: pick a race (the look and name come with it). */
 export function HeroPick({ b, cat, act }: { b: BattleMe; cat: Catalog | null; act: Act }) {
@@ -94,6 +136,12 @@ export function HeroPick({ b, cat, act }: { b: BattleMe; cat: Catalog | null; ac
         ))}
       </select>
       {chosen && <p className="mt-2 text-sm font-semibold text-ink/75">{cat.races.find((r) => r.id === chosen)?.note}</p>}
+      {b.captain && (
+        <div className="mt-3 border-t-2 border-ink/10 pt-2">
+          {b.captain.id === b.me.id ? <p className="mb-1 font-black">★★ {t("battle.phone.youCaptain")}</p> : <p className="mb-1 text-sm font-bold text-ink/70">★★ {t("battle.phone.captainIs", { name: b.captain.name })}</p>}
+          <TeamTheme b={b} act={act} />
+        </div>
+      )}
     </div>
   );
 }
@@ -148,6 +196,7 @@ export function HeroSetup({ b, cat, act, now }: { b: BattleMe; cat: Catalog | nu
       {b.captain && b.captain.id === me.id ? (
         <div className={`${panel} flex flex-col gap-2 p-3`}>
           <p className="font-black">★★ {t("battle.phone.youCaptain")}</p>
+          <TeamTheme b={b} act={act} disabled={fighting} />
           <label className="flex items-center gap-2 text-sm font-bold">
             {t("battle.phone.teamTarget")}
             <select id="team-target" className="min-h-11 flex-1 rounded-xl border-2 border-ink bg-white px-2" value={b.teamTarget ?? ""} disabled={fighting}
@@ -169,7 +218,7 @@ export function HeroSetup({ b, cat, act, now }: { b: BattleMe; cat: Catalog | nu
           <p className="text-xs text-ink/60">{t("battle.phone.captainHint")}</p>
         </div>
       ) : (
-        b.captain && <p className="px-1 text-sm font-bold text-ink/70">★★ {t("battle.phone.captainIs", { name: b.captain.name })}{b.teamTarget ? ` · ${t("battle.phone.teamTarget")}: ${t(`battle.phone.targets.${b.teamTarget}`)}` : ""}</p>
+        b.captain && <p className="px-1 text-sm font-bold text-ink/70">★★ {t("battle.phone.captainIs", { name: b.captain.name })}{b.theme?.name ? ` · ${t("battle.phone.theme")}: ${b.theme.name}` : ""}{b.teamTarget ? ` · ${t("battle.phone.teamTarget")}: ${t(`battle.phone.targets.${b.teamTarget}`)}` : ""}</p>
       )}
       {err && <p role="alert" className="rounded-xl border-2 border-coral bg-white px-3 py-2 text-sm font-bold text-coral">{err}</p>}
 

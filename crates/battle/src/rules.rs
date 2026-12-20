@@ -577,6 +577,10 @@ pub enum Action {
     TeamTarget {
         target: String,
     },
+    /// The captain picks the team's theme (lobby or setup time).
+    Theme {
+        theme: String,
+    },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -617,6 +621,9 @@ pub struct Battle {
     /// The attack target the captain set for the whole team (each hero can still change their own).
     #[serde(default)]
     pub team_target: BTreeMap<String, String>,
+    /// Each team's theme, picked by its captain on the phone (team → theme id). A team without one uses `theme`.
+    #[serde(default)]
+    pub team_theme: BTreeMap<String, String>,
 }
 
 /// `[...s].reduce((x, c) => (x * 31 + c.charCodeAt(0)) >>> 0, start)`.
@@ -674,6 +681,7 @@ impl Battle {
             manual_owners: false,
             captains: BTreeMap::new(),
             team_target: BTreeMap::new(),
+            team_theme: BTreeMap::new(),
         }
     }
 
@@ -741,16 +749,20 @@ impl Battle {
     fn idx(&self, id: &str) -> Option<usize> {
         self.players.iter().position(|p| p.id == id)
     }
-    fn theme_v(&self) -> Option<&'static Value> {
-        themes().get(&self.theme)
+    /// A team's theme id (its captain's pick, else the game's).
+    pub fn theme_of(&self, t: &str) -> &str {
+        self.team_theme.get(t).unwrap_or(&self.theme)
     }
-    fn shop_rule(&self, k: &str, d: f64) -> f64 {
-        self.theme_v()
+    fn theme_v(&self, t: &str) -> Option<&'static Value> {
+        themes().get(self.theme_of(t))
+    }
+    fn shop_rule(&self, t: &str, k: &str, d: f64) -> f64 {
+        self.theme_v(t)
             .and_then(|t| t["shop"][k].as_f64())
             .unwrap_or(d)
     }
-    fn reward_x(&self) -> f64 {
-        self.theme_v()
+    fn reward_x(&self, t: &str) -> f64 {
+        self.theme_v(t)
             .and_then(|t| t["reward_x"].as_f64())
             .filter(|x| *x != 0.0)
             .unwrap_or(1.0)
@@ -937,10 +949,10 @@ impl Battle {
     }
 
     /// The theme's name, text and favourite-skill factor, for the phones.
-    pub fn theme_info(&self) -> Value {
-        let t = self.theme_v();
-        json!({ "id": self.theme, "name": t.map(|t| t["name"].clone()).unwrap_or(json!("")), "desc": t.map(|t| t["desc"].clone()).unwrap_or(json!("")),
-            "fav": self.shop_rule("fav_x", 0.0), "chosen": t.is_some_and(|t| t["chosen"].is_object()) })
+    pub fn theme_info(&self, team: &str) -> Value {
+        let t = self.theme_v(team);
+        json!({ "id": self.theme_of(team), "name": t.map(|t| t["name"].clone()).unwrap_or(json!("")), "desc": t.map(|t| t["desc"].clone()).unwrap_or(json!("")),
+            "fav": self.shop_rule(team, "fav_x", 0.0), "chosen": t.is_some_and(|t| t["chosen"].is_object()) })
     }
 
     fn team_size(&self, t: &str) -> usize {
@@ -999,7 +1011,8 @@ impl Battle {
 
     /// Gold earned (answers, fights): the normal part counts toward the round cap; a theme's extra goes above it.
     fn earn(&mut self, i: usize, g: f64) -> i64 {
-        let rx = self.reward_x();
+        let t = self.players[i].team.clone();
+        let rx = self.reward_x(&t);
         let p = &mut self.players[i];
         p.carry.gold += g;
         p.carry.bonus += g * (rx - 1.0);
@@ -1015,9 +1028,9 @@ impl Battle {
     /// Answers of one question → resources. Each team gets the average of its members' results (no answer =
     /// wrong), so a big team earns no more than a small one; every owner gets that average.
     pub fn give_rewards(&mut self, results: &[AnswerResult]) {
-        let rx = self.reward_x();
         let budget = self.lv_budget();
         for &t in self.teams() {
+            let rx = self.reward_x(t);
             let mem: Vec<usize> = (0..self.players.len())
                 .filter(|&i| self.players[i].team == t)
                 .collect();
@@ -1049,7 +1062,7 @@ impl Battle {
             let streak = self.streak.entry(t.into()).or_insert(0);
             *streak = if avg.right >= 0.5 { *streak + 1 } else { 0 };
             let streak = *streak as f64;
-            let sk = self.shop_rule("streak_max", 0.0);
+            let sk = self.shop_rule(t, "streak_max", 0.0);
             let sb = if sk != 0.0 && streak >= 2.0 {
                 sk.min(streak - 1.0) as i64
             } else {
@@ -1102,7 +1115,7 @@ impl Battle {
     /// left (a theme may weight the player's favourite).
     fn card(&mut self, i: usize, k: usize, rolls: u32) -> String {
         self.init_pool();
-        let fx = self.shop_rule("fav_x", 0.0);
+        let fx = self.shop_rule(&self.players[i].team, "fav_x", 0.0);
         let p = &self.players[i];
         let pool = self.pool.as_ref().unwrap();
         let w: Vec<f64> = pool
@@ -1135,11 +1148,11 @@ impl Battle {
     }
     fn roll_shop(&mut self, i: usize) {
         let nc = (SLOTS_MAX + 2)
-            .min(self.players[i].slots + self.shop_rule("extra_cards", 0.0) as usize);
+            .min(self.players[i].slots + self.shop_rule(&self.players[i].team, "extra_cards", 0.0) as usize);
         let rolls = self.players[i].rolls;
         let shop: Vec<String> = (0..nc).map(|k| self.card(i, k, rolls)).collect();
         let free = self
-            .theme_v()
+            .theme_v(&self.players[i].team)
             .and_then(|t| t["shop"]["free_cards"].as_f64())
             .unwrap_or(0.0);
         let p = &self.players[i];
@@ -1177,9 +1190,9 @@ impl Battle {
             }
         }
         let base = BASE_MAX.min(BASE_START + self.q as i64);
-        let grow = self.shop_rule("grow_random", 0.0);
         for id in self.owner_ids(None) {
             let i = self.idx(&id).unwrap();
+            let grow = self.shop_rule(&self.players[i].team, "grow_random", 0.0);
             let hq = hash31(&format!("{}{}{}", self.code, id, self.q), 5);
             let p = &mut self.players[i];
             p.lost = p.gold;
@@ -1220,8 +1233,9 @@ impl Battle {
         }
     }
 
-    pub fn sell_value(&self, k: &OwnedSkill) -> i64 {
-        ((self.shop_rule("sell_pct", SELL_PCT) * k.val).floor() as i64).max(1)
+    /// A skill's gold when a player of team `t` sells it.
+    pub fn sell_value(&self, t: &str, k: &OwnedSkill) -> i64 {
+        ((self.shop_rule(t, "sell_pct", SELL_PCT) * k.val).floor() as i64).max(1)
     }
 
     /// A player's request during the lobby or the setup time. `Err` is a short reason for the phone.
@@ -1233,6 +1247,20 @@ impl Battle {
         }
         const READY: &str = "You are ready: tap \"Change\" to edit";
         let ready = self.players[i].ready;
+        if let Action::Theme { theme } = a {
+            let t = self.players[i].team.clone();
+            if self.captain_of(&t).map(|c| c.id.as_str()) != Some(id) {
+                return Err("Only your captain picks the theme");
+            }
+            if !themes().contains_key(theme.as_str()) {
+                return Err("Unknown theme");
+            }
+            if self.phase == Phase::Fight {
+                return Err("Wait for the setup time");
+            }
+            self.team_theme.insert(t, theme.clone());
+            return Ok(());
+        }
         if let Action::TeamTarget { target } = a {
             let t = self.players[i].team.clone();
             if self.captain_of(&t).map(|c| c.id.as_str()) != Some(id) {
@@ -1444,7 +1472,7 @@ impl Battle {
                 } else {
                     p.bench[j].clone()
                 };
-                let v = self.sell_value(&k);
+                let v = self.sell_value(&self.players[i].team, &k);
                 if self.pool.is_some() {
                     self.pool_add(skill, k.taken as i64);
                 }
@@ -1608,14 +1636,14 @@ impl Battle {
     /// boss: both teams together against one boss. Heroes are side "A" in pve and boss, so winner "A" = cleared.
     pub fn fight_plans(&mut self) -> Vec<Plan> {
         let mode = self.round_kind();
-        let th = self.theme_v();
+        // each team fights under its own theme: the theme's effects go on that team's heroes (see `heroes`)
         let base = json!({ "limit_s": self.settings.fight_s, "frame_ms": 100, "range_scale": self.settings.range_scale,
             "cd_scale": self.settings.cd_scale, "mode": mode.name(), "ffa": if self.settings.ffa { 1 } else { 0 },
-            "theme": th.map(|t| t["battle"].clone()).filter(|b| b.is_object()).unwrap_or(json!({})) });
+            "theme": {} });
         let seed = hash31(&format!("{}:{}", self.code, self.q), 7);
-        let ch = th.map(|t| &t["chosen"]).filter(|c| c.is_object());
-        if let Some(g) = ch.and_then(|c| c["hp_grow"].as_f64()).filter(|g| *g != 0.0) {
-            for &t in self.teams() {
+        for &t in self.teams() {
+            let grow = self.theme_v(t).and_then(|v| v["chosen"]["hp_grow"].as_f64());
+            if let Some(g) = grow.filter(|g| *g != 0.0) {
                 if let Some(id) = self.chosen_of(t).map(|p| p.id.clone()) {
                     let i = self.idx(&id).unwrap();
                     let q = self.q;
@@ -1627,11 +1655,16 @@ impl Battle {
                 }
             }
         }
-        let res_add = th
-            .and_then(|t| t["all"]["res_add"].as_f64())
-            .filter(|x| *x != 0.0);
-        let share = th.is_some_and(|t| t["battle"]["share"].as_bool().unwrap_or(false));
         let heroes = |t: &str| -> Vec<Value> {
+            let th = self.theme_v(t);
+            let ch = th.map(|v| &v["chosen"]).filter(|c| c.is_object());
+            let res_add = th
+                .and_then(|v| v["all"]["res_add"].as_f64())
+                .filter(|x| *x != 0.0);
+            let share = th.is_some_and(|v| v["battle"]["share"].as_bool().unwrap_or(false));
+            let regen = th
+                .map(|v| (v["battle"]["regen_every_s"].as_f64().unwrap_or(0.0), v["battle"]["regen_pct"].as_f64().unwrap_or(0.0)))
+                .filter(|(e, p)| *e > 0.0 && *p > 0.0);
             let chosen = self.chosen_of(t).map(|p| p.id.clone());
             self.owner_ids(Some(t))
                 .iter()
@@ -1645,6 +1678,10 @@ impl Battle {
                     }
                     if share {
                         h["share"] = json!(TEAMS.iter().position(|x| *x == t).unwrap_or(0));
+                    }
+                    if let Some((every, pct)) = regen {
+                        h["regen_every_s"] = json!(every);
+                        h["regen_pct"] = json!(pct);
                     }
                     if let (Some(ch), Some(c)) = (ch, chosen.as_deref()) {
                         if c == p.id {
@@ -1790,7 +1827,6 @@ impl Battle {
     /// Rewards after the round's fights: pvp = the winning team; pve = each team that clears its wave (+1 gold
     /// to the faster); boss = by each team's share of the damage to the boss, +3 gold each if it falls.
     pub fn settle(&mut self, results: &[Value]) -> Outcome {
-        let rx = self.reward_x();
         let budget = self.lv_budget();
         let teams = self.teams();
         let mut kf: BTreeMap<&str, f64> = teams.iter().map(|t| (*t, 0.0)).collect();
@@ -1858,6 +1894,7 @@ impl Battle {
             })
             .collect();
         for &t in teams {
+            let rx = self.reward_x(t);
             for id in self.owner_ids(Some(t)) {
                 let i = self.idx(&id).unwrap();
                 let dl = self.players[i]

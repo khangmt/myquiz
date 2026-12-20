@@ -723,7 +723,8 @@
       },
       "mp": "{{n}} MP",
       "cd": "{{n}} s",
-      "use": "Use"
+      "use": "Use",
+      "theme": "Team theme"
     }
   }
 }

@@ -202,6 +202,8 @@ pub fn battle_json(input: &str) -> String {
     let mut march = vec![None; a.units.len()];
     let mut reach = vec![0.0; a.units.len()];
     let mut healx = vec![1.0; a.units.len()];
+    // a team theme's regen on that team's heroes: (every ms, % of max HP); 0 = the fight-wide `theme` below
+    let mut regen = vec![(0.0, 0.0); a.units.len()];
     let mut share = vec![-1i32; a.units.len()];
     let nu = a.units.len();
     let mut lsteal = vec![0.0; nu];
@@ -329,6 +331,7 @@ pub fn battle_json(input: &str) -> String {
             // race traits (heroes.json races.<id>.traits): revive %, ranged_taken ×, pierce %, cd_x ×, heal_x ×
             let tr = d.heroes.get("races").get(&u.race).get("traits");
             healx[ui] = h.get("heal_x").f(1.0) * tr.get("heal_x").f(1.0);
+            regen[ui] = (h.get("regen_every_s").f(0.0) * 1000.0, h.get("regen_pct").f(0.0));
             revive[ui] = tr.get("revive").f(0.0);
             rtaken[ui] = tr.get("ranged_taken").f(1.0);
             pierce[ui] = tr.get("pierce").f(0.0);
@@ -424,7 +427,12 @@ pub fn battle_json(input: &str) -> String {
         th.get("regen_every_s").f(0.0) * 1000.0,
         th.get("regen_pct").f(0.0),
     );
-    let mut next_heal = heal_every;
+    // per unit: its own theme regen, else the fight-wide one (heroes only, not mobs or summons)
+    let regen: Vec<(f64, f64)> = regen
+        .iter()
+        .map(|r| if r.0 > 0.0 && r.1 > 0.0 { *r } else { (heal_every, heal_pct) })
+        .collect();
+    let mut next_heal: Vec<f64> = regen.iter().map(|r| r.0).collect();
     let state = |st: &crate::unit::State| -> f64 {
         use crate::unit::State::*;
         match st {
@@ -496,15 +504,19 @@ pub fn battle_json(input: &str) -> String {
             }
         }
         ev_from = a.events.len();
-        if heal_every > 0.0 && heal_pct > 0.0 && a.march_end > 0.0 && a.t - a.march_end >= next_heal
-        {
-            next_heal += heal_every;
+        if a.march_end > 0.0 {
             let t = a.t;
             for (ui, u) in a.units.iter_mut().enumerate() {
+                // summons join during the fight (after the setup's units) and never regen
+                let Some(&(every, pct)) = regen.get(ui) else { continue };
+                if every <= 0.0 || pct <= 0.0 || t - a.march_end < next_heal[ui] {
+                    continue;
+                }
+                next_heal[ui] += every;
                 if !u.alive() || u.summon || extra[ui].1 {
                     continue;
                 }
-                let amt = (u.max * heal_pct / 100.0).min(u.max - u.hp);
+                let amt = (u.max * pct / 100.0).min(u.max - u.hp);
                 if amt <= 0.5 {
                     continue;
                 }

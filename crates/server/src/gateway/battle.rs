@@ -405,7 +405,7 @@ fn fight(mut doc: BattleDoc) -> BattleDoc {
         })
         .collect();
     doc.fight = Some(
-        json!({ "q": b.q, "round": b.round_kind(), "theme": b.theme, "plans": plans, "results": summary, "outcome": outcome }),
+        json!({ "q": b.q, "round": b.round_kind(), "theme": b.team_theme, "plans": plans, "results": summary, "outcome": outcome }),
     );
     doc.ends_at = 0;
     doc
@@ -423,7 +423,8 @@ pub fn host_view(d: &BattleDoc) -> Value {
                 "skills": p.skills.iter().map(|k| json!({ "id": k.id, "lv": k.lv })).collect::<Vec<_>>() })
         })
         .collect();
-    json!({ "on": true, "phase": b.phase, "q": b.q, "endsAt": d.ends_at, "setupAt": d.setup_at, "round": b.round_kind(), "theme": b.theme_info(),
+    json!({ "on": true, "phase": b.phase, "q": b.q, "endsAt": d.ends_at, "setupAt": d.setup_at, "round": b.round_kind(),
+        "theme": b.teams().iter().map(|t| (t.to_string(), b.theme_info(t))).collect::<std::collections::BTreeMap<_, _>>(),
         "pattern": b.settings.pattern, "ffa": b.settings.ffa, "wins": b.wins, "outcome": b.outcome, "chosen": b.chosen,
         "manualOwners": b.manual_owners, "teams": b.teams(),
         "captains": b.teams().iter().map(|t| (t.to_string(), b.captain_of(t).map(|p| p.id.clone()))).collect::<std::collections::BTreeMap<_, _>>(),
@@ -441,12 +442,12 @@ pub fn me_view(d: &BattleDoc, id: &str) -> Value {
         .into_iter()
         .filter_map(|i| b.player(&i))
         .collect();
-    json!({ "on": true, "phase": b.phase, "q": b.q, "endsAt": d.ends_at, "setupAt": d.setup_at, "round": b.round_kind(), "theme": b.theme_info(),
+    json!({ "on": true, "phase": b.phase, "q": b.q, "endsAt": d.ends_at, "setupAt": d.setup_at, "round": b.round_kind(), "theme": b.theme_info(&p.team),
         "owner": b.is_owner(p), "me": p, "basic": p.basic(), "melee": p.melee(), "look": p.look_of(),
         "shopLeft": b.pool_counts(&p.shop), "slotPrice": p.slot_price(), "reroll": myquiz_battle::rules::REROLL,
         "slotsMax": myquiz_battle::rules::SLOTS_MAX,
         "teams": b.teams().iter().map(|t| json!({ "id": t, "n": b.players.iter().filter(|q| q.team == *t).count() })).collect::<Vec<_>>(), "freePoints": p.free_points(), "stats": b.hero_stats(p),
-        "sell": p.skills.iter().chain(p.bench.iter()).map(|k| (k.id.clone(), b.sell_value(k))).collect::<std::collections::BTreeMap<_, _>>(),
+        "sell": p.skills.iter().chain(p.bench.iter()).map(|k| (k.id.clone(), b.sell_value(&p.team, k))).collect::<std::collections::BTreeMap<_, _>>(),
         "team": { "ready": mates.iter().filter(|m| m.ready).count(), "owners": mates.len(),
             "mates": mates.iter().map(|m| json!({ "id": m.id, "name": m.name, "pos": m.pos, "race": m.race })).collect::<Vec<_>>() },
         "chosen": b.chosen.get(&p.team), "outcome": b.outcome, "wins": b.wins,
