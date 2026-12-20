@@ -11,7 +11,7 @@
   "type": "attack",
   "mp": 10,
   "power": 150,
-  "effect": "Mộc damage to one enemy; minor slow.",
+  "effect": "Throws 1 blade for Mộc damage on 1 enemy; 5% chance to weaken (-15% damage) for 5s.",
   "desc": "",
   "levels": 4,
   "text": [
@@ -239,6 +239,19 @@
     "han": "幽木鬼刃",
     "vi": "U Mộc Quỷ Nhận"
    }
+  ],
+  "effect_vi": "Phóng 1 phi đao gây sát thương Mộc lên 1 địch; 5% làm yếu (-15% sát thương) 5 giây.",
+  "tiers_en": [
+   "T1: 1 blade, 100% on 1 enemy",
+   "T2: 5 blades, 83% each",
+   "T3: 10 blades 44%, each bursts 3x22% in an area; cd 10s",
+   "T4: 5 blades 176% at nearest enemy + 168% poison cloud"
+  ],
+  "tiers_vi": [
+   "T1: 1 phi đao 100% lên 1 địch",
+   "T2: 5 phi đao, mỗi đao 83%",
+   "T3: 10 phi đao 44%, mỗi đao nổ lan 3 lần 22%; hồi 10s",
+   "T4: 5 đao 176% vào địch gần nhất + mây độc lan 168%"
   ]
  },
  {
@@ -255,7 +268,7 @@
   "type": "attack",
   "mp": 10,
   "power": 150,
-  "effect": "Thổ damage; slight slow.",
+  "effect": "2 Lôi sword bolts at 1 enemy (26%), each splits into 4x8%; ~15% paralyze 1s per hit.",
   "desc": "\nCharged effect: After this skill T4 is use, next round deal 30 % more damge.",
   "levels": 4,
   "text": [
@@ -489,6 +502,19 @@
     "han": "太極天劍",
     "vi": "Vạn Kiếm Nhất Niệm"
    }
+  ],
+  "effect_vi": "2 kiếm khí Lôi vào 1 địch (26%), mỗi kiếm tóe 4 tia 8%; mỗi đòn ~15% tê liệt 1 giây.",
+  "tiers_en": [
+   "T1: 2 swords 26%, each splits into 4 shards of 8%",
+   "T2: 3 swords 84%, each bursts 42% in an area",
+   "T3: fan of 5 swords 108%, each bursts 54% in an area",
+   "T4: 8 swords 95%, each bursts 2x20% in an area"
+  ],
+  "tiers_vi": [
+   "T1: 2 kiếm 26%, mỗi kiếm tóe 4 tia 8%",
+   "T2: 3 kiếm 84%, mỗi kiếm nổ lan 42%",
+   "T3: 5 kiếm xòe quạt 108%, mỗi kiếm nổ lan 54%",
+   "T4: 8 kiếm 95%, mỗi kiếm nổ lan 2 lần 20%"
   ]
  },
  {
@@ -503,7 +529,7 @@
   "type": "attack",
   "mp": 18,
   "power": 150,
-  "effect": "Thổ damage; knockback and slow.",
+  "effect": "Fires 1 Lôi bolt at 1 enemy (100%); ~15% chance to paralyze for 1s.",
   "desc": "",
   "levels": 4,
   "text": [
@@ -735,6 +761,19 @@
     "han": "太極雷罰",
     "vi": "Thái Cực Lôi Phạt"
    }
+  ],
+  "effect_vi": "Bắn 1 tia Lôi vào 1 địch (100%); ~15% gây tê liệt 1 giây.",
+  "tiers_en": [
+   "T1: 1 bolt, 100% on 1 enemy",
+   "T2: 3 bolts of 130% at random enemies",
+   "T3: 177% bolt chains to 2 more + area 5x33%",
+   "T4: 215% bolt chains to 2 more + area 6x33%"
+  ],
+  "tiers_vi": [
+   "T1: 1 tia 100% lên 1 địch",
+   "T2: 3 tia 130% vào địch ngẫu nhiên",
+   "T3: sét 177% nảy thêm 2 địch + vùng sét 5 lần 33%",
+   "T4: sét 215% nảy thêm 2 địch + vùng sét 6 lần 33%"
   ]
  },
  {
@@ -749,7 +788,7 @@
   "type": "attack",
   "mp": 30,
   "power": 150,
-  "effect": "Heavy Thổ damage; slow and stun.",
+  "effect": "A Lôi sword blast hits the area around the target (70%); ~15% paralyze 1s per hit.",
   "desc": "",
   "levels": 4,
   "text": [
@@ -933,6 +972,19 @@
     "han": "御劍天陣",
     "vi": "Ngự Kiếm Thiên Trận"
    }
+  ],
+  "effect_vi": "Kiếm Lôi nổ lan quanh mục tiêu (70%); mỗi đòn ~15% tê liệt 1 giây.",
+  "tiers_en": [
+   "T1: 1 area blast of 70%",
+   "T2: 2 area swords 58%, each bursts 3x30% more",
+   "T3: 3 area swords 96%, each bursts 3x21% more",
+   "T4: 5 area swords 51% + 3x10% + 26%; 5 orbit swords 73%"
+  ],
+  "tiers_vi": [
+   "T1: 1 vụ nổ lan 70%",
+   "T2: 2 kiếm lan 58%, mỗi kiếm nổ thêm 3 lần 30%",
+   "T3: 3 kiếm lan 96%, mỗi kiếm nổ thêm 3 lần 21%",
+   "T4: 5 kiếm lan 51% + nổ 3x10% + 26%; 5 kiếm xoay 73%"
   ]
  },
  {
@@ -949,7 +1001,7 @@
   "type": "attack",
   "mp": 80,
   "power": 150,
-  "effect": "Massive Thổ damage; stun and knockback.",
+  "effect": "Throws 1 Lôi sword at 1 enemy (100%); ~15% paralyze 1s. Costs 80 MP.",
   "desc": "",
   "levels": 4,
   "text": [
@@ -1151,6 +1203,19 @@
     "han": "萬劍天誅",
     "vi": "Kiếm Lai"
    }
+  ],
+  "effect_vi": "Phóng 1 kiếm Lôi vào 1 địch (100%); ~15% tê liệt 1 giây. Tốn 80 MP.",
+  "tiers_en": [
+   "T1: 1 sword, 100% on 1 enemy",
+   "T2: 5 falling swords 62%, each bursts 31% in an area",
+   "T3: 5 falling swords 78%, each bursts 39% + 39%",
+   "T4: 3 swords 107%, each bursts 3x(53% + 53%); cd 12s"
+  ],
+  "tiers_vi": [
+   "T1: 1 kiếm 100% lên 1 địch",
+   "T2: 5 kiếm rơi 62%, mỗi kiếm nổ lan 31%",
+   "T3: 5 kiếm rơi 78%, mỗi kiếm nổ lan 39% + 39%",
+   "T4: 3 kiếm 107%, mỗi kiếm nổ lan 3x(53% + 53%); hồi 12s"
   ]
  },
  {
@@ -1165,7 +1230,7 @@
   "type": "buff",
   "mp": 25,
   "power": 0,
-  "effect": "Shield and knockback resistance. Gold feather ribbons spiral around the body inside a gold halo while six sword-qi needles circle.",
+  "effect": "Raises all of the caster's resistances by 20% for 8s (10s cooldown).",
   "desc": "",
   "levels": 3,
   "text": [
@@ -1345,6 +1410,19 @@
     "han": "太極雷罡",
     "vi": "Thái Cực Lôi Cương"
    }
+  ],
+  "effect_vi": "Tăng 20% mọi kháng cho bản thân trong 8 giây (hồi chiêu 10 giây).",
+  "tiers_en": [
+   "T1: +20% all resistances, 8s",
+   "T2: +27% all resistances, 8s",
+   "T3: +36% all resistances, 9s",
+   "T4: +48% all resistances, 10s"
+  ],
+  "tiers_vi": [
+   "T1: +20% mọi kháng, 8 giây",
+   "T2: +27% mọi kháng, 8 giây",
+   "T3: +36% mọi kháng, 9 giây",
+   "T4: +48% mọi kháng, 10 giây"
   ]
  },
  {
@@ -1361,7 +1439,7 @@
   "type": "attack",
   "mp": 25,
   "power": 150,
-  "effect": "Slow and brief stun. An eight-trigram seal flashes on the enemy and stun stars circle.",
+  "effect": "A Lôi seal on 1 enemy (105%): paralyze 0.6s and slow 40% for 2s.",
   "desc": "",
   "levels": 4,
   "text": [
@@ -1611,6 +1689,19 @@
     "vi": "Thiên Lôi Phong Hồn"
    },
    null
+  ],
+  "effect_vi": "Ấn Lôi lên 1 địch (105%): tê liệt 0.6 giây và làm chậm 40% trong 2 giây.",
+  "tiers_en": [
+   "T1: 105% on 1 enemy, sure paralyze 0.6s + slow 40%",
+   "T2: area seal 9x28%, slow 40%; 15% paralyze per tick",
+   "T3: like T2 but 9x44% + second area 7x74%",
+   "T4: like T2 but 9x52% + second area 7x88%"
+  ],
+  "tiers_vi": [
+   "T1: 105% lên 1 địch, chắc chắn tê liệt 0.6s + chậm 40%",
+   "T2: vùng ấn 9 nhịp 28%, chậm 40%; 15% tê liệt mỗi nhịp",
+   "T3: như T2 nhưng 9x44% + vùng thứ hai 7 nhịp 74%",
+   "T4: như T2 nhưng 9x52% + vùng thứ hai 7 nhịp 88%"
   ]
  },
  {
@@ -1627,7 +1718,7 @@
   "type": "attack",
   "mp": 20,
   "power": 150,
-  "effect": "Create burst of ligting object attacking the target.",
+  "effect": "A Lôi sound wave pierces all enemies on its line (70%); ~15% root or paralyze.",
   "desc": "",
   "levels": 4,
   "text": [
@@ -1881,6 +1972,19 @@
     "han": "雷光天曲",
     "vi": "Lôi Quang Thiên Khúc"
    }
+  ],
+  "effect_vi": "Sóng âm Lôi xuyên qua mọi địch trên đường tới mục tiêu (70%); ~15% trói hoặc tê liệt.",
+  "tiers_en": [
+   "T1: 1 piercing wave of 70%",
+   "T2: 5 falling notes 54%, each bursts 27% in an area",
+   "T3: 4 homing notes 73% + area 36% + 3x15%",
+   "T4: 7 piercing waves 70%, each bursts 35% + 3x14%"
+  ],
+  "tiers_vi": [
+   "T1: 1 sóng xuyên 70%",
+   "T2: 5 nốt rơi 54%, mỗi nốt nổ lan 27%",
+   "T3: 4 nốt đuổi 73% + nổ lan 36% + 3 lần 15%",
+   "T4: 7 sóng xuyên 70%, mỗi sóng nổ lan 35% + 3 lần 14%"
   ]
  },
  {
@@ -1895,7 +1999,7 @@
   "type": "attack",
   "mp": 20,
   "power": 150,
-  "effect": "",
+  "effect": "A homing Lôi bolt hits 1 enemy (60%) + small area burst (30%); ~15% paralyze 1s.",
   "desc": "",
   "levels": 4,
   "text": [
@@ -2119,6 +2223,19 @@
     "han": "萬雷天罰",
     "vi": "Vạn Lôi Thiên Phạt"
    }
+  ],
+  "effect_vi": "Tia Lôi đuổi 1 địch (60%) rồi nổ lan nhỏ (30%); mỗi đòn ~15% tê liệt 1 giây.",
+  "tiers_en": [
+   "T1: 1 bolt 60% + area burst 30%",
+   "T2: 5 area strikes 47%, each +28% chaining to 1 enemy",
+   "T3: 20 area strikes 48%, each bursts 24% more; cd 10s",
+   "T4: 20 area strikes 51%, each adds a field of 4x10%"
+  ],
+  "tiers_vi": [
+   "T1: 1 tia 60% + nổ lan 30%",
+   "T2: 5 sét lan 47%, mỗi sét thêm 28% nảy sang 1 địch",
+   "T3: 20 sét lan 48%, mỗi sét nổ thêm 24%; hồi 10s",
+   "T4: 20 sét lan 51%, mỗi sét thêm vùng điện 4 lần 10%"
   ]
  },
  {
@@ -2134,7 +2251,7 @@
   "type": "attack",
   "mp": 20,
   "power": 150,
-  "effect": "",
+  "effect": "2 Phong wind blades at 1 enemy (49% + 25% each); 30% chance to slow 30% for 2s.",
   "desc": "",
   "levels": 4,
   "text": [
@@ -2335,6 +2452,19 @@
     "han": "天風雷陣",
     "vi": "Thiên Phong Lôi Trận"
    }
+  ],
+  "effect_vi": "2 lưỡi gió Phong vào 1 địch (49% + 25% mỗi lưỡi); 30% làm chậm 30% trong 2 giây.",
+  "tiers_en": [
+   "T1: 2 wind blades, 49% + 25% each",
+   "T2: 1 piercing blade 221% + area gust 3x46%",
+   "T3: 3 area gusts 2x13%, each tick 2x58% + 3 bolts 13%",
+   "T4: 6 area gusts 2x42%, each tick adds area 3x24%"
+  ],
+  "tiers_vi": [
+   "T1: 2 lưỡi gió, mỗi lưỡi 49% + 25%",
+   "T2: 1 lưỡi xuyên 221% + lốc lan 3 lần 46%",
+   "T3: 3 lốc lan 2x13%, mỗi nhịp nổ 2x58% + 3 sét 13%",
+   "T4: 6 lốc lan 2x42%, mỗi nhịp thêm lốc lan 3x24%"
   ]
  },
  {
@@ -2351,7 +2481,7 @@
   "type": "attack",
   "mp": 20,
   "power": 150,
-  "effect": "",
+  "effect": "Fires 1 Độc dart at 1 enemy (77%) and poisons for another 100% of that hit over 6s.",
   "desc": "",
   "levels": 4,
   "text": [
@@ -2600,6 +2730,19 @@
     "han": "金輪萬箭",
     "vi": "Kim Luân Vạn Tiễn"
    }
+  ],
+  "effect_vi": "Bắn 1 tiễn Độc vào 1 địch (77%), gây trúng độc thêm 100% sát thương đó trong 6 giây.",
+  "tiers_en": [
+   "T1: 1 dart 77% + poison for 100% of the hit over 6s",
+   "T2: 7 homing darts, 83% each",
+   "T3: 7 darts 91%, each bursts 5x18% more",
+   "T4: 10 blasts 88% + 88% + 8 needles 9%; 40% flinch"
+  ],
+  "tiers_vi": [
+   "T1: 1 tiễn 77% + độc thêm 100% đòn đó trong 6s",
+   "T2: 7 tiễn đuổi, mỗi tiễn 83%",
+   "T3: 7 tiễn 91%, mỗi tiễn nổ thêm 5 lần 18%",
+   "T4: 10 đợt nổ 88% + 88% + 8 kim 9%; 40% khựng 0.33s"
   ]
  },
  {
@@ -2615,7 +2758,7 @@
   "type": "attack",
   "mp": 20,
   "power": 150,
-  "effect": "",
+  "effect": "Throws 2 Mộc darts at 1 enemy (50% each); 5% chance to flinch for 0.33s.",
   "desc": "",
   "levels": 4,
   "text": [
@@ -2809,6 +2952,19 @@
     "han": "九宮雷鏢",
     "vi": "Cửu Cung Lôi Tiêu"
    }
+  ],
+  "effect_vi": "Ném 2 phi tiêu Mộc vào 1 địch (mỗi tiêu 50%); 5% làm khựng 0.33 giây.",
+  "tiers_en": [
+   "T1: 2 darts x 50%",
+   "T2: 5 darts x 84%",
+   "T3: 7 darts x 76%, each chains to 1 more enemy",
+   "T4: 10 darts x 50% chaining to 2, each bursts 2x10%"
+  ],
+  "tiers_vi": [
+   "T1: 2 tiêu x 50%",
+   "T2: 5 tiêu x 84%",
+   "T3: 7 tiêu x 76%, mỗi tiêu nảy sang 1 địch khác",
+   "T4: 10 tiêu x 50% nảy 2 địch, mỗi tiêu nổ lan 2 lần 10%"
   ]
  },
  {
@@ -2825,7 +2981,7 @@
   "type": "attack",
   "mp": 20,
   "power": 150,
-  "effect": "",
+  "effect": "3 Băng bolts at 1 enemy (51% each); 50% chance to halve MP regen and healing for 3s.",
   "desc": "",
   "levels": 4,
   "text": [
@@ -3071,6 +3227,19 @@
     "han": "冰鳳天降",
     "vi": "Thiên Ngoại Phi Tinh"
    }
+  ],
+  "effect_vi": "3 tia Băng vào 1 địch (mỗi tia 51%); 50% giảm nửa hồi MP và hồi máu trong 3 giây.",
+  "tiers_en": [
+   "T1: 3 bolts x 51%",
+   "T2: 5 homing bolts 67%, each bursts 33% in an area",
+   "T3: 20 falling shards 33% area, each bursts 48%; cd 8s",
+   "T4: 20 piercing shards 113%, no area burst"
+  ],
+  "tiers_vi": [
+   "T1: 3 tia x 51%",
+   "T2: 5 tia đuổi 67%, mỗi tia nổ lan 33%",
+   "T3: 20 băng rơi lan 33%, mỗi viên nổ lan 48%; hồi 8s",
+   "T4: 20 băng rơi xuyên 113%, không còn nổ lan"
   ]
  },
  {
@@ -3087,7 +3256,7 @@
   "type": "attack",
   "mp": 20,
   "power": 150,
-  "effect": "",
+  "effect": "Fires 1 ice sword at 1 enemy; each hit has 50% to halve its healing for 3 s.",
   "desc": "",
   "levels": 4,
   "text": [
@@ -3338,6 +3507,19 @@
     "han": "天劍御空",
     "vi": "Thiên Kiếm Ngự Không"
    }
+  ],
+  "effect_vi": "Phóng 1 kiếm băng vào 1 địch; mỗi đòn 50% giảm nửa hồi máu địch 3 giây.",
+  "tiers_en": [
+   "T1: 1 ice sword, 1 enemy, 100% damage",
+   "T2: 3 swords at 130% each (about 4x T1)",
+   "T3: 5 slashes pass through enemies, small blasts (~7x T1)",
+   "T4: 10 swords + 8 shards, blasts (~30x T1), 10 s cooldown"
+  ],
+  "tiers_vi": [
+   "T1: 1 kiếm băng, 1 địch, 100% sát thương",
+   "T2: 3 kiếm, mỗi kiếm 130% (tổng ~4 lần T1)",
+   "T3: 5 nhát chém xuyên hàng địch, nổ lan nhỏ (~7 lần T1)",
+   "T4: 10 kiếm + 8 mảnh băng, nổ lan (~30 lần T1), hồi 10 giây"
   ]
  },
  {
@@ -3354,7 +3536,7 @@
   "type": "attack",
   "mp": 20,
   "power": 150,
-  "effect": "",
+  "effect": "Throws 1 ice disc that passes through enemies in its path for 105% damage each.",
   "desc": "",
   "levels": 4,
   "text": [
@@ -3607,6 +3789,19 @@
     "han": "寒星劍柱",
     "vi": "Kiếm Hoa Vãn Tinh"
    }
+  ],
+  "effect_vi": "Ném 1 đĩa băng xuyên qua các địch trên đường bay, mỗi địch nhận 105% sát thương.",
+  "tiers_en": [
+   "T1: 1 piercing disc, 105% damage",
+   "T2: 2 piercing discs at 190% each",
+   "T3: 5 wind blades at 1 enemy, 105% each + small blasts",
+   "T4: 7 wind blades at 70% each + small blasts"
+  ],
+  "tiers_vi": [
+   "T1: 1 đĩa xuyên hàng, 105% sát thương",
+   "T2: 2 đĩa xuyên hàng, mỗi đĩa 190%",
+   "T3: 5 lưỡi gió vào 1 địch, mỗi lưỡi 105% + nổ lan nhỏ",
+   "T4: 7 lưỡi gió, mỗi lưỡi 70% + nổ lan nhỏ"
   ]
  },
  {
@@ -3621,7 +3816,7 @@
   "type": "attack",
   "mp": 20,
   "power": 150,
-  "effect": "",
+  "effect": "Fires 5 homing fire pellets at 1 enemy, 29% Fire damage each.",
   "desc": "",
   "levels": 4,
   "text": [
@@ -3837,6 +4032,19 @@
     "han": "火龍耀天",
     "vi": "Hỏa Long Diệu Thiên"
    }
+  ],
+  "effect_vi": "Bắn 5 đạn lửa đuổi theo 1 địch, mỗi viên 29% sát thương Hỏa.",
+  "tiers_en": [
+   "T1: 5 pellets at 1 enemy, 29% each (145% total)",
+   "T2: 5 flame waves 36%, jump to 1 more enemy, 18% blast",
+   "T3: 3 piercing streaks 82%, blast + a burning patch",
+   "T4: 10 fire dragons, 2 ticks x 42% area, 8 s cooldown"
+  ],
+  "tiers_vi": [
+   "T1: 5 đạn lửa vào 1 địch, mỗi viên 29% (tổng 145%)",
+   "T2: 5 sóng lửa 36%, nảy sang 1 địch nữa, nổ lan 18%",
+   "T3: 3 vệt lửa 82% xuyên hàng, nổ lan + vùng lửa cháy",
+   "T4: 10 đầu rồng lửa nổ lan 2 nhịp x 42%, hồi 8 giây"
   ]
  },
  {
@@ -3851,7 +4059,7 @@
   "type": "attack",
   "mp": 20,
   "power": 150,
-  "effect": "",
+  "effect": "Drops 1 ember on the target for 70% Fire damage in a small area.",
   "desc": "",
   "levels": 4,
   "text": [
@@ -4080,6 +4288,19 @@
     "han": "烈日焚空",
     "vi": "Liệt Nhật Phần Không"
    }
+  ],
+  "effect_vi": "Gọi 1 đốm lửa rơi xuống mục tiêu, gây 70% sát thương Hỏa trong vùng nhỏ.",
+  "tiers_en": [
+   "T1: 1 falling ember, 70% in a small area",
+   "T2: rain of 20 embers, 20% + 10% blast each, 10 s cooldown",
+   "T3: 2 big blasts 221% + fire pillars 112%, 8 s cooldown",
+   "T4: 2 blasts 172% + flames 6 ticks x 35%, 8 s cooldown"
+  ],
+  "tiers_vi": [
+   "T1: 1 đốm lửa rơi, 70% vùng nhỏ",
+   "T2: mưa 20 đốm lửa, mỗi đốm 20% + nổ 10%, hồi 10 giây",
+   "T3: 2 vụ nổ lớn 221% + cột lửa 112%, hồi 8 giây",
+   "T4: 2 vụ nổ 172% + lửa cháy 6 nhịp x 35%, hồi 8 giây"
   ]
  },
  {
@@ -4094,7 +4315,7 @@
   "type": "buff",
   "mp": 20,
   "power": 150,
-  "effect": "",
+  "effect": "+20% attack speed for the caster and adjacent allies for 10 s.",
   "desc": "",
   "levels": 4,
   "text": [
@@ -4303,6 +4524,19 @@
     "by": "you",
     "vi": "Điệp Vũ hộ thân"
    }
+  ],
+  "effect_vi": "Tăng 20% tốc đánh cho bản thân và đồng đội đứng sát trong 10 giây.",
+  "tiers_en": [
+   "T1: +20% attack speed 10 s (self, adjacent allies)",
+   "T2: becomes +10% crit chance 10 s (no attack speed)",
+   "T3: becomes +20 all resist, only 5 s",
+   "T4: +20 all resist for the whole team, 10 s"
+  ],
+  "tiers_vi": [
+   "T1: +20% tốc đánh 10 giây (bản thân, đồng đội sát bên)",
+   "T2: đổi thành +10% chí mạng 10 giây (mất tốc đánh)",
+   "T3: đổi thành +20 kháng mọi loại, chỉ 5 giây",
+   "T4: +20 kháng mọi loại cho cả đội trong 10 giây"
   ]
  },
  {
@@ -4318,7 +4552,7 @@
   "type": "attack",
   "mp": 20,
   "power": 150,
-  "effect": "",
+  "effect": "Fires 1 fire orb at 1 enemy for 100% Fire damage (against magic resist).",
   "desc": "",
   "levels": 4,
   "text": [
@@ -4504,6 +4738,19 @@
     "han": "天炎符陣",
     "vi": "Thiên Viêm Phù Trận"
    }
+  ],
+  "effect_vi": "Bắn 1 cầu lửa vào 1 địch, gây 100% sát thương Hỏa (tính kháng phép).",
+  "tiers_en": [
+   "T1: 1 fire orb, 1 enemy, 100% damage",
+   "T2: 16 beams at 35% + 17% blast each, 10 s cooldown",
+   "T3: 8 beams at 164% each on 1 enemy, 8 s cooldown",
+   "T4: 10 overhead beams 130% + 2x26% blast, 8 s cooldown"
+  ],
+  "tiers_vi": [
+   "T1: 1 cầu lửa, 1 địch, 100% sát thương",
+   "T2: 16 tia lửa mỗi tia 35% + nổ lan 17%, hồi 10 giây",
+   "T3: 8 tia lửa mỗi tia 164% vào 1 địch, hồi 8 giây",
+   "T4: 10 tia từ trên cao 130% + nổ lan 2x26%, hồi 8 giây"
   ]
  },
  {
@@ -4520,7 +4767,7 @@
   "type": "attack",
   "mp": 20,
   "power": 150,
-  "effect": "",
+  "effect": "Light ice blast around the target (8%), then 5 ice traps that tick for damage.",
   "desc": "",
   "levels": 4,
   "text": [
@@ -4774,6 +5021,19 @@
     "han": "水龍破陣",
     "vi": "Thủy Long Phá Trận"
    }
+  ],
+  "effect_vi": "Nổ băng nhẹ quanh mục tiêu (8%) rồi 5 bẫy băng gây sát thương nhiều nhịp.",
+  "tiers_en": [
+   "T1: 8% blast + 5 ice traps, 5 ticks x 2.3% each (65%)",
+   "T2: 1 frost vortex, 5 ticks x 56% (280% total)",
+   "T3: 186% blast + storm dome, 6 ticks x 37%",
+   "T4: 228% blast + water dragon ticks x 45%, 5 s cooldown"
+  ],
+  "tiers_vi": [
+   "T1: nổ 8% + 5 bẫy băng, mỗi bẫy 5 nhịp x 2,3% (tổng 65%)",
+   "T2: 1 xoáy băng 5 nhịp x 56% (tổng 280%)",
+   "T3: nổ lớn 186% + vòm sét 6 nhịp x 37%",
+   "T4: nổ 228% + rồng nước nhiều nhịp x 45%, hồi 5 giây"
   ]
  },
  {
@@ -4790,7 +5050,7 @@
   "type": "attack",
   "mp": 20,
   "power": 150,
-  "effect": "",
+  "effect": "Poison wisp hits 1 enemy (44%), 22% splash; poisons for +100% of the hit over 6 s.",
   "desc": "",
   "levels": 4,
   "text": [
@@ -5055,6 +5315,19 @@
     "han": "碧葉絕殺",
     "vi": "Bích Diệp Tuyệt Sát"
    }
+  ],
+  "effect_vi": "Bắn 1 hồn độc vào 1 địch (44%), nổ lan 22%; trúng độc thêm 100% trong 6 giây.",
+  "tiers_en": [
+   "T1: 1 wisp 44% + 22% splash, poisons for 6 s",
+   "T2: 5 homing stars, 63% + 19% each, 6 s cooldown",
+   "T3: 5 poison clouds near target, many small ticks (~760%)",
+   "T4: 5 leaf blades 44% + spreading poison rings, 10 s cd"
+  ],
+  "tiers_vi": [
+   "T1: 1 hồn độc 44% + nổ lan 22%, gây độc 6 giây",
+   "T2: 5 sao độc đuổi địch, mỗi sao 63% + 19%, hồi 6 giây",
+   "T3: 5 đám độc quanh địch, nhiều nhịp nhỏ (tổng ~760%)",
+   "T4: 5 lá độc 44% + vòng độc lan nhiều nhịp, hồi 10 giây"
   ]
  },
  {
@@ -5071,7 +5344,7 @@
   "type": "attack",
   "mp": 20,
   "power": 150,
-  "effect": "",
+  "effect": "Poison burst on the target: 52% + 2 ticks of 11% in a small area, poisons for 6 s.",
   "desc": "",
   "levels": 4,
   "text": [
@@ -5262,6 +5535,19 @@
     "vi": "U Đằng Phệ Phách"
    },
    null
+  ],
+  "effect_vi": "Nổ độc tại mục tiêu: 52% + 2 nhịp 11% trong vùng nhỏ, gây độc 6 giây.",
+  "tiers_en": [
+   "T1: 52% burst + 2 ticks of 11% (74% total)",
+   "T2: 130% burst + 2 ticks of 25% (180% total)",
+   "T3: 117% burst + 2 single hits 117% + 4 ticks 23% (443%)",
+   "T4: 129% burst + 2 single hits 129% + 4 ticks 25% (487%)"
+  ],
+  "tiers_vi": [
+   "T1: nổ độc 52% + 2 nhịp 11% (tổng 74%)",
+   "T2: nổ độc 130% + 2 nhịp 25% (tổng 180%)",
+   "T3: nổ 117% + 2 đòn đơn 117% + 4 nhịp 23% (tổng 443%)",
+   "T4: nổ 129% + 2 đòn đơn 129% + 4 nhịp 25% (tổng 487%)"
   ]
  },
  {
@@ -5278,7 +5564,7 @@
   "type": "passive",
   "mp": 20,
   "power": 150,
-  "effect": "",
+  "effect": "+12% damage and +5% crit chance for the caster and adjacent allies for 60 s.",
   "desc": "When this hero with this type of buff being attacked, the attackers will get the debuff give him posionus effect (50 % of hero base damge over 6 seconds) at T1 and increase length of the poisonous status to 30 % T2",
   "levels": 4,
   "text": [
@@ -5436,6 +5722,19 @@
    },
    null,
    null
+  ],
+  "effect_vi": "Tăng 12% sát thương và 5% chí mạng cho bản thân, đồng đội đứng sát trong 60 giây.",
+  "tiers_en": [
+   "T1: +12% damage, +5% crit chance for 60 s",
+   "T2: +16% damage, +8% crit chance",
+   "T3: +22% damage, +11% crit chance",
+   "T4: +30% damage, +15% crit chance"
+  ],
+  "tiers_vi": [
+   "T1: +12% sát thương, +5% chí mạng trong 60 giây",
+   "T2: +16% sát thương, +8% chí mạng",
+   "T3: +22% sát thương, +11% chí mạng",
+   "T4: +30% sát thương, +15% chí mạng"
   ]
  },
  {
@@ -5452,7 +5751,7 @@
   "type": "debuff",
   "mp": 20,
   "power": 150,
-  "effect": "30 % attack damge as posinous each tick, 6 ticks in total. Each impacts refresh the duration.",
+  "effect": "Poison patch under the enemy for 5 s: 22 ticks x 9% Poison damage, poisons.",
   "desc": "",
   "levels": 4,
   "text": [
@@ -5666,6 +5965,19 @@
     "han": "幽冥毒焰",
     "vi": "U Minh Độc Diễm"
    }
+  ],
+  "effect_vi": "Tạo vùng độc dưới chân địch 5 giây: 22 nhịp x 9% sát thương Độc, gây độc.",
+  "tiers_en": [
+   "T1: 5 s patch, 22 ticks x 9% (about 200% total)",
+   "T2: sticks to 1 enemy, 8 ticks x 80% over 8 s, 10 s cooldown",
+   "T3: 15 s patch, 50 ticks x 48%, 15 s cooldown",
+   "T4: 20 crawlers 120% + 2x90% blast, 150% poison, 12 s cd"
+  ],
+  "tiers_vi": [
+   "T1: vùng độc 5 giây, 22 nhịp x 9% (tổng ~200%)",
+   "T2: bám 1 địch, 8 nhịp x 80% trong 8 giây, hồi 10 giây",
+   "T3: vùng độc 15 giây, 50 nhịp x 48%, hồi 15 giây",
+   "T4: 20 độc trùng 120% + nổ 2x90%, độc 150%, hồi 12 giây"
   ]
  },
  {
@@ -5680,7 +5992,7 @@
   "type": "buff",
   "mp": 20,
   "power": 150,
-  "effect": "",
+  "effect": "Reflects 40% of damage taken for 5 s (10% chance to reflect 100% more).",
   "desc": "T1. Phản đòn sát thương (return the damge 40 %, apply to yourself. there is 10 % of chance to return 100 % damge)\nT2. Increase Max HP",
   "levels": 4,
   "text": [
@@ -5970,6 +6282,19 @@
    },
    null,
    null
+  ],
+  "effect_vi": "Phản lại 40% sát thương nhận vào trong 5 giây (10% cơ hội phản thêm 100%).",
+  "tiers_en": [
+   "T1: reflect 40% for 5 s, 10% chance of +100%",
+   "T2: reflect 40% and +20% max HP for 5 s",
+   "T3: reflect 50%, +27% max HP",
+   "T4: reflect 60%, +36% max HP"
+  ],
+  "tiers_vi": [
+   "T1: phản 40% sát thương 5 giây, 10% phản thêm 100%",
+   "T2: phản 40% và thêm +20% máu tối đa trong 5 giây",
+   "T3: phản 50%, +27% máu tối đa",
+   "T4: phản 60%, +36% máu tối đa"
   ]
  },
  {
@@ -5984,7 +6309,7 @@
   "type": "buff",
   "mp": 20,
   "power": 150,
-  "effect": "",
+  "effect": "Raises max HP by 20% for the caster and nearby allies for 6 seconds.",
   "desc": "",
   "levels": 4,
   "text": [
@@ -6184,6 +6509,19 @@
    null,
    null,
    null
+  ],
+  "effect_vi": "Tăng 20% máu tối đa cho bản thân và đồng đội đứng gần trong 6 giây.",
+  "tiers_en": [
+   "+20% max HP for 6 s; 10 s cooldown",
+   "+27% max HP for 6 s",
+   "+36% max HP for 7 s",
+   "+48% max HP for 8 s"
+  ],
+  "tiers_vi": [
+   "+20% máu tối đa trong 6 giây; hồi chiêu 10 giây",
+   "+27% máu tối đa trong 6 giây",
+   "+36% máu tối đa trong 7 giây",
+   "+48% máu tối đa trong 8 giây"
   ]
  },
  {
@@ -6198,7 +6536,7 @@
   "type": "attack",
   "mp": 20,
   "power": 150,
-  "effect": "",
+  "effect": "Deals Kim (physical) area damage around the target: 6 hits of 72% Skill Power each.",
   "desc": "",
   "levels": 4,
   "text": [
@@ -6445,6 +6783,19 @@
     "han": "天羽金剛",
     "vi": "Thiên Vũ Kim Cương"
    }
+  ],
+  "effect_vi": "Gây sát thương Kim (vật lý) lan quanh mục tiêu: 6 đòn, mỗi đòn 72% Công lực.",
+  "tiers_en": [
+   "6 area hits × 72%; each hit has 10% to flinch 0.33 s",
+   "3 palms on 1 enemy, 253% each; no area damage",
+   "3 palms × 473% on 1 enemy, plus small blast 2 × 95%",
+   "7 wide-area palms × 202%, each adds blasts of 173%"
+  ],
+  "tiers_vi": [
+   "6 đòn lan × 72%; mỗi đòn có 10% làm khựng 0,33 giây",
+   "3 chưởng vào 1 địch, mỗi chưởng 253%; không còn lan",
+   "3 chưởng × 473% vào 1 địch, thêm nổ lan nhỏ 2 × 95%",
+   "7 chưởng lan rộng × 202%, mỗi chưởng nổ thêm 173%"
   ]
  },
  {
@@ -6459,7 +6810,7 @@
   "type": "attack",
   "mp": 20,
   "power": 150,
-  "effect": "",
+  "effect": "Throws 5 spears at 1 enemy, each dealing 123% Skill Power Kim (physical) damage.",
   "desc": "",
   "levels": 4,
   "text": [
@@ -6678,6 +7029,19 @@
     "han": "天槍烈日",
     "vi": "Thiên Thương Liệt Nhật"
    }
+  ],
+  "effect_vi": "Phóng 5 mũi thương vào 1 địch, mỗi mũi 123% Công lực sát thương Kim (vật lý).",
+  "tiers_en": [
+   "5 spears × 123% on 1 enemy; 10% to flinch 0.33 s",
+   "5 spears × 166%, each blasts 83% around the target",
+   "5 spears × 221%, blast 111% plus 3 area ticks × 43%",
+   "5 spears converge on target × 392%, area blast 198%"
+  ],
+  "tiers_vi": [
+   "5 mũi × 123% vào 1 địch; 10% làm khựng 0,33 giây",
+   "5 mũi × 166%, mỗi mũi nổ lan 83% quanh mục tiêu",
+   "5 mũi × 221%, nổ lan 111% và 3 nhịp lan × 43%",
+   "5 thương chụm vào mục tiêu × 392%, nổ lan 198%"
   ]
  },
  {
@@ -6693,7 +7057,7 @@
   "type": "attack",
   "mp": 20,
   "power": 150,
-  "effect": "",
+  "effect": "Slashes 1 enemy: one hit of 150% and three of 45% Skill Power, Kim (physical) damage.",
   "desc": "",
   "levels": 4,
   "text": [
@@ -6930,6 +7294,19 @@
     "han": "天金烈焰",
     "vi": "Thiên Kim Liệt Diễm"
    }
+  ],
+  "effect_vi": "Chém 1 địch: 1 nhát 150% và 3 nhát 45% Công lực, sát thương Kim (vật lý).",
+  "tiers_en": [
+   "1 hit 150% + 3 hits 45% on 1 enemy; 5% fire-resist down",
+   "3 piercing waves × 263% to every enemy on the line",
+   "2 piercing waves × 702%, plus area blast 2 × 140%",
+   "5 blades × 360%, each bounces to 2 more enemies"
+  ],
+  "tiers_vi": [
+   "1 nhát 150% + 3 nhát 45% vào 1 địch; 5% giảm kháng Hỏa",
+   "3 đao khí xuyên thẳng × 263% lên mọi địch trên đường",
+   "2 đao khí xuyên × 702%, thêm nổ lan 2 × 140%",
+   "5 đao × 360%, mỗi đao nảy sang thêm 2 địch"
   ]
  },
  {
@@ -6946,7 +7323,7 @@
   "type": "attack",
   "mp": 20,
   "power": 150,
-  "effect": "",
+  "effect": "3 swords hit 1 enemy for 75% Skill Power Lôi damage each; 10% to paralyze 1 s.",
   "desc": "",
   "levels": 4,
   "text": [
@@ -7233,6 +7610,19 @@
     "by": "you",
     "vi": "Ngôn Xuất Kiếm Tùy"
    }
+  ],
+  "effect_vi": "3 kiếm vào 1 địch, mỗi kiếm 75% Công lực sát thương Lôi; 10% làm tê liệt 1 giây.",
+  "tiers_en": [
+   "3 swords × 75% on 1 enemy; each hit 10% paralyze 1 s",
+   "3 swords × 81%, each adds 4 area blasts × 41%",
+   "3 swords × 143%, 4 blasts × 70%, bolt 86% jumps to 2",
+   "Double T3: 6 swords × 155%, blasts × 76%, bolts × 94%"
+  ],
+  "tiers_vi": [
+   "3 kiếm × 75% vào 1 địch; mỗi đòn 10% tê liệt 1 giây",
+   "3 kiếm × 81%, mỗi kiếm kèm 4 vụ nổ lan × 41%",
+   "3 kiếm × 143%, 4 nổ lan × 70%, sét 86% nảy sang 2 địch",
+   "Gấp đôi T3: 6 kiếm × 155%, nổ lan × 76%, sét × 94%"
   ]
  },
  {
@@ -7247,7 +7637,7 @@
   "type": "attack",
   "mp": 20,
   "power": 150,
-  "effect": "",
+  "effect": "Heals the lowest-HP ally (and anyone next to them): 5 ticks of 75% Skill Power.",
   "desc": "",
   "levels": 4,
   "text": [
@@ -7488,6 +7878,19 @@
     "han": "天水普天",
     "vi": "Thiên Thủy Phổ Thiên"
    }
+  ],
+  "effect_vi": "Hồi máu cho đồng đội thấp máu nhất (và ai đứng sát): 5 nhịp × 75% Công lực.",
+  "tiers_en": [
+   "5 heal ticks × 75% over 2.5 s; deals no damage",
+   "3 heal ticks × 203%, wider heal area",
+   "3 heal ticks × 270%",
+   "3 ticks × 360%, also on self; +5% resist for 5 s"
+  ],
+  "tiers_vi": [
+   "5 nhịp hồi × 75% trong 2,5 giây; không gây sát thương",
+   "3 nhịp hồi × 203%, vùng hồi rộng hơn",
+   "3 nhịp hồi × 270%",
+   "3 nhịp × 360% cho cả bản thân; +5% kháng trong 5 giây"
   ]
  },
  {
@@ -7502,7 +7905,7 @@
   "type": "attack",
   "mp": 20,
   "power": 150,
-  "effect": "",
+  "effect": "Heals self and nearby allies for 300% Skill Power, then 1% max HP per second for 8 s.",
   "desc": "",
   "levels": 4,
   "text": [
@@ -7851,6 +8254,19 @@
     "by": "you",
     "vi": "Khởi tử hồi sinh"
    }
+  ],
+  "effect_vi": "Hồi 300% Công lực cho mình và đồng đội gần, thêm 1% máu tối đa/giây trong 8 giây.",
+  "tiers_en": [
+   "Heal 300% + 1% max HP/s for 8 s; area around caster",
+   "Heal 405%, also a random ally; enemies beside them take 111%",
+   "Heal 540%, weakest ally max resist 1 s; 10 s cooldown",
+   "Weakest ally: 3 heals × 720%, max resist for 2 s"
+  ],
+  "tiers_vi": [
+   "Hồi 300% + 1% máu tối đa/giây trong 8 giây; vùng quanh mình",
+   "Hồi 405%, thêm 1 đồng đội ngẫu nhiên; địch sát bên chịu 111%",
+   "Hồi 540%, đồng đội yếu nhất kháng tối đa 1 giây; hồi 10s",
+   "Đồng đội yếu nhất: hồi 3 × 720%, kháng tối đa 2 giây"
   ]
  },
  {
@@ -7868,7 +8284,7 @@
    50
   ],
   "power": 150,
-  "effect": "",
+  "effect": "Creates a fire zone around the target: 12 ticks of 6% Skill Power Hỏa damage over 2 s.",
   "desc": "",
   "levels": 4,
   "text": [
@@ -8233,6 +8649,19 @@
     "by": "you",
     "vi": "Thôn Phệ chi hỏa"
    }
+  ],
+  "effect_vi": "Tạo vùng lửa quanh mục tiêu: 12 nhịp × 6% Công lực sát thương Hỏa trong 2 giây.",
+  "tiers_en": [
+   "Fire zone 12 ticks × 6%; 5% for -10% fire resist; 24 MP",
+   "Băng zone + Độc zone (random enemy), 12 × 18% each",
+   "Bolts on 1 random enemy: 14 × 135% + 12 area ticks × 14%",
+   "Blast 2117% + zone 3 × 234% or 15 × 140% (physical); 10 s cd"
+  ],
+  "tiers_vi": [
+   "Vùng Hỏa 12 nhịp × 6%; 5% giảm 10% kháng Hỏa; 24 MP",
+   "Vùng Băng + vùng Độc (địch ngẫu nhiên), mỗi vùng 12 × 18%",
+   "Sét vào 1 địch ngẫu nhiên: 14 tia × 135% + 12 nhịp lan × 14%",
+   "Nổ 2117% + vùng 3 × 234% hoặc 15 × 140% (vật lý); hồi 10s"
   ]
  },
  {
@@ -8249,7 +8678,7 @@
   "type": "attack",
   "mp": 20,
   "power": 150,
-  "effect": "",
+  "effect": "One ice blade hits 1 enemy for 128% Skill Power Băng damage; 50% to halve its healing 3 s.",
   "desc": "",
   "levels": 4,
   "text": [
@@ -8398,6 +8827,19 @@
     "by": "you",
     "vi": "Bộ Bộ Sinh Liên"
    }
+  ],
+  "effect_vi": "1 đao băng vào 1 địch: 128% Công lực sát thương Băng; 50% giảm nửa hồi máu 3 giây.",
+  "tiers_en": [
+   "1 blade × 128% on 1 enemy; 50% to halve healing 3 s",
+   "4 blades spin at the target × 233%, each blasts 45%",
+   "4 blades spin × 419%, each blasts 81%",
+   "1 piercing blade 900%, blast 270%, 6 ice ticks × 270%"
+  ],
+  "tiers_vi": [
+   "1 đao × 128% vào 1 địch; 50% giảm nửa hồi máu 3 giây",
+   "4 đao xoáy quanh mục tiêu × 233%, mỗi đao nổ lan 45%",
+   "4 đao xoáy × 419%, mỗi đao nổ lan 81%",
+   "1 đao xuyên 900%, nổ lan 270%, 6 nhịp băng × 270%"
   ]
  },
  {
@@ -8412,7 +8854,7 @@
   "type": "attack",
   "mp": 20,
   "power": 150,
-  "effect": "",
+  "effect": "Deals 150% Skill Power Mộc damage to the target and enemies right next to it.",
   "desc": "",
   "levels": 4,
   "text": [
@@ -8840,6 +9282,19 @@
     "by": "you",
     "vi": "Vạn Mộc chi vương"
    }
+  ],
+  "effect_vi": "Gây 150% Công lực sát thương Mộc lên mục tiêu và địch đứng sát bên.",
+  "tiers_en": [
+   "1 small area hit × 150%; 5% to weaken",
+   "2 zones at target (80% each), 10 ticks × 73%; 8 s cooldown",
+   "10 hits × 437% on 2 random enemies; 60% root for 2 s",
+   "20 hits × 356% on random enemies (9 are Hỏa), slow 20%"
+  ],
+  "tiers_vi": [
+   "1 đòn lan nhỏ × 150%; 5% làm địch yếu đi",
+   "2 vùng quanh mục tiêu (80% mỗi vùng), 10 nhịp × 73%; hồi 8s",
+   "10 đòn × 437% vào 2 địch ngẫu nhiên; 60% trói chân 2 giây",
+   "20 đòn × 356% vào địch ngẫu nhiên (9 đòn Hỏa), làm chậm 20%"
   ]
  },
  {
@@ -8852,7 +9307,7 @@
   "type": "attack",
   "mp": 20,
   "power": 150,
-  "effect": "",
+  "effect": "Summons a White Wolf (35% HP, 32% attack of the caster); its bite slows 30%; max 3.",
   "desc": "",
   "levels": 4,
   "text": [
@@ -9064,6 +9519,19 @@
     "by": "you",
     "vi": "Cự tượng"
    }
+  ],
+  "effect_vi": "Gọi 1 Bạch Lang (35% máu, 32% công của chủ), cắn làm chậm 30%; tối đa 3 con.",
+  "tiers_en": [
+   "White Wolf: 35% HP, 32% attack; max 3; 30 s cooldown",
+   "White Tiger: 128% HP, 102% attack, bite flinches; max 2; 20s",
+   "2 Bears: 187% HP, 132% attack each, bite roots 1.5 s",
+   "2 Elephants: 378% HP, 294% attack each, bite paralyzes 1 s"
+  ],
+  "tiers_vi": [
+   "Bạch Lang: 35% máu, 32% công; tối đa 3; hồi chiêu 30 giây",
+   "Bạch Hổ: 128% máu, 102% công, cắn làm khựng; tối đa 2; 20s",
+   "2 Hùng (gấu): 187% máu, 132% công, cắn trói 1,5 giây",
+   "2 Cự Tượng: 378% máu, 294% công, cắn tê liệt 1 giây"
   ]
  },
  {
@@ -9076,7 +9544,7 @@
   "type": "attack",
   "mp": 20,
   "power": 150,
-  "effect": "",
+  "effect": "Summons a Purple Cobra (24% HP, 28% attack of the caster); ranged bite poisons 6 s; max 2.",
   "desc": "",
   "levels": 4,
   "text": [
@@ -9388,6 +9856,19 @@
     "by": "you",
     "vi": ""
    }
+  ],
+  "effect_vi": "Gọi 1 Tử Mãng Xà (24% máu, 28% công của chủ), cắn từ xa gây độc 6 giây; tối đa 2 con.",
+  "tiers_en": [
+   "Purple Cobra: 24% HP, 28% attack, ranged poison bite; max 2",
+   "Bamboo Snake: 65% HP, 65% attack, melee poison bite; max 3",
+   "2 Spiders: 108% HP, 149% attack, ranged bite roots 1.5 s",
+   "1 Bamboo Snake + 2 Spiders + 1 Porcupine (72-90% HP); 30s cd"
+  ],
+  "tiers_vi": [
+   "Tử Mãng Xà: 24% máu, 28% công, cắn xa gây độc; tối đa 2",
+   "Thanh Trúc Xà: 65% máu, 65% công, cắn gần gây độc; tối đa 3",
+   "2 Độc Chu (nhện): 108% máu, 149% công, cắn xa trói 1,5 giây",
+   "1 Thanh Trúc Xà + 2 Độc Chu + 1 Nhím (72-90% máu); hồi 30s"
   ]
  }
 ]

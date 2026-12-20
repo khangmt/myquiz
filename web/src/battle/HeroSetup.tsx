@@ -340,7 +340,7 @@ export function HeroSetup({ b, cat, act, now }: { b: BattleMe; cat: Catalog | nu
                 {(() => {
                   const lv = (owned.find((k) => k.id === open) ?? me.bench.find((k) => k.id === open))?.lv ?? 1;
                   const tt = tierText(sk(open), lang, lv);
-                  return tt ? <p className="text-xs font-bold leading-snug text-sea">T{tierOf(lv) + 1}: {tt}</p> : null;
+                  return tt ? <p className="text-xs font-bold leading-snug text-sea">{/^T\d/.test(tt) ? tt : `T${tierOf(lv) + 1}: ${tt}`}</p> : null;
                 })()}
                 <div className="flex flex-wrap gap-2">
                   {owned.some((k) => k.id === open) ? (
