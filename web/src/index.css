@@ -219,3 +219,138 @@
 .md-stage { font-size: clamp(1rem, 0.6rem + 1.1vw, 1.9rem); }
 .md-phone { font-size: 0.95rem; }
 .md-editor { font-size: 0.875rem; }
+
+/* ---- Thủy mặc (ink wash) -------------------------------------------------
+   Black ink in washes of grey on warm rice paper, misty mountains, and a
+   red seal for the one bright accent. Used by the site's pages (.site) and
+   the game stage (.game-stage) when the look is "ink": the palette below is
+   redefined for that subtree, so every Tailwind colour follows it. */
+[data-theme="ink"] {
+  --font-sans: "Noto Serif Variable", "Noto Serif", "Times New Roman", Georgia, serif;
+
+  --color-ink: #1f1d1b;
+  --color-paper: #f1eadb;
+  --color-white: #faf6ec;
+  --color-sand: #e4d6b5;
+  --color-wood: #a08a6c;
+  --color-mint: #e6e3d4;
+  --color-leaf: #7f9b7f;
+  --color-leaf-deep: #3d5b47;
+  --color-lagoon: #a6c1b6;
+  --color-sea: #2e4757;
+  --color-coral: #b2382b;
+  --color-blush: #d6a196;
+  --color-sun: #c8a04c;
+  --color-berry: #6b3a4e;
+
+  /* Warm ink greys for the site's slate. */
+  --color-slate-50: #f5efe2;
+  --color-slate-100: #ebe3d0;
+  --color-slate-200: #dbd0b9;
+  --color-slate-300: #c2b69d;
+  --color-slate-400: #978c79;
+  --color-slate-500: #6c645a;
+  --color-slate-600: #524b43;
+  --color-slate-700: #3c3731;
+  --color-slate-800: #2a2622;
+  --color-slate-900: #1f1d1b;
+  --color-slate-950: #141210;
+  /* The site's accent becomes the vermilion of a painter's seal. */
+  --color-indigo-50: #fbf0eb;
+  --color-indigo-100: #f4dcd3;
+  --color-indigo-200: #e9b8a9;
+  --color-indigo-300: #d98e79;
+  --color-indigo-400: #c6654f;
+  --color-indigo-500: #b6483a;
+  --color-indigo-600: #a2392d;
+  --color-indigo-700: #862f26;
+  --color-indigo-800: #6b2620;
+  --color-indigo-900: #551f1a;
+  --color-indigo-950: #33110e;
+
+  font-family: var(--font-sans);
+  --ink-paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.3 0 0 0 0 0.22 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23p)'/%3E%3C/svg%3E");
+  /* Three ranges of mountains fading into mist, and a pine branch. */
+  --ink-mountains: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 420' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%231f1d1b' stop-opacity='.22'/%3E%3Cstop offset='1' stop-color='%231f1d1b' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%231f1d1b' stop-opacity='.38'/%3E%3Cstop offset='.8' stop-color='%231f1d1b' stop-opacity='.04'/%3E%3C/linearGradient%3E%3ClinearGradient id='c' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%231f1d1b' stop-opacity='.55'/%3E%3Cstop offset='1' stop-color='%231f1d1b' stop-opacity='.12'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23a)' d='M0 250 C90 200 150 120 230 140 C290 155 320 60 400 70 C470 80 500 180 580 170 C660 160 700 40 800 50 C880 60 930 170 1010 160 C1090 150 1130 80 1210 90 C1290 100 1330 190 1420 170 C1500 150 1550 120 1600 140 L1600 420 L0 420Z'/%3E%3Cpath fill='url(%23b)' d='M0 330 C70 300 120 220 200 230 C270 240 300 300 370 290 C450 278 480 180 560 190 C640 200 660 300 760 300 C860 300 880 220 960 215 C1040 210 1080 300 1170 290 C1250 280 1290 220 1360 225 C1440 230 1500 300 1600 280 L1600 420 L0 420Z'/%3E%3Cpath fill='url(%23c)' d='M0 395 C120 370 200 330 300 345 C380 357 420 390 520 380 C640 368 700 330 820 340 C940 350 1000 395 1120 385 C1240 375 1300 345 1420 350 C1500 354 1560 380 1600 375 L1600 420 L0 420Z'/%3E%3C/svg%3E");
+  --ink-branch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 220'%3E%3Cg fill='none' stroke='%231f1d1b' stroke-linecap='round'%3E%3Cpath d='M300 18 C240 30 200 52 150 60 C110 66 80 90 40 96' stroke-width='6' stroke-opacity='.55'/%3E%3Cpath d='M210 44 C200 70 205 95 190 120' stroke-width='3.5' stroke-opacity='.45'/%3E%3Cpath d='M120 66 C112 84 98 96 92 118' stroke-width='3' stroke-opacity='.4'/%3E%3C/g%3E%3Cg fill='%231f1d1b'%3E%3Cellipse cx='190' cy='124' rx='16' ry='7' fill-opacity='.25' transform='rotate(-30 190 124)'/%3E%3Cellipse cx='92' cy='122' rx='14' ry='6' fill-opacity='.2' transform='rotate(-50 92 122)'/%3E%3Cellipse cx='40' cy='98' rx='15' ry='6' fill-opacity='.3' transform='rotate(15 40 98)'/%3E%3C/g%3E%3Cg fill='%23b2382b' fill-opacity='.75'%3E%3Ccircle cx='158' cy='70' r='6'/%3E%3Ccircle cx='170' cy='64' r='5'/%3E%3Ccircle cx='70' cy='88' r='5.5'/%3E%3Ccircle cx='222' cy='40' r='5'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* The site's pages: rice paper, mountains along the bottom edge. */
+.site[data-theme="ink"] {
+  background-color: var(--color-paper);
+  background-image: var(--ink-branch), var(--ink-mountains), var(--ink-paper);
+  background-repeat: no-repeat, no-repeat, repeat;
+  background-position: right -20px top 40px, bottom, 0 0;
+  background-size: min(340px, 40vw) auto, 100% min(38vh, 360px), 240px 240px;
+  background-attachment: fixed;
+}
+.site[data-theme="ink"] > header {
+  background-color: color-mix(in srgb, var(--color-white) 70%, transparent);
+  border-bottom: 2px solid color-mix(in srgb, var(--color-ink) 70%, transparent);
+}
+
+/* The game stage: paper, a soft grey wash, the mountains and the branch. */
+.game-stage[data-theme="ink"] {
+  background-color: var(--color-paper);
+  background-image:
+    var(--ink-branch),
+    var(--ink-mountains),
+    radial-gradient(60rem 26rem at 20% 0%, rgb(31 29 27 / 0.07), transparent 65%),
+    var(--ink-paper);
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat;
+  background-position: right -30px top 30px, bottom, 0 0, 0 0;
+  background-size: min(420px, 36vw) auto, 100% min(42vh, 380px), auto, 240px 240px;
+}
+/* Answer feedback on phones: the same paper, tinted with a pale wash. */
+.game-stage[data-theme="ink"][data-tone] {
+  background-image: var(--ink-mountains), var(--ink-paper);
+  background-repeat: no-repeat, repeat;
+  background-position: bottom, 0 0;
+  background-size: 100% min(42vh, 380px), 240px 240px;
+}
+.game-stage[data-theme="ink"][data-tone="correct"] { background-color: #d9e2cf; }
+.game-stage[data-theme="ink"][data-tone="wrong"] { background-color: #ecd0c6; }
+.game-stage[data-theme="ink"][data-tone="missed"] { background-color: #e2dccd; }
+
+/* The comic's chunky outline and hard drop become a thin brush line with a
+   soft shadow, like a scroll lying on paper. */
+[data-theme="ink"] [class*="border-[3px]"] {
+  border-width: 2px;
+}
+[data-theme="ink"] [class*="shadow-[0_"] {
+  box-shadow:
+    0 1px 0 rgb(31 29 27 / 0.18),
+    0 8px 18px -10px rgb(31 29 27 / 0.45);
+}
+[data-theme="ink"] [class*="active:shadow-[0_"]:active:not(:disabled) {
+  box-shadow: 0 1px 0 rgb(31 29 27 / 0.2);
+}
+[data-theme="ink"] .rounded-3xl { border-radius: 1rem; }
+[data-theme="ink"] .rounded-2xl { border-radius: 0.75rem; }
+[data-theme="ink"] h1,
+[data-theme="ink"] h2 {
+  letter-spacing: 0.01em;
+}
+/* The logo's "?" is stamped like a red seal. */
+[data-theme="ink"] .logo-mark {
+  background-color: var(--color-coral);
+  color: var(--color-white);
+  border-radius: 0.3rem;
+  transform: rotate(-4deg);
+}
+
+/* The anime look on the site's pages: a faint manga halftone. */
+.site[data-theme="anime"] {
+  background-image: radial-gradient(circle, rgb(59 58 54 / 0.07) 1.1px, transparent 1.6px);
+  background-size: 14px 14px;
+}
+
+/* Thủy mặc colour fields: pigment pooled unevenly on the paper, darker at
+   one edge, with the paper's grain showing through. */
+[data-theme="ink"] :is(.bg-coral, .bg-sea, .bg-sun, .bg-leaf-deep, .bg-berry, .bg-lagoon) {
+  background-image:
+    radial-gradient(120% 90% at 15% 10%, rgb(255 255 255 / 0.14), transparent 55%),
+    radial-gradient(90% 80% at 100% 100%, rgb(20 18 16 / 0.22), transparent 60%),
+    var(--ink-paper);
+  background-size: auto, auto, 240px 240px;
+}

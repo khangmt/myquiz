@@ -15,7 +15,7 @@ test("starts in English and switches to Vietnamese", async () => {
   mockFetch(() => unauthenticated);
   renderApp("/");
   expect(screen.getByText("Enter")).toBeTruthy();
-  fireEvent.change(screen.getByRole("combobox"), { target: { value: "vi" } });
+  fireEvent.change(screen.getByRole("combobox", { name: "Language" }), { target: { value: "vi" } });
   expect(await screen.findByText("Tham gia trò chơi")).toBeTruthy();
 });
 
@@ -200,4 +200,17 @@ test("a quiz in the list can be hosted live without opening the editor", async (
   const order = calls.map((c) => c.url).filter((u) => u.endsWith("/publish") || u.endsWith("/games"));
   expect(order).toEqual(["/api/v1/quizzes/q1/publish", "/api/v1/games"]);
   expect(JSON.parse(String(calls.find((c) => c.url === "/api/v1/games")!.init!.body))).toEqual({ quizId: "q1" });
+});
+
+test("the style picker switches the site to thủy mặc and remembers it", async () => {
+  await i18n.changeLanguage("en");
+  localStorage.clear();
+  mockFetch(() => unauthenticated);
+  const { container } = renderApp("/");
+  const site = container.querySelector(".site") as HTMLElement;
+  expect(site.dataset.theme).toBe("cute");
+  fireEvent.change(screen.getByRole("combobox", { name: "Style" }), { target: { value: "ink" } });
+  await waitFor(() => expect(site.dataset.theme).toBe("ink"));
+  expect(localStorage.getItem("theme")).toBe("ink");
+  localStorage.clear();
 });

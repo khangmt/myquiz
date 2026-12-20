@@ -6,6 +6,8 @@ import { api } from "../api/client";
 import { ME_KEY, useMe } from "../auth/useMe";
 import { ExpiryBanner } from "./ExpiryBanner";
 import { LanguageSelect } from "./LanguageSelect";
+import { ThemeSelect } from "./ThemeSelect";
+import { useThemePreference } from "../theme/preference";
 
 export function Layout() {
   const { t } = useTranslation();
@@ -14,6 +16,7 @@ export function Layout() {
   const navigate = useNavigate();
   const location = useLocation();
   const [signedOut, setSignedOut] = useState(false);
+  const [theme] = useThemePreference();
 
   // Forget the user only once home is showing. Done the other way round, a
   // signed-in-only page could see "signed out" before the navigation lands
@@ -35,7 +38,7 @@ export function Layout() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="site min-h-screen bg-slate-50 text-slate-900" data-theme={theme}>
       <header className="border-b border-slate-200 bg-white">
         <nav className="mx-auto flex max-w-5xl flex-wrap items-center gap-4 px-4 py-3">
           <Link to="/" className="text-xl font-bold text-indigo-700">
@@ -57,6 +60,7 @@ export function Layout() {
             </Link>
           )}
           <div className="ml-auto flex items-center gap-3">
+            <ThemeSelect />
             <LanguageSelect />
             {me.data ? (
               <>

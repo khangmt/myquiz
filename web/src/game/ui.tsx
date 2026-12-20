@@ -102,7 +102,7 @@ export function Logo() {
   const { t } = useTranslation();
   return (
     <span className="flex items-center gap-2 text-lg font-black tracking-tight">
-      <span aria-hidden className="flex h-8 w-8 items-center justify-center rounded-xl border-[3px] border-ink bg-sun text-base leading-none shadow-[0_2px_0_var(--color-ink)]">
+      <span aria-hidden className="logo-mark flex h-8 w-8 items-center justify-center rounded-xl border-[3px] border-ink bg-sun text-base leading-none shadow-[0_2px_0_var(--color-ink)]">
         ?
       </span>
       {t("app.name")}

@@ -13,9 +13,10 @@ use myquiz_engine::{GameState, OptionId, Submission};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-/// The looks a host can give a game. Both use the same palette; each draws
-/// the avatars in its own style.
-pub const THEMES: &[&str] = &["cute", "anime"];
+/// The looks a host can give a game. "cute" and "anime" share the bright
+/// palette; "ink" is thủy mặc, black ink washes on rice paper. Each draws the
+/// avatars in its own style.
+pub const THEMES: &[&str] = &["cute", "anime", "ink"];
 
 /// The player avatars, by id. The web client draws them
 /// (`web/src/game/avatars.tsx`) and must list the same ids; each theme draws

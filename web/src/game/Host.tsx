@@ -42,6 +42,7 @@ function savePhonesPreference(show: boolean) {
   }
 }
 import { LobbyPlayers, PlayersDialog } from "./players";
+import { hasThemePreference, saveThemePreference, themePreference } from "../theme/preference";
 
 /** The lobby's "game name" box (e.g. the class), saved to the report as the
  *  host types, so games of one quiz with different classes stay apart. */
@@ -158,6 +159,12 @@ export function Host() {
     setPlayers(s.players);
     setLocked(s.locked);
     setTheme(asTheme(s.theme));
+    // A new game starts in the look this host prefers.
+    const look = themePreference();
+    if (s.state.state === "lobby" && hasThemePreference() && look !== asTheme(s.theme)) {
+      setTheme(look);
+      socket.current?.request({ t: "host:theme", d: { theme: look } }).catch(() => setTheme(asTheme(s.theme)));
+    }
     setChatMode(asChatMode(s.chat));
     setExam(!!s.exam);
     const shown = s.phonesShowQuestion !== false;
@@ -411,7 +418,11 @@ export function Host() {
               {view.kind === "lobby" && (
                 <>
                   <ModePicker exam={exam} disabled={busy} onChange={(e) => act({ t: "host:mode", d: { exam: e } })} />
-                  <ThemePicker value={theme} disabled={busy} onChange={(th) => act({ t: "host:theme", d: { theme: th } })} />
+                  <ThemePicker value={theme} disabled={busy} onChange={(th) => {
+                      saveThemePreference(th);
+                      act({ t: "host:theme", d: { theme: th } });
+                    }}
+                  />
                   <button type="button" className={btn.secondary} aria-pressed={locked} onClick={() => act({ t: "host:lock", d: { locked: !locked } })}>
                     {locked ? t("game.unlock") : t("game.lock")}
                   </button>
@@ -623,7 +634,7 @@ function ModePicker({ exam, disabled, onChange }: { exam: boolean; disabled: boo
   );
 }
 
-/** Cute or anime: the look of the avatars and stage, picked in the lobby. */
+/** Cute, anime or thủy mặc ink wash: the look of the avatars and stage, picked in the lobby. */
 function ThemePicker({ value, disabled, onChange }: { value: Theme; disabled: boolean; onChange: (t: Theme) => void }) {
   const { t } = useTranslation();
   return (
