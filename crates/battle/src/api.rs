@@ -177,6 +177,7 @@ pub fn battle_json(input: &str) -> String {
     let limit = v.get("limit_s").f(60.0) * 1000.0;
     let fms = v.get("frame_ms").f(100.0).max(50.0);
     let mut a = Arena::new(d, spec.seed);
+    a.skills_max = v.get("skills_max").f(3.0).max(1.0) as usize;
     a.add_team('A', &spec.team_a);
     a.add_team('B', &spec.team_b);
     // 3–4 team free-for-all (pvp): `team_c`, `team_d` join as teams 'C' and 'D'; the last team standing wins
@@ -420,6 +421,7 @@ pub fn battle_json(input: &str) -> String {
     a.ranged_taken = rtaken;
     a.pierce = pierce;
     a.cd_x = cdx;
+    a.cd_min = v.get("cd_min").f(0.0).max(0.0);
     a.lifesteal = lsteal;
     // theme: heroes (not mobs) heal a share of max HP every few seconds once the fight starts
     let th = v.get("theme");
@@ -733,7 +735,8 @@ pub fn phone_catalog() -> &'static serde_json::Value {
                 let first = |v: Option<&Vec<f64>>| v.and_then(|x| x.first().copied());
                 serde_json::json!({ "id": id, "name": k["name"], "type": k["type"], "elements": els,
                     "effect": effect, "price": costs.get(id).copied().unwrap_or(3.0),
-                    "mp": first(ck.as_ref().map(|c| &c.mp)), "cd": first(ck.as_ref().map(|c| &c.cd)) })
+                    "mp": first(ck.as_ref().map(|c| &c.mp)),
+                    "cd": first(ck.as_ref().map(|c| &c.cd)).map(|c| c.max(crate::rules::CD_MIN)) })
             })
             .collect();
         let races: Vec<serde_json::Value> = stats::races(d)

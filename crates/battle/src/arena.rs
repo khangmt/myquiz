@@ -158,6 +158,11 @@ pub struct Arena<'d> {
     pub ranged_taken: Vec<f64>,
     pub pierce: Vec<f64>,
     pub cd_x: Vec<f64>,
+    /// Battle Mode: a hero skill's cooldown is never shorter than this (seconds, before cd_x), so a hero
+    /// rotates through all its skills instead of recasting the first ready one; 0 = the skill's own cooldown.
+    pub cd_min: f64,
+    /// Skills a hero fights with, from the start of its list (the workshop: 3; Battle Mode: every slot).
+    pub skills_max: usize,
     /// lifesteal % per unit (Huyết tộc): that share of the damage it deals comes back as HP
     pub lifesteal: Vec<f64>,
     /// target choice per unit (0 nearest, 1 farthest, 2 least HP, 3 most HP, 4 random, 5 lowest HP %, 6 healers / casters
@@ -211,6 +216,8 @@ impl<'d> Arena<'d> {
             ranged_taken: vec![],
             pierce: vec![],
             cd_x: vec![],
+            cd_min: 0.0,
+            skills_max: 3,
             lifesteal: vec![],
             tgt_mode: vec![],
             el: vec![],
@@ -273,7 +280,7 @@ impl<'d> Arena<'d> {
             });
             let hs = stats::hero_stats(self.data, &race, lv, pt);
             let mut slots = Vec::new();
-            for p in h.skills.iter().take(3) {
+            for p in h.skills.iter().take(self.skills_max) {
                 let Some(k) = self.skill(&p.id) else { continue };
                 let (want, m) = match p.skill_level {
                     Some(sl) => {
@@ -1362,7 +1369,7 @@ impl<'d> Arena<'d> {
             u.state = State::Atk;
             u.st0 = now;
             u.stat.casts += 1;
-            u.stat.used[j.min(3)] += 1;
+            u.stat.used[j.min(7)] += 1;
             u.mp -= s.mp;
             u.stat.mp_used += s.mp;
         }
@@ -1431,6 +1438,7 @@ impl<'d> Arena<'d> {
                 0.0
             })
             .max(s.k.cd[s.tier] * s.m_cd)
+            .max(if self.units[i].summon { 0.0 } else { self.cd_min })
         });
         let lasting = s.k.tiers[s.tier]
             .iter()

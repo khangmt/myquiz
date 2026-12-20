@@ -15,6 +15,9 @@ fn main() {
         // as the pilot played: no comeback help, boss HP ×(2 + heroes)
         catch_up: false,
         boss_hp: 1.0,
+        // the pilot used each skill's own cooldown
+        cd_min: 0.0,
+        skills_max: 3,
         ..Default::default()
     };
     let mut b = Battle::new(sc["code"].as_str().unwrap(), st);

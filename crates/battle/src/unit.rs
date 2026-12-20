@@ -81,7 +81,7 @@ pub struct UnitStats {
     pub casts: u32,
     pub attacks: u32,
     pub mp_used: f64,
-    pub used: [u32; 4],
+    pub used: [u32; 8],
     pub kills: u32,
     pub kill_lv: Vec<f64>,
     pub crits: u32,
