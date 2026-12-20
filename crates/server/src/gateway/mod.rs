@@ -5,6 +5,7 @@
 //! (`player:join` or `player:resume`, bound to the player id from the
 //! token, never from the payload; SEC-07).
 
+pub mod battle;
 pub mod game;
 pub mod hub;
 
@@ -147,6 +148,20 @@ pub fn spawn_sweep(service: Arc<GameService>) {
                     continue;
                 }
             };
+            // Battle Mode: setup times that are over
+            match service.store.battles_due(100).await {
+                Ok(pins) => {
+                    for pin in pins {
+                        let service = service.clone();
+                        tokio::spawn(async move {
+                            if let Err(e) = service.battle_deadline(&pin).await {
+                                tracing::error!(error = %e, pin, "battle at deadline failed");
+                            }
+                        });
+                    }
+                }
+                Err(e) => tracing::warn!(error = %e, "battle sweep failed"),
+            }
             for pin in due {
                 let service = service.clone();
                 tokio::spawn(async move {
@@ -464,7 +479,8 @@ impl Connection {
                 };
                 match svc.attach_host(&user, &a.pin).await? {
                     Ok(snap) => {
-                        self.bind(Who::Host { pin: a.pin }).await?;
+                        self.bind(Who::Host { pin: a.pin.clone() }).await?;
+                        svc.battle_hello(&a.pin, None).await?;
                         Ok(to_value(snap)?)
                     }
                     Err(c) => Err(c),
@@ -478,10 +494,13 @@ impl Connection {
                 match svc.join(&j, self.user.clone()).await? {
                     Ok(joined) => {
                         self.bind(Who::Player {
-                            pin: j.pin,
+                            pin: j.pin.clone(),
                             id: joined.player_id.clone(),
                         })
                         .await?;
+                        svc.battle_join(&j.pin, &joined.player_id, &j.nickname)
+                            .await?;
+                        svc.battle_hello(&j.pin, Some(&joined.player_id)).await?;
                         Ok(to_value(joined)?)
                     }
                     Err(c) => Err(c),
@@ -490,7 +509,12 @@ impl Connection {
 
             ClientMessage::PlayerResume(r) => match svc.resume(&r).await? {
                 Ok((id, snap)) => {
-                    self.bind(Who::Player { pin: r.pin, id }).await?;
+                    self.bind(Who::Player {
+                        pin: r.pin.clone(),
+                        id: id.clone(),
+                    })
+                    .await?;
+                    svc.battle_hello(&r.pin, Some(&id)).await?;
                     Ok(to_value(snap)?)
                 }
                 Err(c) => Err(c),
@@ -506,6 +530,13 @@ impl Connection {
                     Ok(()) => Ok(to_value(AnswerAccepted { accepted: true })?),
                     Err(c) => Err(c),
                 },
+                None => Err("FORBIDDEN"),
+            },
+
+            ClientMessage::BattleCatalog(_) => Ok(myquiz_battle::api::phone_catalog().clone()),
+
+            ClientMessage::BattleAct(b) => match player {
+                Some((pin, id)) => svc.battle_act(&pin, &id, &b.a).await?.map(|_| json!({})),
                 None => Err("FORBIDDEN"),
             },
 
@@ -551,6 +582,13 @@ impl Connection {
                     ClientMessage::HostPhones(p) => {
                         svc.set_phones(&pin, p.show_question).await?;
                         ok()
+                    }
+                    ClientMessage::HostBattle(b) => {
+                        svc.set_battle(&pin, &b).await?.map(|_| json!({}))
+                    }
+                    ClientMessage::HostFight(_) => svc.battle_fight(&pin).await?.map(|_| json!({})),
+                    ClientMessage::HostHero(h) => {
+                        svc.battle_hero(&pin, &h).await?.map(|_| json!({}))
                     }
                     ClientMessage::HostEnd(_) => {
                         svc.end_game(&pin, EndReason::HostEnded).await?;

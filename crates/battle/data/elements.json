@@ -1,0 +1,158 @@
+{
+ "elements": [
+  {
+   "fams": [
+    "gold",
+    "white"
+   ],
+   "han": "金",
+   "hex": "#e8b23a",
+   "id": "Kim",
+   "name": "Metal",
+   "res": "phys",
+   "fx": {
+    "kind": "flinch",
+    "chance": 10,
+    "secs": 0.33
+   }
+  },
+  {
+   "fams": [
+    "green"
+   ],
+   "han": "木",
+   "hex": "#5fd38a",
+   "id": "Mộc",
+   "name": "Wood",
+   "res": "phys",
+   "fx": {
+    "kind": "none"
+   }
+  },
+  {
+   "fams": [
+    "blue",
+    "cyan"
+   ],
+   "han": "水",
+   "hex": "#7fc8ff",
+   "id": "Thủy",
+   "name": "Water",
+   "res": "ice",
+   "fx": {
+    "kind": "slow",
+    "chance": 30,
+    "pct": 30,
+    "secs": 2
+   }
+  },
+  {
+   "fams": [
+    "orange",
+    "red"
+   ],
+   "han": "火",
+   "hex": "#ff7a3c",
+   "id": "Hỏa",
+   "name": "Fire",
+   "res": "fire",
+   "fx": {
+    "kind": "none"
+   }
+  },
+  {
+   "fams": [
+    "gold",
+    "orange"
+   ],
+   "han": "土",
+   "hex": "#d9a35a",
+   "id": "Thổ",
+   "name": "Earth",
+   "res": "phys",
+   "fx": {
+    "kind": "none"
+   }
+  }
+ ],
+ "subtypes": [
+  {
+   "fams": [
+    "white"
+   ],
+   "han": "",
+   "hex": "#fff2a0",
+   "id": "Lôi",
+   "parent": "",
+   "res": "light",
+   "fx": {
+    "kind": "paralyze",
+    "chance": 10,
+    "secs": 1
+   }
+  },
+  {
+   "fams": [
+    "white"
+   ],
+   "han": "",
+   "hex": "#e1e1e0",
+   "id": "Phong",
+   "parent": "",
+   "res": "phys",
+   "fx": {
+    "kind": "slow",
+    "chance": 30,
+    "pct": 30,
+    "secs": 2
+   }
+  },
+  {
+   "fams": [
+    "cyan"
+   ],
+   "han": "",
+   "hex": "#fff2a0",
+   "id": "Băng",
+   "parent": "Thủy",
+   "res": "ice",
+   "fx": {
+    "kind": "frost",
+    "chance": 50,
+    "pct": 50,
+    "secs": 3
+   }
+  },
+  {
+   "fams": [
+    "green"
+   ],
+   "han": "",
+   "hex": "#fff2a0",
+   "id": "Độc",
+   "parent": "Mộc",
+   "res": "poison",
+   "fx": {
+    "kind": "poison",
+    "chance": 100,
+    "pct": 100,
+    "ticks": 6,
+    "secs": 3.3
+   }
+  }
+ ],
+ "instinct_rules": {
+  "dual": {
+   "dmg": 1.4,
+   "mp": 0.65
+  },
+  "main": {
+   "dmg": 1.2,
+   "mp": 0.8
+  },
+  "sub": {
+   "dmg": 1.15,
+   "mp": 0.9
+  }
+ }
+}

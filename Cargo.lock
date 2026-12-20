@@ -1666,6 +1666,7 @@ dependencies = [
  "http-body-util",
  "image",
  "lettre",
+ "myquiz-battle",
  "myquiz-bundle",
  "myquiz-engine",
  "myquiz-protocol",
@@ -1687,6 +1688,21 @@ dependencies = [
  "tracing-subscriber",
  "uuid",
  "webp",
+]
+
+[[package]]
+name = "myquiz-battle"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "myquiz-battle-wasm"
+version = "0.1.0"
+dependencies = [
+ "myquiz-battle",
 ]
 
 [[package]]

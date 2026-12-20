@@ -111,12 +111,32 @@ pub enum ClientMessage {
     PlayerChat(PlayerChat),
     #[serde(rename = "time:ping")]
     TimePing(TimePing),
+    #[serde(rename = "host:battle")]
+    HostBattle(HostBattle),
+    #[serde(rename = "host:fight")]
+    HostFight(Empty),
+    #[serde(rename = "battle:act")]
+    BattleAct(BattleAct),
+    /// Battle Mode: the host picks hero owners (leaders) and teams.
+    #[serde(rename = "host:hero")]
+    HostHero(HostHero),
+    /// Names, effects and prices of the skills and races, for the phone's hero setup. Answered in the ack.
+    #[serde(rename = "battle:catalog")]
+    BattleCatalog(Empty),
 }
 
 /// A payload with no fields, `{}`.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export, export_to = "../../../web/src/generated/")]
 pub struct Empty {}
+
+/// Battle Mode pushes. `battle:state` (host): phase, deadline, round, teams and heroes.
+/// `battle:me` (one player): their hero, gold, shop and setup. `battle:fight` (host): the
+/// fights to replay (engine inputs) and their results. `battle:result` (everyone): the outcome.
+/// The shapes are in `web/src/battle/types.ts`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export, export_to = "../../../web/src/generated/")]
+pub struct BattlePush(#[ts(type = "any")] pub serde_json::Value);
 
 wire! {
     pub struct HostAttach { pub pin: String }
@@ -143,6 +163,51 @@ wire! {
     /// (the game moves on by itself after a short look at the result, with
     /// no leaderboard between questions); only while in the lobby.
     pub struct HostMode { pub exam: bool }
+    /// Battle Mode on or off, with its options; only while in the lobby, and not in exam mode.
+    /// `pattern` lists round kinds in order ("pvp", "pve", "boss"), repeated; `theme` is a
+    /// battle theme id ("" = normal rules); `ffa`: in boss rounds the teams may hit each other.
+    pub struct HostBattle {
+        pub on: bool,
+        #[serde(default)]
+        #[ts(optional)]
+        pub pattern: Option<Vec<String>>,
+        #[serde(default)]
+        #[ts(optional)]
+        pub theme: Option<String>,
+        #[serde(default)]
+        #[ts(optional)]
+        pub ffa: Option<bool>,
+        /// Number of teams, 2–4 (lobby only). 3–4 teams fight pvp rounds as a free-for-all.
+        #[serde(default)]
+        #[ts(optional)]
+        pub teams: Option<u8>,
+    }
+    /// The host changes one player in Battle Mode: `owner` makes them a hero leader (or not; the first
+    /// change switches to leaders picked by hand), `team` moves them ("A" or "B"). `auto` goes back to
+    /// automatic leaders (the first 5 of each team) and ignores the rest.
+    pub struct HostHero {
+        #[serde(default)]
+        #[ts(optional)]
+        pub id: Option<String>,
+        #[serde(default)]
+        #[ts(optional)]
+        pub owner: Option<bool>,
+        #[serde(default)]
+        #[ts(optional)]
+        pub team: Option<String>,
+        #[serde(default)]
+        #[ts(optional)]
+        pub auto: Option<bool>,
+        /// Makes this hero leader their team's captain (false: back to the first leader).
+        #[serde(default)]
+        #[ts(optional)]
+        pub captain: Option<bool>,
+    }
+    /// A phone's hero setup request: `{op, ...}` as in the battle rules (`buy`, `sell`, `pos`, ...).
+    pub struct BattleAct {
+        #[ts(type = "{ op: string } & Record<string, unknown>")]
+        pub a: serde_json::Value,
+    }
 
     pub struct PlayerJoin {
         pub pin: String,
@@ -317,6 +382,7 @@ wire! {
     /// (offline) player. Sent again on each of their retries.
     pub struct RejoinRequest { pub player_id: String, pub nickname: String, pub avatar: String }
     pub struct ErrorPush { pub code: String }
+
     /// To a player the host removed. `banned`: this device may not rejoin.
     pub struct PlayerKicked {
         #[serde(default)]
@@ -375,6 +441,14 @@ pub enum ServerPush {
     ChatMessage(ChatMessage),
     #[serde(rename = "rejoin:request")]
     RejoinRequest(RejoinRequest),
+    #[serde(rename = "battle:state")]
+    BattleState(BattlePush),
+    #[serde(rename = "battle:me")]
+    BattleMe(BattlePush),
+    #[serde(rename = "battle:fight")]
+    BattleFight(BattlePush),
+    #[serde(rename = "battle:result")]
+    BattleResult(BattlePush),
     #[serde(rename = "error")]
     Error(ErrorPush),
 }

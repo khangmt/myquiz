@@ -1,0 +1,10217 @@
+[
+ {
+  "id": "K001",
+  "name": "Phi Đao Thuật",
+  "han": "飛葉刀",
+  "elements": [
+   "Mộc"
+  ],
+  "subtypes": [],
+  "realm": "Luyện Khí",
+  "type": "attack",
+  "mp": 10,
+  "power": 150,
+  "effect": "Throws 1 blade for Mộc damage on 1 enemy; 5% chance to weaken (-15% damage) for 5s.",
+  "desc": "",
+  "levels": 4,
+  "text": [
+   "One jade leaf-blade flies to the enemy.",
+   "A green flash and a scatter of leaves: slowed.",
+   "Three leaf-blades in succession.",
+   "A large jade knife flies and bursts green."
+  ],
+  "cd": [
+   1.5,
+   2,
+   10,
+   10
+  ],
+  "tiers": [
+   [
+    {
+     "d": "fly",
+     "hit": [
+      {
+       "d": "show",
+       "p": "P364",
+       "pos": "chest"
+      }
+     ],
+     "p": "P363",
+     "share": 100
+    }
+   ],
+   [
+    {
+     "converge": 1,
+     "d": "home",
+     "dmg": "single",
+     "gap": 100,
+     "gapMax": 100,
+     "hit": [
+      {
+       "d": "show",
+       "p": "P315",
+       "pos": "chest"
+      }
+     ],
+     "imp": 1,
+     "multi": 1,
+     "nMax": 5,
+     "p": "P420",
+     "pass": 0,
+     "rndN": 1,
+     "share": 83,
+     "spread": 150
+    }
+   ],
+   [
+    {
+     "d": "home",
+     "gap": 140,
+     "hit": [
+      {
+       "d": "show",
+       "dmg": "area",
+       "every": 444,
+       "imp": 3,
+       "nHit": 3,
+       "p": "P426",
+       "pos": "chest",
+       "share": 22,
+       "tint": "#000000",
+       "tintS": 100,
+       "tintW": 0
+      }
+     ],
+     "multi": 1,
+     "n": 5,
+     "nMax": 10,
+     "p": "P441",
+     "rndN": 1,
+     "share": 44
+    }
+   ],
+   [
+    {
+     "converge": 1,
+     "curve": 120,
+     "d": "home",
+     "from": "rndE",
+     "gap": 100,
+     "gapMax": 500,
+     "hit": [
+      {
+       "a": 0.2,
+       "d": "show",
+       "dy": 0,
+       "p": "P339",
+       "pos": "chest"
+      },
+      {
+       "d": "show",
+       "dbOn": 1,
+       "debuffs": [
+        {
+         "chance": 100,
+         "secs": 6,
+         "stat": "poison",
+         "val": 100
+        },
+        {
+         "chance": 5,
+         "secs": 5,
+         "stat": "dmg",
+         "val": -15
+        },
+        {
+         "chance": 5,
+         "secs": 5,
+         "stat": "res",
+         "type": "all",
+         "val": -10
+        }
+       ],
+       "dmg": "aoe",
+       "dur": 560,
+       "dy": -5,
+       "every": 500,
+       "fOn": 0,
+       "imp": 2,
+       "life": "dur",
+       "n": 1,
+       "p": "P151",
+       "pos": "ground",
+       "ptype": "Độc",
+       "share": 168,
+       "tint": "#ff5fc8",
+       "tintS": 90,
+       "tintW": 90
+      }
+     ],
+     "multi": 1,
+     "n": 3,
+     "nMax": 5,
+     "p": "P422",
+     "rndN": 1,
+     "share": 176,
+     "spread": 120,
+     "stag": 100,
+     "to": "nearE",
+     "turn": 1
+    }
+   ]
+  ],
+  "level_names": [
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "金刀飛芒",
+      "vi": "Kim Đao Phi Mang",
+      "why": "Tiny golden dart shoots toward its target"
+     },
+     {
+      "by": "Gemini",
+      "han": "金飛散射",
+      "vi": "Kim Phi Tán Xạ",
+      "why": "Tiny gold darts in sixteen directions"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "金刀飛芒",
+    "vi": "Kim Đao Phi Mang"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "白刃追魂",
+      "vi": "Bạch Nhận Truy Hồn",
+      "why": "Homing white blades pursue fleeing enemies"
+     },
+     {
+      "by": "Gemini",
+      "han": "寒刀追蹤",
+      "vi": "Hàn Đao Truy Tung",
+      "why": "Homing white throwing knives and gold flash"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "白刃追魂",
+    "vi": "Bạch Nhận Truy Hồn"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "星雨連飛",
+      "vi": "Tinh Vũ Liên Phi",
+      "why": "Numerous sparkling projectiles rain upon targets"
+     },
+     {
+      "by": "Gemini",
+      "han": "白箭破骨",
+      "vi": "Bạch Tiễn Phá Cốt",
+      "why": "Homing arrow streaks and dark sparks"
+     }
+    ],
+    "by": "you",
+    "han": "星雨連飛",
+    "vi": "NHiếp Hồn Nguyệt Ảnh"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "幽木鬼刃",
+      "vi": "U Mộc Quỷ Nhận",
+      "why": "Spectral blades slash with eerie green tendrils"
+     },
+     {
+      "by": "Gemini",
+      "han": "幽冥飛刃",
+      "vi": "U Minh Phi Nhận",
+      "why": "Homing blade darts, claws, and tendrils"
+     }
+    ],
+    "by": "you",
+    "han": "幽木鬼刃",
+    "vi": "Nhiếp Hồn Loạn Tâm "
+   }
+  ],
+  "effect_vi": "Phóng 1 phi đao gây sát thương Mộc lên 1 địch; 5% làm yếu (-15% sát thương) 5 giây.",
+  "tiers_en": [
+   "T1: 1 blade, 100% on 1 enemy",
+   "T2: 5 blades, 83% each",
+   "T3: 10 blades 44%, each bursts 3x22% in an area; cd 10s",
+   "T4: 5 blades 176% at the nearest enemy + poison cloud 2x168% (poisons 6s)"
+  ],
+  "tiers_vi": [
+   "T1: 1 phi đao 100% lên 1 địch",
+   "T2: 5 phi đao, mỗi đao 83%",
+   "T3: 10 phi đao 44%, mỗi đao nổ lan 3 lần 22%; hồi 10s",
+   "T4: 5 đao 176% vào địch gần nhất + mây độc lan 2 lần 168% (độc 6 giây)"
+  ]
+ },
+ {
+  "id": "K002",
+  "name": "Thái Cực Kiếm Khí",
+  "han": "太極劍氣",
+  "elements": [
+   "Thổ"
+  ],
+  "subtypes": [
+   "Lôi"
+  ],
+  "realm": "Luyện Khí",
+  "type": "attack",
+  "mp": 10,
+  "power": 150,
+  "effect": "2 Lôi sword bolts at 1 enemy (26%), each splits into 4x8%; ~15% paralyze 1s per hit.",
+  "desc": "\nCharged effect: After this skill T4 is use, next round deal 30 % more damge.",
+  "levels": 4,
+  "text": [
+   "One sword-qi needle flies to the enemy.",
+   "A gold flash and a seven-star glyph: slowed.",
+   "A fan of three plum-blossom sword waves.",
+   "A larger sword-qi comet bursts in crossing blade light."
+  ],
+  "cd": [
+   2,
+   2,
+   3,
+   4
+  ],
+  "tiers": [
+   [
+    {
+     "back": 1,
+     "d": "fly",
+     "dmg": "single",
+     "gap": 100,
+     "gapMax": 100,
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "p": "P311",
+       "pos": "chest",
+       "raw": 1
+      },
+      {
+       "d": "ring",
+       "from": "target",
+       "n": 4,
+       "p": "P327",
+       "share": 7.8,
+       "speed": 200
+      }
+     ],
+     "imp": 1,
+     "nMax": 2,
+     "p": "P327",
+     "pass": 0,
+     "rndN": 1,
+     "share": 26,
+     "speed": 400
+    }
+   ],
+   [
+    {
+     "d": "fly",
+     "gap": 500,
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "p": "P311",
+       "pos": "chest",
+       "raw": 1
+      },
+      {
+       "att": "stay",
+       "d": "show",
+       "dur": 1500,
+       "p": "P316",
+       "pos": "chest",
+       "raw": 1,
+       "share": 42
+      }
+     ],
+     "n": 3,
+     "p": "P334",
+     "share": 84
+    }
+   ],
+   [
+    {
+     "converge": 1,
+     "d": "fan",
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "p": "P311",
+       "pos": "chest",
+       "raw": 1
+      },
+      {
+       "a": 1,
+       "att": "stay",
+       "d": "show",
+       "dur": 500,
+       "p": "P305",
+       "pos": "chest",
+       "raw": 1,
+       "s": 0.5,
+       "share": 54
+      }
+     ],
+     "n": 5,
+     "p": "P334",
+     "s": 1,
+     "share": 108,
+     "spread": 180
+    }
+   ],
+   [
+    {
+     "a": 0.7,
+     "att": "stay",
+     "d": "show",
+     "dmg": "single",
+     "dy": 5,
+     "imp": 0,
+     "p": "P062",
+     "pos": "chest",
+     "raw": 1,
+     "s": 0.7,
+     "share": 100,
+     "to": "caster"
+    },
+    {
+     "d": "ring",
+     "from": "target",
+     "hit": [
+      {
+       "a": 0.5,
+       "att": "stay",
+       "d": "show",
+       "p": "P218",
+       "pos": "chest",
+       "raw": 1,
+       "s": 0.5
+      },
+      {
+       "att": "stay",
+       "d": "show",
+       "imp": 2,
+       "p": "P330",
+       "pos": "chest",
+       "raw": 1,
+       "share": 20
+      }
+     ],
+     "hold": 500,
+     "inner": 0,
+     "inward": 1,
+     "n": 8,
+     "p": "P334",
+     "r": 170,
+     "s": 1,
+     "speed": 300,
+     "spin": 1
+    }
+   ]
+  ],
+  "level_names": [
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "月影劍輪",
+      "vi": "Nguyệt Ảnh Kiếm Luân",
+      "why": "Cyan crescent blades circle the target"
+     },
+     {
+      "by": "Gemini",
+      "han": "青月斬氣",
+      "vi": "Thanh Nguyệt Trảm Khí",
+      "why": "Spinning cyan crescents and star flash"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "月影劍輪",
+    "vi": "Nguyệt Ảnh Kiếm Luân"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "金針劍雨",
+      "vi": "Kim Châm Kiếm Vũ",
+      "why": "Golden sword needles descend upon enemies"
+     },
+     {
+      "by": "Gemini",
+      "han": "金針落影",
+      "vi": "Kim Châm Lạc Ảnh",
+      "why": "Sword-qi needles and falling gold streak"
+     }
+    ],
+    "by": "you",
+    "han": "金針劍雨",
+    "vi": "Kiếm Vũ Sơn Hà"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "天劍分光",
+      "vi": "Thiên Kiếm Phân Quang",
+      "why": "Fan-shaped sword qi summons falling blades"
+     },
+     {
+      "by": "Gemini",
+      "han": "片劍天降",
+      "vi": "Phiến Kiếm Thiên Giáng",
+      "why": "Fan of needles and falling gold sword"
+     }
+    ],
+    "by": "you",
+    "han": "天劍分光",
+    "vi": "Vạn Kiếm Đồng Quy"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "太極天劍",
+      "vi": "Thái Cực Thiên Kiếm",
+      "why": "Eight sword needles revolve within lightning aura"
+     },
+     {
+      "by": "Gemini",
+      "han": "太極萬劍",
+      "vi": "Thái Cực Vạn Kiếm",
+      "why": "Lightning scribble and ring of needles"
+     }
+    ],
+    "by": "you",
+    "han": "太極天劍",
+    "vi": "Vạn Kiếm Nhất Niệm"
+   }
+  ],
+  "effect_vi": "2 kiếm khí Lôi vào 1 địch (26%), mỗi kiếm tóe 4 tia 8%; mỗi đòn ~15% tê liệt 1 giây.",
+  "tiers_en": [
+   "T1: 2 swords 26%, each splits into 4 shards of 8%",
+   "T2: 3 swords 84%, each bursts 42% in an area",
+   "T3: fan of 5 swords 108%, each bursts 54% in an area",
+   "T4: 8 swords 95%, each bursts 2x20% in an area"
+  ],
+  "tiers_vi": [
+   "T1: 2 kiếm 26%, mỗi kiếm tóe 4 tia 8%",
+   "T2: 3 kiếm 84%, mỗi kiếm nổ lan 42%",
+   "T3: 5 kiếm xòe quạt 108%, mỗi kiếm nổ lan 54%",
+   "T4: 8 kiếm 95%, mỗi kiếm nổ lan 2 lần 20%"
+  ]
+ },
+ {
+  "id": "K003",
+  "name": "Lôi Chỉ",
+  "han": "玄劍衝",
+  "elements": [],
+  "subtypes": [
+   "Lôi"
+  ],
+  "realm": "Trúc Cơ",
+  "type": "attack",
+  "mp": 18,
+  "power": 150,
+  "effect": "Fires 1 Lôi bolt at 1 enemy (100%); ~15% chance to paralyze for 1s.",
+  "desc": "",
+  "levels": 4,
+  "text": [
+   "The caster dashes behind a sword-light dart.",
+   "A small field of spinning blade shards remains.",
+   "Sword qi bursts out in a ring at the end of the dash.",
+   "More complicated boom at the target"
+  ],
+  "cd": [
+   1.5,
+   1.5,
+   1,
+   1
+  ],
+  "tiers": [
+   [
+    {
+     "d": "fly",
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "p": "P325",
+       "pos": "chest",
+       "raw": 1
+      }
+     ],
+     "p": "P326",
+     "share": 100
+    },
+    {
+     "att": "stay",
+     "d": "show",
+     "dmg": "single",
+     "dy": 5,
+     "imp": 0,
+     "p": "P062",
+     "pos": "chest",
+     "raw": 1,
+     "share": 100,
+     "to": "caster"
+    }
+   ],
+   [
+    {
+     "d": "fly",
+     "gap": 100,
+     "gapMax": 200,
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "p": "P450",
+       "pos": "chest",
+       "raw": 1,
+       "tint": "#ffffff",
+       "tintW": 100
+      }
+     ],
+     "n": 2,
+     "nMax": 3,
+     "p": "P326",
+     "rndN": 1,
+     "share": 130,
+     "speed": 500,
+     "to": "rndE"
+    },
+    {
+     "att": "stay",
+     "d": "show",
+     "dmg": "single",
+     "dy": 5,
+     "imp": 0,
+     "p": "P062",
+     "pos": "chest",
+     "raw": 1,
+     "share": 100,
+     "to": "caster"
+    }
+   ],
+   [
+    {
+     "d": "chain",
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "gap": 500,
+       "n": 1,
+       "p": "P324",
+       "pos": "chest",
+       "raw": 1,
+       "share": 33
+      }
+     ],
+     "p": "P326",
+     "share": 177,
+     "speed": 500
+    },
+    {
+     "att": "stay",
+     "d": "show",
+     "dmg": "single",
+     "dy": 5,
+     "imp": 0,
+     "n": 1,
+     "p": "P062",
+     "pos": "chest",
+     "raw": 1,
+     "share": 100,
+     "to": "caster"
+    }
+   ],
+   [
+    {
+     "d": "chain",
+     "gap": 300,
+     "gapMax": 500,
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "gap": 500,
+       "n": 1,
+       "p": "P322",
+       "pos": "chest",
+       "raw": 1,
+       "share": 33
+      }
+     ],
+     "n": 2,
+     "nMax": 5,
+     "p": "P326",
+     "rndN": 1,
+     "share": 215,
+     "speed": 200,
+     "wait": 100,
+     "zone": "caster"
+    },
+    {
+     "att": "stay",
+     "d": "show",
+     "dmg": "single",
+     "dy": 5,
+     "imp": 0,
+     "n": 1,
+     "p": "P062",
+     "pos": "chest",
+     "raw": 1,
+     "share": 100,
+     "to": "caster"
+    }
+   ]
+  ],
+  "level_names": [
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "金雷指勁",
+      "vi": "Kim Lôi Chỉ Kình",
+      "why": "Golden lightning dart strikes with precision"
+     },
+     {
+      "by": "Gemini",
+      "han": "金雷點擊",
+      "vi": "Kim Lôi Điểm Kích",
+      "why": "Gold light dart and lightning scribble"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "金雷指勁",
+    "vi": "Kim Lôi Chỉ Kình"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "雷光連指",
+      "vi": "Lôi Quang Liên Chỉ",
+      "why": "Successive lightning darts pierce their target"
+     },
+     {
+      "by": "Gemini",
+      "han": "雙雷追影",
+      "vi": "Song Lôi Truy Ảnh",
+      "why": "Light darts, rune cylinder, and lightning"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "雷光連指",
+    "vi": "Lôi Quang Liên Chỉ"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "天雷傳擊",
+      "vi": "Thiên Lôi Truyền Kích",
+      "why": "Lightning jumps between successive enemies"
+     },
+     {
+      "by": "Gemini",
+      "han": "天雷躍擊",
+      "vi": "Thiên Lôi Nhảy Kích",
+      "why": "Chaining light dart and ground ring"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "天雷傳擊",
+    "vi": "Thiên Lôi Truyền Kích"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "太極雷罰",
+      "vi": "Thái Cực Lôi Phạt",
+      "why": "Chain lightning erupts beneath a Taiji seal"
+     },
+     {
+      "by": "Gemini",
+      "han": "太極雷動",
+      "vi": "Thái Cực Lôi Động",
+      "why": "Chaining darts and rotating Taiji seal"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "太極雷罰",
+    "vi": "Thái Cực Lôi Phạt"
+   }
+  ],
+  "effect_vi": "Bắn 1 tia Lôi vào 1 địch (100%); ~15% gây tê liệt 1 giây.",
+  "tiers_en": [
+   "T1: 1 bolt, 100% on 1 enemy",
+   "T2: 3 bolts of 130% at random enemies",
+   "T3: 177% bolt chains to 2 more + area 5x33%",
+   "T4: 215% bolt chains to 2 more + area 6x33%"
+  ],
+  "tiers_vi": [
+   "T1: 1 tia 100% lên 1 địch",
+   "T2: 3 tia 130% vào địch ngẫu nhiên",
+   "T3: sét 177% nảy thêm 2 địch + vùng sét 5 lần 33%",
+   "T4: sét 215% nảy thêm 2 địch + vùng sét 6 lần 33%"
+  ]
+ },
+ {
+  "id": "K004",
+  "name": "Ngọc Tiêu Kiếm Trận",
+  "han": "玉霄劍陣",
+  "elements": [],
+  "subtypes": [
+   "Lôi"
+  ],
+  "realm": "Kim Đan",
+  "type": "attack",
+  "mp": 30,
+  "power": 150,
+  "effect": "A Lôi sword blast hits the area around the target (70%); ~15% paralyze 1s per hit.",
+  "desc": "",
+  "levels": 4,
+  "text": [
+   "A light sword plants itself into the enemy.",
+   "A glowing ring of light forms under the enemy and it is stunned.",
+   "Five swords plant around the enemy and sword shards fly everywhere.",
+   "Ripples spread, a Taiji seal turns, eight swords plant and the formation explodes."
+  ],
+  "cd": [
+   1.5,
+   3,
+   2.5,
+   4
+  ],
+  "tiers": [
+   [
+    {
+     "d": "at",
+     "p": "P328",
+     "share": 70
+    }
+   ],
+   [
+    {
+     "d": "at",
+     "gap": 500,
+     "hit": [
+      {
+       "d": "at",
+       "gap": 200,
+       "gapMax": 200,
+       "n": 3,
+       "p": "P329",
+       "rot": "-90",
+       "share": 30
+      }
+     ],
+     "n": 2,
+     "p": "P333",
+     "rot": "",
+     "share": 58
+    }
+   ],
+   [
+    {
+     "d": "at",
+     "gap": 200,
+     "hit": [
+      {
+       "d": "at",
+       "gap": 50,
+       "gapMax": 100,
+       "n": 1,
+       "nMax": 3,
+       "p": "P314",
+       "rndN": 0,
+       "share": 21
+      }
+     ],
+     "n": 3,
+     "p": "P333",
+     "rndN": 0,
+     "rr": 50,
+     "share": 96
+    }
+   ],
+   [
+    {
+     "d": "at",
+     "gap": 200,
+     "hit": [
+      {
+       "d": "at",
+       "gap": 200,
+       "n": 1,
+       "p": "P314",
+       "share": 10
+      },
+      {
+       "a": 0.5,
+       "d": "at",
+       "p": "P320",
+       "share": 26
+      }
+     ],
+     "n": 3,
+     "nMax": 5,
+     "p": "P333",
+     "rndN": 1,
+     "rr": 100,
+     "share": 51
+    },
+    {
+     "d": "orbit",
+     "dmg": "single",
+     "flip": "",
+     "imp": 1,
+     "keep": 1,
+     "n": 5,
+     "p": "P334",
+     "rot": "-90",
+     "s": 0.7,
+     "share": 73
+    }
+   ]
+  ],
+  "level_names": [
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "白劍天雨",
+      "vi": "Bạch Kiếm Thiên Vũ",
+      "why": "White sword lights rain down upon foes"
+     },
+     {
+      "by": "Gemini",
+      "han": "白劍天降",
+      "vi": "Bạch Kiếm Thiên Giáng",
+      "why": "Falling white short sword lights"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "白劍天雨",
+    "vi": "Bạch Kiếm Thiên Vũ"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "雷劍鎮域",
+      "vi": "Lôi Kiếm Trấn Vực",
+      "why": "Falling swords establish radiant battlefield seals"
+     },
+     {
+      "by": "Gemini",
+      "han": "雙劍斬空",
+      "vi": "Song Kiếm Trảm Không",
+      "why": "Two dropping light swords and oval rings"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "雷劍鎮域",
+    "vi": "Lôi Kiếm Trấn Vực"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "三劍驚雷",
+      "vi": "Tam Kiếm Kinh Lôi",
+      "why": "Three descending swords release thunderous ripples"
+     },
+     {
+      "by": "Gemini",
+      "han": "三劍落域",
+      "vi": "Tam Kiếm Lạc Vực",
+      "why": "Three dropping light swords and shimmer ring"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "三劍驚雷",
+    "vi": "Tam Kiếm Kinh Lôi"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "御劍天陣",
+      "vi": "Ngự Kiếm Thiên Trận",
+      "why": "Sword pillars and orbiting qi complete formation"
+     },
+     {
+      "by": "Gemini",
+      "han": "劍陣御天",
+      "vi": "Kiếm Trận Ngự Thiên",
+      "why": "Dropping swords, crystal pillar, and orbiting needles"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "御劍天陣",
+    "vi": "Ngự Kiếm Thiên Trận"
+   }
+  ],
+  "effect_vi": "Kiếm Lôi nổ lan quanh mục tiêu (70%); mỗi đòn ~15% tê liệt 1 giây.",
+  "tiers_en": [
+   "T1: 1 area blast of 70%",
+   "T2: 2 area swords 58%, each bursts 3x30% more",
+   "T3: 3 area swords 96%, each bursts 3x21% more",
+   "T4: 5 area swords 51% + 3x10% + 26%; 5 orbit swords 73%"
+  ],
+  "tiers_vi": [
+   "T1: 1 vụ nổ lan 70%",
+   "T2: 2 kiếm lan 58%, mỗi kiếm nổ thêm 3 lần 30%",
+   "T3: 3 kiếm lan 96%, mỗi kiếm nổ thêm 3 lần 21%",
+   "T4: 5 kiếm lan 51% + nổ 3x10% + 26%; 5 kiếm xoay 73%"
+  ]
+ },
+ {
+  "id": "K005",
+  "name": "Vạn Kiếm Quy Tông",
+  "han": "萬劍歸宗",
+  "elements": [
+   "Thổ"
+  ],
+  "subtypes": [
+   "Lôi"
+  ],
+  "realm": "Hóa Thần",
+  "type": "attack",
+  "mp": 80,
+  "power": 150,
+  "effect": "Throws 1 Lôi sword at 1 enemy (100%); ~15% paralyze 1s. Costs 80 MP.",
+  "desc": "",
+  "levels": 4,
+  "text": [
+   "One golden sword flies to the enemy.",
+   "On hit three swords fall around the target and leave a stun mark.",
+   "Swords gather in the sky above the enemy and rain down.",
+   "Hundreds of swords merge into one giant sword that slams down and leaves a sword-formation field."
+  ],
+  "cd": [
+   1.5,
+   3,
+   6,
+   12
+  ],
+  "tiers": [
+   [
+    {
+     "d": "fly",
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "p": "P311",
+       "pos": "chest",
+       "raw": 1
+      }
+     ],
+     "p": "P334",
+     "share": 100
+    }
+   ],
+   [
+    {
+     "d": "overhead",
+     "gap": 200,
+     "gapMax": 500,
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "p": "P328",
+       "pos": "chest",
+       "raw": 1,
+       "share": 31
+      }
+     ],
+     "hold": 100,
+     "n": 3,
+     "nMax": 5,
+     "p": "P334",
+     "rndN": 1,
+     "share": 62,
+     "speed": 500
+    }
+   ],
+   [
+    {
+     "d": "overhead",
+     "gap": 200,
+     "gapMax": 500,
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "hit": [
+        {
+         "att": "stay",
+         "d": "show",
+         "p": "P330",
+         "pos": "chest",
+         "raw": 1,
+         "share": 39
+        }
+       ],
+       "p": "P333",
+       "pos": "chest",
+       "raw": 1,
+       "share": 39
+      }
+     ],
+     "hold": 100,
+     "n": 3,
+     "nMax": 5,
+     "p": "P334",
+     "rndN": 1,
+     "share": 78,
+     "speed": 500
+    }
+   ],
+   [
+    {
+     "d": "ring",
+     "gap": 200,
+     "gapMax": 500,
+     "hit": [
+      {
+       "d": "show",
+       "p": "P335",
+       "pos": "feet",
+       "tint": "#ffffff"
+      }
+     ],
+     "hold": 100,
+     "impact": "touch",
+     "n": 8,
+     "nMax": 3,
+     "next": "conv",
+     "nextHit1": 1,
+     "nextWait": 500,
+     "p": "P334",
+     "rndN": 0,
+     "share": 107,
+     "speed": 500
+    }
+   ]
+  ],
+  "level_names": [
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "金劍歸宗",
+      "vi": "Kim Kiếm Quy Tông",
+      "why": "Single sword needle strikes with golden brilliance"
+     },
+     {
+      "by": "Gemini",
+      "han": "白針點擊",
+      "vi": "Bạch Châm Điểm Kích",
+      "why": "Sword-qi needle and white-gold star flash"
+     }
+    ],
+    "by": "you",
+    "han": "金劍歸宗",
+    "vi": "Nhất Kiếm"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "御劍天雨",
+      "vi": "Ngự Kiếm Thiên Vũ",
+      "why": "Multiple summoned swords descend upon enemies"
+     },
+     {
+      "by": "Gemini",
+      "han": "天針落劍",
+      "vi": "Thiên Châm Lạc Kiếm",
+      "why": "Overhead needles and falling short swords"
+     }
+    ],
+    "by": "you",
+    "han": "御劍天雨",
+    "vi": "Mạn Kiếm Thiên Vũ"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "八卦劍陣",
+      "vi": "Bát Quái Kiếm Trận",
+      "why": "Sword needles invoke trigram seals and falling blades"
+     },
+     {
+      "by": "Gemini",
+      "han": "八卦御劍",
+      "vi": "Bát Quái Ngự Kiếm",
+      "why": "Overhead needles, trigram ring, and falling swords"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "八卦劍陣",
+    "vi": "Bát Quái Kiếm Trận"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "萬劍天誅",
+      "vi": "Vạn Kiếm Thiên Tru",
+      "why": "Massive sword formation rains destruction from above"
+     },
+     {
+      "by": "Gemini",
+      "han": "萬劍歸宗",
+      "vi": "Vạn Kiếm Quy Tông",
+      "why": "Many overhead needles, trigram ring, and pillars"
+     }
+    ],
+    "by": "you",
+    "han": "萬劍天誅",
+    "vi": "Kiếm Lai"
+   }
+  ],
+  "effect_vi": "Phóng 1 kiếm Lôi vào 1 địch (100%); ~15% tê liệt 1 giây. Tốn 80 MP.",
+  "tiers_en": [
+   "T1: 1 sword, 100% on 1 enemy",
+   "T2: 5 falling swords 62%, each bursts 31% in an area",
+   "T3: 5 falling swords 78%, each bursts 39% + 39%",
+   "T4: 8 swords fly out in a ring, then converge on the target: 107% each + 155% area burst (may root); cd 12s"
+  ],
+  "tiers_vi": [
+   "T1: 1 kiếm 100% lên 1 địch",
+   "T2: 5 kiếm rơi 62%, mỗi kiếm nổ lan 31%",
+   "T3: 5 kiếm rơi 78%, mỗi kiếm nổ lan 39% + 39%",
+   "T4: 8 kiếm bay vòng ra rồi chụm vào mục tiêu: mỗi kiếm 107% + nổ lan 155% (có thể trói); hồi 12s"
+  ]
+ },
+ {
+  "id": "K006",
+  "name": "Thái Cực Hộ Khí",
+  "han": "太極護氣",
+  "elements": [],
+  "subtypes": [
+   "Lôi"
+  ],
+  "realm": "—",
+  "type": "buff",
+  "mp": 25,
+  "power": 0,
+  "effect": "Raises all of the caster's resistances by 20% for 8s (10s cooldown).",
+  "desc": "",
+  "levels": 4,
+  "text": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "cd": [
+   10,
+   10,
+   10,
+   10
+  ],
+  "tiers": [
+   [
+    {
+     "att": "stay",
+     "d": "show",
+     "dy": -5,
+     "life": "dur",
+     "n": 1,
+     "p": "P331",
+     "pos": "chest",
+     "raw": 1,
+     "rr": 0,
+     "to": "caster",
+     "fOn": 1,
+     "fbuffs": [
+      {
+       "chance": 100,
+       "stat": "res",
+       "val": 20,
+       "secs": 8,
+       "type": "all"
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "att": "stay",
+     "d": "show",
+     "dy": -5,
+     "fOn": 1,
+     "fbuffs": [
+      {
+       "chance": 100,
+       "secs": 10,
+       "stat": "maxmp",
+       "val": 50
+      },
+      {
+       "chance": 100,
+       "stat": "res",
+       "val": 22,
+       "secs": 8,
+       "type": "all"
+      }
+     ],
+     "ftype": "single",
+     "life": "dur",
+     "n": 1,
+     "p": "P331",
+     "pos": "chest",
+     "raw": 1,
+     "rr": 0,
+     "to": "caster"
+    },
+    {
+     "_dmg": "auto",
+     "att": "stay",
+     "d": "show",
+     "dmg": "none",
+     "dy": 20,
+     "fOn": 1,
+     "fbuffs": [
+      {
+       "chance": 100,
+       "secs": 10,
+       "stat": "aspd",
+       "val": 20
+      }
+     ],
+     "ftype": "single",
+     "life": "dur",
+     "n": 1,
+     "p": "P318",
+     "pos": "chest",
+     "raw": 1,
+     "rr": 0,
+     "to": "caster"
+    }
+   ],
+   [
+    {
+     "att": "stay",
+     "d": "show",
+     "dy": -5,
+     "fOn": 1,
+     "fbuffs": [
+      {
+       "chance": 100,
+       "secs": 10,
+       "stat": "maxmp",
+       "val": 50
+      },
+      {
+       "chance": 100,
+       "stat": "res",
+       "val": 28,
+       "secs": 9,
+       "type": "all"
+      }
+     ],
+     "ftype": "single",
+     "life": "dur",
+     "n": 1,
+     "p": "P331",
+     "pos": "chest",
+     "raw": 1,
+     "rr": 0,
+     "to": "caster"
+    },
+    {
+     "_dmg": "auto",
+     "att": "stay",
+     "d": "show",
+     "dmg": "none",
+     "dy": 20,
+     "fOn": 1,
+     "fbuffs": [
+      {
+       "chance": 100,
+       "secs": 10,
+       "stat": "aspd",
+       "val": 20
+      }
+     ],
+     "ftype": "single",
+     "life": "dur",
+     "n": 1,
+     "p": "P318",
+     "pos": "chest",
+     "raw": 1,
+     "rr": 0,
+     "to": "caster"
+    },
+    {
+     "_dmg": "auto",
+     "att": "follow",
+     "d": "show",
+     "dmg": "none",
+     "fOn": 1,
+     "fbuffs": [
+      {
+       "chance": 100,
+       "secs": 10,
+       "stat": "move",
+       "val": 20
+      }
+     ],
+     "life": "dur",
+     "p": "P332",
+     "pos": "feet",
+     "to": "caster"
+    }
+   ],
+   [
+    {
+     "att": "stay",
+     "d": "show",
+     "dy": -5,
+     "fOn": 1,
+     "fbuffs": [
+      {
+       "chance": 100,
+       "secs": 10,
+       "stat": "maxmp",
+       "val": 50
+      },
+      {
+       "chance": 100,
+       "stat": "res",
+       "val": 36,
+       "secs": 10,
+       "type": "all"
+      }
+     ],
+     "ftype": "single",
+     "life": "dur",
+     "n": 1,
+     "p": "P331",
+     "pos": "chest",
+     "raw": 1,
+     "rr": 0,
+     "to": "caster"
+    },
+    {
+     "_dmg": "auto",
+     "att": "stay",
+     "d": "show",
+     "dmg": "none",
+     "dy": 20,
+     "fOn": 1,
+     "fbuffs": [
+      {
+       "chance": 100,
+       "secs": 10,
+       "stat": "aspd",
+       "val": 20
+      }
+     ],
+     "ftype": "single",
+     "life": "dur",
+     "n": 1,
+     "p": "P318",
+     "pos": "chest",
+     "raw": 1,
+     "rr": 0,
+     "to": "caster"
+    },
+    {
+     "_dmg": "auto",
+     "att": "follow",
+     "d": "show",
+     "dmg": "none",
+     "fOn": 1,
+     "fbuffs": [
+      {
+       "chance": 100,
+       "secs": 10,
+       "stat": "move",
+       "val": 20
+      }
+     ],
+     "life": "dur",
+     "p": "P332",
+     "pos": "feet",
+     "to": "caster"
+    },
+    {
+     "att": "follow",
+     "d": "show",
+     "imp": 2,
+     "life": "dur",
+     "p": "P310",
+     "pos": "chest",
+     "to": "caster"
+    }
+   ]
+  ],
+  "level_names": [
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "太極心光",
+      "vi": "Thái Cực Tâm Quang",
+      "why": "White inner light awakens protective energy"
+     },
+     {
+      "by": "Gemini",
+      "han": "太極聚氣",
+      "vi": "Thái Cực Tụ Khí",
+      "why": "Tiny white glowing dot on caster"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "太極心光",
+    "vi": "Thái Cực Tâm Quang"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "太極月華",
+      "vi": "Thái Cực Nguyệt Hoa",
+      "why": "White crescent petals surround the inner aura"
+     },
+     {
+      "by": "Gemini",
+      "han": "白花繞身",
+      "vi": "Bạch Hoa Nhiễu Thân",
+      "why": "White dot and petal crescent swirls"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "太極月華",
+    "vi": "Thái Cực Nguyệt Hoa"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "太極金羽",
+      "vi": "Thái Cực Kim Vũ",
+      "why": "Golden feather ribbons strengthen the aura"
+     },
+     {
+      "by": "Gemini",
+      "han": "金羽纏氣",
+      "vi": "Kim Vũ Triền Khí",
+      "why": "White dot and spiralling gold ribbons"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "太極金羽",
+    "vi": "Thái Cực Kim Vũ"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "太極雷罡",
+      "vi": "Thái Cực Lôi Cương",
+      "why": "Golden lightning completes the protective energy"
+     },
+     {
+      "by": "Gemini",
+      "han": "太極雷護",
+      "vi": "Thái Cực Lôi Hộ",
+      "why": "Ribbons and gold electric scribble aura"
+     }
+    ],
+    "by": "you",
+    "han": "太極雷罡",
+    "vi": "Thái Cực Kiếm Ảnh"
+   }
+  ],
+  "effect_vi": "Tăng 20% mọi kháng cho bản thân trong 8 giây (hồi chiêu 10 giây).",
+  "tiers_en": [
+   "T1: +20% all resistances, 8s",
+   "T2: +22% all resistances 8s; +20% attack speed and +50% max MP 10s",
+   "T3: +28% all resistances 9s; +20% attack and move speed, +50% max MP 10s",
+   "T4: +36% all resistances 10s; +20% attack and move speed, +50% max MP 10s"
+  ],
+  "tiers_vi": [
+   "T1: +20% mọi kháng, 8 giây",
+   "T2: +22% mọi kháng 8 giây; +20% tốc đánh và +50% MP tối đa 10 giây",
+   "T3: +28% mọi kháng 9 giây; +20% tốc đánh, +20% tốc chạy, +50% MP tối đa 10 giây",
+   "T4: +36% mọi kháng 10 giây; +20% tốc đánh, +20% tốc chạy, +50% MP tối đa 10 giây"
+  ]
+ },
+ {
+  "id": "K007",
+  "name": "Trấn Hồn Kiếm Ấn",
+  "han": "鎮魂劍印",
+  "elements": [
+   "Thổ"
+  ],
+  "subtypes": [
+   "Lôi"
+  ],
+  "realm": "—",
+  "type": "attack",
+  "mp": 25,
+  "power": 150,
+  "effect": "A Lôi seal on 1 enemy (105%); 30% to flinch, small chance to paralyze.",
+  "desc": "",
+  "levels": 4,
+  "text": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "cd": [
+   5,
+   4.5,
+   8,
+   8
+  ],
+  "tiers": [
+   [
+    {
+     "att": "follow",
+     "d": "show",
+     "dmg": "single",
+     "dur": 2600,
+     "flinch": 30,
+     "imp": 1,
+     "life": "dur",
+     "n": 1,
+     "p": "P062",
+     "pos": "head",
+     "raw": 1,
+     "share": 105
+    }
+   ],
+   [
+    {
+     "att": "follow",
+     "d": "show",
+     "dmg": "aoe",
+     "dur": 2600,
+     "dx": 0,
+     "dy": 0,
+     "imp": 3,
+     "life": "dur",
+     "n": 1,
+     "p": "P330",
+     "pos": "feet",
+     "raw": 1,
+     "rr": 0,
+     "share": 59,
+     "dbOn": 1,
+     "debuffs": [
+      {
+       "chance": 100,
+       "secs": 2,
+       "stat": "move",
+       "val": -40
+      },
+      {
+       "chance": 15,
+       "secs": 0.6,
+       "stat": "paralyze",
+       "val": 1
+      }
+     ]
+    },
+    {
+     "att": "follow",
+     "d": "show",
+     "dmg": "single",
+     "dur": 2600,
+     "flinch": 30,
+     "imp": 1,
+     "life": "dur",
+     "n": 1,
+     "p": "P062",
+     "pos": "head",
+     "raw": 1,
+     "share": 63
+    }
+   ],
+   [
+    {
+     "att": "follow",
+     "d": "show",
+     "dmg": "aoe",
+     "dur": 2600,
+     "dx": 0,
+     "dy": 0,
+     "imp": 3,
+     "life": "dur",
+     "n": 1,
+     "p": "P330",
+     "pos": "feet",
+     "raw": 1,
+     "rr": 0,
+     "share": 101,
+     "dbOn": 1,
+     "debuffs": [
+      {
+       "chance": 100,
+       "secs": 2,
+       "stat": "move",
+       "val": -40
+      },
+      {
+       "chance": 15,
+       "secs": 0.6,
+       "stat": "paralyze",
+       "val": 1
+      }
+     ]
+    },
+    {
+     "att": "stay",
+     "d": "show",
+     "dmg": "aoe",
+     "dur": 2600,
+     "dy": -5,
+     "every": 389,
+     "imp": 3,
+     "life": "dur",
+     "n": 1,
+     "p": "P038",
+     "pos": "ground",
+     "raw": 1,
+     "s": 0.5,
+     "share": 170
+    }
+   ],
+   [
+    {
+     "att": "follow",
+     "d": "show",
+     "dbOn": 1,
+     "debuffs": [
+      {
+       "chance": 100,
+       "dk": "paralyze",
+       "secs": 1,
+       "stat": "paralyze",
+       "val": 1
+      },
+      {
+       "chance": 100,
+       "secs": 2,
+       "stat": "move",
+       "val": -40
+      }
+     ],
+     "dmg": "aoe",
+     "dur": 2600,
+     "dx": 0,
+     "dy": 0,
+     "imp": 2,
+     "life": "dur",
+     "n": 1,
+     "p": "P330",
+     "pos": "feet",
+     "raw": 1,
+     "rr": 0,
+     "share": 146
+    },
+    {
+     "att": "stay",
+     "d": "show",
+     "dmg": "aoe",
+     "dur": 2600,
+     "dy": -5,
+     "every": 389,
+     "imp": 3,
+     "life": "dur",
+     "n": 1,
+     "p": "P243",
+     "pos": "ground",
+     "raw": 1,
+     "s": 1,
+     "share": 246
+    }
+   ]
+  ],
+  "level_names": [
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "金雷鎮魂",
+      "vi": "Kim Lôi Trấn Hồn",
+      "why": "Golden lightning mark suppresses the spirit"
+     },
+     {
+      "by": "Gemini",
+      "han": "金電繞魂",
+      "vi": "Kim Điện Nhiễu Hồn",
+      "why": "Gold electric scribble above target's head"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "金雷鎮魂",
+    "vi": "Kim Lôi Trấn Hồn"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "八卦伏魂",
+      "vi": "Bát Quái Phục Hồn",
+      "why": "Eight-trigram formation repeatedly suppresses enemies"
+     },
+     {
+      "by": "Gemini",
+      "han": "八卦鎮魂",
+      "vi": "Bát Quái Trấn Hồn",
+      "why": "Eight-trigram ring and head lightning scribble"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "八卦伏魂",
+    "vi": "Bát Quái Phục Hồn"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "天雷封魂",
+      "vi": "Thiên Lôi Phong Hồn",
+      "why": "Heavenly lightning columns seal enemy spirits"
+     },
+     {
+      "by": "Gemini",
+      "han": "雷鳴八卦",
+      "vi": "Lôi Minh Bát Quái",
+      "why": "Eight-trigram ring and storm lightning column"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "天雷封魂",
+    "vi": "Thiên Lôi Phong Hồn"
+   },
+   {
+    "by": "you",
+    "vi": "Đạo Cực loạn tâm"
+   }
+  ],
+  "effect_vi": "Ấn Lôi lên 1 địch (105%); 30% làm khựng, có cơ hội nhỏ gây tê liệt.",
+  "tiers_en": [
+   "T1: seal 105% on 1 enemy; 30% flinch",
+   "T2: area seal 3x59%, slow 40% 2s, 15% paralyze 0.6s; + 63% seal on the target",
+   "T3: area seal 3x101% (slow 40%, 15% paralyze) + second field 3x170%",
+   "T4: area seal 2x146%, sure paralyze 1s + slow 40%; second field 3x246%"
+  ],
+  "tiers_vi": [
+   "T1: ấn 105% lên 1 địch; 30% làm khựng",
+   "T2: vùng ấn 3 nhịp 59%, chậm 40% 2s, 15% tê liệt 0.6s; + ấn 63% lên mục tiêu",
+   "T3: vùng ấn 3 nhịp 101% (chậm 40%, 15% tê liệt) + vùng thứ hai 3 nhịp 170%",
+   "T4: vùng ấn 2 nhịp 146%, chắc chắn tê liệt 1s + chậm 40%; vùng thứ hai 3 nhịp 246%"
+  ]
+ },
+ {
+  "id": "K008",
+  "name": "Cầm Âm thuật",
+  "han": "",
+  "elements": [
+   "Thổ"
+  ],
+  "subtypes": [
+   "Lôi"
+  ],
+  "realm": "",
+  "type": "attack",
+  "mp": 20,
+  "power": 150,
+  "effect": "A Lôi sound wave pierces all enemies on its line (70%); ~15% root or paralyze.",
+  "desc": "",
+  "levels": 4,
+  "text": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "cd": [
+   1.5,
+   3,
+   3,
+   6
+  ],
+  "tiers": [
+   [
+    {
+     "att": "stay",
+     "d": "show",
+     "dy": 35,
+     "p": "P274",
+     "pos": "chest",
+     "raw": 1,
+     "s": 0.5,
+     "to": "caster"
+    },
+    {
+     "back": 1,
+     "d": "pierce",
+     "dy": 0,
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "p": "P325",
+       "pos": "chest",
+       "raw": 1
+      }
+     ],
+     "p": "P309",
+     "share": 70
+    }
+   ],
+   [
+    {
+     "amp": 20,
+     "crawl": 1,
+     "d": "overhead",
+     "dmg": "single",
+     "dy": 0,
+     "from": "",
+     "gap": 300,
+     "gapMax": 700,
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "p": "P062",
+       "pos": "chest",
+       "raw": 1,
+       "share": 27,
+       "speed": 300
+      }
+     ],
+     "imp": 1,
+     "multi": 1,
+     "n": 3,
+     "nMax": 5,
+     "p": "P307",
+     "pass": 0,
+     "rndN": 1,
+     "rndSpot": 1,
+     "rot": "",
+     "shape": "arc",
+     "share": 54,
+     "speed": 300
+    },
+    {
+     "att": "stay",
+     "d": "show",
+     "dy": 35,
+     "p": "P274",
+     "pos": "chest",
+     "raw": 1,
+     "s": 0.5,
+     "to": "caster"
+    }
+   ],
+   [
+    {
+     "d": "home",
+     "dy": 0,
+     "gap": 100,
+     "gapMax": 300,
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "p": "P062",
+       "pos": "chest",
+       "raw": 1,
+       "share": 36
+      },
+      {
+       "att": "stay",
+       "d": "show",
+       "p": "P314",
+       "pos": "chest",
+       "raw": 1,
+       "share": 15
+      }
+     ],
+     "multi": 1,
+     "n": 3,
+     "nMax": 4,
+     "p": "P303",
+     "rndN": 1,
+     "share": 73,
+     "speed": 500
+    },
+    {
+     "att": "stay",
+     "d": "show",
+     "dy": 5,
+     "p": "P056",
+     "pos": "chest",
+     "raw": 1,
+     "to": "caster"
+    }
+   ],
+   [
+    {
+     "area": 2,
+     "curve": 200,
+     "d": "pierce",
+     "dy": 0,
+     "gap": 800,
+     "gapMax": 800,
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "p": "P062",
+       "pos": "chest",
+       "raw": 1,
+       "share": 35
+      },
+      {
+       "att": "stay",
+       "d": "show",
+       "p": "P314",
+       "pos": "chest",
+       "raw": 1,
+       "share": 14
+      }
+     ],
+     "multi": 1,
+     "n": 4,
+     "nMax": 7,
+     "p": "P302",
+     "rndN": 1,
+     "share": 70,
+     "speed": 200,
+     "spreadR": 50
+    },
+    {
+     "att": "stay",
+     "d": "show",
+     "dy": 5,
+     "p": "P056",
+     "pos": "chest",
+     "raw": 1,
+     "to": "caster"
+    }
+   ]
+  ],
+  "level_names": [
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "雷音飛符",
+      "vi": "Lôi Âm Phi Phù",
+      "why": "Musical lightning note pierces multiple foes"
+     },
+     {
+      "by": "Gemini",
+      "han": "玄音逐曲",
+      "vi": "Huyền Âm Trúc Khúc",
+      "why": "Snow sparkles and pass-through note swirl"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "雷音飛符",
+    "vi": "Lôi Âm Phi Phù"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "梅影雷鳴",
+      "vi": "Mai Ảnh Lôi Minh",
+      "why": "Plum blossom energy blooms into lightning"
+     },
+     {
+      "by": "Gemini",
+      "han": "梅曲引雷",
+      "vi": "Mai Khúc Dẫn Lôi",
+      "why": "Overhead plum-blossom qi and gold lightning"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "梅影雷鳴",
+    "vi": "Mai Ảnh Lôi Minh"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "天音雷震",
+      "vi": "Thiên Âm Lôi Chấn",
+      "why": "Homing sound waves unleash thunderous impacts"
+     },
+     {
+      "by": "Gemini",
+      "han": "金音碎毫",
+      "vi": "Kim Âm Toái Hào",
+      "why": "Homing music ripples and claw light shards"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "天音雷震",
+    "vi": "Thiên Âm Lôi Chấn"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "雷光天曲",
+      "vi": "Lôi Quang Thiên Khúc",
+      "why": "Golden thunder comets tear through enemies"
+     },
+     {
+      "by": "Gemini",
+      "han": "星音破域",
+      "vi": "Tinh Âm Phá Vực",
+      "why": "Pass-through comets, lightning, and light claws"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "雷光天曲",
+    "vi": "Lôi Quang Thiên Khúc"
+   }
+  ],
+  "effect_vi": "Sóng âm Lôi xuyên qua mọi địch trên đường tới mục tiêu (70%); ~15% trói hoặc tê liệt.",
+  "tiers_en": [
+   "T1: 1 piercing wave of 70%",
+   "T2: 5 falling notes 54%, each bursts 27% in an area",
+   "T3: 4 homing notes 73% + area 36% + 3x15%",
+   "T4: 7 piercing waves 70%, each bursts 35% + 3x14%"
+  ],
+  "tiers_vi": [
+   "T1: 1 sóng xuyên 70%",
+   "T2: 5 nốt rơi 54%, mỗi nốt nổ lan 27%",
+   "T3: 4 nốt đuổi 73% + nổ lan 36% + 3 lần 15%",
+   "T4: 7 sóng xuyên 70%, mỗi sóng nổ lan 35% + 3 lần 14%"
+  ]
+ },
+ {
+  "id": "K009",
+  "name": "Cửu thiên thần lôi",
+  "han": "",
+  "elements": [],
+  "subtypes": [
+   "Lôi"
+  ],
+  "realm": "",
+  "type": "attack",
+  "mp": 20,
+  "power": 150,
+  "effect": "A homing Lôi bolt hits 1 enemy (60%) + small area burst (30%); ~15% paralyze 1s.",
+  "desc": "",
+  "levels": 4,
+  "text": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "cd": [
+   1.5,
+   2,
+   10,
+   10
+  ],
+  "tiers": [
+   [
+    {
+     "att": "stay",
+     "d": "show",
+     "dy": 5,
+     "p": "P451",
+     "pos": "chest",
+     "raw": 1,
+     "to": "caster"
+    },
+    {
+     "d": "home",
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "p": "P043",
+       "pos": "chest",
+       "raw": 1,
+       "share": 30
+      },
+      {
+       "att": "stay",
+       "d": "show",
+       "p": "P060",
+       "pos": "chest",
+       "raw": 1
+      }
+     ],
+     "p": "P045",
+     "share": 60
+    }
+   ],
+   [
+    {
+     "area": 2,
+     "d": "sky",
+     "gap": 200,
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "p": "P060",
+       "pos": "chest",
+       "raw": 1
+      },
+      {
+       "chain": 1,
+       "d": "chain",
+       "hit": [
+        {
+         "att": "stay",
+         "d": "show",
+         "p": "P060",
+         "pos": "chest",
+         "raw": 1
+        }
+       ],
+       "p": "P045",
+       "share": 28,
+       "speed": 100,
+       "wait": 100
+      }
+     ],
+     "nMax": 5,
+     "p": "P047",
+     "rndN": 1,
+     "share": 47,
+     "speed": 300,
+     "spreadR": 100
+    },
+    {
+     "att": "stay",
+     "d": "show",
+     "dy": 5,
+     "p": "P451",
+     "pos": "chest",
+     "raw": 1,
+     "to": "caster"
+    }
+   ],
+   [
+    {
+     "area": 10,
+     "arr": "circle",
+     "att": "stay",
+     "d": "show",
+     "dmg": "aoe",
+     "dur": 5000,
+     "dx": 0,
+     "dy": 5,
+     "gap": 90,
+     "gapMax": 300,
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "p": "P062",
+       "pos": "chest",
+       "raw": 1,
+       "share": 24
+      }
+     ],
+     "imp": 1,
+     "n": 10,
+     "nMax": 20,
+     "p": "P040",
+     "pos": "chest",
+     "r": 100,
+     "raw": 1,
+     "rndN": 1,
+     "rr": 100,
+     "share": 48,
+     "speed": 100,
+     "spreadR": 50
+    },
+    {
+     "att": "stay",
+     "d": "show",
+     "dx": 0,
+     "dy": 30,
+     "p": "P057",
+     "pos": "chest",
+     "raw": 1,
+     "to": "caster"
+    }
+   ],
+   [
+    {
+     "area": 10,
+     "arr": "circle",
+     "att": "stay",
+     "d": "show",
+     "dmg": "aoe",
+     "dur": 5000,
+     "dx": 0,
+     "dy": 5,
+     "gap": 90,
+     "gapMax": 300,
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "dy": -5,
+       "life": "dur",
+       "n": 1,
+       "p": "P437",
+       "pos": "ground",
+       "raw": 1,
+       "share": 10
+      },
+      {
+       "att": "stay",
+       "d": "show",
+       "p": "P325",
+       "pos": "chest",
+       "raw": 1
+      }
+     ],
+     "imp": 1,
+     "n": 5,
+     "nMax": 10,
+     "p": "P040",
+     "pos": "chest",
+     "r": 100,
+     "raw": 1,
+     "rep": 2,
+     "repGap": 1000,
+     "rndN": 1,
+     "rr": 100,
+     "s": 1,
+     "share": 51,
+     "speed": 100,
+     "spreadR": 50
+    },
+    {
+     "att": "stay",
+     "d": "show",
+     "dy": 5,
+     "p": "P057",
+     "pos": "chest",
+     "raw": 1,
+     "to": "caster"
+    }
+   ]
+  ],
+  "level_names": [
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "白雷追擊",
+      "vi": "Bạch Lôi Truy Kích",
+      "why": "Homing lightning darts strike beneath clawing energy"
+     },
+     {
+      "by": "Gemini",
+      "han": "白雷追擊",
+      "vi": "Bạch Lôi Truy Kích",
+      "why": "Claw shards, homing lightning dart, and bolts"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "白雷追擊",
+    "vi": "Bạch Lôi Truy Kích"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "天雷連陣",
+      "vi": "Thiên Lôi Liên Trận",
+      "why": "Sequential lightning strikes chain between enemies"
+     },
+     {
+      "by": "Gemini",
+      "han": "天雷連降",
+      "vi": "Thiên Lôi Liên Giáng",
+      "why": "Sequenced falling lightning bolts and chaining dart"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "天雷連陣",
+    "vi": "Thiên Lôi Liên Trận"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "金雷風暴",
+      "vi": "Kim Lôi Phong Bạo",
+      "why": "Numerous lightning columns summon golden storm energy"
+     },
+     {
+      "by": "Gemini",
+      "han": "雷柱破空",
+      "vi": "Lôi Trụ Phá Không",
+      "why": "Many lightning bolts, scribble, and coil"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "金雷風暴",
+    "vi": "Kim Lôi Phong Bạo"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "萬雷天罰",
+      "vi": "Vạn Lôi Thiên Phạt",
+      "why": "Massive lightning storm erupts into radiant traps"
+     },
+     {
+      "by": "Gemini",
+      "han": "九天雷怒",
+      "vi": "Cửu Thiên Lôi Nộ",
+      "why": "Many lightning bolts, ring trap, and coil"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "萬雷天罰",
+    "vi": "Vạn Lôi Thiên Phạt"
+   }
+  ],
+  "effect_vi": "Tia Lôi đuổi 1 địch (60%) rồi nổ lan nhỏ (30%); mỗi đòn ~15% tê liệt 1 giây.",
+  "tiers_en": [
+   "T1: 1 bolt 60% + area burst 30%",
+   "T2: 5 area strikes 47%, each +28% chaining to 1 enemy",
+   "T3: 20 area strikes 48%, each bursts 24% more; cd 10s",
+   "T4: 2 waves 1s apart, each 10 area strikes 51% + electric field 4x10%; cd 10s"
+  ],
+  "tiers_vi": [
+   "T1: 1 tia 60% + nổ lan 30%",
+   "T2: 5 sét lan 47%, mỗi sét thêm 28% nảy sang 1 địch",
+   "T3: 20 sét lan 48%, mỗi sét nổ thêm 24%; hồi 10s",
+   "T4: 2 đợt cách nhau 1 giây, mỗi đợt 10 sét lan 51% + vùng điện 4 lần 10%; hồi 10s"
+  ]
+ },
+ {
+  "id": "K010",
+  "name": "Phong Thuật",
+  "han": "",
+  "elements": [],
+  "subtypes": [
+   "Phong",
+   "Lôi"
+  ],
+  "realm": "",
+  "type": "attack",
+  "mp": 20,
+  "power": 150,
+  "effect": "2 Phong wind blades at 1 enemy (49% + 25% each); 30% chance to slow 30% for 2s.",
+  "desc": "",
+  "levels": 4,
+  "text": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "cd": [
+   1,
+   1,
+   5,
+   4
+  ],
+  "tiers": [
+   [
+    {
+     "d": "fly",
+     "gap": 200,
+     "gapMax": 200,
+     "hit": [
+      {
+       "d": "at",
+       "p": "P060"
+      },
+      {
+       "d": "mark",
+       "p": "P044",
+       "share": 25
+      }
+     ],
+     "nMax": 2,
+     "p": "P044",
+     "rndN": 1,
+     "share": 49
+    }
+   ],
+   [
+    {
+     "d": "pierce",
+     "dmg": "single",
+     "every": 222,
+     "gap": 50,
+     "gapMax": 50,
+     "hit": [
+      {
+       "d": "at",
+       "hit": [],
+       "p": "P060"
+      },
+      {
+       "d": "at",
+       "p": "P039",
+       "share": 46
+      }
+     ],
+     "imp": 1,
+     "n": 1,
+     "nMax": 3,
+     "p": "P046",
+     "pass": 1,
+     "rndN": 0,
+     "share": 221
+    }
+   ],
+   [
+    {
+     "d": "ring",
+     "from": "target",
+     "hit": [
+      {
+       "a": 0.5,
+       "d": "at",
+       "hit": [],
+       "p": "P036",
+       "s": 1,
+       "share": 58
+      },
+      {
+       "d": "at",
+       "n": 3,
+       "p": "P040",
+       "ptype": "Lôi",
+       "share": 13
+      }
+     ],
+     "hold": 300,
+     "inner": 0,
+     "inward": 1,
+     "n": 3,
+     "p": "P046",
+     "pass": 1,
+     "r": 100,
+     "s": 0.7,
+     "share": 13,
+     "speed": 160,
+     "spin": 3
+    }
+   ],
+   [
+    {
+     "d": "scatter",
+     "from": "target",
+     "gap": 80,
+     "goal": "",
+     "hit": [
+      {
+       "d": "at",
+       "p": "P039",
+       "s": 0.7,
+       "share": 24
+      }
+     ],
+     "hold": 300,
+     "n": 6,
+     "p": "P036",
+     "r": 200,
+     "speed": 260,
+     "share": 42
+    }
+   ]
+  ],
+  "range": 900,
+  "level_names": [
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "金風旋擊",
+      "vi": "Kim Phong Toàn Kích",
+      "why": "Small golden whirlwinds strike individual targets"
+     },
+     {
+      "by": "Gemini",
+      "han": "狂風疾擊",
+      "vi": "Cuồng Phong Tật Kích",
+      "why": "Small whirlwind funnels and spark glints"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "金風旋擊",
+    "vi": "Kim Phong Toàn Kích"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "風捲穿雲",
+      "vi": "Phong Quyển Xuyên Vân",
+      "why": "Powerful gusts sweep straight through enemies"
+     },
+     {
+      "by": "Gemini",
+      "han": "寒風穿陣",
+      "vi": "Hàn Phong Xuyên Trận",
+      "why": "Pass-through wind gust and ground seal ring"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "風捲穿雲",
+    "vi": "Phong Quyển Xuyên Vân"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "雷風暴雨",
+      "vi": "Lôi Phong Bạo Vũ",
+      "why": "Multiple wind rings summon lightning tornadoes"
+     },
+     {
+      "by": "Gemini",
+      "han": "雷風暴旋",
+      "vi": "Lôi Phong Bạo Tuyền",
+      "why": "Spiralling wind gusts, tornado, and lightning bolts"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "雷風暴雨",
+    "vi": "Lôi Phong Bạo Vũ"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "天風雷陣",
+      "vi": "Thiên Phong Lôi Trận",
+      "why": "Spreading storm funnels unleash devastating lightning"
+     },
+     {
+      "by": "Gemini",
+      "han": "天風雷域",
+      "vi": "Thiên Phong Lôi Vực",
+      "why": "Lightning tornadoes and ground seal ring"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "天風雷陣",
+    "vi": "Thiên Phong Lôi Trận"
+   }
+  ],
+  "effect_vi": "2 lưỡi gió Phong vào 1 địch (49% + 25% mỗi lưỡi); 30% làm chậm 30% trong 2 giây.",
+  "tiers_en": [
+   "T1: 2 wind blades, 49% + 25% each",
+   "T2: 1 piercing blade 221% + area gust 3x46%",
+   "T3: 3 area gusts 2x13%, each tick 2x58% + 3 bolts 13%",
+   "T4: 6 area gusts 2x42%, each tick adds area 3x24%"
+  ],
+  "tiers_vi": [
+   "T1: 2 lưỡi gió, mỗi lưỡi 49% + 25%",
+   "T2: 1 lưỡi xuyên 221% + lốc lan 3 lần 46%",
+   "T3: 3 lốc lan 2x13%, mỗi nhịp nổ 2x58% + 3 sét 13%",
+   "T4: 6 lốc lan 2x42%, mỗi nhịp thêm lốc lan 3x24%"
+  ]
+ },
+ {
+  "id": "K011",
+  "name": "Tụ Tiễn thuật",
+  "han": "",
+  "elements": [
+   "Mộc"
+  ],
+  "subtypes": [
+   "Độc"
+  ],
+  "realm": "",
+  "type": "attack",
+  "mp": 20,
+  "power": 150,
+  "effect": "Fires 1 dart at 1 enemy (77%); small chance to flinch.",
+  "desc": "",
+  "levels": 4,
+  "text": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "cd": [
+   1.5,
+   3,
+   6,
+   10
+  ],
+  "tiers": [
+   [
+    {
+     "d": "fly",
+     "hit": [
+      {
+       "att": "follow",
+       "d": "show",
+       "p": "P351",
+       "pos": "chest",
+       "raw": 1
+      }
+     ],
+     "p": "P344",
+     "share": 77
+    },
+    {
+     "att": "stay",
+     "d": "show",
+     "dy": 30,
+     "p": "P406",
+     "pos": "chest",
+     "raw": 1,
+     "to": "caster"
+    }
+   ],
+   [
+    {
+     "d": "home",
+     "gap": 100,
+     "gapMax": 300,
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "dmg": "aoe",
+       "imp": 0,
+       "p": "P317",
+       "pos": "chest",
+       "raw": 1,
+       "share": 100
+      }
+     ],
+     "n": 3,
+     "nMax": 7,
+     "p": "P363",
+     "rndN": 1,
+     "s": 1,
+     "share": 83,
+     "speed": 200
+    },
+    {
+     "att": "stay",
+     "d": "show",
+     "dy": 30,
+     "p": "P406",
+     "pos": "chest",
+     "raw": 1,
+     "to": "caster"
+    }
+   ],
+   [
+    {
+     "d": "home",
+     "gap": 100,
+     "gapMax": 300,
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "hit": [
+        {
+         "att": "stay",
+         "d": "show",
+         "p": "P123",
+         "pos": "chest",
+         "raw": 1,
+         "s": 1
+        }
+       ],
+       "imp": 3,
+       "p": "P443",
+       "pos": "chest",
+       "raw": 1,
+       "share": 50
+      }
+     ],
+     "multi": 1,
+     "n": 5,
+     "nMax": 7,
+     "p": "P363",
+     "rndN": 1,
+     "s": 1,
+     "share": 91,
+     "speed": 200
+    },
+    {
+     "att": "stay",
+     "d": "show",
+     "dy": 30,
+     "p": "P406",
+     "pos": "chest",
+     "raw": 1,
+     "to": "caster"
+    }
+   ],
+   [
+    {
+     "area": 5,
+     "att": "stay",
+     "d": "show",
+     "dmg": "aoe",
+     "gap": 100,
+     "gapMax": 500,
+     "hit": [
+      {
+       "areaR": 20,
+       "att": "stay",
+       "d": "show",
+       "dmg": "aoe",
+       "every": 667,
+       "flinch": 40,
+       "gap": 50,
+       "gapMax": 100,
+       "hit": [
+        {
+         "d": "ring",
+         "dmg": "single",
+         "flinch": 10,
+         "from": "target",
+         "gap": 0,
+         "gapMax": 0,
+         "hit": [
+          {
+           "att": "stay",
+           "d": "show",
+           "p": "P123",
+           "pos": "chest",
+           "raw": 1,
+           "s": 0.5
+          }
+         ],
+         "hold": 50,
+         "n": 8,
+         "p": "P363",
+         "pass": 0,
+         "ptype": "Độc",
+         "r": 360,
+         "rndSpot": 0,
+         "s": 1,
+         "share": 20,
+         "speed": 200,
+         "t": 100
+        }
+       ],
+       "imp": 3,
+       "n": 1,
+       "nMax": 2,
+       "p": "P423",
+       "pos": "chest",
+       "raw": 1,
+       "rndN": 1,
+       "share": 60
+      },
+      {
+       "att": "stay",
+       "d": "show",
+       "p": "P123",
+       "pos": "chest",
+       "raw": 1
+      }
+     ],
+     "imp": 1,
+     "multi": 1,
+     "n": 5,
+     "nMax": 10,
+     "p": "P458",
+     "pass": 0,
+     "pos": "chest",
+     "raw": 1,
+     "rndN": 1,
+     "s": 1,
+     "share": 88,
+     "speed": 500,
+     "spreadR": 50
+    },
+    {
+     "att": "stay",
+     "d": "show",
+     "dy": 30,
+     "p": "P406",
+     "pos": "chest",
+     "raw": 1,
+     "to": "caster"
+    }
+   ]
+  ],
+  "level_names": [
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "青藤飛箭",
+      "vi": "Thanh Đằng Phi Tiễn",
+      "why": "Wooden energy dart marks its target"
+     },
+     {
+      "by": "Gemini",
+      "han": "青木箭氣",
+      "vi": "Thanh Mộc Tiễn Khí",
+      "why": "Chevron dart, green dot, and vine swirl"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "青藤飛箭",
+    "vi": "Thanh Đằng Phi Tiễn"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "金箭追風",
+      "vi": "Kim Tiễn Truy Phong",
+      "why": "Multiple homing golden darts pursue enemies"
+     },
+     {
+      "by": "Gemini",
+      "han": "金箭追擊",
+      "vi": "Kim Tiễn Truy Kích",
+      "why": "Homing gold darts, spark burst, and vine swirl"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "金箭追風",
+    "vi": "Kim Tiễn Truy Phong"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "毒星連殺",
+      "vi": "Độc Tinh Liên Sát",
+      "why": "Spinning poison stars explode in succession"
+     },
+     {
+      "by": "Gemini",
+      "han": "毒芒星箭",
+      "vi": "Độc Mang Tinh Tiễn",
+      "why": "Homing darts, spinning star, and poison puff"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "毒星連殺",
+    "vi": "Độc Tinh Liên Sát"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "金輪萬箭",
+      "vi": "Kim Luân Vạn Tiễn",
+      "why": "Golden shurikens unleash a surrounding arrow storm"
+     },
+     {
+      "by": "Gemini",
+      "han": "天箭萬擊",
+      "vi": "Thiên Tiễn Vạn Kích",
+      "why": "Spinning shurikens, blade star, and dart ring"
+     }
+    ],
+    "by": "you",
+    "han": "金輪萬箭",
+    "vi": "Bạo Vũ Lê Hoa"
+   }
+  ],
+  "effect_vi": "Bắn 1 tiễn vào 1 địch (77%); có cơ hội nhỏ làm khựng.",
+  "tiers_en": [
+   "T1: 1 dart 77% on 1 enemy",
+   "T2: 7 homing darts, 83% each",
+   "T3: 7 homing darts 91%, each bursts 3x50% in an area",
+   "T4: 10 blasts 88%, each sets off 2 bursts of 3x60% (40% flinch) that shoot 8 Độc needles x20%"
+  ],
+  "tiers_vi": [
+   "T1: 1 tiễn 77% lên 1 địch",
+   "T2: 7 tiễn đuổi, mỗi tiễn 83%",
+   "T3: 7 tiễn đuổi 91%, mỗi tiễn nổ lan 3 lần 50%",
+   "T4: 10 đợt nổ 88%, mỗi đợt thêm 2 vụ nổ 3 lần 60% (40% khựng) bắn ra 8 kim Độc x20%"
+  ]
+ },
+ {
+  "id": "K012",
+  "name": "Phi Tiêu Thuật",
+  "han": "",
+  "elements": [
+   "Mộc",
+   "Kim"
+  ],
+  "subtypes": [],
+  "realm": "",
+  "type": "attack",
+  "mp": 20,
+  "power": 150,
+  "effect": "Throws 2 Mộc darts at 1 enemy (50% each); 5% chance to flinch for 0.33s.",
+  "desc": "",
+  "levels": 4,
+  "text": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "cd": [
+   1.5,
+   2,
+   3,
+   6
+  ],
+  "tiers": [
+   [
+    {
+     "d": "appear",
+     "gap": 100,
+     "gapMax": 200,
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "p": "P218",
+       "pos": "chest",
+       "raw": 1
+      }
+     ],
+     "n": 2,
+     "nMax": 2,
+     "p": "P344",
+     "rndN": 1,
+     "share": 50,
+     "zone": "caster"
+    }
+   ],
+   [
+    {
+     "d": "appear",
+     "gap": 100,
+     "gapMax": 200,
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "p": "P218",
+       "pos": "chest",
+       "raw": 1
+      }
+     ],
+     "multi": 1,
+     "n": 3,
+     "nMax": 5,
+     "p": "P344",
+     "rndN": 1,
+     "share": 84,
+     "zone": "caster"
+    }
+   ],
+   [
+    {
+     "back": 1,
+     "chain": 1,
+     "d": "overhead",
+     "dmg": "single",
+     "gap": 100,
+     "gapMax": 200,
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "p": "P218",
+       "pos": "chest",
+       "raw": 1
+      },
+      {
+       "att": "stay",
+       "d": "show",
+       "dmg": "aoe",
+       "flinch": 10,
+       "imp": 1,
+       "p": "P418",
+       "pos": "chest",
+       "raw": 1,
+       "share": 22
+      }
+     ],
+     "imp": 1,
+     "multi": 1,
+     "n": 3,
+     "nMax": 7,
+     "p": "P434",
+     "pass": 0,
+     "rndN": 1,
+     "share": 50,
+     "turn": 1,
+     "zone": "caster"
+    }
+   ],
+   [
+    {
+     "back": 1,
+     "chain": 2,
+     "d": "overhead",
+     "gap": 100,
+     "gapMax": 400,
+     "hit": [
+      {
+       "a": 0.5,
+       "att": "stay",
+       "d": "show",
+       "p": "P063",
+       "pos": "chest",
+       "raw": 1,
+       "share": 4.5
+      },
+      {
+       "a": 0.5,
+       "att": "stay",
+       "d": "show",
+       "dbOn": 1,
+       "dmg": "aoe",
+       "flinch": 5,
+       "hPct": 50,
+       "imp": 2,
+       "p": "P059",
+       "pos": "chest",
+       "raw": 1,
+       "share": 9.0
+      }
+     ],
+     "multi": 0,
+     "n": 3,
+     "nMax": 10,
+     "p": "P432",
+     "rndN": 1,
+     "share": 45,
+     "speed": 400,
+     "turn": 0,
+     "zone": "caster"
+    }
+   ]
+  ],
+  "level_names": [
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "白鏢追影",
+      "vi": "Bạch Tiêu Truy Ảnh",
+      "why": "Twin white-gold darts pursue their targets"
+     },
+     {
+      "by": "Gemini",
+      "han": "寒鏢追影",
+      "vi": "Hàn Tiêu Truy Ảnh",
+      "why": "Homing white-gold darts and star flash"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "白鏢追影",
+    "vi": "Bạch Tiêu Truy Ảnh"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "三星飛鏢",
+      "vi": "Tam Tinh Phi Tiêu",
+      "why": "Multiple homing darts strike in succession"
+     },
+     {
+      "by": "Gemini",
+      "han": "金鏢連擊",
+      "vi": "Kim Tiêu Liên Kích",
+      "why": "More homing darts and star flash"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "三星飛鏢",
+    "vi": "Tam Tinh Phi Tiêu"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "金輪旋殺",
+      "vi": "Kim Luân Toàn Sát",
+      "why": "Spinning shurikens scatter golden impact sparks"
+     },
+     {
+      "by": "Gemini",
+      "han": "十字飛星",
+      "vi": "Thập Tự Phi Tinh",
+      "why": "Overhead shurikens and gold spark ring"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "金輪旋殺",
+    "vi": "Kim Luân Toàn Sát"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "九宮雷鏢",
+      "vi": "Cửu Cung Lôi Tiêu",
+      "why": "Nine-palace darts unleash branching golden lightning"
+     },
+     {
+      "by": "Gemini",
+      "han": "九宮雷鏢",
+      "vi": "Cửu Cung Lôi Tiêu",
+      "why": "Overhead dots, firework sparks, and lightning web"
+     }
+    ],
+    "by": "you",
+    "han": "九宮雷鏢",
+    "vi": "Cửu Cung Phi Tinh"
+   }
+  ],
+  "effect_vi": "Ném 2 phi tiêu Mộc vào 1 địch (mỗi tiêu 50%); 5% làm khựng 0.33 giây.",
+  "tiers_en": [
+   "T1: 2 darts x 50%",
+   "T2: 5 darts x 84%",
+   "T3: 7 shurikens 50%, each chains to 1 more enemy + 22% burst",
+   "T4: 10 shurikens 45% chaining to 2 more enemies, small bursts 2x5% (half the time +2x9%)"
+  ],
+  "tiers_vi": [
+   "T1: 2 tiêu x 50%",
+   "T2: 5 tiêu x 84%",
+   "T3: 7 phi tiêu 50%, mỗi tiêu nảy sang 1 địch khác + nổ lan 22%",
+   "T4: 10 phi tiêu 45% nảy sang 2 địch khác, nổ nhỏ 2 lần 5% (một nửa số lần thêm 2 lần 9%)"
+  ]
+ },
+ {
+  "id": "K013",
+  "name": "Thủy Thuật",
+  "han": "",
+  "elements": [
+   "Thủy"
+  ],
+  "subtypes": [
+   "Băng"
+  ],
+  "realm": "",
+  "type": "attack",
+  "mp": 20,
+  "power": 150,
+  "effect": "3 Băng bolts at 1 enemy (51% each); 50% chance to halve MP regen and healing for 3s.",
+  "desc": "",
+  "levels": 4,
+  "text": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "cd": [
+   1,
+   3,
+   8,
+   8
+  ],
+  "tiers": [
+   [
+    {
+     "d": "fly",
+     "dmg": "single",
+     "every": 778,
+     "gap": 200,
+     "gapMax": 200,
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "p": "P090",
+       "pos": "chest",
+       "raw": 1
+      }
+     ],
+     "imp": 1,
+     "n": 2,
+     "nMax": 3,
+     "p": "P096",
+     "rndN": 1,
+     "share": 51
+    },
+    {
+     "att": "stay",
+     "d": "show",
+     "dy": 5,
+     "p": "P104",
+     "pos": "chest",
+     "raw": 1,
+     "to": "caster"
+    }
+   ],
+   [
+    {
+     "chain": 0,
+     "d": "home",
+     "gap": 200,
+     "gapMax": 200,
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "p": "P094",
+       "pos": "chest",
+       "raw": 1,
+       "share": 33
+      }
+     ],
+     "multi": 1,
+     "n": 2,
+     "nMax": 5,
+     "p": "P095",
+     "rndN": 1,
+     "share": 67,
+     "turn": 1
+    },
+    {
+     "att": "stay",
+     "d": "show",
+     "dy": 5,
+     "p": "P104",
+     "pos": "chest",
+     "raw": 1,
+     "to": "caster"
+    }
+   ],
+   [
+    {
+     "area": 15,
+     "d": "sky",
+     "gap": 150,
+     "gapMax": 400,
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "dmg": "aoe",
+       "imp": 1,
+       "p": "P093",
+       "pos": "chest",
+       "raw": 1,
+       "share": 48
+      }
+     ],
+     "n": 10,
+     "nMax": 20,
+     "p": "P280",
+     "rndN": 1,
+     "rr": 100,
+     "share": 33,
+     "speed": 100,
+     "turn": 0
+    },
+    {
+     "att": "stay",
+     "d": "show",
+     "dy": 5,
+     "p": "P079",
+     "pos": "chest",
+     "raw": 1,
+     "to": "caster"
+    }
+   ],
+   [
+    {
+     "area": 15,
+     "d": "sky",
+     "gap": 150,
+     "gapMax": 400,
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "dmg": "aoe",
+       "hit": [
+        {
+         "att": "stay",
+         "d": "show",
+         "p": "P270",
+         "pos": "chest",
+         "raw": 1
+        }
+       ],
+       "imp": 0,
+       "p": "P093",
+       "pos": "chest",
+       "raw": 1,
+       "share": 113,
+       "speed": 200
+      }
+     ],
+     "n": 5,
+     "nMax": 20,
+     "p": "P275",
+     "rndN": 1,
+     "rot": "90",
+     "rr": 100,
+     "share": 113,
+     "speed": 150,
+     "turn": 0
+    },
+    {
+     "att": "stay",
+     "d": "show",
+     "dy": 5,
+     "p": "P079",
+     "pos": "chest",
+     "raw": 1,
+     "to": "caster"
+    }
+   ]
+  ],
+  "level_names": [
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "水晶流芒",
+      "vi": "Thủy Tinh Lưu Mang",
+      "why": "Blue comet trails gather into water energy"
+     },
+     {
+      "by": "Gemini",
+      "han": "藍流聚氣",
+      "vi": "Lam Lưu Tụ Khí",
+      "why": "Blue sparkly comets and caster swirl"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "水晶流芒",
+    "vi": "Thủy Tinh Lưu Mang"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "碧水追星",
+      "vi": "Bích Thủy Truy Tinh",
+      "why": "Homing cyan comets pursue their targets"
+     },
+     {
+      "by": "Gemini",
+      "han": "寒星追魂",
+      "vi": "Hàn Tinh Truy Hồn",
+      "why": "Homing cyan comets and expanding ring"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "碧水追星",
+    "vi": "Bích Thủy Truy Tinh"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "天河雨落",
+      "vi": "Thiên Hà Vũ Lạc",
+      "why": "Falling water meteors burst into spreading rings"
+     },
+     {
+      "by": "Gemini",
+      "han": "冰雨流星",
+      "vi": "Băng Vũ Lưu Tinh",
+      "why": "Falling meteor wisps and ring burst"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "天河雨落",
+    "vi": "Thiên Hà Vũ Lạc"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "冰鳳天降",
+      "vi": "Băng Phượng Thiên Giáng",
+      "why": "Violet ice phoenix descends in shattering frost"
+     },
+     {
+      "by": "Gemini",
+      "han": "冰鳳焚天",
+      "vi": "Băng Phượng Phần Thiên",
+      "why": "Falling ice phoenixes and snow shatter"
+     }
+    ],
+    "by": "you",
+    "han": "冰鳳天降",
+    "vi": "Thiên Ngoại Phi Tinh"
+   }
+  ],
+  "effect_vi": "3 tia Băng vào 1 địch (mỗi tia 51%); 50% giảm nửa hồi MP và hồi máu trong 3 giây.",
+  "tiers_en": [
+   "T1: 3 bolts x 51%",
+   "T2: 5 homing bolts 67%, each bursts 33% in an area",
+   "T3: 20 falling shards 33% area, each bursts 48%; cd 8s",
+   "T4: 20 piercing shards 113%, no area burst"
+  ],
+  "tiers_vi": [
+   "T1: 3 tia x 51%",
+   "T2: 5 tia đuổi 67%, mỗi tia nổ lan 33%",
+   "T3: 20 băng rơi lan 33%, mỗi viên nổ lan 48%; hồi 8s",
+   "T4: 20 băng rơi xuyên 113%, không còn nổ lan"
+  ]
+ },
+ {
+  "id": "K014",
+  "name": "Kiếm Tâm",
+  "han": "",
+  "elements": [
+   "Thủy"
+  ],
+  "subtypes": [
+   "Băng"
+  ],
+  "realm": "",
+  "type": "attack",
+  "mp": 20,
+  "power": 150,
+  "effect": "Fires 1 ice sword at 1 enemy; each hit has 50% to halve its healing for 3 s.",
+  "desc": "",
+  "levels": 4,
+  "text": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "cd": [
+   1.5,
+   1,
+   3,
+   10
+  ],
+  "tiers": [
+   [
+    {
+     "d": "fly",
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "p": "P105",
+       "pos": "chest",
+       "raw": 1
+      }
+     ],
+     "p": "P088",
+     "share": 100
+    },
+    {
+     "att": "stay",
+     "d": "show",
+     "dy": 5,
+     "p": "P450",
+     "pos": "chest",
+     "raw": 1,
+     "to": "caster"
+    }
+   ],
+   [
+    {
+     "d": "fly",
+     "gap": 200,
+     "gapMax": 200,
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "p": "P105",
+       "pos": "chest",
+       "raw": 1
+      }
+     ],
+     "nMax": 3,
+     "p": "P098",
+     "rndN": 1,
+     "share": 130
+    },
+    {
+     "att": "stay",
+     "d": "show",
+     "dy": 5,
+     "p": "P450",
+     "pos": "chest",
+     "raw": 1,
+     "to": "caster"
+    }
+   ],
+   [
+    {
+     "chopFrom": -90,
+     "chopMs": 700,
+     "chopTo": 0,
+     "converge": 1,
+     "d": "chop",
+     "dmg": "single",
+     "gap": 200,
+     "gapMax": 200,
+     "ghost": 2,
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "p": "P082",
+       "pos": "chest",
+       "raw": 1,
+       "share": 14
+      }
+     ],
+     "imp": 1,
+     "nMax": 5,
+     "p": "P083",
+     "pass": 1,
+     "pos": "feet",
+     "rndN": 1,
+     "s": 3,
+     "share": 68,
+     "spread": 180,
+     "to": "rndE"
+    },
+    {
+     "att": "stay",
+     "d": "show",
+     "dy": 5,
+     "p": "P450",
+     "pos": "chest",
+     "raw": 1,
+     "to": "caster"
+    }
+   ],
+   [
+    {
+     "d": "overhead",
+     "gap": 200,
+     "gapMax": 200,
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "nMax": 3,
+       "p": "P082",
+       "pos": "chest",
+       "raw": 1,
+       "rndN": 1,
+       "rr": 50,
+       "share": 20
+      }
+     ],
+     "multi": 1,
+     "n": 5,
+     "nMax": 10,
+     "p": "P077",
+     "rndN": 1,
+     "share": 100
+    },
+    {
+     "att": "stay",
+     "d": "show",
+     "dy": 5,
+     "p": "P450",
+     "pos": "chest",
+     "raw": 1,
+     "to": "caster"
+    },
+    {
+     "d": "ring",
+     "dbOn": 0,
+     "debuffs": [
+      {
+       "chance": 10,
+       "secs": 5,
+       "stat": "move",
+       "val": -20
+      },
+      {
+       "chance": 10,
+       "secs": 5,
+       "stat": "move",
+       "val": -20
+      }
+     ],
+     "dmg": "single",
+     "fOn": 0,
+     "imp": 1,
+     "n": 8,
+     "p": "P082",
+     "s": 1,
+     "share": 100,
+     "speed": 100
+    }
+   ]
+  ],
+  "level_names": [
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "冰劍流光",
+      "vi": "Băng Kiếm Lưu Quang",
+      "why": "Swift blue sword streak pierces its target"
+     },
+     {
+      "by": "Gemini",
+      "han": "寒芒刺心",
+      "vi": "Hàn Mang Thích Tâm",
+      "why": "Blue-white sword streak and rune cylinder"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "冰劍流光",
+    "vi": "Băng Kiếm Lưu Quang"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "水光連劍",
+      "vi": "Thủy Quang Liên Kiếm",
+      "why": "Multiple cyan lances strike in succession"
+     },
+     {
+      "by": "Gemini",
+      "han": "清風破甲",
+      "vi": "Thanh Phong Phá Giáp",
+      "why": "Cyan light lances and rune cylinder"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "水光連劍",
+    "vi": "Thủy Quang Liên Kiếm"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "寒星劍雨",
+      "vi": "Hàn Tinh Kiếm Vũ",
+      "why": "Fan of crystalline ice swords bursts outward"
+     },
+     {
+      "by": "Gemini",
+      "han": "冰劍碎星",
+      "vi": "Băng Kiếm Toái Tinh",
+      "why": "Fan of ice swords and crystal burst"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "寒星劍雨",
+    "vi": "Hàn Tinh Kiếm Vũ"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "天劍御空",
+      "vi": "Thiên Kiếm Ngự Không",
+      "why": "Flying swords descend in a commanding formation"
+     },
+     {
+      "by": "Gemini",
+      "han": "天劍御空",
+      "vi": "Thiên Kiếm Ngự Không",
+      "why": "Overhead flying swords and ice crystals"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "天劍御空",
+    "vi": "Thiên Kiếm Ngự Không"
+   }
+  ],
+  "effect_vi": "Phóng 1 kiếm băng vào 1 địch; mỗi đòn 50% giảm nửa hồi máu địch 3 giây.",
+  "tiers_en": [
+   "T1: 1 ice sword, 1 enemy, 100% damage",
+   "T2: 3 swords at 130% each (about 4x T1)",
+   "T3: 5 piercing slashes 68% at random enemies, each bursts 2x14% (frost)",
+   "T4: 10 swords + 8 shards, blasts (~30x T1), 10 s cooldown"
+  ],
+  "tiers_vi": [
+   "T1: 1 kiếm băng, 1 địch, 100% sát thương",
+   "T2: 3 kiếm, mỗi kiếm 130% (tổng ~4 lần T1)",
+   "T3: 5 nhát chém xuyên 68% vào địch ngẫu nhiên, mỗi nhát nổ lan 2 lần 14% (đóng băng)",
+   "T4: 10 kiếm + 8 mảnh băng, nổ lan (~30 lần T1), hồi 10 giây"
+  ]
+ },
+ {
+  "id": "K015",
+  "name": "Thanh Thủy Pháp",
+  "han": "",
+  "elements": [
+   "Thủy"
+  ],
+  "subtypes": [
+   "Băng"
+  ],
+  "realm": "",
+  "type": "attack",
+  "mp": 20,
+  "power": 150,
+  "effect": "Throws 1 ice disc that passes through enemies in its path for 105% damage each.",
+  "desc": "",
+  "levels": 4,
+  "text": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "cd": [
+   1.5,
+   2,
+   3,
+   4
+  ],
+  "tiers": [
+   [
+    {
+     "att": "stay",
+     "d": "show",
+     "dy": 5,
+     "p": "P075",
+     "pos": "chest",
+     "raw": 1,
+     "to": "caster"
+    },
+    {
+     "back": 1,
+     "d": "pierce",
+     "dmg": "single",
+     "every": 500,
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "p": "P069",
+       "pos": "chest",
+       "raw": 1
+      }
+     ],
+     "imp": 1,
+     "p": "P065",
+     "share": 105
+    }
+   ],
+   [
+    {
+     "att": "stay",
+     "d": "show",
+     "dy": 5,
+     "p": "P075",
+     "pos": "chest",
+     "raw": 1,
+     "to": "caster"
+    },
+    {
+     "back": 1,
+     "d": "pierce",
+     "dmg": "single",
+     "every": 500,
+     "gap": 400,
+     "gapMax": 400,
+     "hit": [
+      {
+       "area": 5,
+       "arr": "circle",
+       "att": "stay",
+       "d": "show",
+       "dmg": "aoe",
+       "dx": 0,
+       "dy": 5,
+       "gap": 100,
+       "gapMax": 300,
+       "imp": 0,
+       "nMax": 10,
+       "p": "P076",
+       "pos": "chest",
+       "raw": 1,
+       "rndN": 1,
+       "rr": 50,
+       "share": 100,
+       "speed": 200,
+       "spreadR": 50
+      }
+     ],
+     "imp": 1,
+     "n": 2,
+     "p": "P065",
+     "share": 190
+    }
+   ],
+   [
+    {
+     "att": "stay",
+     "d": "show",
+     "dy": 5,
+     "p": "P075",
+     "pos": "chest",
+     "raw": 1,
+     "to": "caster"
+    },
+    {
+     "back": 0,
+     "d": "fan",
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "hit": [
+        {
+         "att": "stay",
+         "d": "show",
+         "p": "P270",
+         "pos": "chest",
+         "raw": 1
+        }
+       ],
+       "p": "P273",
+       "pos": "chest",
+       "raw": 1,
+       "share": 21
+      }
+     ],
+     "n": 4,
+     "nMax": 5,
+     "p": "P277",
+     "rndN": 1,
+     "share": 105,
+     "speed": 500,
+     "spread": 30
+    }
+   ],
+   [
+    {
+     "att": "stay",
+     "d": "show",
+     "dy": 5,
+     "n": 1,
+     "p": "P075",
+     "pos": "chest",
+     "raw": 1,
+     "to": "caster"
+    },
+    {
+     "back": 0,
+     "d": "fan",
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "hit": [
+        {
+         "att": "stay",
+         "d": "show",
+         "p": "P092",
+         "pos": "chest",
+         "raw": 1
+        }
+       ],
+       "p": "P084",
+       "pos": "chest",
+       "raw": 1,
+       "share": 14
+      }
+     ],
+     "multi": 1,
+     "n": 5,
+     "nMax": 7,
+     "p": "P277",
+     "rndN": 1,
+     "share": 70,
+     "speed": 500,
+     "spread": 30
+    }
+   ]
+  ],
+  "level_names": [
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "水輪飛刃",
+      "vi": "Thủy Luân Phi Nhận",
+      "why": "Blue energy disc pierces through enemies"
+     },
+     {
+      "by": "Gemini",
+      "han": "水輪穿擊",
+      "vi": "Thủy Luân Xuyên Kích",
+      "why": "Energy sphere and pass-through spinning disc"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "水輪飛刃",
+    "vi": "Thủy Luân Phi Nhận"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "雙輪破影",
+      "vi": "Song Luân Phá Ảnh",
+      "why": "Twin spinning discs summon sinking sword pillars"
+     },
+     {
+      "by": "Gemini",
+      "han": "寒劍沉流",
+      "vi": "Hàn Kiếm Trầm Lưu",
+      "why": "Spinning discs and small blue sword pillars"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "雙輪破影",
+    "vi": "Song Luân Phá Ảnh"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "冰蓮紛雨",
+      "vi": "Băng Liên Phân Vũ",
+      "why": "Cyan wind blades bloom into icy lotus"
+     },
+     {
+      "by": "Gemini",
+      "han": "冰蓮破運",
+      "vi": "Băng Liên Phá Vận",
+      "why": "Fan of wind streaks and violet lotus"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "冰蓮紛雨",
+    "vi": "Băng Liên Phân Vũ"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "寒星劍柱",
+      "vi": "Hàn Tinh Kiếm Trụ",
+      "why": "Numerous wind blades summon towering crystal spires"
+     },
+     {
+      "by": "Gemini",
+      "han": "冰塔天生",
+      "vi": "Băng Tháp Thiên Sinh",
+      "why": "Fan of wind streaks and crystal spires"
+     }
+    ],
+    "by": "you",
+    "han": "寒星劍柱",
+    "vi": "Kiếm Hoa Vãn Tinh"
+   }
+  ],
+  "effect_vi": "Ném 1 đĩa băng xuyên qua các địch trên đường bay, mỗi địch nhận 105% sát thương.",
+  "tiers_en": [
+   "T1: 1 piercing disc, 105% damage",
+   "T2: 2 piercing discs at 190% each",
+   "T3: 5 wind blades at 1 enemy, 105% each + small blasts",
+   "T4: 7 wind blades at 70% each + small blasts"
+  ],
+  "tiers_vi": [
+   "T1: 1 đĩa xuyên hàng, 105% sát thương",
+   "T2: 2 đĩa xuyên hàng, mỗi đĩa 190%",
+   "T3: 5 lưỡi gió vào 1 địch, mỗi lưỡi 105% + nổ lan nhỏ",
+   "T4: 7 lưỡi gió, mỗi lưỡi 70% + nổ lan nhỏ"
+  ]
+ },
+ {
+  "id": "K016",
+  "name": "Long Hỏa thuật",
+  "han": "",
+  "elements": [
+   "Hỏa"
+  ],
+  "subtypes": [],
+  "realm": "",
+  "type": "attack",
+  "mp": 20,
+  "power": 150,
+  "effect": "Fires 5 homing fire pellets at 1 enemy, 29% Fire damage each.",
+  "desc": "",
+  "levels": 4,
+  "text": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "cd": [
+   2,
+   3,
+   3,
+   8
+  ],
+  "tiers": [
+   [
+    {
+     "d": "home",
+     "hit": [
+      {
+       "d": "at",
+       "p": "P159"
+      }
+     ],
+     "multi": 1,
+     "n": 3,
+     "nMax": 5,
+     "p": "P372",
+     "rndN": 1,
+     "share": 29,
+     "speed": 200,
+     "spread": 45
+    }
+   ],
+   [
+    {
+     "back": 0,
+     "chain": 1,
+     "conv": 1,
+     "converge": 1,
+     "d": "wall",
+     "hit": [
+      {
+       "a": 0.5,
+       "d": "at",
+       "p": "P375",
+       "s": 0.7,
+       "share": 18
+      }
+     ],
+     "n": 3,
+     "nMax": 5,
+     "p": "P015",
+     "rndN": 1,
+     "share": 36,
+     "speed": 500,
+     "spread": 45
+    },
+    {
+     "d": "cast",
+     "p": "P173"
+    }
+   ],
+   [
+    {
+     "back": 1,
+     "d": "pierce",
+     "gap": 300,
+     "gapMax": 300,
+     "hit": [
+      {
+       "a": 0.3,
+       "d": "at",
+       "flip": "",
+       "p": "P375",
+       "s": 0.7,
+       "share": 41
+      },
+      {
+       "d": "field",
+       "dur": 2000,
+       "p": "P163",
+       "s": 0.7,
+       "share": 16
+      }
+     ],
+     "n": 3,
+     "nMax": 5,
+     "p": "P027",
+     "rndN": 0,
+     "shape": "line",
+     "share": 82,
+     "spread": 45
+    },
+    {
+     "d": "cast",
+     "p": "P376"
+    }
+   ],
+   [
+    {
+     "area": 5,
+     "back": 1,
+     "d": "fly",
+     "gap": 300,
+     "gapMax": 500,
+     "hit": [
+      {
+       "a": 1,
+       "d": "at",
+       "hit": [
+        {
+         "d": "at",
+         "p": "P006",
+         "share": 3.1
+        }
+       ],
+       "p": "P389",
+       "s": 0.7,
+       "share": 8.2
+      }
+     ],
+     "n": 3,
+     "nMax": 10,
+     "p": "P004",
+     "rndN": 1,
+     "share": 42,
+     "speed": 300,
+     "spread": 45,
+     "spreadR": 100,
+     "turn": 1
+    },
+    {
+     "d": "cast",
+     "p": "P376"
+    }
+   ]
+  ],
+  "level_names": [
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "火星追影",
+      "vi": "Hỏa Tinh Truy Ảnh",
+      "why": "Homing fire pellets chase individual enemies"
+     },
+     {
+      "by": "Gemini",
+      "han": "火彈追魂",
+      "vi": "Hỏa Đạn Truy Hồn",
+      "why": "Homing orange fire pellets with puffs"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "火星追影",
+    "vi": "Hỏa Tinh Truy Ảnh"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "烈焰橫波",
+      "vi": "Liệt Diễm Hoành Ba",
+      "why": "Broad sweeping ribbons of flame advance"
+     },
+     {
+      "by": "Gemini",
+      "han": "火芒捲浪",
+      "vi": "Hỏa Mang Cuộn Sóng",
+      "why": "Sweeping flame ribbons and caster swirl"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "烈焰橫波",
+    "vi": "Liệt Diễm Hoành Ba"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "炎龍穿陣",
+      "vi": "Viêm Long Xuyên Trận",
+      "why": "Long fire streaks pierce through enemy ranks"
+     },
+     {
+      "by": "Gemini",
+      "han": "火龍穿陣",
+      "vi": "Hỏa Long Xuyên Trận",
+      "why": "Pass-through fire streaks and flame mound"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "炎龍穿陣",
+    "vi": "Viêm Long Xuyên Trận"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "火龍耀天",
+      "vi": "Hỏa Long Diệu Thiên",
+      "why": "Fire dragons surge into a blazing vortex"
+     },
+     {
+      "by": "Gemini",
+      "han": "火龍破域",
+      "vi": "Hỏa Long Phá Vực",
+      "why": "Fire-dragon heads and fiery vortex burst"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "火龍耀天",
+    "vi": "Hỏa Long Diệu Thiên"
+   }
+  ],
+  "effect_vi": "Bắn 5 đạn lửa đuổi theo 1 địch, mỗi viên 29% sát thương Hỏa.",
+  "tiers_en": [
+   "T1: 5 pellets at 1 enemy, 29% each (145% total)",
+   "T2: 5 flame waves 36%, jump to 1 more enemy, 18% blast",
+   "T3: 3 piercing streaks 82%, blast + a burning patch",
+   "T4: 10 fire dragons, 2 ticks x 42% area, 8 s cooldown"
+  ],
+  "tiers_vi": [
+   "T1: 5 đạn lửa vào 1 địch, mỗi viên 29% (tổng 145%)",
+   "T2: 5 sóng lửa 36%, nảy sang 1 địch nữa, nổ lan 18%",
+   "T3: 3 vệt lửa 82% xuyên hàng, nổ lan + vùng lửa cháy",
+   "T4: 10 đầu rồng lửa nổ lan 2 nhịp x 42%, hồi 8 giây"
+  ]
+ },
+ {
+  "id": "K017",
+  "name": "Hỏa Thuật",
+  "han": "",
+  "elements": [
+   "Hỏa"
+  ],
+  "subtypes": [],
+  "realm": "",
+  "type": "attack",
+  "mp": 20,
+  "power": 150,
+  "effect": "Drops 1 ember on the target for 70% Fire damage in a small area.",
+  "desc": "",
+  "levels": 4,
+  "text": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "cd": [
+   1.5,
+   10,
+   8,
+   8
+  ],
+  "tiers": [
+   [
+    {
+     "d": "cast",
+     "dmg": "single",
+     "imp": 0,
+     "p": "P400",
+     "s": 0.5,
+     "share": 100
+    },
+    {
+     "d": "sky",
+     "dmg": "aoe",
+     "every": 300,
+     "hit": [
+      {
+       "d": "at",
+       "p": "P385",
+       "s": 0.7
+      }
+     ],
+     "imp": 1,
+     "p": "P295",
+     "share": 70,
+     "speed": 300
+    }
+   ],
+   [
+    {
+     "d": "cast",
+     "dmg": "single",
+     "imp": 0,
+     "p": "P400",
+     "s": 0.5,
+     "share": 44
+    },
+    {
+     "area": 5,
+     "d": "sky",
+     "dmg": "aoe",
+     "gap": 100,
+     "gapMax": 300,
+     "hit": [
+      {
+       "d": "at",
+       "p": "P394",
+       "s": 0.7,
+       "share": 10
+      }
+     ],
+     "imp": 1,
+     "nMax": 20,
+     "p": "P296",
+     "pass": 0,
+     "rndN": 1,
+     "share": 20,
+     "speed": 100,
+     "spreadR": 100
+    }
+   ],
+   [
+    {
+     "d": "cast",
+     "dmg": "single",
+     "imp": 0,
+     "p": "P400",
+     "s": 0.5,
+     "share": 68
+    },
+    {
+     "a": 0.3,
+     "area": 5,
+     "d": "at",
+     "gap": 300,
+     "gapMax": 300,
+     "hit": [
+      {
+       "d": "at",
+       "p": "P218"
+      },
+      {
+       "d": "at",
+       "nMax": 2,
+       "p": "P378",
+       "rndN": 1,
+       "s": 0.7,
+       "share": 112
+      }
+     ],
+     "loop": 1,
+     "nMax": 2,
+     "p": "P400",
+     "rndN": 1,
+     "share": 221,
+     "speed": 100,
+     "spreadR": 100
+    }
+   ],
+   [
+    {
+     "d": "cast",
+     "dmg": "single",
+     "imp": 0,
+     "p": "P400",
+     "s": 0.5,
+     "share": 102
+    },
+    {
+     "a": 0.3,
+     "area": 5,
+     "d": "at",
+     "gap": 300,
+     "gapMax": 300,
+     "hit": [
+      {
+       "d": "at",
+       "p": "P218"
+      },
+      {
+       "d": "at",
+       "nMax": 2,
+       "p": "P156",
+       "rndN": 1,
+       "s": 0.7,
+       "share": 35
+      }
+     ],
+     "loop": 1,
+     "nMax": 2,
+     "p": "P400",
+     "rndN": 1,
+     "share": 172,
+     "speed": 100,
+     "spreadR": 100
+    }
+   ]
+  ],
+  "level_names": [
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "火靈天降",
+      "vi": "Hỏa Linh Thiên Giáng",
+      "why": "Falling embers descend beneath fiery warrior"
+     },
+     {
+      "by": "Gemini",
+      "han": "火魂降世",
+      "vi": "Hỏa Hồn Giáng Thế",
+      "why": "Warrior aura and falling ember wisps"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "火靈天降",
+    "vi": "Hỏa Linh Thiên Giáng"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "天火雨陣",
+      "vi": "Thiên Hỏa Vũ Trận",
+      "why": "Numerous falling flames spread across battlefield"
+     },
+     {
+      "by": "Gemini",
+      "han": "炎雨連珠",
+      "vi": "Viêm Vũ Liên Châu",
+      "why": "Warrior aura and many falling flames"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "天火雨陣",
+    "vi": "Thiên Hỏa Vũ Trận"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "炎神破天",
+      "vi": "Viêm Thần Phá Thiên",
+      "why": "Manifested fire warrior unleashes devastating strikes"
+     },
+     {
+      "by": "Gemini",
+      "han": "熾火焚天",
+      "vi": "Chích Hỏa Phần Thiên",
+      "why": "Warrior strikes and rising fire pillars"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "炎神破天",
+    "vi": "Viêm Thần Phá Thiên"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "烈日焚空",
+      "vi": "Liệt Nhật Phần Không",
+      "why": "Immense red-gold flames engulf surrounding ground"
+     },
+     {
+      "by": "Gemini",
+      "han": "火神血擊",
+      "vi": "Hỏa Thần Huyết Kích",
+      "why": "Warrior strikes and red-gold fire bursts"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "烈日焚空",
+    "vi": "Liệt Nhật Phần Không"
+   }
+  ],
+  "effect_vi": "Gọi 1 đốm lửa rơi xuống mục tiêu, gây 70% sát thương Hỏa trong vùng nhỏ.",
+  "tiers_en": [
+   "T1: 1 falling ember, 70% in a small area",
+   "T2: rain of 20 embers, 20% + 10% blast each, 10 s cooldown",
+   "T3: 2 big blasts 221% + fire pillars 112%, 8 s cooldown",
+   "T4: 2 blasts 172% + flames 6 ticks x 35%, 8 s cooldown"
+  ],
+  "tiers_vi": [
+   "T1: 1 đốm lửa rơi, 70% vùng nhỏ",
+   "T2: mưa 20 đốm lửa, mỗi đốm 20% + nổ 10%, hồi 10 giây",
+   "T3: 2 vụ nổ lớn 221% + cột lửa 112%, hồi 8 giây",
+   "T4: 2 vụ nổ 172% + lửa cháy 6 nhịp x 35%, hồi 8 giây"
+  ]
+ },
+ {
+  "id": "K018",
+  "name": "Hỏa thuẫn",
+  "han": "",
+  "elements": [
+   "Hỏa"
+  ],
+  "subtypes": [],
+  "realm": "",
+  "type": "buff",
+  "mp": 20,
+  "power": 150,
+  "effect": "+30% attack speed for the caster for 10 s (30 s cooldown).",
+  "desc": "",
+  "levels": 4,
+  "text": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "cd": [
+   30,
+   30,
+   30,
+   30
+  ],
+  "tiers": [
+   [
+    {
+     "a": 0.2,
+     "att": "stay",
+     "d": "show",
+     "dmg": "single",
+     "dy": 20,
+     "every": 300,
+     "fOn": 1,
+     "fbuffs": [
+      {
+       "chance": 100,
+       "secs": 10,
+       "stat": "aspd",
+       "val": 30
+      }
+     ],
+     "ftype": "single",
+     "imp": 0,
+     "life": "dur",
+     "n": 1,
+     "p": "P383",
+     "pos": "chest",
+     "raw": 1,
+     "rr": 0,
+     "s": 0.7,
+     "share": 100,
+     "to": "caster"
+    }
+   ],
+   [
+    {
+     "att": "stay",
+     "d": "show",
+     "dmg": "single",
+     "dy": 20,
+     "fOn": 1,
+     "fbuffs": [
+      {
+       "chance": 100,
+       "secs": 10,
+       "stat": "crit",
+       "val": 10
+      },
+      {
+       "chance": 100,
+       "secs": 10,
+       "stat": "aspd",
+       "val": 20
+      }
+     ],
+     "imp": 0,
+     "life": "dur",
+     "n": 1,
+     "p": "P410",
+     "pos": "chest",
+     "raw": 1,
+     "rr": 0,
+     "share": 100,
+     "to": "caster"
+    }
+   ],
+   [
+    {
+     "_dmg": "auto",
+     "att": "stay",
+     "d": "show",
+     "dmg": "none",
+     "dy": 20,
+     "fOn": 1,
+     "fbuffs": [
+      {
+       "chance": 100,
+       "secs": 5,
+       "stat": "res",
+       "val": 20
+      },
+      {
+       "chance": 100,
+       "secs": 5,
+       "stat": "dmg",
+       "val": 20
+      },
+      {
+       "chance": 100,
+       "secs": 5,
+       "stat": "aspd",
+       "val": 20
+      },
+      {
+       "chance": 100,
+       "secs": 5,
+       "stat": "crit",
+       "val": 10
+      }
+     ],
+     "life": "dur",
+     "n": 1,
+     "p": "P020",
+     "pos": "chest",
+     "raw": 1,
+     "rr": 0,
+     "to": "caster"
+    }
+   ],
+   [
+    {
+     "_dmg": "auto",
+     "att": "stay",
+     "d": "show",
+     "dmg": "none",
+     "dur": 3000,
+     "dy": 20,
+     "fOn": 1,
+     "fbuffs": [
+      {
+       "chance": 100,
+       "secs": 10,
+       "stat": "res",
+       "val": 20
+      },
+      {
+       "chance": 100,
+       "secs": 5,
+       "stat": "crit",
+       "val": 20
+      },
+      {
+       "chance": 100,
+       "secs": 5,
+       "stat": "critd",
+       "val": 100
+      }
+     ],
+     "life": "dur",
+     "n": 1,
+     "p": "P020",
+     "pos": "chest",
+     "raw": 1,
+     "rr": 0,
+     "to": "eachA"
+    },
+    {
+     "_dmg": "auto",
+     "att": "stay",
+     "d": "show",
+     "dmg": "none",
+     "dur": 3000,
+     "dy": 20,
+     "fOn": 1,
+     "fbuffs": [
+      {
+       "chance": 100,
+       "secs": 10,
+       "stat": "res",
+       "val": 20
+      }
+     ],
+     "life": "dur",
+     "n": 1,
+     "p": "P020",
+     "pos": "chest",
+     "raw": 1,
+     "rr": 0,
+     "to": "caster"
+    }
+   ]
+  ],
+  "level_names": [
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "火輪護身",
+      "vi": "Hỏa Luân Hộ Thân",
+      "why": "Spinning fire disc surrounds its bearer"
+     },
+     {
+      "by": "Gemini",
+      "han": "火輪護氣",
+      "vi": "Hỏa Luân Hộ Khí",
+      "why": "Spinning orange fire disc around caster"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "火輪護身",
+    "vi": "Hỏa Luân Hộ Thân"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "赤焰靈鞭",
+      "vi": "Xích Diễm Linh Tiên",
+      "why": "Looping fiery whip coils around the caster"
+     },
+     {
+      "by": "Gemini",
+      "han": "火鞭狂舞",
+      "vi": "Hỏa Tiên Cuồng Vũ",
+      "why": "Looping orange fire whip around caster"
+     }
+    ],
+    "by": "you",
+    "han": "赤焰靈鞭",
+    "vi": "Hỏa Long Hộ Thân"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "金蝶火光",
+      "vi": "Kim Điệp Hỏa Quang",
+      "why": "Golden butterflies shimmer as a fire blessing"
+     },
+     {
+      "by": "Gemini",
+      "han": "金蝶護身",
+      "vi": "Kim Điệp Hộ Thân",
+      "why": "Drifting gold butterflies and sparkles around caster"
+     }
+    ],
+    "by": "you",
+    "han": "金蝶火光",
+    "vi": "Túy Điệp cuồng vũ"
+   },
+   {
+    "by": "you",
+    "vi": "Điệp Vũ hộ thân"
+   }
+  ],
+  "effect_vi": "Tăng 30% tốc đánh cho bản thân trong 10 giây (hồi chiêu 30 giây).",
+  "tiers_en": [
+   "T1: +30% attack speed 10 s (self)",
+   "T2: +20% attack speed and +10% crit 10 s (self and nearby allies)",
+   "T3: +20% resist, damage and attack speed, +10% crit, 5 s (nearby allies)",
+   "T4: whole team: +20% resist 10 s, +20% crit and +100% crit damage 5 s"
+  ],
+  "tiers_vi": [
+   "T1: +30% tốc đánh 10 giây (bản thân)",
+   "T2: +20% tốc đánh và +10% chí mạng 10 giây (bản thân và đồng đội gần)",
+   "T3: +20% kháng, sát thương, tốc đánh và +10% chí mạng trong 5 giây (đồng đội gần)",
+   "T4: cả đội: +20% kháng 10 giây, +20% chí mạng và +100% sát thương chí mạng 5 giây"
+  ]
+ },
+ {
+  "id": "K019",
+  "name": "Bổng pháp",
+  "han": "",
+  "elements": [
+   "Hỏa",
+   "Kim"
+  ],
+  "subtypes": [],
+  "realm": "",
+  "type": "attack",
+  "mp": 20,
+  "power": 150,
+  "effect": "Fires 1 fire orb at 1 enemy for 100% Fire damage (against magic resist).",
+  "desc": "",
+  "levels": 4,
+  "text": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "cd": [
+   1.5,
+   10,
+   8,
+   8
+  ],
+  "tiers": [
+   [
+    {
+     "d": "fly",
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "p": "P160",
+       "pos": "chest",
+       "raw": 1
+      }
+     ],
+     "p": "P012",
+     "share": 100
+    }
+   ],
+   [
+    {
+     "d": "ring",
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "p": "P245",
+       "pos": "chest",
+       "raw": 1,
+       "s": 0.5,
+       "share": 17
+      }
+     ],
+     "n": 16,
+     "p": "P014",
+     "share": 35
+    }
+   ],
+   [
+    {
+     "back": 1,
+     "conv": 1,
+     "converge": 1,
+     "d": "wall",
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "p": "P160",
+       "pos": "chest",
+       "raw": 1,
+       "s": 0.5,
+       "share": 146
+      }
+     ],
+     "n": 4,
+     "next": "",
+     "nextHit1": 1,
+     "p": "P014",
+     "share": 295,
+     "speed": 400,
+     "spread": 120,
+     "turn": 1
+    }
+   ],
+   [
+    {
+     "area": 5,
+     "converge": 1,
+     "d": "overhead",
+     "gap": 200,
+     "gapMax": 400,
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "p": "P160",
+       "pos": "chest",
+       "raw": 1,
+       "s": 0.5,
+       "share": 65
+      },
+      {
+       "att": "stay",
+       "d": "show",
+       "p": "P035",
+       "pos": "chest",
+       "raw": 1,
+       "share": 26
+      }
+     ],
+     "n": 8,
+     "nMax": 10,
+     "p": "P014",
+     "rndN": 1,
+     "share": 130,
+     "spread": 120,
+     "turn": 1
+    }
+   ]
+  ],
+  "level_names": [
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "金炎飛珠",
+      "vi": "Kim Viêm Phi Châu",
+      "why": "Golden fire orb flies toward its target"
+     },
+     {
+      "by": "Gemini",
+      "han": "火精放毬",
+      "vi": "Hỏa Tinh Phóng Cầu",
+      "why": "Gold fire orb with spark puff"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "金炎飛珠",
+    "vi": "Kim Viêm Phi Châu"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "烈焰旋擊",
+      "vi": "Liệt Diễm Toàn Kích",
+      "why": "Sixteen fiery beams sweep in circular patterns"
+     },
+     {
+      "by": "Gemini",
+      "han": "金芒圍陣",
+      "vi": "Kim Mang Vây Trận",
+      "why": "Sixteen energy beams and gold flame pillar"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "烈焰旋擊",
+    "vi": "Liệt Diễm Toàn Kích"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "金火分光",
+      "vi": "Kim Hỏa Phân Quang",
+      "why": "Golden flame projectiles fan outward"
+     },
+     {
+      "by": "Gemini",
+      "han": "曜芒扇擊",
+      "vi": "Diệu Mang Phiến Kích",
+      "why": "Fan of energy beams and gold crescent"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "金火分光",
+    "vi": "Kim Hỏa Phân Quang"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "天炎符陣",
+      "vi": "Thiên Viêm Phù Trận",
+      "why": "Overhead flames descend within talisman formation"
+     },
+     {
+      "by": "Gemini",
+      "han": "天芒符印",
+      "vi": "Thiên Mang Phù Ấn",
+      "why": "Overhead beams, crescent ring, and ground seal"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "天炎符陣",
+    "vi": "Thiên Viêm Phù Trận"
+   }
+  ],
+  "effect_vi": "Bắn 1 cầu lửa vào 1 địch, gây 100% sát thương Hỏa (tính kháng phép).",
+  "tiers_en": [
+   "T1: 1 fire orb, 1 enemy, 100% damage",
+   "T2: 16 beams at 35% + 17% blast each, 10 s cooldown",
+   "T3: a wall of 4 fire beams 295% each sweeps out and back, 8 s cooldown",
+   "T4: 10 overhead beams 130% + 2x26% blast, 8 s cooldown"
+  ],
+  "tiers_vi": [
+   "T1: 1 cầu lửa, 1 địch, 100% sát thương",
+   "T2: 16 tia lửa mỗi tia 35% + nổ lan 17%, hồi 10 giây",
+   "T3: bức tường 4 tia lửa, mỗi tia 295%, quét ra rồi quay về, hồi 8 giây",
+   "T4: 10 tia từ trên cao 130% + nổ lan 2x26%, hồi 8 giây"
+  ]
+ },
+ {
+  "id": "K020",
+  "name": "Băng Thủy trận",
+  "han": "",
+  "elements": [
+   "Thủy"
+  ],
+  "subtypes": [
+   "Băng"
+  ],
+  "realm": "",
+  "type": "attack",
+  "mp": 20,
+  "power": 150,
+  "effect": "Light ice blast around the target (8%), then 5 ice traps that tick for damage.",
+  "desc": "",
+  "levels": 4,
+  "text": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "cd": [
+   3,
+   2.5,
+   2.5,
+   5
+  ],
+  "tiers": [
+   [
+    {
+     "att": "stay",
+     "d": "show",
+     "dmg": "none",
+     "p": "P368",
+     "pos": "chest",
+     "raw": 1
+    },
+    {
+     "att": "stay",
+     "d": "show",
+     "dy": 25,
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "dmg": "tick",
+       "every": 333,
+       "imp": 5,
+       "n": 2,
+       "nMax": 5,
+       "p": "P424",
+       "pos": "chest",
+       "raw": 1,
+       "rndN": 1,
+       "share": 2.3
+      }
+     ],
+     "p": "P335",
+     "pos": "chest",
+     "raw": 1,
+     "share": 8.0
+    },
+    {
+     "att": "stay",
+     "d": "show",
+     "dy": 5,
+     "p": "P369",
+     "pos": "chest",
+     "raw": 1,
+     "to": "caster"
+    }
+   ],
+   [
+    {
+     "att": "stay",
+     "d": "show",
+     "dmg": "none",
+     "dy": 25,
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "dmg": "tick",
+       "every": 556,
+       "hitsMax": 5,
+       "imp": 5,
+       "n": 1,
+       "nMax": 1,
+       "p": "P074",
+       "pos": "chest",
+       "raw": 1,
+       "rndN": 1,
+       "share": 56
+      }
+     ],
+     "p": "P368",
+     "pos": "chest",
+     "raw": 1
+    },
+    {
+     "att": "stay",
+     "d": "show",
+     "dy": 5,
+     "p": "P369",
+     "pos": "chest",
+     "raw": 1,
+     "to": "caster"
+    }
+   ],
+   [
+    {
+     "att": "stay",
+     "d": "show",
+     "dy": 25,
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "n": 1,
+       "nMax": 1,
+       "p": "P066",
+       "pos": "chest",
+       "raw": 1,
+       "rndN": 1,
+       "share": 37
+      }
+     ],
+     "imp": 1,
+     "p": "P368",
+     "pos": "chest",
+     "raw": 1,
+     "share": 186
+    },
+    {
+     "att": "stay",
+     "d": "show",
+     "dy": 5,
+     "p": "P369",
+     "pos": "chest",
+     "raw": 1,
+     "to": "caster"
+    }
+   ],
+   [
+    {
+     "att": "stay",
+     "d": "show",
+     "dy": 25,
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "hit": [
+        {
+         "att": "stay",
+         "d": "show",
+         "p": "P416",
+         "pos": "chest",
+         "raw": 1,
+         "share": 45
+        }
+       ],
+       "n": 1,
+       "nMax": 1,
+       "p": "P414",
+       "pos": "chest",
+       "raw": 1,
+       "rndN": 1,
+       "share": 45
+      }
+     ],
+     "imp": 1,
+     "p": "P368",
+     "pos": "chest",
+     "raw": 1,
+     "rr": 0,
+     "share": 228
+    },
+    {
+     "att": "stay",
+     "d": "show",
+     "dy": 5,
+     "p": "P369",
+     "pos": "chest",
+     "raw": 1,
+     "to": "caster"
+    }
+   ]
+  ],
+  "level_names": [
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "寒冰旋渦",
+      "vi": "Hàn Băng Toàn Qua",
+      "why": "Frost vortex gathers before sword qi detonates"
+     },
+     {
+      "by": "Gemini",
+      "han": "寒冰斬氣",
+      "vi": "Hàn Băng Trảm Khí",
+      "why": "Frost sword aura with violet ice traps"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "寒冰旋渦",
+    "vi": "Hàn Băng Toàn Qua"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "冰龍旋擊",
+      "vi": "Băng Long Toàn Kích",
+      "why": "Coiling ice dragon qi strikes repeatedly"
+     },
+     {
+      "by": "Gemini",
+      "han": "冰龍捲氣",
+      "vi": "Băng Long Cuộn Khí",
+      "why": "Dragon-coil frost dome and sword slashes"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "冰龍旋擊",
+    "vi": "Băng Long Toàn Kích"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "雷冰震域",
+      "vi": "Lôi Băng Chấn Vực",
+      "why": "Vast electrified frost dome shakes battlefield"
+     },
+     {
+      "by": "Gemini",
+      "han": "玄冰雷域",
+      "vi": "Huyền Băng Lôi Vực",
+      "why": "Heavy frost vortex with lightning dome"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "雷冰震域",
+    "vi": "Lôi Băng Chấn Vực"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "水龍破陣",
+      "vi": "Thủy Long Phá Trận",
+      "why": "Water dragon erupts through a rune formation"
+     },
+     {
+      "by": "Gemini",
+      "han": "冰龍符陣",
+      "vi": "Băng Long Phù Trận",
+      "why": "Water dragon and light pillars from rune"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "水龍破陣",
+    "vi": "Thủy Long Phá Trận"
+   }
+  ],
+  "effect_vi": "Nổ băng nhẹ quanh mục tiêu (8%) rồi 5 bẫy băng gây sát thương nhiều nhịp.",
+  "tiers_en": [
+   "T1: 8% blast + 5 ice traps, 5 ticks x 2.3% each (65%)",
+   "T2: 1 frost vortex, 5 ticks x 56% (280% total)",
+   "T3: 186% blast + storm dome, 6 ticks x 37%",
+   "T4: 228% blast + water dragon ticks x 45%, 5 s cooldown"
+  ],
+  "tiers_vi": [
+   "T1: nổ 8% + 5 bẫy băng, mỗi bẫy 5 nhịp x 2,3% (tổng 65%)",
+   "T2: 1 xoáy băng 5 nhịp x 56% (tổng 280%)",
+   "T3: nổ lớn 186% + vòm sét 6 nhịp x 37%",
+   "T4: nổ 228% + rồng nước nhiều nhịp x 45%, hồi 5 giây"
+  ]
+ },
+ {
+  "id": "K021",
+  "name": "Vạn Độc Tinh Thông",
+  "han": "",
+  "elements": [
+   "Mộc"
+  ],
+  "subtypes": [
+   "Độc"
+  ],
+  "realm": "",
+  "type": "attack",
+  "mp": 20,
+  "power": 150,
+  "effect": "Poison wisp hits 1 enemy (44%), 22% splash; poisons for +100% of the hit over 6 s.",
+  "desc": "",
+  "levels": 4,
+  "text": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "cd": [
+   1.5,
+   6,
+   6,
+   10
+  ],
+  "tiers": [
+   [
+    {
+     "d": "fly",
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "p": "P122",
+       "pos": "chest",
+       "raw": 1,
+       "share": 22
+      }
+     ],
+     "p": "P120",
+     "share": 44
+    },
+    {
+     "att": "stay",
+     "d": "show",
+     "dmg": "single",
+     "dy": 5,
+     "imp": 0,
+     "p": "P150",
+     "pos": "chest",
+     "raw": 1,
+     "share": 73,
+     "to": "caster"
+    }
+   ],
+   [
+    {
+     "d": "home",
+     "gap": 100,
+     "gapMax": 500,
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "dmg": "aoe",
+       "every": 667,
+       "imp": 1,
+       "p": "P116",
+       "pos": "chest",
+       "ptype": "Độc",
+       "raw": 1,
+       "share": 19
+      }
+     ],
+     "multi": 1,
+     "n": 3,
+     "nMax": 5,
+     "p": "P124",
+     "rndN": 1,
+     "share": 63,
+     "speed": 250
+    },
+    {
+     "att": "stay",
+     "d": "show",
+     "dmg": "single",
+     "dy": 5,
+     "imp": 0,
+     "p": "P150",
+     "pos": "chest",
+     "raw": 1,
+     "share": 105,
+     "to": "caster"
+    }
+   ],
+   [
+    {
+     "arr": "circle",
+     "att": "stay",
+     "d": "show",
+     "dx": 0,
+     "dy": 5,
+     "gap": 100,
+     "gapMax": 500,
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "dmg": "aoe",
+       "gap": 3,
+       "imp": 3,
+       "n": 2,
+       "nMax": 4,
+       "p": "P438",
+       "pos": "chest",
+       "ptype": "Độc",
+       "raw": 1,
+       "rndN": 1,
+       "share": 12
+      }
+     ],
+     "imp": 1,
+     "multi": 1,
+     "n": 3,
+     "nMax": 5,
+     "p": "P351",
+     "pos": "chest",
+     "ptype": "Độc",
+     "raw": 1,
+     "rndN": 1,
+     "share": 7.2,
+     "speed": 250
+    },
+    {
+     "att": "stay",
+     "d": "show",
+     "dmg": "single",
+     "dy": 5,
+     "imp": 0,
+     "p": "P150",
+     "pos": "chest",
+     "raw": 1,
+     "share": 40,
+     "to": "caster"
+    }
+   ],
+   [
+    {
+     "converge": 1,
+     "d": "home",
+     "gap": 100,
+     "gapMax": 500,
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "gap": 3,
+       "hit": [
+        {
+         "att": "stay",
+         "d": "show",
+         "p": "P346",
+         "pos": "chest",
+         "raw": 1,
+         "share": 8.9
+        }
+       ],
+       "n": 2,
+       "nMax": 4,
+       "p": "P115",
+       "pos": "chest",
+       "raw": 1,
+       "rndN": 1,
+       "share": 8.9
+      }
+     ],
+     "multi": 1,
+     "n": 3,
+     "nMax": 5,
+     "p": "P117",
+     "rndN": 1,
+     "share": 44,
+     "speed": 250
+    },
+    {
+     "att": "stay",
+     "d": "show",
+     "dmg": "single",
+     "dy": 5,
+     "imp": 0,
+     "p": "P150",
+     "pos": "chest",
+     "raw": 1,
+     "share": 74,
+     "to": "caster"
+    }
+   ]
+  ],
+  "level_names": [
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "幽毒飛魂",
+      "vi": "U Độc Phi Hồn",
+      "why": "Green poison wisp strikes and releases dark smoke"
+     },
+     {
+      "by": "Gemini",
+      "han": "毒魂噬氣",
+      "vi": "Độc Hồn Phệ Khí",
+      "why": "Ghost wisp streak, poison blob, and smoke"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "幽毒飛魂",
+    "vi": "U Độc Phi Hồn"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "毒星散花",
+      "vi": "Độc Tinh Tán Hoa",
+      "why": "Homing poison stars scatter weakening toxins"
+     },
+     {
+      "by": "Gemini",
+      "han": "綠星散毒",
+      "vi": "Lục Tinh Tán Độc",
+      "why": "Homing star flashes, poison burst, and weaken"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "毒星散花",
+    "vi": "Độc Tinh Tán Hoa"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "萬毒爆蓮",
+      "vi": "Vạn Độc Bạo Liên",
+      "why": "Repeated poison blooms spread debilitating damage"
+     },
+     {
+      "by": "Gemini",
+      "han": "萬毒噴破",
+      "vi": "Vạn Độc Phún Phá",
+      "why": "Green dots, poison puffs, and weaken debuff"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "萬毒爆蓮",
+    "vi": "Vạn Độc Bạo Liên"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "碧葉絕殺",
+      "vi": "Bích Diệp Tuyệt Sát",
+      "why": "Homing leaf blades trigger expanding poison rings"
+     },
+     {
+      "by": "Gemini",
+      "han": "毒葉天殘",
+      "vi": "Độc Diệp Thiên Tàn",
+      "why": "Homing leaf darts, poison rings, and smoke"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "碧葉絕殺",
+    "vi": "Bích Diệp Tuyệt Sát"
+   }
+  ],
+  "effect_vi": "Bắn 1 hồn độc vào 1 địch (44%), nổ lan 22%; trúng độc thêm 100% trong 6 giây.",
+  "tiers_en": [
+   "T1: 1 wisp 44% + 22% splash, poisons for 6 s",
+   "T2: 5 homing stars, 63% + 19% each, 6 s cooldown",
+   "T3: 5 poison clouds near target, many small ticks (~760%)",
+   "T4: 5 leaf blades 44% + spreading poison rings, 10 s cd"
+  ],
+  "tiers_vi": [
+   "T1: 1 hồn độc 44% + nổ lan 22%, gây độc 6 giây",
+   "T2: 5 sao độc đuổi địch, mỗi sao 63% + 19%, hồi 6 giây",
+   "T3: 5 đám độc quanh địch, nhiều nhịp nhỏ (tổng ~760%)",
+   "T4: 5 lá độc 44% + vòng độc lan nhiều nhịp, hồi 10 giây"
+  ]
+ },
+ {
+  "id": "K022",
+  "name": "Vạn Độc thực tâm",
+  "han": "",
+  "elements": [
+   "Mộc"
+  ],
+  "subtypes": [
+   "Độc"
+  ],
+  "realm": "",
+  "type": "attack",
+  "mp": 20,
+  "power": 150,
+  "effect": "Poison burst on the target: 52% + 2 ticks of 11% in a small area, poisons for 6 s.",
+  "desc": "",
+  "levels": 4,
+  "text": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "cd": [
+   1,
+   1.5,
+   1.5,
+   1.5
+  ],
+  "tiers": [
+   [
+    {
+     "att": "stay",
+     "d": "show",
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "dmg": "aoe",
+       "every": 10,
+       "imp": 2,
+       "p": "P438",
+       "pos": "chest",
+       "ptype": "Độc",
+       "raw": 1,
+       "share": 11
+      }
+     ],
+     "p": "P444",
+     "pos": "chest",
+     "raw": 1,
+     "share": 52
+    }
+   ],
+   [
+    {
+     "att": "stay",
+     "d": "show",
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "hit": [
+        {
+         "att": "stay",
+         "d": "show",
+         "p": "P126",
+         "pos": "chest",
+         "raw": 1
+        }
+       ],
+       "p": "P121",
+       "pos": "chest",
+       "raw": 1,
+       "share": 25
+      }
+     ],
+     "imp": 1,
+     "p": "P123",
+     "pos": "chest",
+     "raw": 1,
+     "rep": 1,
+     "repGap": 1000,
+     "share": 130
+    }
+   ],
+   [
+    {
+     "att": "stay",
+     "d": "show",
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "hit": [
+        {
+         "att": "stay",
+         "d": "show",
+         "p": "P126",
+         "pos": "chest",
+         "raw": 1
+        }
+       ],
+       "p": "P121",
+       "pos": "chest",
+       "raw": 1,
+       "share": 25
+      }
+     ],
+     "imp": 1,
+     "p": "P351",
+     "pos": "chest",
+     "raw": 1,
+     "rep": 3,
+     "repGap": 1000,
+     "share": 130
+    }
+   ],
+   [
+    {
+     "att": "stay",
+     "d": "show",
+     "dmg": "aoe",
+     "every": 300,
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "dmg": "single",
+       "every": 1000,
+       "hit": [
+        {
+         "att": "stay",
+         "d": "show",
+         "dmg": "single",
+         "every": 1000,
+         "imp": 1,
+         "p": "P118",
+         "pos": "chest",
+         "raw": 1,
+         "share": 51
+        },
+        {
+         "att": "stay",
+         "d": "show",
+         "dbOn": 1,
+         "debuffs": [
+          {
+           "chance": 100,
+           "secs": 6,
+           "stat": "poison",
+           "val": 100
+          },
+          {
+           "chance": 10,
+           "dk": "weaken",
+           "secs": 5,
+           "stat": "dmg",
+           "val": -15
+          },
+          {
+           "chance": 5,
+           "dk": "weaken",
+           "secs": 10,
+           "stat": "res",
+           "type": "all",
+           "val": -10
+          }
+         ],
+         "dmg": "aoe",
+         "every": 300,
+         "imp": 4,
+         "p": "P150",
+         "pos": "chest",
+         "raw": 1,
+         "share": 10
+        }
+       ],
+       "imp": 1,
+       "p": "P118",
+       "pos": "chest",
+       "raw": 1,
+       "share": 51
+      }
+     ],
+     "imp": 1,
+     "p": "P151",
+     "pos": "chest",
+     "raw": 1,
+     "share": 51
+    },
+    {
+     "d": "ring",
+     "from": "target",
+     "hold": 500,
+     "impact": "touch",
+     "inner": 300,
+     "inward": 1,
+     "n": 4,
+     "p": "P142",
+     "pass": 1,
+     "r": 150,
+     "speed": 300,
+     "spin": 0.5,
+     "still": 0
+    }
+   ]
+  ],
+  "level_names": [
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "綠毒蝕心",
+      "vi": "Lục Độc Thực Tâm",
+      "why": "Poison trap weakens enemies through lingering toxins"
+     },
+     {
+      "by": "Gemini",
+      "han": "綠毒噬心",
+      "vi": "Lục Độc Phệ Tâm",
+      "why": "Green disc trap, poison puff, and weaken"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "綠毒蝕心",
+    "vi": "Lục Độc Thực Tâm"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "毒種生芽",
+      "vi": "Độc Chủng Sinh Nha",
+      "why": "Poison seeds sprout into spreading green growth"
+     },
+     {
+      "by": "Gemini",
+      "han": "幽靈生毒",
+      "vi": "U Linh Sinh Độc",
+      "why": "Green dot, poison bubble, and grass sprouts"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "毒種生芽",
+    "vi": "Độc Chủng Sinh Nha"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "幽藤噬魄",
+      "vi": "U Đằng Phệ Phách",
+      "why": "Spectral poison tendrils attack and consume spirits"
+     },
+     {
+      "by": "Gemini",
+      "han": "鬼藤纏毒",
+      "vi": "Quỷ Đằng Triền Độc",
+      "why": "Ghost tendrils, green sparks, and poison"
+     }
+    ],
+    "by": "you",
+    "han": "幽藤噬魄",
+    "vi": "Liên hoàn độc vụ"
+   },
+   {
+    "by": "you",
+    "vi": "Tâm độc"
+   }
+  ],
+  "effect_vi": "Nổ độc tại mục tiêu: 52% + 2 nhịp 11% trong vùng nhỏ, gây độc 6 giây.",
+  "tiers_en": [
+   "T1: 52% burst + 2 ticks of 11% (74% total)",
+   "T2: 130% burst + 2 ticks of 25% (180% total)",
+   "T3: 3 bursts 1 s apart, each 130% + 2 ticks of 25% (465% total)",
+   "T4: 51% burst + 2 hits 51% + poison cloud 4x10% (poisons 6 s) + 4 piercing blades 120%"
+  ],
+  "tiers_vi": [
+   "T1: nổ độc 52% + 2 nhịp 11% (tổng 74%)",
+   "T2: nổ độc 130% + 2 nhịp 25% (tổng 180%)",
+   "T3: 3 lần nổ cách nhau 1 giây, mỗi lần 130% + 2 nhịp 25% (tổng 465%)",
+   "T4: nổ 51% + 2 đòn 51% + mây độc 4 nhịp 10% (độc 6 giây) + 4 lưỡi xuyên 120%"
+  ]
+ },
+ {
+  "id": "K024",
+  "name": "Đoạn Cân Hủ Cốt",
+  "han": "",
+  "elements": [
+   "Mộc"
+  ],
+  "subtypes": [
+   "Độc"
+  ],
+  "realm": "",
+  "type": "debuff",
+  "mp": 20,
+  "power": 150,
+  "effect": "Poison patch under the enemy for 5 s: 22 ticks x 9% Poison damage, poisons.",
+  "desc": "",
+  "levels": 4,
+  "text": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "cd": [
+   11,
+   10,
+   15,
+   12
+  ],
+  "tiers": [
+   [
+    {
+     "att": "stay",
+     "d": "show",
+     "dur": 5000,
+     "dy": -5,
+     "imp": 17,
+     "life": "dur",
+     "n": 1,
+     "p": "P134",
+     "pos": "ground",
+     "raw": 1,
+     "share": 9
+    },
+    {
+     "att": "follow",
+     "d": "show",
+     "dx": 0,
+     "dy": 0,
+     "imp": 5,
+     "life": "dur",
+     "n": 1,
+     "p": "P129",
+     "pos": "feet",
+     "raw": 1,
+     "rr": 0,
+     "share": 9
+    }
+   ],
+   [
+    {
+     "att": "follow",
+     "d": "show",
+     "dbOn": 1,
+     "debuffs": [
+      {
+       "chance": 100,
+       "dk": "weaken",
+       "secs": 5,
+       "stat": "res",
+       "type": "poison",
+       "val": -30
+      }
+     ],
+     "dmg": "single",
+     "dur": 15000,
+     "dy": -5,
+     "life": "dur",
+     "n": 1,
+     "p": "P130",
+     "pos": "chest",
+     "raw": 0,
+     "to": "target",
+     "every": 1000,
+     "imp": 8,
+     "share": 53
+    },
+    {
+     "att": "follow",
+     "d": "show",
+     "dbOn": 1,
+     "debuffs": [
+      {
+       "chance": 100,
+       "dk": "weaken",
+       "secs": 6,
+       "stat": "poison",
+       "val": 100
+      }
+     ],
+     "dmg": "auto",
+     "imp": 1,
+     "life": "dur",
+     "p": "P118",
+     "pos": "chest",
+     "to": "target",
+     "share": 86
+    }
+   ],
+   [
+    {
+     "att": "stay",
+     "d": "show",
+     "dmg": "aoe",
+     "dur": 10000,
+     "dy": 5,
+     "every": 300,
+     "imp": 50,
+     "life": "dur",
+     "n": 1,
+     "p": "P143",
+     "pos": "ground",
+     "raw": 1,
+     "share": 48
+    }
+   ],
+   [
+    {
+     "crawl": 1,
+     "d": "scatter",
+     "dbOn": 1,
+     "debuffs": [
+      {
+       "chance": 100,
+       "secs": 6,
+       "stat": "poison",
+       "val": 150
+      }
+     ],
+     "from": "target",
+     "gap": 300,
+     "gapMax": 500,
+     "goal": "enemies",
+     "hit": [
+      {
+       "a": 0.5,
+       "att": "stay",
+       "d": "show",
+       "dbOn": 1,
+       "debuffs": [
+        {
+         "chance": 5,
+         "secs": 5,
+         "stat": "dmg",
+         "val": -15
+        },
+        {
+         "chance": 5,
+         "secs": 5,
+         "stat": "res",
+         "type": "all",
+         "val": -10
+        },
+        {
+         "chance": 10,
+         "secs": 0.33,
+         "stat": "flinch",
+         "val": 1
+        }
+       ],
+       "p": "P115",
+       "pos": "chest",
+       "raw": 1,
+       "s": 0.7
+      }
+     ],
+     "hold": 300,
+     "n": 10,
+     "nMax": 15,
+     "p": "P142",
+     "r": 250,
+     "rndN": 1,
+     "speed": 50
+    }
+   ]
+  ],
+  "level_names": [
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "綠焰斷筋",
+      "vi": "Lục Diễm Đoạn Cân",
+      "why": "Poison flames repeatedly weaken enemies"
+     },
+     {
+      "by": "Gemini",
+      "han": "青冥噬骨",
+      "vi": "Thanh Minh Phệ Cốt",
+      "why": "Green candle flames and cyan body puffs"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "綠焰斷筋",
+    "vi": "Lục Diễm Đoạn Cân"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "青煙毒霧",
+      "vi": "Thanh Yên Độc Vụ",
+      "why": "Lingering green wisps mark poisoned ground"
+     },
+     {
+      "by": "Gemini",
+      "han": "綠靈纏地",
+      "vi": "Lục Linh Triền Địa",
+      "why": "Lingering green-white ground wisp"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "青煙毒霧",
+    "vi": "Thanh Yên Độc Vụ"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "碧毒迷天",
+      "vi": "Bích Độc Mê Thiên",
+      "why": "Dense toxic miasma engulfs the battlefield"
+     },
+     {
+      "by": "Gemini",
+      "han": "毒瘴漫天",
+      "vi": "Độc Chướng Mạn Thiên",
+      "why": "Dense green-teal poison cloud on ground"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "碧毒迷天",
+    "vi": "Bích Độc Mê Thiên"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "幽冥毒焰",
+      "vi": "U Minh Độc Diễm",
+      "why": "Homing ghostly poison flame strikes one foe"
+     },
+     {
+      "by": "Gemini",
+      "han": "幽魂追跡",
+      "vi": "U Hồn Truy Tịch",
+      "why": "Homing green candle flame on single target"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "幽冥毒焰",
+    "vi": "U Minh Độc Diễm"
+   }
+  ],
+  "effect_vi": "Tạo vùng độc dưới chân địch 5 giây: 22 nhịp x 9% sát thương Độc, gây độc.",
+  "tiers_en": [
+   "T1: 5 s patch, 22 ticks x 9% (about 200% total)",
+   "T2: sticks to 1 enemy, 8 ticks x 53% over 8 s, -30% poison resist 5 s; + 86% hit that poisons 6 s",
+   "T3: 15 s patch, 50 ticks x 48%, 15 s cooldown",
+   "T4: 15 crawlers 120% + 2x90% blast, 150% poison 6 s, 12 s cd"
+  ],
+  "tiers_vi": [
+   "T1: vùng độc 5 giây, 22 nhịp x 9% (tổng ~200%)",
+   "T2: bám 1 địch, 8 nhịp x 53% trong 8 giây, -30% kháng độc 5 giây; + đòn 86% gây độc 6 giây",
+   "T3: vùng độc 15 giây, 50 nhịp x 48%, hồi 15 giây",
+   "T4: 15 độc trùng 120% + nổ 2x90%, độc 150% trong 6 giây, hồi 12 giây"
+  ]
+ },
+ {
+  "id": "K025",
+  "name": "Dịch cân kinh",
+  "han": "",
+  "elements": [
+   "Kim"
+  ],
+  "subtypes": [],
+  "realm": "",
+  "type": "buff",
+  "mp": 20,
+  "power": 150,
+  "effect": "Reflects 40% of damage taken for 5 s (10% chance to reflect 100% more).",
+  "desc": "T1. Phản đòn sát thương (return the damge 40 %, apply to yourself. there is 10 % of chance to return 100 % damge)\nT2. Increase Max HP",
+  "levels": 4,
+  "text": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "cd": [
+   10,
+   10,
+   10,
+   10
+  ],
+  "tiers": [
+   [
+    {
+     "a": 0.8,
+     "att": "stay",
+     "d": "show",
+     "dmg": "single",
+     "dy": 25,
+     "every": 300,
+     "fOn": 1,
+     "fbuffs": [
+      {
+       "chance": 100,
+       "secs": 5,
+       "stat": "reflect",
+       "val": 40
+      },
+      {
+       "chance": 10,
+       "secs": 5,
+       "stat": "reflect",
+       "val": 100
+      }
+     ],
+     "imp": 0,
+     "life": "dur",
+     "n": 1,
+     "p": "P242",
+     "pos": "chest",
+     "raw": 1,
+     "rr": 0,
+     "share": 100,
+     "to": "caster"
+    }
+   ],
+   [
+    {
+     "_dmg": "single",
+     "a": 0.8,
+     "att": "stay",
+     "d": "show",
+     "dmg": "none",
+     "dur": 15000,
+     "dy": 35,
+     "fOn": 1,
+     "fbuffs": [
+      {
+       "chance": 100,
+       "secs": 5,
+       "stat": "maxhp",
+       "val": 20
+      }
+     ],
+     "imp": 0,
+     "p": "P240",
+     "pos": "chest",
+     "raw": 1,
+     "share": 100,
+     "to": "caster"
+    },
+    {
+     "_dmg": "auto",
+     "att": "follow",
+     "d": "show",
+     "dmg": "none",
+     "fOn": 1,
+     "fbuffs": [
+      {
+       "chance": 0,
+       "secs": 5,
+       "stat": "reflect",
+       "val": 1000
+      },
+      {
+       "chance": 100,
+       "secs": 5,
+       "stat": "reflect",
+       "val": 40
+      }
+     ],
+     "life": "dur",
+     "p": "P242",
+     "pos": "feet",
+     "to": "caster"
+    }
+   ],
+   [
+    {
+     "_dmg": "single",
+     "a": 0.8,
+     "att": "stay",
+     "d": "show",
+     "dmg": "none",
+     "dur": 15000,
+     "dy": 35,
+     "fOn": 1,
+     "fbuffs": [
+      {
+       "chance": 100,
+       "secs": 10,
+       "stat": "maxhp",
+       "val": 20
+      }
+     ],
+     "ftype": "single",
+     "imp": 0,
+     "p": "P240",
+     "pos": "chest",
+     "raw": 1,
+     "share": 100,
+     "to": "caster"
+    },
+    {
+     "att": "stay",
+     "d": "show",
+     "dbOn": 0,
+     "debuffs": [
+      {
+       "chance": 20,
+       "dk": "flinch",
+       "secs": 0.33,
+       "stat": "regen",
+       "val": 1
+      }
+     ],
+     "dur": 15000,
+     "dy": 25,
+     "fOn": 1,
+     "fbuffs": [
+      {
+       "chance": 100,
+       "secs": 10,
+       "stat": "regen",
+       "val": 1
+      }
+     ],
+     "ftype": "single",
+     "life": "dur",
+     "n": 1,
+     "p": "P349",
+     "pos": "chest",
+     "raw": 1,
+     "rr": 0,
+     "to": "caster"
+    },
+    {
+     "_dmg": "auto",
+     "att": "follow",
+     "d": "show",
+     "dmg": "none",
+     "fOn": 1,
+     "fbuffs": [
+      {
+       "chance": 100,
+       "secs": 5,
+       "stat": "reflect",
+       "val": 40
+      },
+      {
+       "chance": 10,
+       "secs": 5,
+       "stat": "reflect",
+       "val": 100
+      },
+      {
+       "chance": 0,
+       "secs": 5,
+       "stat": "reflect",
+       "val": 1000
+      }
+     ],
+     "life": "dur",
+     "p": "P242",
+     "pos": "feet",
+     "to": "caster"
+    }
+   ],
+   [
+    {
+     "_dmg": "single",
+     "a": 0.8,
+     "att": "stay",
+     "d": "show",
+     "dmg": "none",
+     "dur": 15000,
+     "dy": 35,
+     "fOn": 1,
+     "fbuffs": [
+      {
+       "chance": 100,
+       "secs": 10,
+       "stat": "maxhp",
+       "val": 20
+      }
+     ],
+     "ftype": "single",
+     "imp": 0,
+     "p": "P240",
+     "pos": "chest",
+     "raw": 1,
+     "share": 100,
+     "to": "caster"
+    },
+    {
+     "att": "stay",
+     "d": "show",
+     "dbOn": 0,
+     "debuffs": [
+      {
+       "chance": 20,
+       "dk": "flinch",
+       "secs": 0.33,
+       "stat": "regen",
+       "val": 1
+      }
+     ],
+     "dur": 15000,
+     "dy": 25,
+     "fOn": 1,
+     "fbuffs": [
+      {
+       "chance": 100,
+       "secs": 10,
+       "stat": "regen",
+       "val": 1
+      }
+     ],
+     "ftype": "single",
+     "life": "dur",
+     "n": 1,
+     "p": "P349",
+     "pos": "chest",
+     "raw": 1,
+     "rr": 0,
+     "to": "caster"
+    },
+    {
+     "_dmg": "auto",
+     "att": "follow",
+     "d": "show",
+     "dmg": "none",
+     "fOn": 1,
+     "fbuffs": [
+      {
+       "chance": 100,
+       "secs": 5,
+       "stat": "reflect",
+       "val": 40
+      },
+      {
+       "chance": 10,
+       "secs": 5,
+       "stat": "reflect",
+       "val": 100
+      },
+      {
+       "chance": 0,
+       "secs": 5,
+       "stat": "reflect",
+       "val": 1000
+      }
+     ],
+     "life": "dur",
+     "p": "P242",
+     "pos": "feet",
+     "to": "caster"
+    },
+    {
+     "att": "follow",
+     "d": "show",
+     "dbOn": 1,
+     "debuffs": [
+      {
+       "chance": 30,
+       "dk": "flinch",
+       "secs": 0.33,
+       "stat": "flinch",
+       "val": 1
+      }
+     ],
+     "dur": 5000,
+     "life": "",
+     "p": "P229",
+     "pos": "chest",
+     "to": "caster"
+    }
+   ]
+  ],
+  "level_names": [
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "金光護脈",
+      "vi": "Kim Quang Hộ Mạch",
+      "why": "Golden aura strengthens allies' offensive power"
+     },
+     {
+      "by": "Gemini",
+      "han": "金眼護身",
+      "vi": "Kim Nhãn Hộ Thân",
+      "why": "Gold eye aura boosting allies' damage"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "金光護脈",
+    "vi": "Kim Quang Hộ Mạch"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "金佛靜心",
+      "vi": "Kim Phật Tĩnh Tâm",
+      "why": "Radiant seated Buddha embodies steadfast protection"
+     },
+     {
+      "by": "Gemini",
+      "han": "金佛悟道",
+      "vi": "Kim Phật Ngộ Đạo",
+      "why": "Glowing seated Buddha and faint gold glints"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "金佛靜心",
+    "vi": "Kim Phật Tĩnh Tâm"
+   },
+   {
+    "by": "you",
+    "vi": "Vô Tâm quyết"
+   },
+   {
+    "by": "you",
+    "vi": "Kim quang hộ thể"
+   }
+  ],
+  "effect_vi": "Phản lại 40% sát thương nhận vào trong 5 giây (10% cơ hội phản thêm 100%).",
+  "tiers_en": [
+   "T1: reflect 40% for 5 s, 10% chance of +100%",
+   "T2: reflect 40% and +20% max HP for 5 s; 2x60% around self",
+   "T3: reflect 40% (10%: +100%) 5 s; +20% max HP and 1% HP/s for 10 s; 2x60% around self",
+   "T4: as T3, plus an 85% blast around self (30% flinch)"
+  ],
+  "tiers_vi": [
+   "T1: phản 40% sát thương 5 giây, 10% phản thêm 100%",
+   "T2: phản 40% và +20% máu tối đa trong 5 giây; 2 lần 60% quanh mình",
+   "T3: phản 40% (10%: thêm 100%) 5 giây; +20% máu tối đa và hồi 1% máu/giây trong 10 giây; 2 lần 60% quanh mình",
+   "T4: như T3, thêm vụ nổ 85% quanh mình (30% làm khựng)"
+  ]
+ },
+ {
+  "id": "K026",
+  "name": "Hộ quang thuẫn",
+  "han": "",
+  "elements": [
+   "Kim"
+  ],
+  "subtypes": [],
+  "realm": "",
+  "type": "buff",
+  "mp": 20,
+  "power": 150,
+  "effect": "Raises the caster's max HP by 35% for 6 seconds.",
+  "desc": "",
+  "levels": 4,
+  "text": [
+   "Increase the hero total resistance (T1 by 10 %), T2 (an blocker of 30 % HP).",
+   "",
+   "",
+   ""
+  ],
+  "cd": [
+   10,
+   10,
+   10,
+   10
+  ],
+  "tiers": [
+   [
+    {
+     "att": "stay",
+     "d": "show",
+     "dmg": "none",
+     "dur": 15000,
+     "dy": 15,
+     "fOn": 1,
+     "fbuffs": [
+      {
+       "chance": 100,
+       "secs": 6,
+       "stat": "maxhp",
+       "val": 35
+      }
+     ],
+     "ftype": "single",
+     "heal": 0,
+     "life": "dur",
+     "n": 1,
+     "p": "P197",
+     "pos": "chest",
+     "raw": 1,
+     "rr": 0,
+     "to": "caster"
+    }
+   ],
+   [
+    {
+     "att": "stay",
+     "d": "show",
+     "dmg": "single",
+     "dy": 5,
+     "every": 300,
+     "fOn": 1,
+     "fbuffs": [
+      {
+       "chance": 100,
+       "secs": 10,
+       "stat": "maxhp",
+       "val": 10
+      }
+     ],
+     "ftype": "",
+     "imp": 0,
+     "p": "P250",
+     "pos": "chest",
+     "raw": 1,
+     "share": 100,
+     "to": "caster"
+    },
+    {
+     "att": "stay",
+     "d": "show",
+     "dmg": "none",
+     "dur": 15000,
+     "dy": 15,
+     "fOn": 1,
+     "fbuffs": [
+      {
+       "chance": 100,
+       "secs": 5,
+       "stat": "maxhp",
+       "val": 20
+      }
+     ],
+     "ftype": "single",
+     "heal": 0,
+     "life": "dur",
+     "n": 1,
+     "p": "P197",
+     "pos": "chest",
+     "raw": 1,
+     "rr": 0,
+     "to": "caster"
+    }
+   ],
+   [
+    {
+     "att": "stay",
+     "d": "show",
+     "dmg": "single",
+     "dy": 5,
+     "every": 300,
+     "fOn": 1,
+     "fbuffs": [
+      {
+       "chance": 100,
+       "secs": 10,
+       "stat": "maxhp",
+       "val": 14
+      },
+      {
+       "chance": 100,
+       "secs": 2,
+       "stat": "dmg",
+       "val": 50
+      }
+     ],
+     "ftype": "",
+     "imp": 0,
+     "p": "P319",
+     "pos": "chest",
+     "raw": 1,
+     "share": 100,
+     "to": "caster"
+    },
+    {
+     "att": "stay",
+     "d": "show",
+     "dmg": "none",
+     "dur": 15000,
+     "dy": 15,
+     "fOn": 1,
+     "fbuffs": [
+      {
+       "chance": 100,
+       "secs": 5,
+       "stat": "maxhp",
+       "val": 20
+      }
+     ],
+     "ftype": "single",
+     "heal": 0,
+     "life": "dur",
+     "n": 1,
+     "p": "P197",
+     "pos": "chest",
+     "raw": 1,
+     "rr": 0,
+     "to": "caster"
+    }
+   ],
+   [
+    {
+     "att": "stay",
+     "d": "show",
+     "dbOn": 1,
+     "debuffs": [
+      {
+       "chance": 100,
+       "secs": 2,
+       "stat": "dmg",
+       "val": 50
+      }
+     ],
+     "dmg": "single",
+     "dy": 5,
+     "every": 300,
+     "fOn": 1,
+     "fbuffs": [
+      {
+       "chance": 100,
+       "secs": 20,
+       "stat": "regen",
+       "val": 1
+      },
+      {
+       "chance": 100,
+       "secs": 3,
+       "stat": "dmg",
+       "val": 50
+      }
+     ],
+     "ftype": "",
+     "imp": 0,
+     "p": "P252",
+     "pos": "chest",
+     "raw": 1,
+     "share": 100,
+     "to": "caster"
+    },
+    {
+     "att": "stay",
+     "d": "show",
+     "dmg": "none",
+     "dur": 15000,
+     "dy": 15,
+     "fOn": 1,
+     "fbuffs": [
+      {
+       "chance": 100,
+       "secs": 5,
+       "stat": "maxhp",
+       "val": 27
+      }
+     ],
+     "ftype": "single",
+     "heal": 0,
+     "life": "dur",
+     "n": 1,
+     "p": "P197",
+     "pos": "chest",
+     "raw": 1,
+     "rr": 0,
+     "to": "caster"
+    }
+   ]
+  ],
+  "level_names": [
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "金鐘護體",
+      "vi": "Kim Chung Hộ Thể",
+      "why": "Golden Buddha dome shields nearby allies"
+     },
+     {
+      "by": "Gemini",
+      "han": "金佛護體",
+      "vi": "Kim Phật Hộ Thể",
+      "why": "Gold Buddha dome boosting allies' HP"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "金鐘護體",
+    "vi": "Kim Chung Hộ Thể"
+   },
+   {
+    "by": "you",
+    "vi": "Hổ thuẫn"
+   },
+   {
+    "by": "you",
+    "vi": "Long thuẫn"
+   },
+   {
+    "by": "you",
+    "vi": "Phật tâm chi thuẫn"
+   }
+  ],
+  "effect_vi": "Tăng 35% máu tối đa cho bản thân trong 6 giây.",
+  "tiers_en": [
+   "+35% max HP for 6 s (self); 10 s cooldown",
+   "+10% max HP 10 s (self and nearby allies) + 20% max HP 5 s (self)",
+   "+14% max HP 10 s and +50% damage 2 s (nearby allies) + 20% max HP 5 s (self)",
+   "+1% HP/s for 20 s and +50% damage 3 s (nearby allies) + 27% max HP 5 s (self)"
+  ],
+  "tiers_vi": [
+   "+35% máu tối đa trong 6 giây (bản thân); hồi chiêu 10 giây",
+   "+10% máu tối đa 10 giây (bản thân và đồng đội gần) + 20% máu tối đa 5 giây (bản thân)",
+   "+14% máu tối đa 10 giây và +50% sát thương 2 giây (đồng đội gần) + 20% máu tối đa 5 giây (bản thân)",
+   "Hồi 1% máu/giây trong 20 giây và +50% sát thương 3 giây (đồng đội gần) + 27% máu tối đa 5 giây (bản thân)"
+  ]
+ },
+ {
+  "id": "K027",
+  "name": "Chưởng pháp",
+  "han": "",
+  "elements": [
+   "Kim"
+  ],
+  "subtypes": [],
+  "realm": "",
+  "type": "attack",
+  "mp": 20,
+  "power": 150,
+  "effect": "Deals Kim (physical) area damage around the target: 6 hits of 72% Skill Power each.",
+  "desc": "",
+  "levels": 4,
+  "text": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "cd": [
+   1,
+   1,
+   1.5,
+   4
+  ],
+  "tiers": [
+   [
+    {
+     "att": "stay",
+     "d": "show",
+     "dmg": "aoe",
+     "every": 556,
+     "gap": 300,
+     "gapMax": 300,
+     "imp": 2,
+     "nMax": 3,
+     "p": "P238",
+     "pos": "chest",
+     "raw": 1,
+     "rndN": 1,
+     "share": 48
+    }
+   ],
+   [
+    {
+     "att": "stay",
+     "d": "show",
+     "dmg": "single",
+     "dy": 5,
+     "every": 556,
+     "gap": 300,
+     "gapMax": 300,
+     "imp": 0,
+     "nMax": 1,
+     "p": "P238",
+     "pos": "chest",
+     "raw": 1,
+     "rndN": 1,
+     "share": 100,
+     "to": "caster"
+    },
+    {
+     "d": "fly",
+     "dmg": "single",
+     "gap": 500,
+     "gapMax": 500,
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "p": "P308",
+       "pos": "chest",
+       "raw": 1
+      }
+     ],
+     "imp": 1,
+     "n": 2,
+     "nMax": 3,
+     "p": "P236",
+     "pass": 0,
+     "rndN": 1,
+     "share": 125
+    }
+   ],
+   [
+    {
+     "att": "stay",
+     "d": "show",
+     "dmg": "single",
+     "dy": 5,
+     "every": 556,
+     "gap": 300,
+     "gapMax": 300,
+     "imp": 0,
+     "nMax": 1,
+     "p": "P238",
+     "pos": "chest",
+     "raw": 1,
+     "rndN": 1,
+     "share": 100,
+     "to": "caster"
+    },
+    {
+     "d": "fly",
+     "dmg": "single",
+     "gap": 500,
+     "gapMax": 500,
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "p": "P239",
+       "pos": "chest",
+       "raw": 1,
+       "share": 35,
+       "speed": 300
+      }
+     ],
+     "imp": 1,
+     "n": 2,
+     "nMax": 3,
+     "p": "P227",
+     "rndN": 1,
+     "share": 175,
+     "speed": 350
+    }
+   ],
+   [
+    {
+     "att": "stay",
+     "d": "show",
+     "dy": 5,
+     "gap": 300,
+     "gapMax": 300,
+     "nMax": 1,
+     "p": "P319",
+     "pos": "chest",
+     "raw": 1,
+     "rndN": 1,
+     "to": "caster"
+    },
+    {
+     "area": 3,
+     "d": "sky",
+     "gap": 200,
+     "gapMax": 700,
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "hit": [],
+       "p": "P239",
+       "pos": "chest",
+       "raw": 1,
+       "share": 10,
+       "speed": 300
+      },
+      {
+       "att": "stay",
+       "d": "show",
+       "p": "P243",
+       "pos": "chest",
+       "raw": 1,
+       "share": 28
+      }
+     ],
+     "impact": "end",
+     "n": 2,
+     "nMax": 7,
+     "p": "P227",
+     "rndN": 1,
+     "rot": "90",
+     "s": 2,
+     "share": 56,
+     "speed": 200,
+     "turn": 0,
+     "yaw": ""
+    }
+   ]
+  ],
+  "level_names": [
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "金環雙震",
+      "vi": "Kim Hoàn Song Chấn",
+      "why": "Twin golden spirals strike in succession"
+     },
+     {
+      "by": "Gemini",
+      "han": "金旋合輪",
+      "vi": "Kim Toàn Hợp Luân",
+      "why": "Twin gold swirls merging into ring"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "金環雙震",
+    "vi": "Kim Hoàn Song Chấn"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "金掌飛花",
+      "vi": "Kim Chưởng Phi Hoa",
+      "why": "Golden palm waves scatter sparkling petals"
+     },
+     {
+      "by": "Gemini",
+      "han": "金掌破空",
+      "vi": "Kim Chưởng Phá Không",
+      "why": "Caster swirl and palm waves with petals"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "金掌飛花",
+    "vi": "Kim Chưởng Phi Hoa"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "金焰八卦",
+      "vi": "Kim Diễm Bát Quái",
+      "why": "Figure-eight golden flames form sacred seal"
+     },
+     {
+      "by": "Gemini",
+      "han": "金火卍字",
+      "vi": "Kim Hỏa Vạn Tự",
+      "why": "Figure-eight fire flames and glowing swastika"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "金焰八卦",
+    "vi": "Kim Diễm Bát Quái"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "天羽金剛",
+      "vi": "Thiên Vũ Kim Cương",
+      "why": "Golden feather storm summons divine radiance"
+     },
+     {
+      "by": "Gemini",
+      "han": "千金降魔",
+      "vi": "Thiên Kim Hàng Ma",
+      "why": "Falling fire flames, swastika, and pillar"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "天羽金剛",
+    "vi": "Thiên Vũ Kim Cương"
+   }
+  ],
+  "effect_vi": "Gây sát thương Kim (vật lý) lan quanh mục tiêu: 6 đòn, mỗi đòn 72% Công lực.",
+  "tiers_en": [
+   "6 area hits × 72%; each hit has 10% to flinch 0.33 s",
+   "3 palms on 1 enemy, 253% each; no area damage",
+   "3 palms × 473% on 1 enemy, plus small blast 2 × 95%",
+   "7 wide-area palms × 202%, each adds blasts of 173%"
+  ],
+  "tiers_vi": [
+   "6 đòn lan × 72%; mỗi đòn có 10% làm khựng 0,33 giây",
+   "3 chưởng vào 1 địch, mỗi chưởng 253%; không còn lan",
+   "3 chưởng × 473% vào 1 địch, thêm nổ lan nhỏ 2 × 95%",
+   "7 chưởng lan rộng × 202%, mỗi chưởng nổ thêm 173%"
+  ]
+ },
+ {
+  "id": "K028",
+  "name": "Thương pháp",
+  "han": "",
+  "elements": [
+   "Kim"
+  ],
+  "subtypes": [],
+  "realm": "",
+  "type": "attack",
+  "mp": 20,
+  "power": 150,
+  "effect": "Throws 5 spears at 1 enemy, each dealing 44% Skill Power Kim (physical) damage.",
+  "desc": "",
+  "levels": 4,
+  "text": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "cd": [
+   2,
+   3,
+   4,
+   4
+  ],
+  "tiers": [
+   [
+    {
+     "d": "fly",
+     "dmg": "single",
+     "gap": 100,
+     "gapMax": 100,
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "p": "P232",
+       "pos": "chest",
+       "raw": 1
+      }
+     ],
+     "imp": 1,
+     "n": 2,
+     "nMax": 5,
+     "p": "P210",
+     "rndN": 1,
+     "share": 29,
+     "speed": 200
+    }
+   ],
+   [
+    {
+     "d": "fly",
+     "dmg": "single",
+     "gap": 100,
+     "gapMax": 100,
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "p": "P215",
+       "pos": "chest",
+       "raw": 1
+      },
+      {
+       "att": "stay",
+       "d": "show",
+       "p": "P251",
+       "pos": "chest",
+       "raw": 1,
+       "share": 20
+      }
+     ],
+     "imp": 1,
+     "n": 2,
+     "nMax": 5,
+     "p": "P193",
+     "pass": 0,
+     "rndN": 1,
+     "share": 41,
+     "speed": 200
+    }
+   ],
+   [
+    {
+     "back": 0,
+     "chain": 0,
+     "d": "fly",
+     "dmg": "single",
+     "gap": 100,
+     "gapMax": 100,
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "p": "P340",
+       "pos": "chest",
+       "raw": 1,
+       "share": 24
+      },
+      {
+       "att": "stay",
+       "d": "show",
+       "p": "P250",
+       "pos": "chest",
+       "raw": 1,
+       "s": 0.5,
+       "share": 9.3
+      }
+     ],
+     "imp": 1,
+     "n": 2,
+     "nMax": 5,
+     "p": "P188",
+     "pass": 0,
+     "rndN": 1,
+     "share": 48,
+     "speed": 200
+    }
+   ],
+   [
+    {
+     "back": 0,
+     "chain": 0,
+     "d": "ring",
+     "from": "target",
+     "gap": 100,
+     "gapMax": 100,
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "p": "P257",
+       "pos": "chest",
+       "raw": 1,
+       "s": 0.5,
+       "share": 40
+      }
+     ],
+     "inward": 1,
+     "n": 4,
+     "nMax": 5,
+     "p": "P188",
+     "r": 150,
+     "rndN": 1,
+     "share": 80,
+     "speed": 200,
+     "spread": 45
+    }
+   ]
+  ],
+  "attack": "melee",
+  "level_names": [
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "金槍飛芒",
+      "vi": "Kim Thương Phi Mang",
+      "why": "Golden spear beams pierce the enemy"
+     },
+     {
+      "by": "Gemini",
+      "han": "金槍點芒",
+      "vi": "Kim Thương Điểm Mang",
+      "why": "Gold spear-tip beams and growing spark"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "金槍飛芒",
+    "vi": "Kim Thương Phi Mang"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "烈炎槍擊",
+      "vi": "Liệt Viêm Thương Kích",
+      "why": "Fiery spear thrusts release crescent sparks"
+     },
+     {
+      "by": "Gemini",
+      "han": "火芒穿擊",
+      "vi": "Hỏa Mang Xuyên Kích",
+      "why": "Spear fire streaks and gold crescent"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "烈炎槍擊",
+    "vi": "Liệt Viêm Thương Kích"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "金光佛印",
+      "vi": "Kim Quang Phật Ấn",
+      "why": "Golden blade comets invoke protective Buddha light"
+     },
+     {
+      "by": "Gemini",
+      "han": "金佛破魂",
+      "vi": "Kim Phật Phá Hồn",
+      "why": "Blade-light comets, spark burst, and Buddha dome"
+     }
+    ],
+    "by": "you",
+    "han": "金光佛印",
+    "vi": "Thương Hổ chi bạo"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "天槍烈日",
+      "vi": "Thiên Thương Liệt Nhật",
+      "why": "Orbiting golden spear comets erupt in scorching light"
+     },
+     {
+      "by": "Gemini",
+      "han": "烈槍破域",
+      "vi": "Liệt Thương Phá Vực",
+      "why": "Ring of blade comets and scorch flash"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "天槍烈日",
+    "vi": "Thiên Thương Liệt Nhật"
+   }
+  ],
+  "effect_vi": "Phóng 5 mũi thương vào 1 địch, mỗi mũi 44% Công lực sát thương Kim (vật lý).",
+  "tiers_en": [
+   "5 spears × 44% on 1 enemy; small chance to flinch",
+   "5 spears × 62%, each blasts 30% around the target",
+   "5 spears × 72%, blast 36% plus 3 area ticks × 14%",
+   "5 spears ring the target and pierce × 120%, blast 60% (may root)"
+  ],
+  "tiers_vi": [
+   "5 mũi × 44% vào 1 địch; có cơ hội nhỏ làm khựng",
+   "5 mũi × 62%, mỗi mũi nổ lan 30% quanh mục tiêu",
+   "5 mũi × 72%, nổ lan 36% và 3 nhịp lan × 14%",
+   "5 thương vây quanh mục tiêu, đâm xuyên × 120%, nổ lan 60% (có thể trói)"
+  ]
+ },
+ {
+  "id": "K029",
+  "name": "Đao pháp",
+  "han": "",
+  "elements": [
+   "Kim",
+   "Hỏa"
+  ],
+  "subtypes": [],
+  "realm": "",
+  "type": "attack",
+  "mp": 20,
+  "power": 150,
+  "effect": "Slashes 1 enemy: one hit of 150% and three of 45% Skill Power, Kim (physical) damage.",
+  "desc": "",
+  "levels": 4,
+  "text": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "cd": [
+   1.5,
+   1,
+   1,
+   2
+  ],
+  "tiers": [
+   [
+    {
+     "d": "fly",
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "p": "P160",
+       "pos": "chest",
+       "raw": 1
+      },
+      {
+       "d": "ring",
+       "dmg": "single",
+       "from": "target",
+       "hit": [
+        {
+         "d": "show",
+         "p": "P160"
+        }
+       ],
+       "imp": 1,
+       "n": 3,
+       "p": "P012",
+       "r": 90,
+       "share": 30,
+       "speed": 100
+      }
+     ],
+     "p": "P012",
+     "share": 100
+    },
+    {
+     "att": "stay",
+     "d": "show",
+     "dy": 35,
+     "p": "P465",
+     "pos": "chest",
+     "raw": 1,
+     "to": "caster"
+    }
+   ],
+   [
+    {
+     "back": 0,
+     "d": "pierce",
+     "gap": 300,
+     "gapMax": 300,
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "p": "P218",
+       "pos": "chest",
+       "raw": 1
+      }
+     ],
+     "n": 2,
+     "nMax": 3,
+     "p": "P235",
+     "rndN": 1,
+     "share": 130
+    },
+    {
+     "att": "stay",
+     "d": "show",
+     "dy": 35,
+     "p": "P465",
+     "pos": "chest",
+     "raw": 1,
+     "to": "caster"
+    }
+   ],
+   [
+    {
+     "d": "wall",
+     "dmg": "single",
+     "every": 56,
+     "gap": 200,
+     "gapMax": 200,
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "p": "P239",
+       "pos": "chest",
+       "raw": 1,
+       "share": 52
+      }
+     ],
+     "imp": 1,
+     "n": 2,
+     "nMax": 5,
+     "p": "P231",
+     "rndN": 1,
+     "share": 260
+    },
+    {
+     "att": "stay",
+     "d": "show",
+     "dy": 35,
+     "p": "P465",
+     "pos": "chest",
+     "raw": 1,
+     "to": "caster"
+    }
+   ],
+   [
+    {
+     "chain": 2,
+     "converge": 1,
+     "curve": 20,
+     "d": "fan",
+     "dmg": "single",
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "p": "P174",
+       "pos": "chest",
+       "raw": 1
+      }
+     ],
+     "imp": 1,
+     "n": 3,
+     "nMax": 5,
+     "p": "P194",
+     "rndN": 1,
+     "share": 100,
+     "spread": 60,
+     "wait": 200,
+     "zone": "caster"
+    },
+    {
+     "att": "stay",
+     "d": "show",
+     "dy": 35,
+     "p": "P465",
+     "pos": "chest",
+     "raw": 1,
+     "to": "caster"
+    }
+   ]
+  ],
+  "level_names": [
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "金珠破影",
+      "vi": "Kim Châu Phá Ảnh",
+      "why": "Golden projectile strikes with spiraling follow-up"
+     },
+     {
+      "by": "Gemini",
+      "han": "金火點星",
+      "vi": "Kim Hỏa Điểm Tinh",
+      "why": "Glowing fire orb and orbiting sparks"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "金珠破影",
+    "vi": "Kim Châu Phá Ảnh"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "金炎穿雲",
+      "vi": "Kim Viêm Xuyên Vân",
+      "why": "Fire comets pierce forward through enemies"
+     },
+     {
+      "by": "Gemini",
+      "han": "火流穿雲",
+      "vi": "Hỏa Lưu Xuyên Vân",
+      "why": "Pass-through fire comets and rune ring"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "金炎穿雲",
+    "vi": "Kim Viêm Xuyên Vân"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "金月橫斬",
+      "vi": "Kim Nguyệt Hoành Trảm",
+      "why": "Sweeping golden crescent blades cut through foes"
+     },
+     {
+      "by": "Gemini",
+      "han": "烈芒橫掃",
+      "vi": "Liệt Mang Hoành Tảo",
+      "why": "Sweeping fire crescents and glowing swastika"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "金月橫斬",
+    "vi": "Kim Nguyệt Hoành Trảm"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "天金烈焰",
+      "vi": "Thiên Kim Liệt Diễm",
+      "why": "Fan of blazing golden comets overwhelms targets"
+     },
+     {
+      "by": "Gemini",
+      "han": "火月連珠",
+      "vi": "Hỏa Nguyệt Liên Châu",
+      "why": "Fan of fire comets with crescent glow"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "天金烈焰",
+    "vi": "Thiên Kim Liệt Diễm"
+   }
+  ],
+  "effect_vi": "Chém 1 địch: 1 nhát 150% và 3 nhát 45% Công lực, sát thương Kim (vật lý).",
+  "tiers_en": [
+   "1 hit 150% + 3 hits 45% on 1 enemy; 5% fire-resist down",
+   "3 piercing waves × 263% to every enemy on the line",
+   "2 piercing waves × 702%, plus area blast 2 × 140%",
+   "5 blades × 360%, each bounces to 2 more enemies"
+  ],
+  "tiers_vi": [
+   "1 nhát 150% + 3 nhát 45% vào 1 địch; 5% giảm kháng Hỏa",
+   "3 đao khí xuyên thẳng × 263% lên mọi địch trên đường",
+   "2 đao khí xuyên × 702%, thêm nổ lan 2 × 140%",
+   "5 đao × 360%, mỗi đao nảy sang thêm 2 địch"
+  ]
+ },
+ {
+  "id": "K030",
+  "name": "Nhân Kiếm pháp",
+  "han": "",
+  "elements": [
+   "Thổ"
+  ],
+  "subtypes": [
+   "Lôi"
+  ],
+  "realm": "",
+  "type": "attack",
+  "mp": 20,
+  "power": 150,
+  "effect": "3 swords hit 1 enemy for 75% Skill Power Lôi damage each; 10% to paralyze 1 s.",
+  "desc": "",
+  "levels": 4,
+  "text": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "cd": [
+   1,
+   4,
+   4,
+   6.5
+  ],
+  "tiers": [
+   [
+    {
+     "d": "fly",
+     "gap": 200,
+     "gapMax": 200,
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "p": "P218",
+       "pos": "chest",
+       "raw": 1,
+       "s": 0.5
+      }
+     ],
+     "n": 3,
+     "p": "P309",
+     "share": 50
+    }
+   ],
+   [
+    {
+     "d": "fly",
+     "gap": 200,
+     "gapMax": 200,
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "p": "P333",
+       "pos": "chest",
+       "raw": 1,
+       "s": 0.5,
+       "share": 20
+      },
+      {
+       "att": "stay",
+       "d": "show",
+       "n": 3,
+       "p": "P329",
+       "pos": "chest",
+       "raw": 1,
+       "share": 20
+      }
+     ],
+     "n": 3,
+     "p": "P445",
+     "share": 40
+    }
+   ],
+   [
+    {
+     "d": "ring",
+     "from": "target",
+     "gap": 200,
+     "gapMax": 200,
+     "ghost": 0,
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "grow": 0.1,
+       "p": "P333",
+       "pos": "chest",
+       "raw": 1,
+       "s": 1,
+       "share": 26
+      },
+      {
+       "att": "stay",
+       "d": "show",
+       "n": 3,
+       "p": "P329",
+       "pos": "chest",
+       "raw": 1,
+       "share": 26
+      },
+      {
+       "d": "chain",
+       "hit": [
+        {
+         "att": "stay",
+         "d": "show",
+         "p": "P325",
+         "pos": "chest",
+         "raw": 1
+        }
+       ],
+       "p": "P045",
+       "share": 32,
+       "speed": 200,
+       "wait": 100
+      }
+     ],
+     "inward": 1,
+     "n": 3,
+     "p": "P445",
+     "pass": 1,
+     "r": 200,
+     "share": 53,
+     "still": 0
+    }
+   ],
+   [
+    {
+     "d": "ring",
+     "from": "target",
+     "gap": 200,
+     "gapMax": 200,
+     "ghost": 0,
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "grow": 0.1,
+       "p": "P333",
+       "pos": "chest",
+       "raw": 1,
+       "s": 1,
+       "share": 21
+      },
+      {
+       "att": "stay",
+       "d": "show",
+       "n": 3,
+       "p": "P329",
+       "pos": "chest",
+       "raw": 1,
+       "share": 21
+      },
+      {
+       "d": "chain",
+       "hit": [
+        {
+         "att": "stay",
+         "d": "show",
+         "p": "P325",
+         "pos": "chest",
+         "raw": 1
+        }
+       ],
+       "p": "P045",
+       "share": 26,
+       "speed": 200,
+       "wait": 100
+      }
+     ],
+     "inward": 1,
+     "n": 3,
+     "p": "P445",
+     "pass": 1,
+     "r": 200,
+     "share": 43,
+     "still": 0
+    },
+    {
+     "d": "orbit",
+     "from": "caster",
+     "gap": 200,
+     "gapMax": 200,
+     "ghost": 0,
+     "hit": [
+      {
+       "att": "stay",
+       "d": "show",
+       "grow": 0.1,
+       "p": "P333",
+       "pos": "chest",
+       "raw": 1,
+       "s": 1,
+       "share": 21
+      },
+      {
+       "att": "stay",
+       "d": "show",
+       "n": 3,
+       "p": "P329",
+       "pos": "chest",
+       "raw": 1,
+       "share": 21
+      },
+      {
+       "d": "chain",
+       "hit": [
+        {
+         "att": "stay",
+         "d": "show",
+         "p": "P325",
+         "pos": "chest",
+         "raw": 1
+        }
+       ],
+       "p": "P045",
+       "share": 26,
+       "speed": 200,
+       "wait": 100
+      }
+     ],
+     "inward": 1,
+     "n": 3,
+     "p": "P445",
+     "pass": 1,
+     "r": 150,
+     "share": 43,
+     "still": 0
+    }
+   ]
+  ],
+  "attack": "melee",
+  "level_names": [
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "人劍飛星",
+      "vi": "Nhân Kiếm Phi Tinh",
+      "why": "Three luminous projectiles strike like stars"
+     },
+     {
+      "by": "Gemini",
+      "han": "玄曲點劍",
+      "vi": "Huyền Khúc Điểm Kiếm",
+      "why": "Note swirl darts and star flash"
+     }
+    ],
+    "by": "you",
+    "han": "人劍飛星",
+    "vi": "Kiếm Khởi"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "白光劍陣",
+      "vi": "Bạch Quang Kiếm Trận",
+      "why": "Three white darts summon descending swords"
+     },
+     {
+      "by": "Gemini",
+      "han": "白芒落劍",
+      "vi": "Bạch Mang Lạc Kiếm",
+      "why": "Glowing darts with dropping light swords"
+     }
+    ],
+    "by": "you",
+    "han": "白光劍陣",
+    "vi": "Nhân Kiếm Hợp Nhất"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "天罡劍印",
+      "vi": "Thiên Cương Kiếm Ấn",
+      "why": "Sword strikes combine with lightning and seals"
+     },
+     {
+      "by": "Gemini",
+      "han": "土劍雷擊",
+      "vi": "Thổ Kiếm Lôi Kích",
+      "why": "Darts, dropping swords, and lightning darts"
+     }
+    ],
+    "by": "you",
+    "han": "天罡劍印",
+    "vi": "Thiên Nhân Hợp Nhất"
+   },
+   {
+    "by": "you",
+    "vi": "Ngôn Xuất Kiếm Tùy"
+   }
+  ],
+  "effect_vi": "3 kiếm vào 1 địch, mỗi kiếm 75% Công lực sát thương Lôi; 10% làm tê liệt 1 giây.",
+  "tiers_en": [
+   "3 swords × 75% on 1 enemy; each hit 10% paralyze 1 s",
+   "3 swords × 81%, each adds 4 area blasts × 41%",
+   "3 swords × 143%, 4 blasts × 70%, bolt 86% jumps to 2",
+   "Double T3: 6 swords × 155%, blasts × 76%, bolts × 94%"
+  ],
+  "tiers_vi": [
+   "3 kiếm × 75% vào 1 địch; mỗi đòn 10% tê liệt 1 giây",
+   "3 kiếm × 81%, mỗi kiếm kèm 4 vụ nổ lan × 41%",
+   "3 kiếm × 143%, 4 nổ lan × 70%, sét 86% nảy sang 2 địch",
+   "Gấp đôi T3: 6 kiếm × 155%, nổ lan × 76%, sét × 94%"
+  ]
+ },
+ {
+  "id": "K031",
+  "name": "Phổ độ Chúng Sinh",
+  "han": "",
+  "elements": [
+   "Thủy"
+  ],
+  "subtypes": [],
+  "realm": "",
+  "type": "attack",
+  "mp": 20,
+  "power": 150,
+  "effect": "Heals the lowest-HP ally (and anyone next to them): 5 ticks of 75% Skill Power.",
+  "desc": "",
+  "levels": 4,
+  "text": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "cd": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "tiers": [
+   [
+    {
+     "d": "show",
+     "p": "P450",
+     "pos": "feet",
+     "to": "caster"
+    },
+    {
+     "d": "show",
+     "dmg": "none",
+     "every": 500,
+     "fOn": 1,
+     "fevery": 500,
+     "fimp": 5,
+     "heal": 50,
+     "imp": 5,
+     "p": "P106",
+     "pos": "feet",
+     "ptype": "phys",
+     "share": 50,
+     "to": "allyLow"
+    }
+   ],
+   [
+    {
+     "d": "show",
+     "p": "P450",
+     "pos": "feet",
+     "to": "caster"
+    },
+    {
+     "d": "show",
+     "dmg": "none",
+     "every": 500,
+     "fOn": 1,
+     "fevery": 500,
+     "fimp": 3,
+     "heal": 100,
+     "imp": 3,
+     "p": "P103",
+     "pos": "feet",
+     "ptype": "phys",
+     "share": 100,
+     "to": "allyLow"
+    }
+   ],
+   [
+    {
+     "d": "show",
+     "p": "P450",
+     "pos": "feet",
+     "to": "caster"
+    },
+    {
+     "d": "show",
+     "dmg": "none",
+     "every": 500,
+     "fOn": 1,
+     "fevery": 500,
+     "fimp": 3,
+     "heal": 100,
+     "imp": 3,
+     "p": "P103",
+     "pos": "feet",
+     "ptype": "phys",
+     "share": 100,
+     "to": "allyLow"
+    },
+    {
+     "d": "show",
+     "p": "P089",
+     "pos": "feet",
+     "to": "allyLow"
+    }
+   ],
+   [
+    {
+     "d": "show",
+     "p": "P450",
+     "pos": "feet",
+     "to": "caster"
+    },
+    {
+     "d": "show",
+     "dmg": "none",
+     "every": 500,
+     "fOn": 1,
+     "fbuffs": [],
+     "fevery": 500,
+     "fimp": 3,
+     "heal": 100,
+     "hit": [
+      {
+       "d": "show",
+       "fOn": 1,
+       "fbuffs": [
+        {
+         "chance": 100,
+         "secs": 5,
+         "stat": "res",
+         "val": 5
+        }
+       ],
+       "p": "P089",
+       "pos": "feet"
+      }
+     ],
+     "imp": 3,
+     "p": "P103",
+     "pos": "feet",
+     "ptype": "phys",
+     "share": 100,
+     "to": "allyLow"
+    },
+    {
+     "d": "show",
+     "dmg": "none",
+     "every": 500,
+     "fOn": 1,
+     "fbuffs": [],
+     "fevery": 500,
+     "fimp": 3,
+     "heal": 100,
+     "hit": [],
+     "imp": 3,
+     "p": "P103",
+     "pos": "feet",
+     "ptype": "phys",
+     "share": 100,
+     "to": "caster"
+    },
+    {
+     "d": "show",
+     "fOn": 1,
+     "fbuffs": [
+      {
+       "chance": 100,
+       "secs": 5,
+       "stat": "res",
+       "val": 5
+      }
+     ],
+     "p": "P089",
+     "pos": "feet",
+     "to": "caster"
+    }
+   ]
+  ],
+  "level_names": [
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "白光普渡",
+      "vi": "Bạch Quang Phổ Độ",
+      "why": "Radiant pillars heal allies and damage foes"
+     },
+     {
+      "by": "Gemini",
+      "han": "普濟青光",
+      "vi": "Phổ Tế Thanh Quang",
+      "why": "Rune cylinder, ground ring, damage, and healing"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "白光普渡",
+    "vi": "Bạch Quang Phổ Độ"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "水光濟世",
+      "vi": "Thủy Quang Tế Thế",
+      "why": "Powerful blue-white pillars restore nearby allies"
+     },
+     {
+      "by": "Gemini",
+      "han": "甘露昇柱",
+      "vi": "Cam Lộ Thăng Trụ",
+      "why": "Rune cylinder, light pillars, damage, and healing"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "水光濟世",
+    "vi": "Thủy Quang Tế Thế"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "慈光照世",
+      "vi": "Từ Quang Chiếu Thế",
+      "why": "Sacred light expands healing across the battlefield"
+     },
+     {
+      "by": "Gemini",
+      "han": "精華普照",
+      "vi": "Tinh Hoa Phổ Chiếu",
+      "why": "Light pillars, violet star, damage, and healing"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "慈光照世",
+    "vi": "Từ Quang Chiếu Thế"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "天水普天",
+      "vi": "Thiên Thủy Phổ Thiên",
+      "why": "Heavenly pillars deliver widespread restorative power"
+     },
+     {
+      "by": "Gemini",
+      "han": "天恩普度",
+      "vi": "Thiên Ân Phổ Độ",
+      "why": "Light pillars and violet star impact effect"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "天水普天",
+    "vi": "Thiên Thủy Phổ Thiên"
+   }
+  ],
+  "effect_vi": "Hồi máu cho đồng đội thấp máu nhất (và ai đứng sát): 5 nhịp × 75% Công lực.",
+  "tiers_en": [
+   "5 heal ticks × 75% over 2.5 s; deals no damage",
+   "3 heal ticks × 203%, wider heal area",
+   "3 heal ticks × 270%",
+   "3 ticks × 360%, also on self; +5% resist for 5 s"
+  ],
+  "tiers_vi": [
+   "5 nhịp hồi × 75% trong 2,5 giây; không gây sát thương",
+   "3 nhịp hồi × 203%, vùng hồi rộng hơn",
+   "3 nhịp hồi × 270%",
+   "3 nhịp × 360% cho cả bản thân; +5% kháng trong 5 giây"
+  ]
+ },
+ {
+  "id": "K032",
+  "name": "Trị liệu thuật (Mộc)",
+  "han": "",
+  "elements": [
+   "Mộc"
+  ],
+  "subtypes": [],
+  "realm": "",
+  "type": "attack",
+  "mp": 20,
+  "power": 150,
+  "effect": "Heals self and nearby allies for 300% Skill Power, then 1% max HP per second for 8 s.",
+  "desc": "",
+  "levels": 4,
+  "text": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "cd": [
+   5,
+   5,
+   10,
+   10
+  ],
+  "tiers": [
+   [
+    {
+     "d": "show",
+     "dbOn": 0,
+     "debuffs": [
+      {
+       "chance": 10,
+       "secs": 5,
+       "stat": "move",
+       "val": -20
+      }
+     ],
+     "fOn": 1,
+     "fbuffs": [
+      {
+       "chance": 100,
+       "secs": 8,
+       "stat": "regen",
+       "val": 1
+      }
+     ],
+     "fevery": 300,
+     "fimp": 1,
+     "fromAt": "feet",
+     "heal": 200,
+     "p": "P141",
+     "pos": "feet",
+     "to": "caster"
+    }
+   ],
+   [
+    {
+     "d": "show",
+     "dbOn": 0,
+     "debuffs": [
+      {
+       "chance": 10,
+       "secs": 5,
+       "stat": "move",
+       "val": -20
+      }
+     ],
+     "dmg": "aoe",
+     "fOn": 1,
+     "fbuffs": [
+      {
+       "chance": 100,
+       "secs": 8,
+       "stat": "regen",
+       "val": 1
+      }
+     ],
+     "fevery": 300,
+     "fimp": 1,
+     "fromAt": "feet",
+     "heal": 200,
+     "p": "P141",
+     "pos": "feet",
+     "to": "caster"
+    },
+    {
+     "d": "show",
+     "dbOn": 0,
+     "debuffs": [
+      {
+       "chance": 10,
+       "secs": 5,
+       "stat": "move",
+       "val": -20
+      }
+     ],
+     "dmg": "aoe",
+     "fOn": 1,
+     "fbuffs": [
+      {
+       "chance": 100,
+       "secs": 8,
+       "stat": "regen",
+       "val": 1
+      }
+     ],
+     "fevery": 300,
+     "fimp": 1,
+     "fromAt": "feet",
+     "heal": 200,
+     "hit": [
+      {
+       "d": "show",
+       "p": "P049"
+      }
+     ],
+     "p": "P141",
+     "pos": "feet",
+     "to": "ally"
+    }
+   ],
+   [
+    {
+     "d": "show",
+     "dbOn": 0,
+     "debuffs": [
+      {
+       "chance": 10,
+       "secs": 5,
+       "stat": "move",
+       "val": -20
+      }
+     ],
+     "dmg": "aoe",
+     "fOn": 1,
+     "fbuffs": [
+      {
+       "chance": 100,
+       "secs": 8,
+       "stat": "regen",
+       "val": 1
+      }
+     ],
+     "fevery": 300,
+     "fimp": 1,
+     "fromAt": "feet",
+     "heal": 200,
+     "p": "P141",
+     "pos": "feet",
+     "to": "caster"
+    },
+    {
+     "d": "show",
+     "dbOn": 0,
+     "debuffs": [
+      {
+       "chance": 10,
+       "secs": 5,
+       "stat": "move",
+       "val": -20
+      }
+     ],
+     "dmg": "aoe",
+     "fOn": 1,
+     "fbuffs": [
+      {
+       "chance": 100,
+       "secs": 8,
+       "stat": "regen",
+       "val": 1
+      }
+     ],
+     "fevery": 300,
+     "fimp": 1,
+     "fromAt": "feet",
+     "heal": 200,
+     "hit": [
+      {
+       "_dmg": "auto",
+       "d": "show",
+       "dbOn": 1,
+       "debuffs": [
+        {
+         "chance": 60,
+         "dk": "weaken",
+         "secs": 3,
+         "stat": "dmg",
+         "val": -30
+        }
+       ],
+       "dmg": "none",
+       "p": "P049"
+      }
+     ],
+     "p": "P141",
+     "pos": "feet",
+     "to": "allyLow"
+    },
+    {
+     "_dmg": "auto",
+     "att": "stay",
+     "d": "show",
+     "dmg": "none",
+     "fOn": 1,
+     "fbuffs": [
+      {
+       "chance": 100,
+       "secs": 1,
+       "stat": "res",
+       "val": 100
+      }
+     ],
+     "ftype": "single",
+     "p": "T03",
+     "pos": "ground",
+     "rise": 2000,
+     "t": 0,
+     "to": "allyLow"
+    }
+   ],
+   [
+    {
+     "d": "show",
+     "dbOn": 0,
+     "debuffs": [
+      {
+       "chance": 10,
+       "secs": 5,
+       "stat": "move",
+       "val": -20
+      }
+     ],
+     "dmg": "aoe",
+     "fOn": 1,
+     "fbuffs": [
+      {
+       "chance": 100,
+       "secs": 8,
+       "stat": "regen",
+       "val": 1
+      }
+     ],
+     "fevery": 300,
+     "fimp": 1,
+     "fromAt": "feet",
+     "heal": 200,
+     "p": "P141",
+     "pos": "feet",
+     "to": "caster"
+    },
+    {
+     "_dmg": "aoe",
+     "att": "stay",
+     "d": "show",
+     "dbOn": 0,
+     "debuffs": [
+      {
+       "chance": 10,
+       "secs": 5,
+       "stat": "move",
+       "val": -20
+      }
+     ],
+     "dmg": "none",
+     "fOn": 1,
+     "fbuffs": [
+      {
+       "chance": 100,
+       "secs": 8,
+       "stat": "regen",
+       "val": 1
+      }
+     ],
+     "fevery": 300,
+     "fimp": 1,
+     "fromAt": "feet",
+     "ftype": "single",
+     "gap": 445,
+     "gapMax": 445,
+     "heal": 200,
+     "hit": [],
+     "n": 3,
+     "p": "P329",
+     "pos": "feet",
+     "rot": "90",
+     "tint": "#4dff6a",
+     "to": "allyLow"
+    },
+    {
+     "_dmg": "auto",
+     "att": "stay",
+     "d": "show",
+     "dmg": "none",
+     "fOn": 1,
+     "fareaR": 100,
+     "fbuffs": [
+      {
+       "chance": 100,
+       "secs": 1,
+       "stat": "res",
+       "val": 100
+      }
+     ],
+     "ftype": "",
+     "p": "T03",
+     "pos": "ground",
+     "rise": 2000,
+     "t": 0,
+     "to": "allyLow"
+    }
+   ]
+  ],
+  "level_names": [
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "綠木回春",
+      "vi": "Lục Mộc Hồi Xuân",
+      "why": "Green shards damage foes and restore allies"
+     },
+     {
+      "by": "Gemini",
+      "han": "青生散葉",
+      "vi": "Thanh Sinh Tán Diệp",
+      "why": "Scattering green shards healing and buffing allies"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "綠木回春",
+    "vi": "Lục Mộc Hồi Xuân"
+   },
+   {
+    "alts": [
+     {
+      "by": "ChatGPT",
+      "han": "萬物長生",
+      "vi": "Vạn Vật Trường Sinh",
+      "why": "Dispersed healing energy strengthens surrounding allies"
+     },
+     {
+      "by": "Gemini",
+      "han": "萬生濟世",
+      "vi": "Vạn Sinh Tế Thế",
+      "why": "Caster and ally shards healing and buffing"
+     }
+    ],
+    "by": "ChatGPT",
+    "han": "萬物長生",
+    "vi": "Vạn Vật Trường Sinh"
+   },
+   {
+    "by": "you",
+    "vi": "Thần Mộc hộ thể"
+   },
+   {
+    "by": "you",
+    "vi": "Khởi tử hồi sinh"
+   }
+  ],
+  "effect_vi": "Hồi 300% Công lực cho mình và đồng đội gần, thêm 1% máu tối đa/giây trong 8 giây.",
+  "tiers_en": [
+   "Heal 300% + 1% max HP/s for 8 s; area around caster",
+   "Heal 405%, also a random ally; enemies beside them take 111%",
+   "Heal 540%, weakest ally max resist 1 s; 10 s cooldown",
+   "Weakest ally: 3 heals × 300% + 1% max HP/s for 8 s; max resist 1 s around"
+  ],
+  "tiers_vi": [
+   "Hồi 300% + 1% máu tối đa/giây trong 8 giây; vùng quanh mình",
+   "Hồi 405%, thêm 1 đồng đội ngẫu nhiên; địch sát bên chịu 111%",
+   "Hồi 540%, đồng đội yếu nhất kháng tối đa 1 giây; hồi 10s",
+   "Đồng đội yếu nhất: hồi 3 × 300% + 1% máu tối đa/giây trong 8 giây; kháng tối đa 1 giây xung quanh"
+  ]
+ },
+ {
+  "id": "K033",
+  "name": "Thần Hỏa chi khống",
+  "han": "",
+  "elements": [],
+  "subtypes": [],
+  "realm": "",
+  "type": "attack",
+  "mp": [
+   24,
+   38,
+   38,
+   50
+  ],
+  "power": 150,
+  "effect": "Creates a fire zone around the target: 12 ticks of 6% Skill Power Hỏa damage over 2 s.",
+  "desc": "",
+  "levels": 4,
+  "text": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "cd": [
+   3,
+   5,
+   5,
+   10
+  ],
+  "tiers": [
+   [
+    {
+     "d": "fly",
+     "dbOn": 1,
+     "debuffs": [
+      {
+       "chance": 10,
+       "secs": 5,
+       "stat": "res",
+       "type": "fire",
+       "val": -10
+      }
+     ],
+     "hit": [
+      {
+       "d": "show",
+       "dbOn": 1,
+       "debuffs": [
+        {
+         "chance": 5,
+         "secs": 5,
+         "stat": "res",
+         "type": "fire",
+         "val": -10
+        }
+       ],
+       "every": 333,
+       "imp": 6,
+       "n": 2,
+       "p": "P433",
+       "ptype": "Hỏa",
+       "share": 4.2,
+       "snd": "S51"
+      }
+     ],
+     "life": "dur",
+     "p": "P102",
+     "speed": 500,
+     "to": "target"
+    }
+   ],
+   [
+    {
+     "d": "fly",
+     "dbOn": 1,
+     "debuffs": [
+      {
+       "chance": 10,
+       "secs": 5,
+       "stat": "frost",
+       "val": 50
+      }
+     ],
+     "hit": [
+      {
+       "d": "show",
+       "dbOn": 1,
+       "debuffs": [
+        {
+         "chance": 5,
+         "secs": 5,
+         "stat": "frost",
+         "val": 50
+        }
+       ],
+       "every": 333,
+       "imp": 6,
+       "n": 2,
+       "p": "P345",
+       "pos": "feet",
+       "ptype": "Băng",
+       "share": 9.1,
+       "snd": "S51"
+      }
+     ],
+     "life": "dur",
+     "p": "P102",
+     "speed": 500,
+     "tint": "#5ab4ff",
+     "tintS": 80,
+     "tintW": 80,
+     "to": "target"
+    },
+    {
+     "d": "fly",
+     "dbOn": 1,
+     "debuffs": [
+      {
+       "chance": 10,
+       "secs": 5,
+       "stat": "frost",
+       "val": 50
+      }
+     ],
+     "hit": [
+      {
+       "d": "show",
+       "dbOn": 1,
+       "debuffs": [
+        {
+         "chance": 50,
+         "secs": 6,
+         "stat": "poison",
+         "val": 100
+        },
+        {
+         "chance": 10,
+         "secs": 5,
+         "stat": "res",
+         "val": 5
+        }
+       ],
+       "every": 333,
+       "imp": 6,
+       "n": 2,
+       "p": "P438",
+       "pos": "feet",
+       "ptype": "Độc",
+       "share": 9.1,
+       "snd": "S51"
+      }
+     ],
+     "life": "dur",
+     "p": "P102",
+     "speed": 500,
+     "tint": "#4dff6a",
+     "tintS": 80,
+     "tintW": 80,
+     "to": "rndE"
+    }
+   ],
+   [
+    {
+     "d": "fly",
+     "dbOn": 1,
+     "debuffs": [
+      {
+       "chance": 10,
+       "secs": 1,
+       "stat": "paralyze",
+       "val": 1
+      }
+     ],
+     "dmg": "single",
+     "hit": [
+      {
+       "d": "show",
+       "dbOn": 1,
+       "debuffs": [
+        {
+         "chance": 5,
+         "secs": 0.33,
+         "stat": "flinch",
+         "val": 1
+        }
+       ],
+       "dur": 3000,
+       "every": 333,
+       "gap": 500,
+       "gapMax": 500,
+       "hit": [],
+       "imp": 3,
+       "life": "",
+       "n": 2,
+       "p": "P437",
+       "pos": "feet",
+       "ptype": "Lôi",
+       "share": 5.3
+      },
+      {
+       "att": "",
+       "d": "show",
+       "dbOn": 1,
+       "debuffs": [
+        {
+         "chance": 5,
+         "dk": "paralyze",
+         "secs": 1,
+         "stat": "paralyze",
+         "val": 1
+        }
+       ],
+       "gap": 500,
+       "gapMax": 1000,
+       "life": "",
+       "n": 3,
+       "nMax": 7,
+       "p": "P040",
+       "pos": "feet",
+       "ptype": "Lôi",
+       "rndN": 1,
+       "share": 50
+      }
+     ],
+     "life": "dur",
+     "n": 2,
+     "p": "P102",
+     "speed": 500,
+     "tint": "#ffffff",
+     "tintS": 80,
+     "tintW": 80,
+     "to": "rndE"
+    }
+   ],
+   [
+    {
+     "d": "fly",
+     "dbOn": 1,
+     "debuffs": [
+      {
+       "chance": 5,
+       "secs": 5,
+       "stat": "dmg",
+       "val": -15
+      },
+      {
+       "chance": 5,
+       "secs": 5,
+       "stat": "res",
+       "type": "all",
+       "val": -10
+      },
+      {
+       "chance": 10,
+       "secs": 5,
+       "stat": "move",
+       "val": -20
+      },
+      {
+       "chance": 10,
+       "secs": 0.5,
+       "stat": "paralyze",
+       "val": 1
+      },
+      {
+       "chance": 10,
+       "secs": 0.33,
+       "stat": "flinch",
+       "val": 1
+      },
+      {
+       "chance": 10,
+       "secs": 5,
+       "stat": "frost",
+       "val": 50
+      }
+     ],
+     "hit": [
+      {
+       "d": "show",
+       "dbOn": 1,
+       "debuffs": [
+        {
+         "chance": 50,
+         "secs": 5,
+         "stat": "move",
+         "val": -20
+        },
+        {
+         "chance": 5,
+         "secs": 0.33,
+         "stat": "flinch",
+         "val": 1
+        },
+        {
+         "chance": 5,
+         "secs": 1,
+         "stat": "paralyze",
+         "val": 1
+        }
+       ],
+       "every": 333,
+       "hGrp": "1",
+       "hPct": 80,
+       "imp": 3,
+       "p": "P425",
+       "pos": "feet",
+       "ptype": "",
+       "share": 65
+      },
+      {
+       "a": 1,
+       "d": "ring",
+       "dbOn": 1,
+       "debuffs": [
+        {
+         "chance": 100,
+         "secs": 5,
+         "stat": "move",
+         "val": -10
+        },
+        {
+         "chance": 10,
+         "secs": 0.33,
+         "stat": "pull",
+         "val": 20
+        }
+       ],
+       "every": 333,
+       "from": "target",
+       "fromAt": "feet",
+       "gap": 400,
+       "gapMax": 700,
+       "hGrp": "1",
+       "hPct": 80,
+       "hold": 1000,
+       "imp": 3,
+       "inward": 0,
+       "n": 5,
+       "p": "P346",
+       "pos": "feet",
+       "ptype": "",
+       "share": 39,
+       "speed": 100,
+       "still": 1,
+       "t": 500,
+       "tint": "#101014",
+       "tintM": "bw",
+       "tintS": 80,
+       "tintT": 70,
+       "tintW": 70,
+       "to": ""
+      }
+     ],
+     "life": "dur",
+     "p": "P217",
+     "speed": 500,
+     "to": "target",
+     "share": 588
+    }
+   ]
+  ],
+  "level_names": [
+   {
+    "by": "you",
+    "vi": "Viêm Hỏa"
+   },
+   {
+    "by": "you",
+    "vi": "Băng diễm"
+   },
+   {
+    "by": "you",
+    "vi": "Thần Lôi chi hỏa"
+   },
+   {
+    "by": "you",
+    "vi": "Thôn Phệ chi hỏa"
+   }
+  ],
+  "effect_vi": "Tạo vùng lửa quanh mục tiêu: 12 nhịp × 6% Công lực sát thương Hỏa trong 2 giây.",
+  "tiers_en": [
+   "Fire zone 12 ticks × 6%; 5% for -10% fire resist; 24 MP",
+   "Băng zone + Độc zone (random enemy), 12 × 18% each",
+   "Bolts on 1 random enemy: 14 × 135% + 12 area ticks × 14%",
+   "Blast 2117% + zone 3 × 234% or 15 × 140% (physical); 10 s cd"
+  ],
+  "tiers_vi": [
+   "Vùng Hỏa 12 nhịp × 6%; 5% giảm 10% kháng Hỏa; 24 MP",
+   "Vùng Băng + vùng Độc (địch ngẫu nhiên), mỗi vùng 12 × 18%",
+   "Sét vào 1 địch ngẫu nhiên: 14 tia × 135% + 12 nhịp lan × 14%",
+   "Nổ 2117% + vùng 3 × 234% hoặc 15 × 140% (vật lý); hồi 10s"
+  ]
+ },
+ {
+  "id": "K034",
+  "name": "Đao thuật (thủy độn)",
+  "han": "",
+  "elements": [
+   "Thủy"
+  ],
+  "subtypes": [
+   "Băng"
+  ],
+  "realm": "",
+  "type": "attack",
+  "mp": 20,
+  "power": 150,
+  "effect": "Throws 3 ice blades at 1 enemy, each 63% Skill Power Băng damage; may slow.",
+  "desc": "",
+  "levels": 4,
+  "text": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "cd": [
+   1.5,
+   4,
+   4,
+   5
+  ],
+  "tiers": [
+   [
+    {
+     "d": "fly",
+     "gap": 300,
+     "gapMax": 300,
+     "hit": [
+      {
+       "d": "show",
+       "p": "P300"
+      }
+     ],
+     "n": 3,
+     "p": "P277",
+     "share": 42
+    }
+   ],
+   [
+    {
+     "crawl": 1,
+     "d": "orbit",
+     "dur": 1500,
+     "from": "spot",
+     "fromAt": "feet",
+     "gap": 400,
+     "gapMax": 800,
+     "goal": "enemies",
+     "hit": [
+      {
+       "d": "show",
+       "imp": 1,
+       "p": "P285",
+       "share": 22
+      }
+     ],
+     "n": 2,
+     "nMax": 4,
+     "p": "P268",
+     "pass": 1,
+     "r": 90,
+     "rndN": 1,
+     "rndSpot": 1,
+     "shape": "arc",
+     "speed": 50,
+     "spin": 4,
+     "then": "",
+     "share": 115
+    }
+   ],
+   [
+    {
+     "crawl": 1,
+     "d": "orbit",
+     "dur": 1500,
+     "from": "spot",
+     "fromAt": "feet",
+     "gap": 400,
+     "gapMax": 800,
+     "goal": "enemies",
+     "hit": [
+      {
+       "d": "show",
+       "imp": 1,
+       "p": "P285",
+       "share": 24
+      }
+     ],
+     "n": 2,
+     "nMax": 4,
+     "p": "P268",
+     "pass": 1,
+     "r": 90,
+     "rndN": 1,
+     "rndSpot": 1,
+     "shape": "arc",
+     "speed": 50,
+     "spin": 4,
+     "then": "",
+     "share": 124
+    },
+    {
+     "att": "stay",
+     "d": "show",
+     "p": "P086",
+     "pos": "ground",
+     "share": 160
+    }
+   ],
+   [
+    {
+     "chase": "no",
+     "d": "fly",
+     "ghost": 3,
+     "ghostA0": 30,
+     "ghostA1": 5,
+     "ghostGap": 200,
+     "hit": [
+      {
+       "d": "show",
+       "dmg": "aoe",
+       "imp": 1,
+       "p": "P266",
+       "share": 88
+      },
+      {
+       "arr": "circle",
+       "att": "stay",
+       "chain": 0,
+       "crawl": 1,
+       "d": "show",
+       "from": "target",
+       "gap": 500,
+       "gapMax": 500,
+       "goal": "enemies",
+       "n": 2,
+       "nMax": 3,
+       "p": "P273",
+       "pos": "feet",
+       "r": 30,
+       "rndN": 1,
+       "rndSpot": 1,
+       "rr": 30,
+       "s": 1,
+       "share": 88,
+       "speed": 400,
+       "spread": 60,
+       "t": 0,
+       "to": "rndE"
+      }
+     ],
+     "p": "P267",
+     "pass": 1,
+     "s": 2,
+     "speed": 400,
+     "share": 292
+    }
+   ]
+  ],
+  "level_names": [
+   {
+    "by": "you",
+    "vi": "Mê Tâm trái ảnh"
+   },
+   {
+    "by": "you",
+    "vi": "Băng cốt tuyết tâm"
+   },
+   {
+    "by": "you",
+    "vi": "Băng tâm tiên tử"
+   },
+   {
+    "by": "you",
+    "vi": "Đao pháp Sinh Liên"
+   }
+  ],
+  "effect_vi": "Phóng 3 đao băng vào 1 địch, mỗi đao 63% Công lực sát thương Băng; có thể làm chậm.",
+  "tiers_en": [
+   "3 blades × 63% on 1 enemy; may slow",
+   "4 blades spin at the target × 173%, each blasts 33%",
+   "4 blades spin × 186%, each blasts 36%, + 240% ice burst on the target",
+   "1 piercing blade 438%, blast 132%, 3 ice spikes 2 × 132%"
+  ],
+  "tiers_vi": [
+   "3 đao × 63% vào 1 địch; có thể làm chậm",
+   "4 đao xoáy quanh mục tiêu × 173%, mỗi đao nổ lan 33%",
+   "4 đao xoáy × 186%, mỗi đao nổ lan 36%, + nổ băng 240% tại mục tiêu",
+   "1 đao xuyên 438%, nổ lan 132%, 3 gai băng 2 × 132%"
+  ]
+ },
+ {
+  "id": "K035",
+  "name": "Vạn Mộc tinh thông",
+  "han": "",
+  "elements": [
+   "Mộc"
+  ],
+  "subtypes": [],
+  "realm": "",
+  "type": "attack",
+  "mp": 20,
+  "power": 150,
+  "effect": "Deals 150% Skill Power Mộc damage to the target and enemies right next to it.",
+  "desc": "",
+  "levels": 4,
+  "text": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "cd": [
+   1.5,
+   8,
+   5,
+   10
+  ],
+  "tiers": [
+   [
+    {
+     "att": "stay",
+     "d": "show",
+     "hit": [],
+     "life": "dur",
+     "p": "P141",
+     "pos": "feet",
+     "to": ""
+    },
+    {
+     "att": "stay",
+     "d": "show",
+     "p": "T01",
+     "pos": "ground",
+     "rise": 2000,
+     "t": 0,
+     "to": "target"
+    }
+   ],
+   [
+    {
+     "att": "stay",
+     "d": "show",
+     "hit": [
+      {
+       "arr": "circle",
+       "att": "stay",
+       "d": "show",
+       "dmg": "aoe",
+       "hGrp": "",
+       "hPct": 80,
+       "imp": 5,
+       "nMax": 2,
+       "p": "T08",
+       "pos": "ground",
+       "rise": 2000,
+       "rndN": 1,
+       "t": 0,
+       "to": "target",
+       "share": 36
+      },
+      {
+       "arr": "circle",
+       "att": "stay",
+       "d": "show",
+       "dmg": "aoe",
+       "hGrp": "",
+       "hPct": 80,
+       "imp": 5,
+       "nMax": 2,
+       "p": "T05",
+       "pos": "ground",
+       "rise": 2000,
+       "rndN": 1,
+       "t": 0,
+       "to": "target",
+       "share": 36
+      }
+     ],
+     "life": "dur",
+     "n": 2,
+     "nMax": 3,
+     "p": "P141",
+     "pos": "feet",
+     "rndN": 1,
+     "to": ""
+    }
+   ],
+   [
+    {
+     "att": "stay",
+     "d": "show",
+     "hit": [],
+     "life": "dur",
+     "p": "P141",
+     "pos": "feet",
+     "to": ""
+    },
+    {
+     "arr": "circle",
+     "att": "stay",
+     "d": "show",
+     "dbOn": 1,
+     "debuffs": [
+      {
+       "chance": 60,
+       "dk": "weaken",
+       "secs": 2,
+       "stat": "root",
+       "val": 1
+      },
+      {
+       "chance": 60,
+       "secs": 2,
+       "stat": "dmg",
+       "val": -50
+      }
+     ],
+     "from": "rndE",
+     "fromAt": "feet",
+     "gap": 300,
+     "gapMax": 800,
+     "goal": "spots",
+     "impact": "touch",
+     "n": 3,
+     "nMax": 5,
+     "p": "T04",
+     "pos": "ground",
+     "rise": 2000,
+     "rndN": 1,
+     "rndSpot": 1,
+     "t": 0,
+     "to": "rndE",
+     "share": 162
+    },
+    {
+     "arr": "circle",
+     "att": "stay",
+     "d": "show",
+     "dbOn": 1,
+     "debuffs": [
+      {
+       "chance": 60,
+       "dk": "weaken",
+       "secs": 2,
+       "stat": "root",
+       "val": 1
+      },
+      {
+       "chance": 60,
+       "secs": 2,
+       "stat": "dmg",
+       "val": -50
+      }
+     ],
+     "from": "rndE",
+     "fromAt": "feet",
+     "gap": 300,
+     "gapMax": 800,
+     "goal": "spots",
+     "impact": "touch",
+     "n": 3,
+     "nMax": 5,
+     "p": "T03",
+     "pos": "ground",
+     "rise": 2000,
+     "rndN": 1,
+     "rndSpot": 1,
+     "t": 0,
+     "to": "rndE",
+     "share": 162
+    }
+   ],
+   [
+    {
+     "att": "stay",
+     "d": "show",
+     "hit": [],
+     "life": "dur",
+     "p": "P141",
+     "pos": "feet",
+     "to": ""
+    },
+    {
+     "arr": "circle",
+     "att": "stay",
+     "d": "show",
+     "from": "rndE",
+     "fromAt": "feet",
+     "gap": 300,
+     "gapMax": 800,
+     "goal": "spots",
+     "impact": "touch",
+     "n": 3,
+     "nMax": 5,
+     "p": "T01",
+     "pos": "ground",
+     "rise": 2000,
+     "rndN": 1,
+     "rndSpot": 1,
+     "t": 0,
+     "to": "rndE",
+     "share": 99
+    },
+    {
+     "arr": "circle",
+     "att": "stay",
+     "d": "show",
+     "from": "rndE",
+     "fromAt": "feet",
+     "gap": 300,
+     "gapMax": 800,
+     "goal": "spots",
+     "impact": "touch",
+     "n": 2,
+     "nMax": 3,
+     "p": "T08",
+     "pos": "ground",
+     "rise": 2000,
+     "rndN": 1,
+     "rndSpot": 1,
+     "t": 0,
+     "to": "rndE",
+     "share": 99
+    },
+    {
+     "arr": "circle",
+     "att": "stay",
+     "d": "show",
+     "dbOn": 1,
+     "debuffs": [
+      {
+       "chance": 30,
+       "dk": "weaken",
+       "secs": 5,
+       "stat": "aspd",
+       "val": -15
+      }
+     ],
+     "from": "rndE",
+     "fromAt": "feet",
+     "gap": 300,
+     "gapMax": 800,
+     "goal": "spots",
+     "impact": "touch",
+     "n": 2,
+     "nMax": 3,
+     "p": "T06",
+     "pos": "ground",
+     "rise": 2000,
+     "rndN": 1,
+     "rndSpot": 1,
+     "t": 0,
+     "to": "rndE",
+     "share": 99
+    },
+    {
+     "arr": "circle",
+     "att": "stay",
+     "d": "show",
+     "dbOn": 1,
+     "debuffs": [
+      {
+       "chance": 30,
+       "dk": "weaken",
+       "secs": 2,
+       "stat": "root",
+       "val": 1
+      },
+      {
+       "chance": 100,
+       "secs": 5,
+       "stat": "move",
+       "val": -20
+      }
+     ],
+     "from": "rndE",
+     "fromAt": "feet",
+     "gap": 300,
+     "gapMax": 800,
+     "goal": "spots",
+     "impact": "touch",
+     "n": 2,
+     "nMax": 3,
+     "p": "T07",
+     "pos": "ground",
+     "ptype": "Hỏa",
+     "rise": 2000,
+     "rndN": 1,
+     "rndSpot": 1,
+     "s": 0.7,
+     "t": 0,
+     "to": "rndE",
+     "share": 99
+    },
+    {
+     "arr": "circle",
+     "att": "stay",
+     "d": "show",
+     "dbOn": 1,
+     "debuffs": [
+      {
+       "chance": 30,
+       "dk": "weaken",
+       "secs": 2,
+       "stat": "root",
+       "val": 1
+      },
+      {
+       "chance": 100,
+       "secs": 5,
+       "stat": "move",
+       "val": -20
+      }
+     ],
+     "from": "rndE",
+     "fromAt": "feet",
+     "gap": 300,
+     "gapMax": 800,
+     "goal": "spots",
+     "impact": "touch",
+     "n": 1,
+     "nMax": 2,
+     "p": "T03",
+     "pos": "ground",
+     "ptype": "Hỏa",
+     "rise": 2000,
+     "rndN": 1,
+     "rndSpot": 1,
+     "s": 0.7,
+     "t": 0,
+     "to": "rndE",
+     "share": 99
+    },
+    {
+     "arr": "circle",
+     "att": "stay",
+     "d": "show",
+     "dbOn": 1,
+     "debuffs": [
+      {
+       "chance": 30,
+       "dk": "weaken",
+       "secs": 2,
+       "stat": "root",
+       "val": 1
+      },
+      {
+       "chance": 100,
+       "secs": 5,
+       "stat": "move",
+       "val": -20
+      }
+     ],
+     "from": "rndE",
+     "fromAt": "feet",
+     "gap": 300,
+     "gapMax": 800,
+     "goal": "spots",
+     "impact": "touch",
+     "n": 1,
+     "nMax": 2,
+     "p": "T09",
+     "pos": "ground",
+     "ptype": "Hỏa",
+     "rise": 2000,
+     "rndN": 1,
+     "rndSpot": 1,
+     "s": 0.5,
+     "t": 0,
+     "to": "rndE",
+     "share": 99
+    },
+    {
+     "arr": "circle",
+     "att": "stay",
+     "d": "show",
+     "dbOn": 1,
+     "debuffs": [
+      {
+       "chance": 30,
+       "dk": "weaken",
+       "secs": 2,
+       "stat": "root",
+       "val": 1
+      },
+      {
+       "chance": 100,
+       "secs": 5,
+       "stat": "move",
+       "val": -20
+      }
+     ],
+     "from": "rndE",
+     "fromAt": "feet",
+     "gap": 300,
+     "gapMax": 800,
+     "goal": "spots",
+     "impact": "touch",
+     "n": 1,
+     "nMax": 2,
+     "p": "T10",
+     "pos": "ground",
+     "ptype": "Hỏa",
+     "rise": 2000,
+     "rndN": 1,
+     "rndSpot": 1,
+     "s": 0.5,
+     "t": 0,
+     "to": "rndE",
+     "share": 99
+    }
+   ]
+  ],
+  "level_names": [
+   {
+    "by": "you",
+    "vi": "Thanh Mộc chi tâm"
+   },
+   {
+    "by": "you",
+    "vi": "Đào Hoa Nguyên"
+   },
+   {
+    "by": "you",
+    "vi": "Tùng Lâm chi chủ"
+   },
+   {
+    "by": "you",
+    "vi": "Vạn Mộc chi vương"
+   }
+  ],
+  "effect_vi": "Gây 150% Công lực sát thương Mộc lên mục tiêu và địch đứng sát bên.",
+  "tiers_en": [
+   "1 small area hit × 150%; 5% to weaken",
+   "2 zones at target (80% each), 10 ticks × 73%; 8 s cooldown",
+   "10 hits × 437% on 2 random enemies; 60% root for 2 s",
+   "20 hits × 356% on random enemies (9 are Hỏa), slow 20%"
+  ],
+  "tiers_vi": [
+   "1 đòn lan nhỏ × 150%; 5% làm địch yếu đi",
+   "2 vùng quanh mục tiêu (80% mỗi vùng), 10 nhịp × 73%; hồi 8s",
+   "10 đòn × 437% vào 2 địch ngẫu nhiên; 60% trói chân 2 giây",
+   "20 đòn × 356% vào địch ngẫu nhiên (9 đòn Hỏa), làm chậm 20%"
+  ]
+ },
+ {
+  "id": "K036",
+  "name": "Khống Thú Chi đạo",
+  "han": "",
+  "elements": [],
+  "subtypes": [],
+  "realm": "",
+  "type": "attack",
+  "mp": 20,
+  "power": 150,
+  "effect": "Summons a White Wolf (35% HP, 32% attack of the caster); its bite slows 30%; max 3.",
+  "desc": "",
+  "levels": 4,
+  "text": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "cd": [
+   30,
+   20,
+   30,
+   30
+  ],
+  "tiers": [
+   [
+    {
+     "ally": {
+      "aspd": 110,
+      "atk": 45,
+      "basic": "melee",
+      "bite": {
+       "fx": "slow",
+       "id": "C011"
+      },
+      "def": 40,
+      "desc": "Grey-white wolf. Small and quick, fragile. Phong element. Bite: melee, slow. Basic attack: melee strike. Skills: the owner's (T1, or T2 when summoned at T3/T4).",
+      "el": "Phong",
+      "from": "A03",
+      "hp": 50,
+      "max": 3,
+      "move": 120,
+      "name": "Bạch Lang",
+      "p": "B03",
+      "reach": 0,
+      "skills": [
+       {
+        "id": "@owner",
+        "t": -2
+       },
+       {
+        "id": "@owner",
+        "t": -2
+       },
+       {
+        "id": "@owner",
+        "t": -2
+       },
+       {
+        "id": "@owner",
+        "t": -2
+       }
+      ]
+     },
+     "d": "summon",
+     "p": "B03",
+     "uStr": 70
+    }
+   ],
+   [
+    {
+     "ally": {
+      "aspd": 100,
+      "atk": 60,
+      "basic": "C015",
+      "bite": {
+       "fx": "flinch",
+       "id": "C011"
+      },
+      "def": 50,
+      "desc": "White tiger. A solid fighter. Kim element. Bite: melee, flinch. Basic attack: Kim gold note. Skills: the owner's (T1, or T2 when summoned at T3/T4).",
+      "el": "Kim",
+      "from": "A02",
+      "hp": 75,
+      "max": 2,
+      "move": 115,
+      "name": "Bạch Hổ",
+      "p": "B02",
+      "reach": 0,
+      "skills": [
+       {
+        "id": "@owner",
+        "t": -2
+       },
+       {
+        "id": "@owner",
+        "t": -2
+       },
+       {
+        "id": "@owner",
+        "t": -2
+       },
+       {
+        "id": "@owner",
+        "t": -2
+       }
+      ]
+     },
+     "d": "summon",
+     "p": "B02",
+     "uStr": 170
+    }
+   ],
+   [
+    {
+     "ally": {
+      "aspd": 100,
+      "atk": 60,
+      "basic": "melee",
+      "bite": {
+       "fx": "root",
+       "id": "C011"
+      },
+      "def": 50,
+      "desc": "Brown bear. A solid fighter. Thổ element. Bite: melee, root. Basic attack: melee strike. Skills: the owner's (T1, or T2 when summoned at T3/T4).",
+      "el": "Thổ",
+      "from": "A05",
+      "hp": 85,
+      "max": 2,
+      "move": 115,
+      "name": "Hùng",
+      "p": "B05",
+      "reach": 0,
+      "skills": [
+       {
+        "id": "@owner",
+        "t": -2
+       },
+       {
+        "id": "@owner",
+        "t": -2
+       },
+       {
+        "id": "@owner",
+        "t": -2
+       },
+       {
+        "id": "@owner",
+        "t": -2
+       }
+      ]
+     },
+     "d": "summon",
+     "p": "B05",
+     "uStr": 220,
+     "n": 2
+    }
+   ],
+   [
+    {
+     "ally": {
+      "aspd": 85,
+      "atk": 70,
+      "basic": "melee",
+      "bite": {
+       "fx": "paralyze",
+       "id": "C011"
+      },
+      "def": 65,
+      "desc": "Grey elephant. Huge and tough, slow. Thổ element. Bite: melee, paralyze. Basic attack: melee strike. Skills: the owner's (T1, or T2 when summoned at T3/T4).",
+      "el": "Thổ",
+      "from": "A37",
+      "hp": 90,
+      "max": 2,
+      "move": 80,
+      "name": "Cự Tượng",
+      "p": "B06",
+      "reach": 0,
+      "skills": [
+       {
+        "id": "K025",
+        "t": -2
+       },
+       {
+        "id": "K026",
+        "t": -2
+       },
+       {
+        "id": "@owner",
+        "t": -2
+       },
+       {
+        "id": "@owner",
+        "t": -2
+       }
+      ]
+     },
+     "d": "summon",
+     "p": "B06",
+     "uStr": 420,
+     "n": 2
+    }
+   ]
+  ],
+  "level_names": [
+   {
+    "by": "you",
+    "vi": "Lang Vương (triệu hồi)"
+   },
+   {
+    "by": "you",
+    "vi": "Bạch hổ"
+   },
+   {
+    "by": "you",
+    "vi": "Đại hùng"
+   },
+   {
+    "by": "you",
+    "vi": "Cự tượng"
+   }
+  ],
+  "effect_vi": "Gọi 1 Bạch Lang (35% máu, 32% công của chủ), cắn làm chậm 30%; tối đa 3 con.",
+  "tiers_en": [
+   "White Wolf: 35% HP, 32% attack; max 3; 30 s cooldown",
+   "White Tiger: 128% HP, 102% attack, bite flinches; max 2; 20s",
+   "2 Bears: 187% HP, 132% attack each, bite roots 1.5 s",
+   "2 Elephants: 378% HP, 294% attack each, bite paralyzes 1 s"
+  ],
+  "tiers_vi": [
+   "Bạch Lang: 35% máu, 32% công; tối đa 3; hồi chiêu 30 giây",
+   "Bạch Hổ: 128% máu, 102% công, cắn làm khựng; tối đa 2; 20s",
+   "2 Hùng (gấu): 187% máu, 132% công, cắn trói 1,5 giây",
+   "2 Cự Tượng: 378% máu, 294% công, cắn tê liệt 1 giây"
+  ]
+ },
+ {
+  "id": "K037",
+  "name": "Ngũ độc chi đạo",
+  "han": "",
+  "elements": [],
+  "subtypes": [],
+  "realm": "",
+  "type": "attack",
+  "mp": 20,
+  "power": 150,
+  "effect": "Summons a Purple Cobra (24% HP, 28% attack of the caster); ranged bite poisons 6 s; max 2.",
+  "desc": "",
+  "levels": 4,
+  "text": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "cd": [
+   20,
+   20,
+   20,
+   30
+  ],
+  "tiers": [
+   [
+    {
+     "ally": {
+      "aspd": 100,
+      "atk": 70,
+      "basic": "C016",
+      "bite": {
+       "fx": "poison",
+       "id": "C012"
+      },
+      "def": 50,
+      "desc": "Purple cobra. A solid fighter. Độc element. Bite: ranged, poison. Basic attack: Độc poison wisp. Skills: the owner's (T1, or T2 when summoned at T3/T4).",
+      "el": "Độc",
+      "from": "A15",
+      "hp": 60,
+      "max": 2,
+      "move": 115,
+      "name": "Tử Mãng Xà",
+      "p": "B15",
+      "reach": 0,
+      "skills": [
+       {
+        "id": "@owner",
+        "t": -2
+       },
+       {
+        "id": "@owner",
+        "t": -2
+       },
+       {
+        "id": "@owner",
+        "t": -2
+       },
+       {
+        "id": "@owner",
+        "t": -2
+       }
+      ]
+     },
+     "d": "summon",
+     "imp": 1,
+     "p": "B15",
+     "uStr": 40
+    }
+   ],
+   [
+    {
+     "ally": {
+      "aspd": 110,
+      "atk": 50,
+      "basic": "melee",
+      "bite": {
+       "fx": "poison",
+       "id": "C011"
+      },
+      "def": 40,
+      "desc": "Green bamboo snake. Small and quick, fragile. Độc element. Bite: melee, poison. Basic attack: melee strike. Skills: the owner's (T1, or T2 when summoned at T3/T4).",
+      "el": "Độc",
+      "from": "A16",
+      "hp": 50,
+      "max": 3,
+      "move": 120,
+      "name": "Thanh Trúc Xà",
+      "p": "B16",
+      "reach": 0,
+      "skills": [
+       {
+        "id": "@owner",
+        "t": -2
+       },
+       {
+        "id": "@owner",
+        "t": -2
+       },
+       {
+        "id": "@owner",
+        "t": -2
+       },
+       {
+        "id": "@owner",
+        "t": -2
+       }
+      ]
+     },
+     "d": "summon",
+     "hit": [],
+     "imp": 1,
+     "p": "B16",
+     "uStr": 130
+    }
+   ],
+   [
+    {
+     "ally": {
+      "aspd": 110,
+      "atk": 55,
+      "basic": "C016",
+      "bite": {
+       "fx": "root",
+       "id": "C012"
+      },
+      "def": 40,
+      "desc": "Giant spider. Small and quick, fragile. Độc element. Bite: ranged, root. Basic attack: Độc poison wisp. Skills: the owner's (T1, or T2 when summoned at T3/T4).",
+      "el": "Độc",
+      "from": "A17",
+      "hp": 40,
+      "max": 3,
+      "move": 120,
+      "name": "Độc Chu",
+      "p": "B17",
+      "reach": 0,
+      "skills": [
+       {
+        "id": "@owner",
+        "t": -2
+       },
+       {
+        "id": "@owner",
+        "t": -2
+       },
+       {
+        "id": "@owner",
+        "t": -2
+       },
+       {
+        "id": "@owner",
+        "t": -2
+       }
+      ]
+     },
+     "d": "summon",
+     "imp": 1,
+     "p": "B17",
+     "ptype": "Độc",
+     "uStr": 270,
+     "n": 2
+    }
+   ],
+   [
+    {
+     "ally": {
+      "aspd": 110,
+      "atk": 50,
+      "basic": "C012",
+      "bite": {
+       "fx": "poison",
+       "id": "C011"
+      },
+      "def": 40,
+      "desc": "Green bamboo snake. Small and quick, fragile. Độc element. Bite: melee, poison. Basic attack: melee strike. Skills: the owner's (T1, or T2 when summoned at T3/T4).",
+      "el": "Độc",
+      "from": "A37",
+      "hp": 50,
+      "max": 3,
+      "move": 120,
+      "name": "Thanh Trúc Xà",
+      "p": "B16",
+      "reach": 0,
+      "skills": [
+       {
+        "id": "K021",
+        "t": -2
+       },
+       {
+        "id": "K023",
+        "t": -2
+       },
+       {
+        "id": "@owner",
+        "t": -2
+       },
+       {
+        "id": "@owner",
+        "t": -2
+       }
+      ]
+     },
+     "d": "summon",
+     "dbOn": 1,
+     "debuffs": [
+      {
+       "chance": 5,
+       "dk": "flinch",
+       "secs": 0.33,
+       "stat": "flinch",
+       "val": 1
+      },
+      {
+       "chance": 100,
+       "secs": 5,
+       "stat": "move",
+       "val": -20
+      }
+     ],
+     "fOn": 1,
+     "fbuffs": [],
+     "imp": 1,
+     "p": "B16",
+     "tint": "#ff3b3b",
+     "uStr": 180
+    },
+    {
+     "ally": {
+      "aspd": 110,
+      "atk": 55,
+      "basic": "C016",
+      "bite": {
+       "fx": "root",
+       "id": "C012"
+      },
+      "def": 40,
+      "desc": "Giant spider. Small and quick, fragile. Độc element. Bite: ranged, root. Basic attack: Độc poison wisp. Skills: the owner's (T1, or T2 when summoned at T3/T4).",
+      "el": "Độc",
+      "from": "A17",
+      "hp": 40,
+      "max": 3,
+      "move": 120,
+      "name": "Độc Chu",
+      "p": "B17",
+      "reach": 0,
+      "skills": [
+       {
+        "id": "@owner",
+        "t": -2
+       },
+       {
+        "id": "@owner",
+        "t": -2
+       },
+       {
+        "id": "@owner",
+        "t": -2
+       },
+       {
+        "id": "@owner",
+        "t": -2
+       }
+      ]
+     },
+     "d": "summon",
+     "gap": 600,
+     "imp": 1,
+     "n": 2,
+     "p": "B17",
+     "uStr": 180
+    },
+    {
+     "ally": {
+      "aspd": 110,
+      "atk": 45,
+      "basic": "melee",
+      "bite": {
+       "fx": "flinch",
+       "id": "C012"
+      },
+      "def": 70,
+      "desc": "Porcupine (nhím). Small and quick, fragile. Mộc element. Bite: ranged, flinch. Basic attack: melee strike. Skills: the owner's (T1, or T2 when summoned at T3/T4).",
+      "el": "Mộc",
+      "from": "A18",
+      "hp": 50,
+      "max": 3,
+      "move": 120,
+      "name": "Thích Trư (Nhím)",
+      "p": "B18",
+      "reach": 0,
+      "skills": [
+       {
+        "id": "@owner",
+        "t": -2
+       },
+       {
+        "id": "@owner",
+        "t": -2
+       },
+       {
+        "id": "@owner",
+        "t": -2
+       },
+       {
+        "id": "@owner",
+        "t": -2
+       }
+      ]
+     },
+     "d": "summon",
+     "p": "B18",
+     "uStr": 180
+    }
+   ]
+  ],
+  "level_names": [
+   null,
+   null,
+   null,
+   {
+    "by": "you",
+    "vi": ""
+   }
+  ],
+  "effect_vi": "Gọi 1 Tử Mãng Xà (24% máu, 28% công của chủ), cắn từ xa gây độc 6 giây; tối đa 2 con.",
+  "tiers_en": [
+   "Purple Cobra: 24% HP, 28% attack, ranged poison bite; max 2",
+   "Bamboo Snake: 65% HP, 65% attack, melee poison bite; max 3",
+   "2 Spiders: 108% HP, 149% attack, ranged bite roots 1.5 s",
+   "1 Bamboo Snake + 2 Spiders + 1 Porcupine (72-90% HP); 30s cd"
+  ],
+  "tiers_vi": [
+   "Tử Mãng Xà: 24% máu, 28% công, cắn xa gây độc; tối đa 2",
+   "Thanh Trúc Xà: 65% máu, 65% công, cắn gần gây độc; tối đa 3",
+   "2 Độc Chu (nhện): 108% máu, 149% công, cắn xa trói 1,5 giây",
+   "1 Thanh Trúc Xà + 2 Độc Chu + 1 Nhím (72-90% máu); hồi 30s"
+  ],
+  "dtype": "Độc"
+ }
+]

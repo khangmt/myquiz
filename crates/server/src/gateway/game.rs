@@ -62,7 +62,7 @@ impl GameService {
         })
     }
 
-    async fn quiz(&self, pin: &str) -> Result<Arc<QuizSnapshot>> {
+    pub(crate) async fn quiz(&self, pin: &str) -> Result<Arc<QuizSnapshot>> {
         if let Some(q) = self.quizzes.lock().unwrap().get(pin) {
             return Ok(q.clone());
         }
@@ -298,6 +298,7 @@ impl GameService {
             )
             .await?;
         self.push_lobby_now(pin).await?;
+        self.battle_remove(pin, player_id).await?;
         Ok(Ok(()))
     }
 
@@ -329,7 +330,12 @@ impl GameService {
 
     pub async fn start(&self, pin: &str) -> Result<Result<(), Code>> {
         let r = self.store.command(pin, Command::Start).await?;
-        self.after_command(pin, r).await
+        let out = self.after_command(pin, r).await?;
+        if out.is_ok() {
+            // Battle Mode: the lobby closes with the first question (theme and teams lock)
+            self.battle_quiz_started(pin).await?;
+        }
+        Ok(out)
     }
 
     /// `host:next`. Podium → Ended goes through [`Self::end_game`] so the
@@ -342,6 +348,12 @@ impl GameService {
         if meta.state == GameState::Podium {
             self.end_game(pin, EndReason::Finished).await?;
             return Ok(Ok(()));
+        }
+        // Battle Mode: heroes are still being set up (the host can press Fight now).
+        if matches!(meta.state, GameState::Leaderboard { .. })
+            && self.battle_blocks_next(pin).await?
+        {
+            return Ok(Err("BATTLE_SETUP"));
         }
         // Exam mode has no leaderboard between questions: Next cuts the
         // pause short instead.
@@ -765,6 +777,8 @@ impl GameService {
             })
             .collect();
         self.hub.publish(pin, Delivery::Each { texts }).await?;
+        self.battle_after_question(pin, &outcome.results, q.time_limit_ms())
+            .await?;
         Ok(())
     }
 

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Đấu trường · myquiz</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#11151f;color:#e8ebf3;font:14px system-ui,sans-serif;height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:12px;padding:8px 14px;background:#1a1f2d;border-bottom:1px solid #2c3347}
+header h1{font-size:17px;margin:0}.pill{background:#2c3347;border-radius:12px;padding:3px 10px;font-size:13px}
+.thp{display:flex;align-items:center;gap:6px;font-weight:700}.thp .bar{width:150px;height:12px;background:#333a4d;border-radius:6px;overflow:hidden}.thp .bar i{display:block;height:100%;transition:width .1s}
+#timer{font:700 22px ui-monospace,monospace;min-width:64px;text-align:right}
+main{flex:1;display:flex;min-height:0}#stageWrap{flex:1;position:relative;min-width:0}#stageWrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+aside{width:360px;transition:none;background:#171c29;border-left:1px solid #2c3347;overflow:auto;padding:12px}
+aside h3{margin:6px 0 8px;font-size:15px}
+button.main{background:#f2c14e;color:#222;border:0;border-radius:8px;padding:9px 14px;font:700 14px system-ui;cursor:pointer}
+button.sec{background:#323950;color:#eee;border:1px solid #445;border-radius:8px;padding:6px 10px;cursor:pointer;font:13px system-ui}
+button.sec.on{background:#f2c14e;color:#222}
+.row{display:flex;gap:8px;align-items:center;margin:6px 0;flex-wrap:wrap}
+select,input{background:#262b3a;color:#eee;border:1px solid #445;border-radius:6px;padding:4px 6px;font:13px system-ui;width:60px}
+table{border-collapse:collapse;width:100%;font-size:12px}td,th{padding:3px 4px;border-bottom:1px solid #2c3347;text-align:left}th{color:#99a;font-weight:600}
+.A{color:#6cb6ff}.B{color:#ff8aa8}.C{color:#6fe08f}.D{color:#ffd35c}.muted{color:#889;font-size:12px}
+.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.teams .col{background:#1f2535;border-radius:8px;padding:6px}
+.pl{display:flex;align-items:center;gap:6px;padding:3px 2px;border-bottom:1px solid #2a3042;font-size:13px}.pl img{width:22px;height:30px;object-fit:cover;object-position:top}
+.pl .mv{margin-left:auto;cursor:pointer;color:#99a;border:0;background:none;font-size:14px}.pl .own{margin-left:0;padding:0 2px;color:#778;opacity:.35}.pl .own.on{color:#f2c14e;opacity:1}
+.banner{position:absolute;left:50%;top:16px;transform:translateX(-50%);background:#000b;padding:10px 22px;border-radius:12px;font:800 22px system-ui;pointer-events:none;text-align:center}
+.banner small{display:block;font:500 14px system-ui;opacity:.85;margin-top:4px}
+.banner.setup{top:8px;padding:6px 20px;font-size:21px;background:#000c;white-space:nowrap}.banner.setup small{font-size:12px;margin-top:1px}.banner .up{font:800 30px ui-monospace,monospace;color:#ffd84a;margin:0 10px;vertical-align:-3px}.banner .rd{font-size:16px;opacity:.85}
+.links a{color:#9cc8ff;font-size:12px;margin-right:8px}
+body.fighting aside{width:250px;padding:8px}body.fighting aside table{font-size:11px}
+.camBar{position:absolute;right:12px;bottom:12px;display:flex;gap:4px;align-items:center;background:#000a;border-radius:10px;padding:5px;z-index:5;font:600 13px system-ui;user-select:none}
+.camBar button{background:#2a3247;color:#e8ecf5;border:0;border-radius:7px;min-width:32px;height:30px;font:700 15px system-ui;cursor:pointer;padding:0 8px}.camBar button:hover{background:#3a4560}
+.camBar button.on{background:#f2c14e;color:#222}.camBar .zl{min-width:48px;text-align:center;color:#cfd6e6}
+#stageWrap.grab{cursor:grab}#stageWrap.grabbing{cursor:grabbing}
+#stageWrap #cv2{display:none}#stageWrap.split #cv{width:50%!important}#stageWrap.split #cv2{display:block;left:50%;width:50%!important}#stageWrap.wait #cv,#stageWrap.wait #cv2{visibility:hidden}
+#stageWrap.split::after{content:'';position:absolute;left:calc(50% - 2px);top:0;bottom:0;width:4px;background:#0b0e16;pointer-events:none}
+.hb{position:absolute;top:14px;transform:translateX(-50%);background:#000b;padding:8px 18px;border-radius:12px;font:800 18px system-ui;pointer-events:none;text-align:center;white-space:nowrap;z-index:4}
+.hb small{display:block;font:500 13px system-ui;opacity:.85;margin-top:3px}#hb0{left:25%}#hb1{left:75%}.hb.win{color:#7dffa0}.hb.lose{color:#ffb0b0}
+</style></head>
+<body>
+<header><h1>⚔ Đấu trường</h1><span class="pill" id="phase">Lobby</span><span class="pill" id="qinfo"></span>
+<span class="thp A"><b id="hpAn">Lam</b> <span class="bar"><i id="hpA" style="background:#3d8bd9;width:100%"></i></span><span id="hpAt">100%</span></span>
+<span class="thp B"><b id="hpBn">Hồng</b> <span class="bar"><i id="hpB" style="background:#e0567d;width:100%"></i></span><span id="hpBt">100%</span></span>
+<span class="thp C" id="thpC" style="display:none"><b id="hpCn">Lục</b> <span class="bar"><i id="hpC" style="background:#3fbf6a;width:100%"></i></span><span id="hpCt">100%</span></span>
+<span class="thp D" id="thpD" style="display:none"><b id="hpDn">Vàng</b> <span class="bar"><i id="hpD" style="background:#e8b52e;width:100%"></i></span><span id="hpDt">100%</span></span>
+<span class="pill" id="wins"></span><span style="flex:1"></span><span class="pill" id="quizLink">Connecting…</span><span id="timer"></span></header>
+<main><div id="stageWrap"><canvas id="bg"></canvas><canvas id="cv"></canvas><canvas id="cv2"></canvas><canvas id="fr"></canvas><canvas id="ov"></canvas><div class="banner" id="banner" hidden></div><div class="hb" id="hb0" hidden></div><div class="hb" id="hb1" hidden></div>
+<div class="camBar" id="camBar" title="Wheel: zoom · drag: move · double-click or 0: reset · F: follow"><button id="camOut" title="Zoom out (−)">−</button><span class="zl" id="camZ">100%</span><button id="camIn" title="Zoom in (+)">+</button><button id="camReset" title="Back to the whole fight (0)">⟲</button><button id="camStill" title="A still view of the whole fight">Still</button><button id="camFollow" title="Follow the fighters (F)">Follow</button></div></div><aside id="side">Loading the engine…</aside></main>
+<script type="module" src="arena.js"></script>
+</body></html>

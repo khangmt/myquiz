@@ -60,6 +60,7 @@ export function Stage({
   tone,
   narrow,
   theme,
+  overlay,
   children,
 }: {
   left?: ReactNode;
@@ -69,6 +70,8 @@ export function Stage({
   tone?: Tone;
   narrow?: boolean;
   theme?: Theme;
+  /** Covers the main area (header and footer stay), e.g. the Battle Mode arena. */
+  overlay?: ReactNode;
   children: ReactNode;
 }) {
   // A phone on its side gets the full width, so answer tiles are not squeezed.
@@ -86,7 +89,8 @@ export function Stage({
           {right && <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2">{right}</div>}
         </div>
       </header>
-      <main className="flex min-h-0 flex-1 flex-col fit:overflow-y-auto">
+      <main className="relative flex min-h-0 flex-1 flex-col fit:overflow-y-auto">
+        {overlay}
         <div className={`mx-auto flex min-h-0 w-full flex-1 flex-col items-center justify-center-safe gap-6 px-4 py-6 text-center short:gap-4 short:py-4 ${width}`}>{children}</div>
       </main>
       {footer && (

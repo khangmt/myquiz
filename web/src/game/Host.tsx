@@ -23,6 +23,8 @@ import type { SessionReport } from "../generated/SessionReport";
 import { asChatMode, ChatModePicker, ChatPopups, useChatPopups, type ChatMode } from "./chat";
 import { hasMedia, MediaZoom, QuestionMedia } from "../media/QuestionMedia";
 import { openMediaWindow, useMediaBroadcast } from "../media/popout";
+import { arenaWindowUrl } from "../battle/arena";
+import type { BattleTag } from "../battle/teams";
 
 /** The host's last choice of what phones show, kept for their next game. */
 const PHONES_KEY = "myquiz.host.phonesShowQuestion";
@@ -138,6 +140,13 @@ export function Host() {
   const [phonesShow, setPhonesShow] = useState(true);
   // Exam mode: the game moves on by itself after each question.
   const [exam, setExam] = useState(false);
+  // Battle Mode: on or off, and its phase (the arena window shows the fights).
+  const [battle, setBattle] = useState<{ on: boolean; phase?: string; teams?: number }>({ on: false });
+  // Battle Mode: the arena shows on the host page itself (Quiz | Arena), and opens by itself when the setup starts
+  const [arenaTab, setArenaTab] = useState(false);
+  // each player's team and whether they lead a hero (their icon in the lobby shows it)
+  const [battleTags, setBattleTags] = useState<Record<string, BattleTag>>({});
+  const battlePhase = useRef<string | undefined>(undefined);
   // The question's image or code, enlarged over the whole screen.
   const [zoomed, setZoomed] = useState(false);
   // Hides the popups on this screen only; players can still send. For when
@@ -201,6 +210,8 @@ export function Host() {
       case "question:start":
         state.current = { state: "question", index: p.d.index };
         lastQuestion.current = p.d;
+        // the quiz comes back when the next question starts
+        setArenaTab(false);
         // A new question starts on a clean screen.
         clearChat();
         setZoomed(false);
@@ -230,6 +241,19 @@ export function Host() {
         return setPhonesShow(p.d.showQuestion);
       case "game:mode":
         return setExam(p.d.exam);
+      case "battle:state":
+        if (p.d?.on && p.d.phase === "setup" && battlePhase.current !== "setup") setArenaTab(true);
+        if (!p.d?.on) setArenaTab(false);
+        battlePhase.current = p.d?.phase;
+        setBattleTags(
+          Object.fromEntries(
+            ((p.d?.on && p.d.players) || []).map((q: { id: string; team: string; owner?: boolean }) => [
+              q.id,
+              { team: q.team, owner: !!q.owner, captain: p.d.captains?.[q.team] === q.id },
+            ]),
+          ),
+        );
+        return setBattle({ on: !!p.d?.on, phase: p.d?.phase, teams: Array.isArray(p.d?.teams) ? p.d.teams.length : 2 });
       case "chat:message":
         if (!hiddenRef.current) addChat(p.d);
         return;
@@ -322,6 +346,16 @@ export function Host() {
     <ThemeContext.Provider value={theme}>
     <Stage
       theme={theme}
+      overlay={
+        battle.on &&
+        live && (
+          <iframe
+            title={t("battle.arenaTab")}
+            src={arenaWindowUrl(pin)}
+            className={`absolute inset-0 z-20 h-full w-full border-0 bg-[#141824] ${arenaTab ? "" : "invisible"}`}
+          />
+        )
+      }
       center={current && t("game.questionOf", { n: current.index + 1, total: current.total })}
       right={
         live && (
@@ -374,6 +408,17 @@ export function Host() {
               )
             )}
             <div className="ml-auto flex min-w-0 flex-1 basis-full flex-wrap items-center justify-end gap-x-3 gap-y-2 sm:basis-0">
+              {battle.on && (
+                <div role="tablist" aria-label={t("battle.open")} className="flex rounded-full border-2 border-ink bg-white p-0.5">
+                  {[false, true].map((a) => (
+                    <button key={String(a)} type="button" role="tab" aria-selected={arenaTab === a} title={a ? t("battle.openHint") : undefined}
+                      onClick={() => setArenaTab(a)}
+                      className={`min-h-9 rounded-full px-4 text-sm font-extrabold ${arenaTab === a ? "bg-ink text-white" : ""}`}>
+                      {a ? t("battle.arenaTab") : t("battle.quizTab")}
+                    </button>
+                  ))}
+                </div>
+              )}
               {shownMedia && (
                 <button type="button" className={btn.ghost} onClick={() => openMediaWindow(pin)} title={t("media.popOutHint")}>
                   {t("media.popOut")} ↗
@@ -411,6 +456,34 @@ export function Host() {
               {view.kind === "lobby" && (
                 <>
                   <ModePicker exam={exam} disabled={busy} onChange={(e) => act({ t: "host:mode", d: { exam: e } })} />
+                  <button
+                    type="button"
+                    className={btn.secondary}
+                    aria-pressed={battle.on}
+                    disabled={busy || exam}
+                    title={t(exam ? "battle.notInExam" : "battle.hint")}
+                    onClick={() => act({ t: "host:battle", d: { on: !battle.on } })}
+                  >
+                    {battle.on ? t("battle.on") : t("battle.off")}
+                  </button>
+                  {battle.on && (
+                    <label className="flex items-center gap-2 rounded-2xl border-[3px] border-ink bg-white px-3 py-1.5 text-sm font-bold shadow-[0_3px_0_var(--color-ink)]" title={t("battle.teamsHint")}>
+                      {t("battle.teams")}
+                      <select
+                        id="battle-teams"
+                        className="rounded-lg bg-sand px-2 py-1 font-bold"
+                        value={battle.teams ?? 2}
+                        disabled={busy}
+                        onChange={(e) => act({ t: "host:battle", d: { on: true, teams: Number(e.target.value) } })}
+                      >
+                        {[2, 3, 4].map((n) => (
+                          <option key={n} value={n}>
+                            {n}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
                   <ThemePicker value={theme} disabled={busy} onChange={(th) => act({ t: "host:theme", d: { theme: th } })} />
                   <button type="button" className={btn.secondary} aria-pressed={locked} onClick={() => act({ t: "host:lock", d: { locked: !locked } })}>
                     {locked ? t("game.unlock") : t("game.lock")}
@@ -429,6 +502,11 @@ export function Host() {
                 <span className="font-bold text-ink/80" aria-live="polite">
                   {t(view.q && view.q.index + 1 >= view.q.total ? "game.mode.podiumIn" : "game.mode.nextIn", { s: secondsLeft(advancesAt, now) })}
                 </span>
+              )}
+              {battle.on && battle.phase === "setup" && (
+                <button type="button" className={btn.secondary} onClick={() => act({ t: "host:fight", d: {} })} title={t("battle.fightHint")}>
+                  {t("battle.fightNow")}
+                </button>
               )}
               {(view.kind === "reveal" || view.kind === "leaderboard" || view.kind === "between") &&
                 nextButton(advancesAt !== null ? t("game.mode.nextNow") : t("game.next"))}
@@ -513,7 +591,7 @@ export function Host() {
                 <Muted>{t("game.waitingForPlayers")}</Muted>
               </div>
             ) : (
-              <LobbyPlayers players={players} act={act} />
+              <LobbyPlayers players={players} act={act} battle={battle.on ? battleTags : undefined} />
             )}
           </section>
         </div>

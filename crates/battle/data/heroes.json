@@ -1,0 +1,966 @@
+{
+ "about": "Hero races, attributes and levels used by the workshop arena. stat(level, points) = (base + growth × (level − 1)) × Π over attributes (1 + percent/100 × points in that attribute); resists are capped at 75. One attribute point per level, level 1–100.",
+ "stats": {
+  "crit": "Critical chance %",
+  "critd": "Critical damage %",
+  "hp": "Max HP",
+  "hpr": "HP regen /s",
+  "pres": "Physical resist %",
+  "patk": "Physical attack",
+  "mp": "Max MP",
+  "mpr": "MP regen /s",
+  "mres": "Magic resist %",
+  "matk": "Magic damage",
+  "range": "Cast range px",
+  "move": "Move speed px/s",
+  "aspd": "Casts / attacks per s"
+ },
+ "attributes": {
+  "str": {
+   "name": "Lực 力",
+   "en": "Strength",
+   "stats": {
+    "hp": 1.3,
+    "hpr": 2,
+    "pres": 0.8,
+    "patk": 1
+   }
+  },
+  "int": {
+   "name": "Trí 智",
+   "en": "Intelligence",
+   "stats": {
+    "mres": 1.2,
+    "matk": 2,
+    "mpr": 2
+   }
+  },
+  "agi": {
+   "name": "Mẫn 敏",
+   "en": "Agility",
+   "stats": {
+    "range": 0.4,
+    "move": 0.5,
+    "aspd": 1.45,
+    "crit": 1,
+    "critd": 0.5
+   }
+  }
+ },
+ "races": {
+  "nhan": {
+   "name": "Nhân tộc 人族",
+   "en": "Human",
+   "note": "Balanced: no weak side, no strong side.",
+   "base_and_growth": {
+    "crit": [
+     25,
+     0
+    ],
+    "critd": [
+     200,
+     0
+    ],
+    "hp": [
+     1900,
+     190
+    ],
+    "hpr": [
+     9.5,
+     0.95
+    ],
+    "pres": [
+     9,
+     0.13
+    ],
+    "patk": [
+     20.5,
+     2.05
+    ],
+    "mp": [
+     150,
+     10
+    ],
+    "mpr": [
+     2,
+     0.15
+    ],
+    "mres": [
+     9,
+     0.13
+    ],
+    "matk": [
+     20.5,
+     2.05
+    ],
+    "range": [
+     300,
+     0.6
+    ],
+    "move": [
+     90,
+     0.1
+    ],
+    "aspd": [
+     0.8,
+     0.006
+    ]
+   },
+   "level1": {
+    "crit": 25,
+    "critd": 200,
+    "hp": 1900,
+    "hpr": 9.5,
+    "pres": 9,
+    "patk": 20.5,
+    "mp": 150,
+    "mpr": 2,
+    "mres": 9,
+    "matk": 20.5,
+    "range": 300,
+    "move": 90,
+    "aspd": 0.8
+   },
+   "level100_no_points": {
+    "crit": 25,
+    "critd": 200,
+    "hp": 20710,
+    "hpr": 103.55,
+    "pres": 21.87,
+    "patk": 223.45,
+    "mp": 1140,
+    "mpr": 16.85,
+    "mres": 21.87,
+    "matk": 223.45,
+    "range": 359.4,
+    "move": 99.9,
+    "aspd": 1.3940000000000001
+   }
+  },
+  "linh": {
+   "name": "U Linh tộc 幽靈族",
+   "en": "Wisp",
+   "note": "Nuker: the longest attack and cast range and fast attacks and casts, strong magic resist — but less damage per hit, low HP and almost no physical resist.",
+   "base_and_growth": {
+    "crit": [
+     22,
+     0
+    ],
+    "critd": [
+     210,
+     0
+    ],
+    "hp": [
+     1450.0,
+     145.0
+    ],
+    "hpr": [
+     5.4,
+     0.54
+    ],
+    "pres": [
+     4,
+     0.06
+    ],
+    "patk": [
+     13.5,
+     1.35
+    ],
+    "mp": [
+     210,
+     15
+    ],
+    "mpr": [
+     3,
+     0.225
+    ],
+    "mres": [
+     13,
+     0.18
+    ],
+    "matk": [
+     24.0,
+     2.4
+    ],
+    "range": [
+     380,
+     0.8
+    ],
+    "move": [
+     95,
+     0.1
+    ],
+    "aspd": [
+     0.9,
+     0.0068
+    ]
+   },
+   "level1": {
+    "crit": 22,
+    "critd": 210,
+    "hp": 1450.0,
+    "hpr": 5.4,
+    "pres": 4,
+    "patk": 13.5,
+    "mp": 210,
+    "mpr": 3,
+    "mres": 13,
+    "matk": 24.0,
+    "range": 380,
+    "move": 95,
+    "aspd": 0.9
+   },
+   "level100_no_points": {
+    "crit": 22,
+    "critd": 210,
+    "hp": 15805.0,
+    "hpr": 58.86,
+    "pres": 9.94,
+    "patk": 147.15,
+    "mp": 1695,
+    "mpr": 25.275000000000002,
+    "mres": 30.82,
+    "matk": 261.6,
+    "range": 459.2,
+    "move": 104.9,
+    "aspd": 1.5732
+   }
+  },
+  "thu": {
+   "name": "Thú tộc 獸族",
+   "en": "Beast",
+   "note": "Most HP and HP regen, strong physical attack and resist, the hardest crits, quick on its feet — but weak magic, little MP and the shortest range.",
+   "base_and_growth": {
+    "crit": [
+     24,
+     0.02
+    ],
+    "critd": [
+     215,
+     0
+    ],
+    "hp": [
+     2050,
+     205
+    ],
+    "hpr": [
+     13.5,
+     1.35
+    ],
+    "pres": [
+     11,
+     0.15
+    ],
+    "patk": [
+     21,
+     2.1
+    ],
+    "mp": [
+     140,
+     9
+    ],
+    "mpr": [
+     2,
+     0.12
+    ],
+    "mres": [
+     7,
+     0.1
+    ],
+    "matk": [
+     18,
+     1.8
+    ],
+    "range": [
+     280,
+     0.45
+    ],
+    "move": [
+     100,
+     0.12
+    ],
+    "aspd": [
+     0.78,
+     0.006
+    ]
+   },
+   "level1": {
+    "crit": 24,
+    "critd": 215,
+    "hp": 2050,
+    "hpr": 13.5,
+    "pres": 11,
+    "patk": 21,
+    "mp": 140,
+    "mpr": 2,
+    "mres": 7,
+    "matk": 18,
+    "range": 280,
+    "move": 100,
+    "aspd": 0.78
+   },
+   "level100_no_points": {
+    "crit": 25.98,
+    "critd": 215,
+    "hp": 22345,
+    "hpr": 147.15,
+    "pres": 25.85,
+    "patk": 228.9,
+    "mp": 1031,
+    "mpr": 13.879999999999999,
+    "mres": 16.9,
+    "matk": 196.20000000000002,
+    "range": 324.55,
+    "move": 111.88,
+    "aspd": 1.374
+   }
+  },
+  "tien": {
+   "name": "Tiên tộc 仙族",
+   "en": "Fairy",
+   "note": "Fastest: most casts per second, the highest critical chance, fastest move, long range, good magic — but fragile, and its crits hit a little softer.",
+   "base_and_growth": {
+    "crit": [
+     30,
+     0
+    ],
+    "critd": [
+     190,
+     0
+    ],
+    "hp": [
+     1620,
+     162
+    ],
+    "hpr": [
+     7.5,
+     0.75
+    ],
+    "pres": [
+     7,
+     0.11
+    ],
+    "patk": [
+     18.5,
+     1.85
+    ],
+    "mp": [
+     170,
+     11
+    ],
+    "mpr": [
+     2.25,
+     0.175
+    ],
+    "mres": [
+     10,
+     0.14
+    ],
+    "matk": [
+     22,
+     2.2
+    ],
+    "range": [
+     330,
+     0.8
+    ],
+    "move": [
+     105,
+     0.14
+    ],
+    "aspd": [
+     0.88,
+     0.0072
+    ]
+   },
+   "level1": {
+    "crit": 30,
+    "critd": 190,
+    "hp": 1620,
+    "hpr": 7.5,
+    "pres": 7,
+    "patk": 18.5,
+    "mp": 170,
+    "mpr": 2.25,
+    "mres": 10,
+    "matk": 22,
+    "range": 330,
+    "move": 105,
+    "aspd": 0.88
+   },
+   "level100_no_points": {
+    "crit": 30,
+    "critd": 190,
+    "hp": 17658,
+    "hpr": 81.75,
+    "pres": 17.89,
+    "patk": 201.65,
+    "mp": 1259,
+    "mpr": 19.575,
+    "mres": 23.86,
+    "matk": 239.8,
+    "range": 409.2,
+    "move": 118.86,
+    "aspd": 1.5928
+   }
+  },
+  "ma": {
+   "name": "Ma tộc 魔族",
+   "en": "Demon",
+   "note": "Glass blade: the highest crit chance and crit damage — but the least HP and low resists.",
+   "base_and_growth": {
+    "crit": [
+     31.0,
+     0.02
+    ],
+    "critd": [
+     245.0,
+     0.0
+    ],
+    "hp": [
+     1600.0,
+     160.0
+    ],
+    "hpr": [
+     7,
+     0.7
+    ],
+    "pres": [
+     6,
+     0.1
+    ],
+    "patk": [
+     21,
+     2.1
+    ],
+    "mp": [
+     150,
+     10
+    ],
+    "mpr": [
+     2,
+     0.15
+    ],
+    "mres": [
+     6,
+     0.1
+    ],
+    "matk": [
+     21,
+     2.1
+    ],
+    "range": [
+     300,
+     0.6
+    ],
+    "move": [
+     97,
+     0.11
+    ],
+    "aspd": [
+     0.8,
+     0.006
+    ]
+   },
+   "level1": {
+    "crit": 31.0,
+    "critd": 245.0,
+    "hp": 1600.0,
+    "hpr": 7,
+    "pres": 6,
+    "patk": 21,
+    "mp": 150,
+    "mpr": 2,
+    "mres": 6,
+    "matk": 21,
+    "range": 300,
+    "move": 97,
+    "aspd": 0.8
+   },
+   "level100_no_points": {
+    "crit": 32.98,
+    "critd": 245.0,
+    "hp": 17440.0,
+    "hpr": 76.3,
+    "pres": 15.9,
+    "patk": 228.9,
+    "mp": 1140,
+    "mpr": 16.85,
+    "mres": 15.9,
+    "matk": 228.9,
+    "range": 359.4,
+    "move": 107.89,
+    "aspd": 1.3940000000000001
+   }
+  },
+  "long": {
+   "name": "Long tộc 龍族",
+   "en": "Dragonkin",
+   "note": "High HP and resists — but slow to level (gains 90% of the levels).",
+   "base_and_growth": {
+    "crit": [
+     25,
+     0
+    ],
+    "critd": [
+     200,
+     0
+    ],
+    "hp": [
+     2000.0,
+     200.0
+    ],
+    "hpr": [
+     10.5,
+     1.05
+    ],
+    "pres": [
+     12.0,
+     0.15
+    ],
+    "patk": [
+     20.5,
+     2.05
+    ],
+    "mp": [
+     150,
+     10
+    ],
+    "mpr": [
+     2,
+     0.15
+    ],
+    "mres": [
+     12.0,
+     0.15
+    ],
+    "matk": [
+     20.5,
+     2.05
+    ],
+    "range": [
+     300,
+     0.6
+    ],
+    "move": [
+     85,
+     0.09
+    ],
+    "aspd": [
+     0.76,
+     0.0057
+    ]
+   },
+   "level1": {
+    "crit": 25,
+    "critd": 200,
+    "hp": 2000.0,
+    "hpr": 10.5,
+    "pres": 12.0,
+    "patk": 20.5,
+    "mp": 150,
+    "mpr": 2,
+    "mres": 12.0,
+    "matk": 20.5,
+    "range": 300,
+    "move": 85,
+    "aspd": 0.76
+   },
+   "level100_no_points": {
+    "crit": 25,
+    "critd": 200,
+    "hp": 21800.0,
+    "hpr": 114.45,
+    "pres": 26.85,
+    "patk": 223.45,
+    "mp": 1140,
+    "mpr": 16.85,
+    "mres": 26.85,
+    "matk": 223.45,
+    "range": 359.4,
+    "move": 93.91,
+    "aspd": 1.3243
+   },
+   "traits": {
+    "level_x": 0.9
+   }
+  },
+  "phuong": {
+   "name": "Phượng tộc 鳳族",
+   "en": "Phoenix",
+   "note": "20% chance to revive once at half HP, fastest mover — but takes +25% damage from ranged hits.",
+   "base_and_growth": {
+    "crit": [
+     30,
+     0
+    ],
+    "critd": [
+     190,
+     0
+    ],
+    "hp": [
+     1550.0,
+     155.0
+    ],
+    "hpr": [
+     7.5,
+     0.75
+    ],
+    "pres": [
+     7,
+     0.11
+    ],
+    "patk": [
+     18.5,
+     1.85
+    ],
+    "mp": [
+     170,
+     11
+    ],
+    "mpr": [
+     2.25,
+     0.175
+    ],
+    "mres": [
+     10,
+     0.14
+    ],
+    "matk": [
+     22,
+     2.2
+    ],
+    "range": [
+     330,
+     0.8
+    ],
+    "move": [
+     118,
+     0.15
+    ],
+    "aspd": [
+     0.88,
+     0.0072
+    ]
+   },
+   "level1": {
+    "crit": 30,
+    "critd": 190,
+    "hp": 1550.0,
+    "hpr": 7.5,
+    "pres": 7,
+    "patk": 18.5,
+    "mp": 170,
+    "mpr": 2.25,
+    "mres": 10,
+    "matk": 22,
+    "range": 330,
+    "move": 118,
+    "aspd": 0.88
+   },
+   "level100_no_points": {
+    "crit": 30,
+    "critd": 190,
+    "hp": 16895.0,
+    "hpr": 81.75,
+    "pres": 17.89,
+    "patk": 201.65,
+    "mp": 1259,
+    "mpr": 19.575,
+    "mres": 23.86,
+    "matk": 239.8,
+    "range": 409.2,
+    "move": 132.85,
+    "aspd": 1.5928
+   },
+   "traits": {
+    "revive": 20,
+    "ranged_taken": 1.25
+   }
+  },
+  "khoi": {
+   "name": "Khôi Lỗi tộc 傀儡族",
+   "en": "Puppet",
+   "note": "20% of hits and skills ignore resist — but slow attacks and 30% longer cooldowns.",
+   "base_and_growth": {
+    "crit": [
+     25,
+     0
+    ],
+    "critd": [
+     200,
+     0
+    ],
+    "hp": [
+     2000.0,
+     200.0
+    ],
+    "hpr": [
+     9.5,
+     0.95
+    ],
+    "pres": [
+     11,
+     0.15
+    ],
+    "patk": [
+     22.0,
+     2.2
+    ],
+    "mp": [
+     150,
+     10
+    ],
+    "mpr": [
+     2,
+     0.15
+    ],
+    "mres": [
+     11,
+     0.15
+    ],
+    "matk": [
+     22.0,
+     2.2
+    ],
+    "range": [
+     300,
+     0.6
+    ],
+    "move": [
+     82,
+     0.09
+    ],
+    "aspd": [
+     0.62,
+     0.0047
+    ]
+   },
+   "level1": {
+    "crit": 25,
+    "critd": 200,
+    "hp": 2000.0,
+    "hpr": 9.5,
+    "pres": 11,
+    "patk": 22.0,
+    "mp": 150,
+    "mpr": 2,
+    "mres": 11,
+    "matk": 22.0,
+    "range": 300,
+    "move": 82,
+    "aspd": 0.62
+   },
+   "level100_no_points": {
+    "crit": 25,
+    "critd": 200,
+    "hp": 21800.0,
+    "hpr": 103.55,
+    "pres": 25.85,
+    "patk": 239.8,
+    "mp": 1140,
+    "mpr": 16.85,
+    "mres": 25.85,
+    "matk": 239.8,
+    "range": 359.4,
+    "move": 90.91,
+    "aspd": 1.0853
+   },
+   "traits": {
+    "pierce": 20,
+    "cd_x": 1.3
+   }
+  },
+  "moc": {
+   "name": "Mộc tộc 木族",
+   "en": "Wood folk",
+   "note": "Like U Linh, with +20% healing.",
+   "base_and_growth": {
+    "crit": [
+     22,
+     0
+    ],
+    "critd": [
+     210,
+     0
+    ],
+    "hp": [
+     1450.0,
+     145.0
+    ],
+    "hpr": [
+     5.4,
+     0.54
+    ],
+    "pres": [
+     4,
+     0.06
+    ],
+    "patk": [
+     13.5,
+     1.35
+    ],
+    "mp": [
+     210,
+     15
+    ],
+    "mpr": [
+     3,
+     0.225
+    ],
+    "mres": [
+     13,
+     0.18
+    ],
+    "matk": [
+     24.0,
+     2.4
+    ],
+    "range": [
+     380,
+     0.8
+    ],
+    "move": [
+     95,
+     0.1
+    ],
+    "aspd": [
+     0.9,
+     0.0068
+    ]
+   },
+   "level1": {
+    "crit": 22,
+    "critd": 210,
+    "hp": 1450.0,
+    "hpr": 5.4,
+    "pres": 4,
+    "patk": 13.5,
+    "mp": 210,
+    "mpr": 3,
+    "mres": 13,
+    "matk": 24.0,
+    "range": 380,
+    "move": 95,
+    "aspd": 0.9
+   },
+   "level100_no_points": {
+    "crit": 22,
+    "critd": 210,
+    "hp": 15805.0,
+    "hpr": 58.86,
+    "pres": 9.94,
+    "patk": 147.15,
+    "mp": 1695,
+    "mpr": 25.275000000000002,
+    "mres": 30.82,
+    "matk": 261.6,
+    "range": 459.2,
+    "move": 104.9,
+    "aspd": 1.5732
+   },
+   "traits": {
+    "heal_x": 1.2
+   }
+  },
+  "huyet": {
+   "name": "Huyết tộc 血族",
+   "en": "Blood",
+   "note": "Drinks blood: heals 12% of the damage it deals, but almost no HP regeneration.",
+   "base_and_growth": {
+    "crit": [
+     25,
+     0
+    ],
+    "critd": [
+     200,
+     0
+    ],
+    "hp": [
+     1900,
+     190
+    ],
+    "hpr": [
+     1,
+     0.1
+    ],
+    "pres": [
+     9,
+     0.13
+    ],
+    "patk": [
+     20.5,
+     2.05
+    ],
+    "mp": [
+     150,
+     10
+    ],
+    "mpr": [
+     2,
+     0.15
+    ],
+    "mres": [
+     9,
+     0.13
+    ],
+    "matk": [
+     20.5,
+     2.05
+    ],
+    "range": [
+     300,
+     0.6
+    ],
+    "move": [
+     90,
+     0.1
+    ],
+    "aspd": [
+     0.8,
+     0.006
+    ]
+   },
+   "level1": {
+    "crit": 25,
+    "critd": 200,
+    "hp": 1900,
+    "hpr": 1,
+    "pres": 9,
+    "patk": 20.5,
+    "mp": 150,
+    "mpr": 2,
+    "mres": 9,
+    "matk": 20.5,
+    "range": 300,
+    "move": 90,
+    "aspd": 0.8
+   },
+   "level100_no_points": {
+    "crit": 25,
+    "critd": 200,
+    "hp": 20710,
+    "hpr": 10.9,
+    "pres": 21.87,
+    "patk": 223.45,
+    "mp": 1140,
+    "mpr": 16.85,
+    "mres": 21.87,
+    "matk": 223.45,
+    "range": 359.4,
+    "move": 99.9,
+    "aspd": 1.394
+   },
+   "traits": {
+    "lifesteal": 12
+   }
+  }
+ },
+ "skill_level_by_hero_level": {
+  "T1": 1,
+  "T2": 25,
+  "T3": 50,
+  "T4": 75
+ },
+ "mp_cost": "skill mp × (1 + 0.3 × (tier − 1))"
+}

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { TeamMark } from "../battle/teams";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { api, ApiFailure } from "../api/client";
@@ -16,6 +17,7 @@ import { asTheme, Avatar, AvatarPicker, randomAvatar, ThemeContext, type Theme }
 import { secondsLeft, useTicker } from "./useCountdown";
 import { asChatMode, ChatBar, type ChatMode } from "./chat";
 import { hasMedia, MediaZoom, QuestionMedia } from "../media/QuestionMedia";
+import { HeroPick, HeroSetup, type Act, type BattleMe, type Catalog } from "../battle/HeroSetup";
 
 const DEVICE_KEY = "myquiz.device";
 const AVATAR_KEY = "myquiz.avatar";
@@ -34,7 +36,11 @@ export function deviceId(): string {
   const s = storage();
   let id = s?.getItem(DEVICE_KEY);
   if (!id) {
-    id = crypto.randomUUID();
+    // randomUUID exists only on https and localhost; a school LAN over plain http has getRandomValues only.
+    id =
+      typeof crypto.randomUUID === "function"
+        ? crypto.randomUUID()
+        : Array.from(crypto.getRandomValues(new Uint8Array(16)), (x) => x.toString(16).padStart(2, "0")).join("");
     s?.setItem(DEVICE_KEY, id);
   }
   return id;
@@ -200,6 +206,11 @@ function Game({ pin, nickname, avatar, onLeave }: { pin: string; nickname: strin
   const [muted, setMuted] = useState(false);
   const [status, setStatus] = useState<SocketStatus>("connecting");
   const [submitError, setSubmitError] = useState<string | null>(null);
+  // Battle Mode: this player's hero state, the skill/race names, and whether the hero screen is in front.
+  const [battle, setBattle] = useState<BattleMe | null>(null);
+  const [catalog, setCatalog] = useState<Catalog | null>(null);
+  const [heroTab, setHeroTab] = useState(false);
+  const setupSeen = useRef<number | null>(null);
   const socket = useRef<GameSocket | null>(null);
   // Kept past the question so the result can name the right answer.
   const lastQuestion = useRef<QuestionStart | null>(null);
@@ -234,6 +245,8 @@ function Game({ pin, nickname, avatar, onLeave }: { pin: string; nickname: strin
   const onPush = useCallback((p: ServerPush) => {
     switch (p.t) {
       case "question:start":
+        // A new question shows the quiz first; the Hero tab stays one tap away.
+        setHeroTab(false);
         setSubmitError(null);
         lastQuestion.current = p.d;
         setZoomed(false);
@@ -259,6 +272,18 @@ function Game({ pin, nickname, avatar, onLeave }: { pin: string; nickname: strin
         return setShowQuestion(p.d.showQuestion);
       case "player:muted":
         return setMuted(p.d.muted);
+      case "battle:me": {
+        const b = p.d as BattleMe;
+        // When a question ends and the hero setup starts, a hero leader's phone opens the Hero tab
+        // (once; after that they switch freely). Players without a hero stay on the quiz.
+        if (b?.phase === "setup" && b.owner && b.me?.race && setupSeen.current !== b.q) {
+          setupSeen.current = b.q ?? 0;
+          // let the student see Correct / Incorrect first, then open the Hero tab
+          setTimeout(() => setHeroTab(true), 3000);
+        }
+        setBattle(b);
+        return;
+      }
       case "player:kicked":
         storage()?.removeItem(tokenKey(pin));
         socket.current?.close();
@@ -306,6 +331,15 @@ function Game({ pin, nickname, avatar, onLeave }: { pin: string; nickname: strin
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pin, onPush, fromSnapshot]);
 
+  useEffect(() => {
+    if (!battle?.on || catalog || status !== "open") return;
+    socket.current?.request<Catalog>({ t: "battle:catalog", d: {} }).then(setCatalog).catch(() => {});
+  }, [battle?.on, catalog, status]);
+  const act: Act = (a) => (socket.current ? socket.current.request({ t: "battle:act", d: { a } }) : Promise.reject(new AckError("DISCONNECTED")));
+  // After the first rewards the hero can be set up any time (during questions too) until the teacher starts the battle.
+  const inSetup = !!battle?.on && !!battle.me && battle.phase !== "lobby" && !!battle.me.race && battle.q !== undefined && battle.q > 0;
+  const heroShown = inSetup && heroTab;
+
   const advancesAt = view.kind === "result" ? (view.r.advancesAt ?? null) : null;
   const now = useTicker(view.kind === "question" || advancesAt !== null, useCallback(() => socket.current?.serverNow() ?? Date.now(), []));
 
@@ -344,29 +378,44 @@ function Game({ pin, nickname, avatar, onLeave }: { pin: string; nickname: strin
   return (
     <ThemeContext.Provider value={theme}>
     <Stage
-      narrow
-      tone={tone}
+      narrow={!heroShown}
+      tone={heroShown ? undefined : tone}
       theme={theme}
       left={
         me && !over ? (
           <span className="flex min-w-0 items-center gap-2 font-semibold">
-            <Avatar id={me.avatar} size={36} />
+            <TeamMark tag={battle?.me?.team ? { team: battle.me.team, owner: !!battle.owner } : null}>
+              <Avatar id={me.avatar} size={36} />
+            </TeamMark>
             <span className="truncate">{me.nickname}</span>
           </span>
         ) : undefined
       }
       right={me && !over && <Chip>{t("game.points", { count: me.score })}</Chip>}
-      footer={chatShown && chatMode !== "off" && <ChatBar mode={chatMode} muted={muted} textAllowed={view.kind !== "question"} send={sendChat} />}
+      footer={chatShown && !heroShown && chatMode !== "off" && <ChatBar mode={chatMode} muted={muted} textAllowed={view.kind !== "question"} send={sendChat} />}
     >
       {status === "reconnecting" && <Notice kind="warn">{t("game.reconnecting")}</Notice>}
       {submitError && <Notice kind="error">{t(`game.errors.${submitError}`, { defaultValue: t("errors.INTERNAL") })}</Notice>}
 
+      {inSetup && (
+        <div className="flex w-full justify-center gap-2" role="tablist" aria-label={t("battle.phone.tabs")}>
+          {[false, true].map((h) => (
+            <button key={String(h)} type="button" role="tab" aria-selected={heroTab === h} onClick={() => setHeroTab(h)}
+              className={`min-h-11 rounded-full border-2 border-ink px-4 font-extrabold ${heroTab === h ? "bg-ink text-white" : "bg-white"}`}>
+              {h ? t("battle.phone.heroTab") : t("battle.phone.quizTab")}
+            </button>
+          ))}
+        </div>
+      )}
+      {heroShown && battle && <HeroSetup b={battle} cat={catalog} act={act} now={now} />}
+      {!heroShown && (<>
       {view.kind === "connecting" && <Muted>{t("common.loading")}</Muted>}
       {view.kind === "lobby" && (
         <>
           <span className="animate-pop">{me ? <Avatar id={me.avatar} size={120} /> : <Badge>✓</Badge>}</span>
           <Big>{t("game.youreIn")}</Big>
           <Muted>{t("game.waitForHost")}</Muted>
+          {battle?.on && battle.phase === "lobby" && <HeroPick b={battle} cat={catalog} act={act} />}
           <Waiting />
         </>
       )}
@@ -453,6 +502,7 @@ function Game({ pin, nickname, avatar, onLeave }: { pin: string; nickname: strin
         </>
       )}
       {view.kind === "banned" && <Big>{t("game.errors.BANNED")}</Big>}
+      </>)}
       {view.kind === "rejoinWait" && (
         <>
           <Big>{t("game.rejoin.waitTitle")}</Big>

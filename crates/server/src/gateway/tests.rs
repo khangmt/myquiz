@@ -1240,3 +1240,185 @@ async fn mute_stops_a_players_chat_until_unmuted() {
     a.ok("player:chat", json!({ "emoji": "clap" })).await;
     assert_eq!(host.push("chat:message").await["emoji"], "clap");
 }
+
+#[tokio::test]
+async fn battle_mode_setup_fight_and_rewards() {
+    let env = env_or_skip!();
+    let (pin, sid, _) = seed_game(&env).await;
+    let mut host = Bot::connect(&env.addr, Some(&sid)).await;
+    host.ok("host:attach", json!({ "pin": pin })).await;
+    assert_eq!(host.push("battle:state").await["on"], false);
+    // Battle Mode is a lobby option; bad options are refused.
+    assert_eq!(
+        host.refused("host:battle", json!({ "on": true, "pattern": ["chess"] }))
+            .await,
+        "INVALID"
+    );
+    host.ok(
+        "host:battle",
+        json!({ "on": true, "pattern": ["pvp"], "theme": "gift" }),
+    )
+    .await;
+    let st = host.push("battle:state").await;
+    assert_eq!(
+        (st["on"].clone(), st["phase"].clone()),
+        (json!(true), json!("lobby"))
+    );
+
+    // Four players: two per team, each picks a race in the lobby.
+    let mut bots = Vec::new();
+    for (i, (nick, race)) in [
+        ("An", "nhan"),
+        ("Bình", "linh"),
+        ("Chi", "thu"),
+        ("Dũng", "tien"),
+    ]
+    .iter()
+    .enumerate()
+    {
+        let mut b = Bot::connect(&env.addr, None).await;
+        b.ok(
+            "player:join",
+            json!({ "pin": pin, "nickname": nick, "deviceId": format!("bd-{i}") }),
+        )
+        .await;
+        let me = b.push("battle:me").await;
+        assert_eq!(me["me"]["name"], *nick);
+        assert_eq!(me["owner"], true);
+        b.ok("battle:act", json!({ "a": { "op": "pick", "race": race } }))
+            .await;
+        assert_eq!(b.push("battle:me").await["me"]["race"], *race);
+        // Setup actions wait for the setup time.
+        assert_eq!(
+            b.refused("battle:act", json!({ "a": { "op": "reroll" } }))
+                .await,
+            "Wait for the setup time"
+        );
+        bots.push(b);
+    }
+    let teams: Vec<String> = host.push("battle:state").await["players"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|p| p["team"].as_str().unwrap().to_string())
+        .collect();
+    assert!(teams.len() <= 4);
+
+    // Question 0 ends (skipped): every phone gets gold, a shop and 20 s of setup.
+    host.ok("host:start", json!({})).await;
+    host.push("question:start").await;
+    host.ok("host:skip", json!({ "index": 0 })).await;
+    for b in bots.iter_mut() {
+        let me = loop {
+            let m = b.push("battle:me").await;
+            if m["phase"] == "setup" {
+                break m;
+            }
+        };
+        // no timer: the teacher starts the battle
+        assert_eq!(me["endsAt"].as_u64().unwrap(), 0);
+        assert!(me["me"]["gold"].as_i64().unwrap() >= 4, "{me}");
+        assert_eq!(me["me"]["shop"].as_array().unwrap().len(), 3);
+        // the gift theme: one free card
+        assert!(me["me"]["free"].is_u64(), "{me}");
+        let free = me["me"]["free"].as_u64().unwrap();
+        b.ok("battle:act", json!({ "a": { "op": "buy", "i": free } }))
+            .await;
+        let after = b.push("battle:me").await;
+        assert_eq!(after["me"]["skills"].as_array().unwrap().len(), 1);
+        assert_eq!(
+            after["me"]["gold"], me["me"]["gold"],
+            "the free card costs nothing"
+        );
+    }
+    // The quiz is never held up: the host can go on during the setup.
+    host.ok(
+        "host:next",
+        json!({ "expect": { "state": "reveal", "index": 0 } }),
+    )
+    .await;
+    // Ready only tells the teacher; the teacher starts the battle.
+    for b in bots.iter_mut() {
+        b.ok("battle:act", json!({ "a": { "op": "ready", "on": true } }))
+            .await;
+    }
+    host.ok("host:fight", json!({})).await;
+    let fight = host.push("battle:fight").await;
+    assert_eq!(fight["q"], 1);
+    assert_eq!(fight["plans"].as_array().unwrap().len(), 1);
+    let setup = &fight["plans"][0]["setup"];
+    assert_eq!(
+        setup["team_a"].as_array().unwrap().len() + setup["team_b"].as_array().unwrap().len(),
+        4
+    );
+    let winner = fight["results"][0]["winner"].as_str().unwrap().to_string();
+    // The host can replay it: the same input gives the same fight.
+    let again: Value =
+        serde_json::from_str(&myquiz_battle::api::battle_json(&setup.to_string())).unwrap();
+    assert_eq!(again["winner"], winner.as_str());
+    for b in bots.iter_mut() {
+        let r = b.push("battle:result").await;
+        assert_eq!(r["outcome"]["mode"], "pvp");
+    }
+    // After the fight heroes can be changed again (Ready is cleared), and Next goes on.
+    for b in bots.iter_mut() {
+        let me = loop {
+            let m = b.push("battle:me").await;
+            if m["phase"] == "result" {
+                break m;
+            }
+        };
+        assert_eq!(me["me"]["ready"], false);
+        b.ok(
+            "battle:act",
+            json!({ "a": { "op": "pos", "row": 0, "col": 0 } }),
+        )
+        .await;
+    }
+    host.ok(
+        "host:next",
+        json!({ "expect": { "state": "leaderboard", "index": 0 } }),
+    )
+    .await;
+}
+
+#[tokio::test]
+async fn battle_waits_for_the_teacher() {
+    let env = env_or_skip!();
+    let (pin, sid, _) = seed_game(&env).await;
+    let mut host = Bot::connect(&env.addr, Some(&sid)).await;
+    host.ok("host:attach", json!({ "pin": pin })).await;
+    host.ok("host:battle", json!({ "on": true, "pattern": ["pve"] }))
+        .await;
+    let mut p = Bot::connect(&env.addr, None).await;
+    p.ok(
+        "player:join",
+        json!({ "pin": pin, "nickname": "Solo", "deviceId": "bd-solo" }),
+    )
+    .await;
+    p.ok(
+        "battle:act",
+        json!({ "a": { "op": "pick", "race": "thu" } }),
+    )
+    .await;
+    host.ok("host:start", json!({})).await;
+    host.push("question:start").await;
+    host.ok("host:skip", json!({ "index": 0 })).await;
+    // Ready alone starts nothing, and no timer runs out.
+    p.ok("battle:act", json!({ "a": { "op": "ready", "on": true } }))
+        .await;
+    tokio::time::sleep(std::time::Duration::from_millis(1500)).await;
+    let (_, s) = env.store.battle(&pin).await.unwrap();
+    let doc: Value = serde_json::from_str(&s.unwrap()).unwrap();
+    assert_eq!(doc["battle"]["phase"], "setup");
+    // The teacher presses Battle start.
+    host.ok("host:fight", json!({})).await;
+    let fight = host.push("battle:fight").await;
+    assert_eq!(fight["round"], "pve");
+    assert_eq!(fight["plans"][0]["label"], "pveA");
+    assert_eq!(
+        host.refused("host:fight", json!({})).await,
+        "STALE",
+        "the fight already ran"
+    );
+}

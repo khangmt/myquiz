@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { ClientMessage } from "../generated/ClientMessage";
 import type { LobbyPlayer } from "../generated/LobbyPlayer";
+import { TEAM_COLOR, TEAM_TINT, TeamMark, type BattleTag } from "../battle/teams";
 import { Avatar } from "./avatars";
 import { panel } from "./ui";
 
@@ -95,7 +96,7 @@ function MutedMark() {
  * pick from. The bar never moves or hides behind chips, however many join,
  * and the chips scroll under it when they fill the panel.
  */
-export function LobbyPlayers({ players, act }: { players: LobbyPlayer[]; act: Act }) {
+export function LobbyPlayers({ players, act, battle }: { players: LobbyPlayer[]; act: Act; battle?: Record<string, BattleTag> }) {
   const { t } = useTranslation();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   // A player who leaves, or is removed, is no longer selected.
@@ -135,11 +136,34 @@ export function LobbyPlayers({ players, act }: { players: LobbyPlayer[]; act: Ac
             <span className="text-sm text-ink/60">{t("game.players.pickHint")}</span>
           )}
         </div>
+        {selected && battle?.[selected.id] && (
+          <button
+            type="button"
+            aria-pressed={battle[selected.id].owner}
+            title={t("battle.leaderHint")}
+            className={`rounded-full border-2 border-ink px-3 py-1 text-sm font-extrabold ${battle[selected.id].owner ? "bg-sun" : "bg-white hover:bg-mint"}`}
+            onClick={() => void act({ t: "host:hero", d: { id: selected.id, owner: !battle[selected.id].owner } })}
+          >
+            {battle[selected.id].owner ? t("battle.leaderOn") : t("battle.leaderOff")}
+          </button>
+        )}
+        {selected && battle?.[selected.id]?.owner && (
+          <button
+            type="button"
+            aria-pressed={!!battle[selected.id].captain}
+            title={t("battle.captainHint")}
+            className={`rounded-full border-2 border-ink px-3 py-1 text-sm font-extrabold ${battle[selected.id].captain ? "bg-sun" : "bg-white hover:bg-mint"}`}
+            onClick={() => void act({ t: "host:hero", d: { id: selected.id, captain: !battle[selected.id].captain } })}
+          >
+            ★★ {battle[selected.id].captain ? t("battle.captainOn") : t("battle.captainOff")}
+          </button>
+        )}
         <PlayerActions player={selected} act={act} />
       </div>
       <ul className="-mx-1 flex min-h-0 flex-1 flex-wrap content-start gap-2 overflow-y-auto px-1 pb-2 pt-1">
         {players.map((p) => {
           const on = p.id === selected?.id;
+          const tag = battle?.[p.id];
           return (
             <li key={p.id} className="animate-pop">
               <button
@@ -147,9 +171,13 @@ export function LobbyPlayers({ players, act }: { players: LobbyPlayer[]; act: Ac
                 aria-pressed={on}
                 aria-label={t("game.players.select", { name: p.nickname })}
                 onClick={() => setSelectedId(on ? null : p.id)}
-                className={`flex max-w-[16rem] items-center gap-2 rounded-full border-2 border-ink py-1 pl-1 pr-3 text-lg font-bold transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-lagoon/60 ${on ? "bg-sun shadow-[0_3px_0_var(--color-ink)]" : "bg-white hover:bg-mint"}`}
+                className={`flex max-w-[16rem] items-center gap-2 rounded-full border-2 border-ink py-1 pl-1 pr-3 text-lg font-bold transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-lagoon/60 ${on ? "bg-sun shadow-[0_3px_0_var(--color-ink)]" : tag ? "" : "bg-white hover:bg-mint"}`}
+                // Battle Mode: the chip takes its team's colour
+                style={tag && !on ? { background: TEAM_TINT[tag.team], borderColor: TEAM_COLOR[tag.team], borderWidth: 3 } : undefined}
               >
-                <Avatar id={p.avatar} size={40} />
+                <TeamMark tag={tag}>
+                  <Avatar id={p.avatar} size={40} />
+                </TeamMark>
                 <span className="min-w-0 truncate">{p.nickname}</span>
                 {p.muted && <MutedMark />}
               </button>

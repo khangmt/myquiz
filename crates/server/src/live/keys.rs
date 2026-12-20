@@ -2,6 +2,8 @@
 //! expires 24 h after the game ends.
 
 pub const DEADLINES: &str = "games:deadlines";
+/// Battle Mode: PINs by the end of their hero setup time.
+pub const BATTLE_DEADLINES: &str = "battles:deadlines";
 
 pub fn pin(pin: &str) -> String {
     format!("pin:{pin}")
@@ -50,4 +52,8 @@ pub fn rejoin(pin: &str) -> String {
 /// Player id to the device the host let back in under that name.
 pub fn rejoin_ok(pin: &str) -> String {
     format!("game:{pin}:rejoin:ok")
+}
+/// Battle Mode state (`v` version, `s` JSON), see `lua/battle_cas.lua`.
+pub fn battle(pin: &str) -> String {
+    format!("game:{pin}:battle")
 }
