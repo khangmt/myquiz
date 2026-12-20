@@ -670,7 +670,7 @@
       "noSkills": "No skills yet: buy one from the shop.",
       "bench": "Bench",
       "sell": "Sell · +{{n}}",
-      "benched": "On the bench (tap to use):",
+      "benched": "Bench:",
       "shop": "Shop",
       "reroll": "New cards · {{n}}",
       "slot": "+1 slot · {{n}}",
@@ -714,7 +714,16 @@
         "D": "Team Vàng (gold)"
       },
       "players_one": "{{count}} player",
-      "players_other": "{{count}} players"
+      "players_other": "{{count}} players",
+      "type": {
+        "attack": "Attack",
+        "buff": "Buff",
+        "debuff": "Debuff",
+        "passive": "Passive"
+      },
+      "mp": "{{n}} MP",
+      "cd": "{{n}} s",
+      "use": "Use"
     }
   }
 }

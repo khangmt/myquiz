@@ -215,6 +215,15 @@ function txt(text, col, size, weight = 700) {
   g.strokeText(text, 4, c.height / 2); g.fillStyle = col; g.fillText(text, 4, c.height / 2); TXT.set(key, c); return c;
 }
 const blitC = (c, x, y) => octx.drawImage(c, Math.round(x - c.width / 2), Math.round(y - c.height / 2));
+// a cast shows the skill's icon (battle-art/skill-icons, the workshop's pick) before its name; until the icon loads, the name alone
+const ICON = Object.fromEntries(CAT.skills.map(k => { const im = new Image(); im.src = `${globalThis.ARENA_ART}skill-icons/${k.id}.png`; return [k.id, im]; }));
+function castTag(k, size) {
+  const t = txt(k.name, '#ffe9a8', size), im = ICON[k.id]; if (!im || !im.complete || !im.naturalWidth) return t;
+  const s = Math.round(size * 1.35), key = 'ic|' + k.id + '|' + s + '|' + t.width; let c = TXT.get(key); if (c) return c;
+  c = document.createElement('canvas'); c.width = s + 2 + t.width; c.height = Math.max(s + 2, t.height); const g = c.getContext('2d'), y = Math.round((c.height - s) / 2);
+  g.fillStyle = '#000c'; g.fillRect(0, y - 1, s + 2, s + 2); g.imageSmoothingEnabled = false; g.drawImage(im, 1, y, s, s);
+  g.drawImage(t, s + 2, Math.round((c.height - t.height) / 2)); TXT.set(key, c); return c;
+}
 function layout() { ST.layout(); if (ST2 && fight2) ST2.layout(); const dpr = Math.min(devicePixelRatio || 1, 2), r = ov.getBoundingClientRect(); ov.width = Math.round(r.width * dpr); ov.height = Math.round(r.height * dpr);
   OX2 = fight2 ? Math.round((cv2.getBoundingClientRect().left - r.left) * dpr) : 0; TXT.clear(); for (const f of [fight, fight2]) if (f && f.ready) labels(f); }
 let ST2 = null, OX2 = 0; const cv2 = $('cv2');
@@ -311,7 +320,7 @@ function drawFight(f, now) {
   while (f.ei < R.events.length && R.events[f.ei][0] <= t) { const [et, kind, from, to, amt, what] = R.events[f.ei++];
     if (kind === 'cast' || kind === 'attack') F.act[from] = { kind, t: et };
     if (kind === 'cast') { const k = SK[what]; const tier = (R.units[from].skills.find(s => s.id === what) || {}).tier || 0;
-      if (k && (!f.crowd || tier >= 2)) push(f, { u: from, c: txt(k.name, '#ffe9a8', nsz * 0.9), t0: et, name: true }); }
+      if (k && (!f.crowd || tier >= 2)) push(f, { u: from, c: castTag(k, nsz * 0.9), t0: et, name: true }); }
     else if (kind === 'dmg' && amt > 0) { F.hit[to] = et; if (!f.crowd || amt >= R.units[to].max * 0.04) push(f, { u: to, c: txt(String(amt), '#ffffff', nsz, 800), t0: et }); }
     else if (kind === 'reflect' && amt > 0 && !f.crowd) push(f, { u: to, c: txt(String(amt), '#c9a3ff', nsz, 800), t0: et });
     else if (kind === 'heal' && amt > 0 && what !== 'theme') push(f, { u: to, c: txt('+' + amt, '#6dff8a', nsz, 800), t0: et });

@@ -3,9 +3,10 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { btn, panel } from "../game/ui";
+import { SkillIcon, SkillMeta, type SkillInfo } from "./SkillIcon";
 
 export type Catalog = {
-  skills: { id: string; name: string; type: string; elements: string[]; effect: string; price: number }[];
+  skills: SkillInfo[];
   races: { id: string; name: string; en: string; note: string }[];
 };
 type Owned = { id: string; lv: number };
@@ -58,8 +59,6 @@ const COLS = 5;
 export const squareOf = (p: { row: number; col: number }) => p.row * COLS + p.col + 1;
 const posOf = (n: number) => ({ row: Math.floor((n - 1) / COLS), col: (n - 1) % COLS });
 
-const EL_COLOR: Record<string, string> = { "Hỏa": "#e4572e", "Thủy": "#2e86ab", "Mộc": "#3e8e41", "Thổ": "#a0785a", "Kim": "#8a8f99", "Phong": "#5fb3b3", "Lôi": "#8e6bd8", "Độc": "#6b8e23", "Băng": "#7fb7d8", "Quang": "#e0b000", "Ám": "#5a4a6a" };
-const dot = (els?: string[]) => EL_COLOR[els?.[0] ?? ""] ?? "#b8b2a2";
 const TARGETS = ["near", "far", "lowhp", "highhp", "lowpct", "support", "element", "focus", "heroes", "boss", "rand"] as const;
 
 /** Lobby: pick a race (the look and name come with it). */
@@ -104,6 +103,7 @@ export function HeroSetup({ b, cat, act, now }: { b: BattleMe; cat: Catalog | nu
   const { t } = useTranslation();
   const [err, setErr] = useState<string | null>(null);
   const [open, setOpen] = useState<string | null>(null); // a skill whose actions are shown
+  const [peek, setPeek] = useState<number | null>(null); // a shop card shown in full
   const [tactics, setTactics] = useState(false);
   const [statsOpen, setStatsOpen] = useState(false);
   const me = b.me;
@@ -264,32 +264,50 @@ export function HeroSetup({ b, cat, act, now }: { b: BattleMe; cat: Catalog | nu
               <h2 className="text-base font-black">{t("battle.phone.skills")}</h2>
               <span className="ml-auto text-xs font-bold text-ink/70">{t("battle.phone.slots", { n: owned.length, of: me.slots })}</span>
             </div>
-            <div className="flex gap-2 overflow-x-auto pb-1">
+            <div className="flex flex-wrap gap-2.5 pb-1">
               {owned.map((k) => (
-                <button key={k.id} type="button" aria-expanded={open === k.id} onClick={() => setOpen(open === k.id ? null : k.id)}
-                  className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border-2 border-ink bg-white px-3 text-sm font-extrabold">
-                  <span aria-hidden className="h-2.5 w-2.5 rounded-full" style={{ background: dot(sk(k.id)?.elements) }} />
-                  {sk(k.id)?.name ?? k.id} <span className="text-ink/60">{"★".repeat(k.lv)}</span>
+                <button key={k.id} type="button" aria-expanded={open === k.id} aria-label={`${sk(k.id)?.name ?? k.id} ★${k.lv}`} onClick={() => setOpen(open === k.id ? null : k.id)}
+                  className={`rounded-xl p-0.5 ${open === k.id ? "ring-[3px] ring-sea" : ""}`}>
+                  <SkillIcon id={k.id} k={sk(k.id)} lv={k.lv} size={48} />
                 </button>
               ))}
-              {owned.length === 0 && <span className="text-sm font-semibold text-ink/60">{t("battle.phone.noSkills")}</span>}
+              {Array.from({ length: Math.max(0, me.slots - owned.length) }, (_, i) => (
+                <span key={`e${i}`} aria-hidden className="m-0.5 h-12 w-12 rounded-lg border-2 border-dashed border-ink/30" />
+              ))}
+              {owned.length === 0 && <span className="self-center text-sm font-semibold text-ink/60">{t("battle.phone.noSkills")}</span>}
             </div>
-            {open && owned.some((k) => k.id === open) && (
-              <div className="mt-2 flex flex-wrap items-center gap-2 rounded-2xl border-2 border-ink bg-white p-2">
-                <p className="w-full text-sm font-semibold">{sk(open)?.effect}</p>
-                <button type="button" disabled={ready} className={`${btn.secondary} min-h-11 px-3 py-1 text-sm`} onClick={() => go({ op: "bench", skill: open })}>{t("battle.phone.bench")}</button>
-                <button type="button" disabled={ready} className={`${btn.secondary} min-h-11 px-3 py-1 text-sm`} onClick={() => { go({ op: "sell", skill: open }); setOpen(null); }}>
-                  {t("battle.phone.sell", { n: b.sell?.[open] ?? 0 })}
-                </button>
+            {open && (owned.some((k) => k.id === open) || me.bench.some((k) => k.id === open)) && (
+              <div className="mt-2 flex flex-col gap-2 rounded-2xl border-2 border-ink bg-white p-2">
+                <div className="flex items-center gap-2">
+                  <SkillIcon id={open} k={sk(open)} size={40} />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-black leading-tight">{sk(open)?.name ?? open}</p>
+                    <SkillMeta k={sk(open)} />
+                  </div>
+                </div>
+                {sk(open)?.effect && <p className="text-sm font-semibold leading-snug">{sk(open)?.effect}</p>}
+                <div className="flex flex-wrap gap-2">
+                  {owned.some((k) => k.id === open) ? (
+                    <button type="button" disabled={ready} className={`${btn.secondary} min-h-11 px-3 py-1 text-sm`} onClick={() => go({ op: "bench", skill: open })}>{t("battle.phone.bench")}</button>
+                  ) : (
+                    <button type="button" disabled={ready} className={`${btn.secondary} min-h-11 px-3 py-1 text-sm`} onClick={() => go({ op: "unbench", skill: open })}>{t("battle.phone.use")}</button>
+                  )}
+                  <button type="button" disabled={ready} className={`${btn.secondary} min-h-11 px-3 py-1 text-sm`} onClick={() => { go({ op: "sell", skill: open }); setOpen(null); }}>
+                    {t("battle.phone.sell", { n: b.sell?.[open] ?? 0 })}
+                  </button>
+                </div>
               </div>
             )}
             {me.bench.length > 0 && (
-              <p className="mt-1 text-xs font-bold text-ink/70">
-                {t("battle.phone.benched")}{" "}
+              <div className="mt-2 flex items-center gap-2">
+                <span className="text-xs font-bold text-ink/70">{t("battle.phone.benched")}</span>
                 {me.bench.map((k) => (
-                  <button key={k.id} type="button" disabled={ready} className="ml-1 underline" onClick={() => go({ op: "unbench", skill: k.id })}>{sk(k.id)?.name ?? k.id}</button>
+                  <button key={k.id} type="button" aria-label={`${sk(k.id)?.name ?? k.id} ★${k.lv}`} aria-expanded={open === k.id} onClick={() => setOpen(open === k.id ? null : k.id)}
+                    className={`rounded-lg p-0.5 opacity-75 ${open === k.id ? "ring-[3px] ring-sea" : ""}`}>
+                    <SkillIcon id={k.id} k={sk(k.id)} lv={k.lv} size={36} />
+                  </button>
                 ))}
-              </p>
+              </div>
             )}
           </div>
         </div>
@@ -313,15 +331,18 @@ export function HeroSetup({ b, cat, act, now }: { b: BattleMe; cat: Catalog | nu
               const price = free ? 0 : (k?.price ?? 3);
               const have = owned.find((o) => o.id === id) ?? me.bench.find((o) => o.id === id);
               return (
-                <li key={`${i}-${id}`} className="flex items-center gap-3 rounded-2xl border-2 border-ink bg-white py-2 pl-3 pr-2">
-                  <span aria-hidden className="h-3 w-3 shrink-0 rounded-full" style={{ background: dot(k?.elements) }} />
-                  <div className="min-w-0 flex-1">
-                    <p className="font-black leading-tight">
-                      {k?.name ?? id} {have && <span className="text-xs font-extrabold text-sea">{t("battle.phone.levelsUp")}</span>}
-                    </p>
-                    <p className="line-clamp-2 text-sm font-semibold leading-snug text-ink/75">{k?.effect || k?.type}</p>
-                  </div>
-                  <button type="button" disabled={ready || me.gold < price} className="min-h-11 min-w-20 shrink-0 rounded-xl border-2 border-ink bg-sand px-2 font-black disabled:opacity-40" onClick={() => go({ op: "buy", i })}>
+                <li key={`${i}-${id}`} className="flex items-center gap-2.5 rounded-2xl border-2 border-ink bg-white py-1.5 pl-2 pr-2">
+                  <button type="button" className="flex min-w-0 flex-1 items-center gap-2.5 text-left" aria-expanded={peek === i} onClick={() => setPeek(peek === i ? null : i)}>
+                    <SkillIcon id={id} k={k} lv={have?.lv} size={44} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-black leading-tight">
+                        {k?.name ?? id} {have && <span className="text-xs font-extrabold text-sea">{t("battle.phone.levelsUp")}</span>}
+                      </span>
+                      <SkillMeta k={k} />
+                      {k?.effect && <span className={`block text-xs font-semibold leading-snug text-ink/75 ${peek === i ? "" : "truncate"}`}>{k.effect}</span>}
+                    </span>
+                  </button>
+                  <button type="button" disabled={ready || me.gold < price} className="min-h-11 min-w-[4.5rem] shrink-0 rounded-xl border-2 border-ink bg-sand px-2 font-black disabled:opacity-40" onClick={() => go({ op: "buy", i })}>
                     {free ? t("battle.phone.free") : t("battle.phone.buy", { n: price })}
                   </button>
                 </li>

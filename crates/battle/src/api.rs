@@ -716,8 +716,12 @@ pub fn phone_catalog() -> &'static serde_json::Value {
                     Some(a) if !a.is_empty() => k["elements"].clone(),
                     _ => k["subtypes"].clone(),
                 };
+                // MP and cooldown at the first skill level, for the phone's skill tiles
+                let ck = skill::compile(d, id);
+                let first = |v: Option<&Vec<f64>>| v.and_then(|x| x.first().copied());
                 serde_json::json!({ "id": id, "name": k["name"], "type": k["type"], "elements": els,
-                    "effect": effect, "price": costs.get(id).copied().unwrap_or(3.0) })
+                    "effect": effect, "price": costs.get(id).copied().unwrap_or(3.0),
+                    "mp": first(ck.as_ref().map(|c| &c.mp)), "cd": first(ck.as_ref().map(|c| &c.cd)) })
             })
             .collect();
         let races: Vec<serde_json::Value> = stats::races(d)

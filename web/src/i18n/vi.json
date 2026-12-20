@@ -662,7 +662,7 @@
       "noSkills": "Chưa có kỹ năng: mua ở cửa hàng.",
       "bench": "Cất",
       "sell": "Bán · +{{n}}",
-      "benched": "Đang cất (chạm để dùng):",
+      "benched": "Đang cất:",
       "shop": "Cửa hàng",
       "reroll": "Thẻ mới · {{n}}",
       "slot": "+1 ô · {{n}}",
@@ -706,7 +706,16 @@
         "D": "Đội Vàng"
       },
       "players_one": "{{count}} người",
-      "players_other": "{{count}} người"
+      "players_other": "{{count}} người",
+      "type": {
+        "attack": "Tấn công",
+        "buff": "Hỗ trợ",
+        "debuff": "Suy yếu",
+        "passive": "Bị động"
+      },
+      "mp": "{{n}} MP",
+      "cd": "{{n}} giây",
+      "use": "Dùng"
     }
   }
 }
