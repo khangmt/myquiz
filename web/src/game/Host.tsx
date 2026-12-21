@@ -13,6 +13,7 @@ import type { ScoreRow } from "../generated/ScoreRow";
 import type { ServerPush } from "../generated/ServerPush";
 import type { RejoinRequest } from "../generated/RejoinRequest";
 import { AckError, GameSocket, type SocketStatus } from "./socket";
+import { Bots } from "./bots";
 import { JoinQr } from "./JoinQr";
 import { Big, btn, Chip, Countdown, Muted, Notice, optionStyle, outline, panel, Podium, Scores, Shape, Stage, timeFraction, Waiting } from "./ui";
 import { asTheme, Avatar, THEMES, ThemeContext, type Theme } from "./avatars";
@@ -280,6 +281,16 @@ export function Host() {
     return () => s.close();
   }, [pin, onPush, fromSnapshot]);
 
+  // Test bots the host adds in the lobby; they leave with this page.
+  const bots = useRef<Bots | null>(null);
+  const [botCount, setBotCount] = useState(0);
+  const [botAdd, setBotAdd] = useState(5);
+  useEffect(() => {
+    const b = new Bots(pin);
+    bots.current = b;
+    return () => b.closeAll();
+  }, [pin]);
+
   // When an exam-mode reveal moves on by itself, if this one does.
   const advancesAt = view.kind === "reveal" ? (view.reveal.advancesAt ?? null) : null;
   const now = useTicker(view.kind === "question" || advancesAt !== null, useCallback(() => socket.current?.serverNow() ?? Date.now(), []));
@@ -485,6 +496,31 @@ export function Host() {
                     </label>
                   )}
                   <ThemePicker value={theme} disabled={busy} onChange={(th) => act({ t: "host:theme", d: { theme: th } })} />
+                  <span className="flex items-center gap-1" title={t("game.botsHint")}>
+                    <select
+                      aria-label={t("game.botsHowMany")}
+                      className="rounded-lg border-2 border-ink bg-white px-2 py-1.5 font-bold"
+                      value={botAdd}
+                      onChange={(e) => setBotAdd(Number(e.target.value))}
+                    >
+                      {[1, 3, 5, 10].map((n) => (
+                        <option key={n} value={n}>
+                          {n}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      className={btn.secondary}
+                      disabled={locked}
+                      onClick={() => {
+                        bots.current?.add(botAdd);
+                        setBotCount(bots.current?.count ?? 0);
+                      }}
+                    >
+                      {botCount ? t("game.addMoreBots", { n: botCount }) : t("game.addBots")}
+                    </button>
+                  </span>
                   <button type="button" className={btn.secondary} aria-pressed={locked} onClick={() => act({ t: "host:lock", d: { locked: !locked } })}>
                     {locked ? t("game.unlock") : t("game.lock")}
                   </button>

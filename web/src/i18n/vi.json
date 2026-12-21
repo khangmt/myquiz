@@ -446,7 +446,11 @@
       "close": "Đóng giải thích",
       "open": "Xem vì sao “{{option}}” đúng hay sai",
       "hint": "Bấm vào đáp án có 💬 để xem giải thích"
-    }
+    },
+    "addBots": "Thêm bot",
+    "addMoreBots": "Thêm bot ({{n}} đã vào)",
+    "botsHowMany": "Số bot thêm vào",
+    "botsHint": "Người chơi thử: tự trả lời và tự chơi Battle Mode. Bot rời phòng khi đóng trang này."
   },
   "reports": {
     "title": "Báo cáo trò chơi",
