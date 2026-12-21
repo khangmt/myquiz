@@ -77,7 +77,7 @@ type RawRow = (
 
 const ROW_COLUMNS: &str = "id, owner_id, title, description, cover_media_id, \
      (SELECT storage_key FROM media WHERE media.id = quizzes.cover_media_id), visibility::text, \
-     status::text, version, updated_at, last_used_at + make_interval(days => $2)";
+     status::text, version, updated_at, GREATEST(last_used_at + make_interval(days => $2), keep_until)";
 
 /// Loads a live (not deleted) quiz the user owns, or any quiz for an admin
 /// when `admin_ok`. Locks the row when `for_update`.
@@ -494,9 +494,9 @@ pub async fn expiring(
     user: AuthUser,
 ) -> ApiResult<Json<Vec<myquiz_protocol::quiz::ExpiringQuiz>>> {
     let rows: Vec<(Uuid, String, OffsetDateTime)> = sqlx::query_as(
-        "SELECT id, title, last_used_at + make_interval(days => $2) AS expires FROM quizzes \
+        "SELECT id, title, GREATEST(last_used_at + make_interval(days => $2), keep_until) AS expires FROM quizzes \
          WHERE owner_id = $1 AND deleted_at IS NULL \
-           AND last_used_at + make_interval(days => $2) <= now() + interval '3 days' \
+           AND GREATEST(last_used_at + make_interval(days => $2), keep_until) <= now() + interval '3 days' \
          ORDER BY expires LIMIT 20",
     )
     .bind(user.id)
@@ -572,7 +572,7 @@ pub async fn list(
         "SELECT q.id, q.title, q.status::text AS status, q.visibility::text AS visibility, \
                 (SELECT count(*) FROM questions WHERE quiz_id = q.id) AS question_count, \
                 (SELECT count(*) FROM quiz_shares WHERE quiz_id = q.id) AS shared_with, \
-                q.updated_at, q.last_used_at + make_interval(days => $6) AS expires_at, \
+                q.updated_at, GREATEST(q.last_used_at + make_interval(days => $6), q.keep_until) AS expires_at, \
                 {tags} AS tags, {starred} AS starred, count(*) OVER () AS total \
          FROM quizzes q WHERE {filter} \
          ORDER BY starred DESC, {order}, q.id \
