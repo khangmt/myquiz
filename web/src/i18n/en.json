@@ -453,7 +453,11 @@
       "close": "Close explanation",
       "open": "Show why “{{option}}” is right or wrong",
       "hint": "Click an answer with 💬 to see why"
-    }
+    },
+    "addBots": "Add bots",
+    "addMoreBots": "Add bots ({{n}} in)",
+    "botsHowMany": "How many bots to add",
+    "botsHint": "Test players that answer and play Battle Mode on their own. They leave when this page closes."
   },
   "reports": {
     "title": "Game reports",
