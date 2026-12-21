@@ -45,6 +45,13 @@ http://:8080 {
 		file_server
 	}
 
+	# Battle Mode art: kept out of git, copied to the server by hand.
+	handle_path /battle-art/* {
+		root * /local/khangmt/myquiz/data/battle-art
+		header Cache-Control "public, max-age=86400"
+		file_server
+	}
+
 	handle /ws {
 		reverse_proxy 127.0.0.1:18082 {
 			header_up X-Forwarded-For {http.request.header.Cf-Connecting-Ip}

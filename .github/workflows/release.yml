@@ -37,7 +37,9 @@ jobs:
       - name: Server binary
         run: |
           docker run --rm -v "$PWD":/src -w /src rust:1-bookworm \
-            cargo build --release --locked -p myquiz
+            sh -c 'cargo build --release --locked -p myquiz &&
+              rustup target add wasm32-unknown-unknown &&
+              cargo build --release --locked -p myquiz-battle-wasm --target wasm32-unknown-unknown'
           sudo chown -R "$(id -u)" target
 
       - uses: pnpm/action-setup@v4
@@ -61,6 +63,8 @@ jobs:
           mkdir -p "pkg/$tag"
           cp target/release/myquiz "pkg/$tag/myquiz"
           cp -r web/dist "pkg/$tag/web"
+          # Battle Mode engine for the arena page (kept out of git, see .gitignore).
+          cp target/wasm32-unknown-unknown/release/myquiz_battle_wasm.wasm "pkg/$tag/web/arena/arena.wasm"
           printf '%s\n' "$SHA" > "pkg/$tag/COMMIT"
           tar -C pkg -czf "myquiz-$tag.tar.gz" "$tag"
           sha256sum "myquiz-$tag.tar.gz" > SHA256SUMS
