@@ -79,7 +79,6 @@
        "p": "P426",
        "pos": "chest",
        "share": 22,
-       "tint": "#000000",
        "tintS": 100,
        "tintW": 0
       }
@@ -237,7 +236,7 @@
     ],
     "by": "you",
     "han": "幽木鬼刃",
-    "vi": "Nhiếp Hồn Loạn Tâm "
+    "vi": "Nhiếp Hồn Loạn Tâm"
    }
   ],
   "effect_vi": "Phóng 1 phi đao gây sát thương Mộc lên 1 địch; 5% làm yếu (-15% sát thương) 5 giây.",
@@ -500,7 +499,7 @@
     ],
     "by": "you",
     "han": "太極天劍",
-    "vi": "Vạn Kiếm Nhất Niệm"
+    "vi": "Nhất Niệm Vạn Kiếm"
    }
   ],
   "effect_vi": "2 kiếm khí Lôi vào 1 địch (26%), mỗi kiếm tóe 4 tia 8%; mỗi đòn ~15% tê liệt 1 giây.",
@@ -618,6 +617,7 @@
        "att": "stay",
        "d": "show",
        "gap": 500,
+       "imp": 3,
        "n": 1,
        "p": "P324",
        "pos": "chest",
@@ -653,11 +653,12 @@
        "att": "stay",
        "d": "show",
        "gap": 500,
+       "imp": 3,
        "n": 1,
        "p": "P322",
        "pos": "chest",
        "raw": 1,
-       "share": 33
+       "share": 50
       }
      ],
      "n": 2,
@@ -766,14 +767,14 @@
   "tiers_en": [
    "T1: 1 bolt, 100% on 1 enemy",
    "T2: 3 bolts of 130% at random enemies",
-   "T3: 177% bolt chains to 2 more + area 5x33%",
-   "T4: 215% bolt chains to 2 more + area 6x33%"
+   "T3: 177% bolt chains to 2 more + area 3x33%",
+   "T4: 215% bolt chains to 2 more + area 3x50%"
   ],
   "tiers_vi": [
    "T1: 1 tia 100% lên 1 địch",
    "T2: 3 tia 130% vào địch ngẫu nhiên",
-   "T3: sét 177% nảy thêm 2 địch + vùng sét 5 lần 33%",
-   "T4: sét 215% nảy thêm 2 địch + vùng sét 6 lần 33%"
+   "T3: sét 177% nảy thêm 2 địch + vùng sét 3 lần 33%",
+   "T4: sét 215% nảy thêm 2 địch + vùng sét 3 lần 50%"
   ]
  },
  {
@@ -1749,7 +1750,7 @@
      "dur": 2600,
      "dy": -5,
      "every": 389,
-     "imp": 3,
+     "imp": 2,
      "life": "dur",
      "n": 1,
      "p": "P243",
@@ -1828,13 +1829,13 @@
    "T1: seal 105% on 1 enemy; 30% flinch",
    "T2: area seal 3x59%, slow 40% 2s, 15% paralyze 0.6s; + 63% seal on the target",
    "T3: area seal 3x101% (slow 40%, 15% paralyze) + second field 3x170%",
-   "T4: area seal 2x146%, sure paralyze 1s + slow 40%; second field 3x246%"
+   "T4: area seal 2x146%, sure paralyze 1s + slow 40%; second field 2x246%"
   ],
   "tiers_vi": [
    "T1: ấn 105% lên 1 địch; 30% làm khựng",
    "T2: vùng ấn 3 nhịp 59%, chậm 40% 2s, 15% tê liệt 0.6s; + ấn 63% lên mục tiêu",
    "T3: vùng ấn 3 nhịp 101% (chậm 40%, 15% tê liệt) + vùng thứ hai 3 nhịp 170%",
-   "T4: vùng ấn 2 nhịp 146%, chắc chắn tê liệt 1s + chậm 40%; vùng thứ hai 3 nhịp 246%"
+   "T4: vùng ấn 2 nhịp 146%, chắc chắn tê liệt 1s + chậm 40%; vùng thứ hai 2 nhịp 246%"
   ]
  },
  {
@@ -2063,9 +2064,9 @@
       "why": "Overhead plum-blossom qi and gold lightning"
      }
     ],
-    "by": "ChatGPT",
+    "by": "you",
     "han": "梅影雷鳴",
-    "vi": "Mai Ảnh Lôi Minh"
+    "vi": "Hạc Ảnh Lôi Minh"
    },
    {
     "alts": [
@@ -4093,8 +4094,11 @@
      "d": "home",
      "hit": [
       {
-       "d": "at",
-       "p": "P159"
+       "att": "stay",
+       "d": "show",
+       "p": "P159",
+       "pos": "chest",
+       "raw": 1
       }
      ],
      "multi": 1,
@@ -4117,10 +4121,13 @@
      "hit": [
       {
        "a": 0.5,
-       "d": "at",
+       "d": "show",
        "p": "P375",
        "s": 0.7,
-       "share": 18
+       "share": 18,
+       "att": "stay",
+       "pos": "chest",
+       "raw": 1
       }
      ],
      "n": 3,
@@ -4132,44 +4139,66 @@
      "spread": 45
     },
     {
-     "d": "cast",
-     "p": "P173"
+     "att": "stay",
+     "d": "show",
+     "dy": 5,
+     "p": "P173",
+     "pos": "chest",
+     "raw": 1,
+     "to": "caster"
     }
    ],
    [
     {
-     "back": 1,
-     "d": "pierce",
+     "back": 0,
+     "d": "ring",
+     "from": "target",
      "gap": 300,
      "gapMax": 300,
      "hit": [
       {
        "a": 0.3,
-       "d": "at",
-       "flip": "",
+       "att": "stay",
+       "d": "show",
        "p": "P375",
+       "pos": "chest",
+       "raw": 1,
        "s": 0.7,
-       "share": 41
+       "share": 28
       },
       {
-       "d": "field",
+       "att": "stay",
+       "d": "show",
        "dur": 2000,
+       "dy": -5,
+       "life": "dur",
+       "n": 1,
        "p": "P163",
+       "pos": "ground",
+       "raw": 1,
        "s": 0.7,
-       "share": 16
+       "share": 11
       }
      ],
-     "n": 3,
+     "inward": 0,
+     "n": 5,
      "nMax": 5,
+     "next": "conv",
      "p": "P027",
      "rndN": 0,
      "shape": "line",
-     "share": 82,
+     "share": 57,
+     "speed": 400,
      "spread": 45
     },
     {
-     "d": "cast",
-     "p": "P376"
+     "att": "stay",
+     "d": "show",
+     "dy": 5,
+     "p": "P376",
+     "pos": "chest",
+     "raw": 1,
+     "to": "caster"
     }
    ],
    [
@@ -4182,17 +4211,23 @@
      "hit": [
       {
        "a": 1,
-       "d": "at",
+       "d": "show",
        "hit": [
         {
-         "d": "at",
+         "d": "show",
          "p": "P006",
-         "share": 3.1
+         "share": 3.1,
+         "att": "stay",
+         "pos": "chest",
+         "raw": 1
         }
        ],
        "p": "P389",
        "s": 0.7,
-       "share": 8.2
+       "share": 8.2,
+       "att": "stay",
+       "pos": "chest",
+       "raw": 1
       }
      ],
      "n": 3,
@@ -4206,8 +4241,13 @@
      "turn": 1
     },
     {
-     "d": "cast",
-     "p": "P376"
+     "att": "stay",
+     "d": "show",
+     "dy": 5,
+     "p": "P376",
+     "pos": "chest",
+     "raw": 1,
+     "to": "caster"
     }
    ]
   ],
@@ -4293,13 +4333,13 @@
   "tiers_en": [
    "T1: 5 pellets at 1 enemy, 29% each (145% total)",
    "T2: 5 flame waves 36%, jump to 1 more enemy, 18% blast",
-   "T3: 3 piercing streaks 82%, blast + a burning patch",
+   "T3: 5 fire streaks ring the target, then close in 57%, blast 28% + a burning patch",
    "T4: 10 fire dragons, 2 ticks x 42% area, 8 s cooldown"
   ],
   "tiers_vi": [
    "T1: 5 đạn lửa vào 1 địch, mỗi viên 29% (tổng 145%)",
    "T2: 5 sóng lửa 36%, nảy sang 1 địch nữa, nổ lan 18%",
-   "T3: 3 vệt lửa 82% xuyên hàng, nổ lan + vùng lửa cháy",
+   "T3: 5 vệt lửa vây quanh mục tiêu rồi khép lại 57%, nổ 28% + vùng lửa cháy",
    "T4: 10 đầu rồng lửa nổ lan 2 nhịp x 42%, hồi 8 giây"
   ]
  },
@@ -5502,16 +5542,20 @@
          "p": "P346",
          "pos": "chest",
          "raw": 1,
-         "share": 8.9
+         "share": 26,
+         "a": 0.8,
+         "imp": 2
         }
        ],
-       "n": 2,
-       "nMax": 4,
+       "n": 1,
+       "nMax": 2,
        "p": "P115",
        "pos": "chest",
        "raw": 1,
        "rndN": 1,
-       "share": 8.9
+       "share": 38,
+       "a": 0.7,
+       "imp": 1
       }
      ],
      "multi": 1,
@@ -5519,7 +5563,7 @@
      "nMax": 5,
      "p": "P117",
      "rndN": 1,
-     "share": 44,
+     "share": 56,
      "speed": 250
     },
     {
@@ -5609,9 +5653,9 @@
       "why": "Homing leaf darts, poison rings, and smoke"
      }
     ],
-    "by": "ChatGPT",
+    "by": "you",
     "han": "碧葉絕殺",
-    "vi": "Bích Diệp Tuyệt Sát"
+    "vi": "Đại Tuyệt Diệt"
    }
   ],
   "effect_vi": "Bắn 1 hồn độc vào 1 địch (44%), nổ lan 22%; trúng độc thêm 100% trong 6 giây.",
@@ -5619,14 +5663,15 @@
    "T1: 1 wisp 44% + 22% splash, poisons for 6 s",
    "T2: 5 homing stars, 63% + 19% each, 6 s cooldown",
    "T3: 5 poison clouds near target, many small ticks (~760%)",
-   "T4: 5 leaf blades 44% + spreading poison rings, 10 s cd"
+   "T4: 5 leaf blades 56% + poison bursts 38%, 10 s cd"
   ],
   "tiers_vi": [
    "T1: 1 hồn độc 44% + nổ lan 22%, gây độc 6 giây",
    "T2: 5 sao độc đuổi địch, mỗi sao 63% + 19%, hồi 6 giây",
    "T3: 5 đám độc quanh địch, nhiều nhịp nhỏ (tổng ~760%)",
-   "T4: 5 lá độc 44% + vòng độc lan nhiều nhịp, hồi 10 giây"
-  ]
+   "T4: 5 lá độc 56% + nổ độc 38%, hồi 10 giây"
+  ],
+  "pose": "cast"
  },
  {
   "id": "K022",
@@ -6081,12 +6126,20 @@
          "secs": 0.33,
          "stat": "flinch",
          "val": 1
+        },
+        {
+         "chance": 100,
+         "secs": 6,
+         "stat": "poison",
+         "val": 100
         }
        ],
+       "imp": 1,
        "p": "P115",
        "pos": "chest",
        "raw": 1,
-       "s": 0.7
+       "s": 0.7,
+       "share": 50
       }
      ],
      "hold": 300,
@@ -6182,13 +6235,13 @@
    "T1: 5 s patch, 22 ticks x 9% (about 200% total)",
    "T2: sticks to 1 enemy, 8 ticks x 53% over 8 s, -30% poison resist 5 s; + 86% hit that poisons 6 s",
    "T3: 15 s patch, 50 ticks x 48%, 15 s cooldown",
-   "T4: 15 crawlers 120% + 2x90% blast, 150% poison 6 s, 12 s cd"
+   "T4: 15 crawlers 120% + 2x90% blast, each bite poisons 100%, 150% poison 6 s, 12 s cd"
   ],
   "tiers_vi": [
    "T1: vùng độc 5 giây, 22 nhịp x 9% (tổng ~200%)",
    "T2: bám 1 địch, 8 nhịp x 53% trong 8 giây, -30% kháng độc 5 giây; + đòn 86% gây độc 6 giây",
    "T3: vùng độc 15 giây, 50 nhịp x 48%, hồi 15 giây",
-   "T4: 15 độc trùng 120% + nổ 2x90%, độc 150% trong 6 giây, hồi 12 giây"
+   "T4: 15 độc trùng 120% + nổ 2x90%, mỗi vết cắn gây độc 100%, độc 150% trong 6 giây, hồi 12 giây"
   ]
  },
  {
