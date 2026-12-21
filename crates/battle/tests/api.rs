@@ -63,7 +63,10 @@ fn repeats_second_moves_and_removed_skills() {
     assert_eq!(starts, vec![0.0, 1000.0]);
     // K005 T4: the ring of swords has a second move to the target
     let k = myquiz_battle::skill::compile(d, "K005").unwrap();
-    assert!(k.tiers[3][0].next.as_ref().is_some_and(|n| n.kind == "conv" && n.wait == 500.0));
+    assert!(k.tiers[3][0]
+        .next
+        .as_ref()
+        .is_some_and(|n| n.kind == "conv" && n.wait == 500.0));
     // K023 was removed: not sold, and K037's beast that still lists it in a slot fights on
     assert!(!catalog_json().contains("\"K023\""));
     assert!(d.skill("K023").is_none());

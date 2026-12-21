@@ -121,7 +121,10 @@ fn games_match_the_pilot() {
         for g in &games {
             all.insert(g["name"].as_str().unwrap().into(), play(g).pop().unwrap());
         }
-        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/pilot_games_end.json");
+        let path = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/tests/fixtures/pilot_games_end.json"
+        );
         std::fs::write(path, serde_json::to_string(&Value::Object(all)).unwrap()).unwrap();
         return;
     }
@@ -424,7 +427,10 @@ fn each_captain_picks_their_team_theme() {
         .id
         .clone();
     let theme = |t: &str| Action::Theme { theme: t.into() };
-    assert!(b.apply(&other_a, &theme("gift")).is_err(), "only the captain");
+    assert!(
+        b.apply(&other_a, &theme("gift")).is_err(),
+        "only the captain"
+    );
     assert!(b.apply(&ca, &theme("nope")).is_err(), "unknown theme");
     b.apply(&ca, &theme("gift")).unwrap();
     b.apply(&cb, &theme("heal")).unwrap();
@@ -432,12 +438,22 @@ fn each_captain_picks_their_team_theme() {
     assert_eq!(b.theme_of("B"), "heal");
     assert_eq!(b.theme_info("A")["id"], "gift");
     b.next_question();
-    assert!(b.apply(&ca, &theme("heal")).is_err(), "fixed once the quiz starts");
+    assert!(
+        b.apply(&ca, &theme("heal")).is_err(),
+        "fixed once the quiz starts"
+    );
     b.start_setup();
-    assert!(b.apply(&ca, &theme("heal")).is_err(), "not in the setup either");
+    assert!(
+        b.apply(&ca, &theme("heal")).is_err(),
+        "not in the setup either"
+    );
     for p in &b.players {
         if b.is_owner(p) {
-            assert_eq!(p.free.is_some(), p.team == "A", "free card only for the gift team");
+            assert_eq!(
+                p.free.is_some(),
+                p.team == "A",
+                "free card only for the gift team"
+            );
         }
     }
 }

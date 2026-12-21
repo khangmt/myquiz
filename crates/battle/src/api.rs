@@ -333,7 +333,10 @@ pub fn battle_json(input: &str) -> String {
             // race traits (heroes.json races.<id>.traits): revive %, ranged_taken ×, pierce %, cd_x ×, heal_x ×
             let tr = d.heroes.get("races").get(&u.race).get("traits");
             healx[ui] = h.get("heal_x").f(1.0) * tr.get("heal_x").f(1.0);
-            regen[ui] = (h.get("regen_every_s").f(0.0) * 1000.0, h.get("regen_pct").f(0.0));
+            regen[ui] = (
+                h.get("regen_every_s").f(0.0) * 1000.0,
+                h.get("regen_pct").f(0.0),
+            );
             revive[ui] = tr.get("revive").f(0.0);
             rtaken[ui] = tr.get("ranged_taken").f(1.0);
             pierce[ui] = tr.get("pierce").f(0.0);
@@ -433,7 +436,13 @@ pub fn battle_json(input: &str) -> String {
     // per unit: its own theme regen, else the fight-wide one (heroes only, not mobs or summons)
     let regen: Vec<(f64, f64)> = regen
         .iter()
-        .map(|r| if r.0 > 0.0 && r.1 > 0.0 { *r } else { (heal_every, heal_pct) })
+        .map(|r| {
+            if r.0 > 0.0 && r.1 > 0.0 {
+                *r
+            } else {
+                (heal_every, heal_pct)
+            }
+        })
         .collect();
     let mut next_heal: Vec<f64> = regen.iter().map(|r| r.0).collect();
     let state = |st: &crate::unit::State| -> f64 {
@@ -511,7 +520,9 @@ pub fn battle_json(input: &str) -> String {
             let t = a.t;
             for (ui, u) in a.units.iter_mut().enumerate() {
                 // summons join during the fight (after the setup's units) and never regen
-                let Some(&(every, pct)) = regen.get(ui) else { continue };
+                let Some(&(every, pct)) = regen.get(ui) else {
+                    continue;
+                };
                 if every <= 0.0 || pct <= 0.0 || t - a.march_end < next_heal[ui] {
                     continue;
                 }

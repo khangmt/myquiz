@@ -1442,7 +1442,11 @@ impl<'d> Arena<'d> {
                 0.0
             })
             .max(s.k.cd[s.tier] * s.m_cd)
-            .max(if self.units[i].summon { 0.0 } else { self.cd_min })
+            .max(if self.units[i].summon {
+                0.0
+            } else {
+                self.cd_min
+            })
         });
         let lasting = s.k.tiers[s.tier]
             .iter()
@@ -2199,7 +2203,15 @@ impl<'d> Arena<'d> {
         for q in who {
             if f.share > 0.0 {
                 let by = &self.units[c.by];
-                let amt = (if self.skill_power { by.skill_power() } else { by.hs.matk }) * c.power / 100.0 * c.lvm * f.share / 100.0
+                let amt = (if self.skill_power {
+                    by.skill_power()
+                } else {
+                    by.hs.matk
+                }) * c.power
+                    / 100.0
+                    * c.lvm
+                    * f.share
+                    / 100.0
                     * (0.9 + self.rng.next() * 0.2);
                 self.heal(q, amt, c.by);
             }
