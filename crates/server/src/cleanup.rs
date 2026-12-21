@@ -190,12 +190,12 @@ impl Cleanup {
             let rows: Vec<(Uuid, String, Uuid, String, String, String, OffsetDateTime)> =
                 sqlx::query_as(
                     "SELECT q.id, q.title, u.id, u.email, u.locale, u.display_name, \
-                            q.last_used_at + make_interval(days => $1) AS expires \
+                            GREATEST(q.last_used_at + make_interval(days => $1), q.keep_until) AS expires \
                      FROM quizzes q JOIN users u ON u.id = q.owner_id \
                      WHERE q.deleted_at IS NULL AND u.deleted_at IS NULL AND u.status = 'active' \
-                       AND q.last_used_at + make_interval(days => $1) > now() \
-                       AND q.last_used_at + make_interval(days => $1) <= now() + make_interval(days => $2) \
-                       AND ($3 = '1d' OR q.last_used_at + make_interval(days => $1) > now() + interval '1 day') \
+                       AND GREATEST(q.last_used_at + make_interval(days => $1), q.keep_until) > now() \
+                       AND GREATEST(q.last_used_at + make_interval(days => $1), q.keep_until) <= now() + make_interval(days => $2) \
+                       AND ($3 = '1d' OR GREATEST(q.last_used_at + make_interval(days => $1), q.keep_until) > now() + interval '1 day') \
                        AND NOT EXISTS (SELECT 1 FROM retention_notices n \
                                        WHERE n.quiz_id = q.id AND n.kind = $3 AND n.sent_at > q.last_used_at) \
                      ORDER BY u.id, expires, q.title",
@@ -257,7 +257,7 @@ impl Cleanup {
             let mut tx = self.db.begin().await?;
             let due: Vec<(Uuid, String, Uuid, bool)> = sqlx::query_as(
                 "SELECT q.id, q.title, q.owner_id, q.deleted_at IS NOT NULL FROM quizzes q \
-                 WHERE ((q.deleted_at IS NULL AND q.last_used_at + make_interval(days => $1) <= now()) \
+                 WHERE ((q.deleted_at IS NULL AND GREATEST(q.last_used_at + make_interval(days => $1), q.keep_until) <= now()) \
                         OR q.deleted_at <= now() - make_interval(days => $2)) \
                    AND NOT EXISTS (SELECT 1 FROM game_sessions s WHERE s.quiz_id = q.id \
                                    AND s.status <> 'ended' \
@@ -590,6 +590,13 @@ mod db_tests {
         .execute(&db)
         .await
         .unwrap();
+        // Unused for 30 days but kept by an admin for two more months: no mail, not deleted.
+        let kept = quiz(&db, owner, "Giữ lại", 30 * 24, dir.path()).await;
+        sqlx::query("UPDATE quizzes SET keep_until = now() + interval '2 months' WHERE id = $1")
+            .bind(kept.0)
+            .execute(&db)
+            .await
+            .unwrap();
         // Soft-deleted 31 days ago: purged whatever its last use.
         let trashed = quiz(&db, owner, "Thùng rác", 0, dir.path()).await;
         sqlx::query("UPDATE quizzes SET deleted_at = now() - interval '31 days' WHERE id = $1")
@@ -646,6 +653,7 @@ mod db_tests {
         );
         assert!(!exists(&db, due.0).await);
         assert!(exists(&db, playing.0).await);
+        assert!(exists(&db, kept.0).await);
         assert!(!exists(&db, trashed.0).await);
         assert!(!dir.path().join(&due.1).exists());
         assert!(!dir.path().join(&trashed.1).exists());
