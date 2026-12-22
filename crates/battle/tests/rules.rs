@@ -582,3 +582,43 @@ fn each_captain_picks_their_team_theme() {
         }
     }
 }
+
+/// Each round: 10 gold, whatever happened; more for a right answer (the leader's own and the team's) and for a won
+/// fight; the phone gets the three parts.
+#[test]
+fn round_gold_is_ten_plus_bonuses() {
+    let mut b = Battle::new("7", Settings::default());
+    for i in 0..4 {
+        b.join(&format!("p{i}"), "x");
+    }
+    let ids = |b: &Battle, t: &str| -> Vec<String> {
+        let of = b.players.iter().filter(|p| p.team == t);
+        of.map(|p| p.id.clone()).collect()
+    };
+    let (a, c) = (ids(&b, "A"), ids(&b, "B"));
+    let right = |id: &str, fast: bool| AnswerResult {
+        id: id.into(),
+        correct: true,
+        fast,
+    };
+    let gold = |b: &Battle, id: &str| b.player(id).unwrap().gold;
+
+    // A: both right, one of them fast. B: nobody answers.
+    b.next_question();
+    b.give_rewards(&[right(&a[0], true), right(&a[1], false)]);
+    b.start_setup();
+    assert_eq!(gold(&b, &a[0]), 10 + 4 + 2);
+    assert_eq!(gold(&b, &a[1]), 10 + 3 + 2);
+    assert_eq!(gold(&b, &c[0]), 10, "wrong: the round's gold only");
+
+    // A wins the fight; then one of B is right: they get their own bonus in full and half the team's.
+    b.settle(&[json!({ "mode": "pvp", "winner": "A", "reason": "ko", "units": [], "secs": 9 })]);
+    b.next_question();
+    b.give_rewards(&[right(&c[0], false)]);
+    b.start_setup();
+    assert_eq!(gold(&b, &a[0]), 10 + 4, "won, then wrong");
+    assert_eq!(gold(&b, &c[0]), 10 + 3 + 1, "lost, then right");
+    assert_eq!(gold(&b, &c[1]), 10 + 1, "lost and wrong, a teammate right");
+    let got = &b.player(&a[0]).unwrap().got;
+    assert_eq!((got.base, got.gold, got.fight_gold), (10, 0, 4));
+}
