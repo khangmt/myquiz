@@ -1319,6 +1319,22 @@ async fn battle_mode_setup_fight_and_rewards() {
     )
     .await;
     let st = host.push("battle:state").await;
+    assert_eq!(st["turbo"], 1);
+    // Turbo mode: 1 to 5 plays per cast, kept when another option changes.
+    for n in [0, 6] {
+        assert_eq!(
+            host.refused("host:battle", json!({ "on": true, "turbo": n }))
+                .await,
+            "INVALID"
+        );
+    }
+    host.ok("host:battle", json!({ "on": true, "turbo": 2 }))
+        .await;
+    assert_eq!(host.push("battle:state").await["turbo"], 2);
+    host.ok("host:battle", json!({ "on": true, "ffa": true }))
+        .await;
+    let st = host.push("battle:state").await;
+    assert_eq!(st["turbo"], 2);
     assert_eq!(
         (st["on"].clone(), st["phase"].clone()),
         (json!(true), json!("lobby"))
@@ -1344,6 +1360,7 @@ async fn battle_mode_setup_fight_and_rewards() {
         let me = b.push("battle:me").await;
         assert_eq!(me["me"]["name"], *nick);
         assert_eq!(me["owner"], true);
+        assert_eq!(me["turbo"], 2);
         b.ok("battle:act", json!({ "a": { "op": "pick", "race": race } }))
             .await;
         assert_eq!(b.push("battle:me").await["me"]["race"], *race);
@@ -1410,6 +1427,7 @@ async fn battle_mode_setup_fight_and_rewards() {
         setup["team_a"].as_array().unwrap().len() + setup["team_b"].as_array().unwrap().len(),
         4
     );
+    assert_eq!(setup["turbo"], 2);
     let winner = fight["results"][0]["winner"].as_str().unwrap().to_string();
     // The host can replay it: the same input gives the same fight.
     let again: Value =

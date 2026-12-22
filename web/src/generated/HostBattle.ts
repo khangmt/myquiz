@@ -9,4 +9,8 @@ export type HostBattle = { on: boolean, pattern?: Array<string>, theme?: string,
 /**
  * Number of teams, 2–4 (lobby only). 3–4 teams fight pvp rounds as a free-for-all.
  */
-teams?: number, };
+teams?: number, 
+/**
+ * Turbo mode: times each hero or boss skill plays per cast, 1 (off) to 5.
+ */
+turbo?: number, };

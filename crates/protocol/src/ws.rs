@@ -181,6 +181,10 @@ wire! {
         #[serde(default)]
         #[ts(optional)]
         pub teams: Option<u8>,
+        /// Turbo mode: times each hero or boss skill plays per cast, 1 (off) to 5.
+        #[serde(default)]
+        #[ts(optional)]
+        pub turbo: Option<u8>,
     }
     /// The host changes one player in Battle Mode: `owner` makes them a hero leader (or not; the first
     /// change switches to leaders picked by hand), `team` moves them ("A" or "B"). `auto` goes back to

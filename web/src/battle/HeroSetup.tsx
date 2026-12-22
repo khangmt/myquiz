@@ -18,6 +18,8 @@ export type BattleMe = {
   endsAt?: number;
   q?: number;
   round?: "pvp" | "pve" | "boss";
+  /** Turbo mode: times each skill plays per cast (1 = off). */
+  turbo?: number;
   owner?: boolean;
   reroll?: number;
   slotPrice?: number;
@@ -214,6 +216,7 @@ export function HeroSetup({ b, cat, act, now }: { b: BattleMe; cat: Catalog | nu
       <div className={`${panel} flex flex-col gap-2 p-3`}>
         <div className="flex items-center gap-2">
           <span className="rounded-full bg-sea px-3 py-1 text-sm font-black text-white">{t(`battle.phone.round.${b.round ?? "pvp"}`)}</span>
+          {(b.turbo ?? 1) > 1 && <span className="rounded-full bg-sun px-3 py-1 text-sm font-black" title={t("battle.turboHint")}>{t("battle.turbo")} ×{b.turbo}</span>}
           <span className="ml-auto" />
           <span className="rounded-full border-2 border-ink bg-sand px-3 py-0.5 text-lg font-black tabular-nums">{t("battle.phone.gold", { n: me.gold })}</span>
         </div>

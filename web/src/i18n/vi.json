@@ -609,6 +609,9 @@
     "fightNow": "Bắt đầu trận",
     "fightHint": "Bắt đầu trận với thiết lập hiện tại của mọi người",
     "teams": "Số đội",
+    "turbo": "Chế độ turbo",
+    "turboOff": "Tắt",
+    "turboHint": "Mỗi kỹ năng của tướng và boss được tung ra ngần này lần mỗi lần dùng. MP và hồi chiêu chỉ tính một lần. Đòn đánh thường và thú triệu hồi không lặp lại.",
     "teamsHint": "2 đội đấu nhau. Với 3 hoặc 4 đội, vòng PvP là hỗn chiến: đội trụ lại cuối cùng thắng.",
     "phone": {
       "youCaptain": "Bạn là đội trưởng",
