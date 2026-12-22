@@ -1376,7 +1376,7 @@ async fn battle_mode_setup_fight_and_rewards() {
         };
         // no timer: the teacher starts the battle
         assert_eq!(me["endsAt"].as_u64().unwrap(), 0);
-        assert!(me["me"]["gold"].as_i64().unwrap() >= 4, "{me}");
+        assert_eq!(me["me"]["gold"].as_i64().unwrap(), 10, "{me}");
         assert_eq!(me["me"]["shop"].as_array().unwrap().len(), 3);
         // the gift theme: one free card
         assert!(me["me"]["free"].is_u64(), "{me}");

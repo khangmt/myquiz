@@ -52,7 +52,7 @@ export type BattleMe = {
     pos: { row: number; col: number };
     ready: boolean;
     target: string | null;
-    got: { gold: number; levels: number; streak: number };
+    got: { gold: number; levels: number; streak: number; base?: number; fight_gold?: number };
   } | null;
 };
 export type Act = (a: { op: string } & Record<string, unknown>) => Promise<unknown>;
@@ -220,9 +220,12 @@ export function HeroSetup({ b, cat, act, now }: { b: BattleMe; cat: Catalog | nu
         <p className="text-sm font-bold text-ink/80">
           {fighting ? t("battle.phone.fighting") : b.phase === "setup" ? t("battle.phone.waitTeacher") : t("battle.phone.nextBattle")}
         </p>
-        {(me.got.gold > 0 || me.got.levels > 0) && (
-          <p className="text-sm font-bold text-leaf-deep">{t("battle.phone.earned", { gold: me.got.gold, levels: me.got.levels })}</p>
+        {!!me.got.base && (
+          <p className="text-sm font-bold text-leaf-deep">
+            {t("battle.phone.roundGold", { base: me.got.base, answer: me.got.gold, fight: me.got.fight_gold ?? 0 })}
+          </p>
         )}
+        {me.got.levels > 0 && <p className="text-sm font-bold text-leaf-deep">{t("battle.phone.earnedLevels", { count: me.got.levels })}</p>}
       </div>
       {b.captain && b.captain.id === me.id ? (
         <div className={`${panel} flex flex-col gap-2 p-3`}>

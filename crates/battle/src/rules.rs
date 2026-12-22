@@ -15,12 +15,16 @@ pub const START_LEVEL: u32 = 10;
 pub const MAX_LEVEL: u32 = 100;
 pub const END_LEVEL: f64 = 60.0;
 pub const GOLD_CAP: i64 = 10;
-/// Gold cap with the 2026-12 economy (room for answering well to pay).
-pub const GOLD_CAP_V2: i64 = 14;
+/// Gold every hero leader starts each round with (2026-12 economy), whatever they answered and however the last
+/// fight went; answers and fights add to it, with no cap.
+pub const ROUND_GOLD: i64 = 10;
+/// Gold for the leader's own right answer, and the extra for a fast one.
+pub const RIGHT_GOLD: f64 = 3.0;
+pub const FAST_GOLD: f64 = 1.0;
+/// Gold when the whole team is right; less in proportion (so teammates without a hero still help).
+pub const TEAM_RIGHT_GOLD: f64 = 2.0;
 pub const BASE_START: i64 = 4;
 pub const BASE_MAX: i64 = 7;
-/// Base round gold cap with the 2026-12 economy.
-pub const BASE_MAX_V2: i64 = 5;
 pub const BENCH: usize = 3;
 pub const ROUNDS: u32 = 10;
 pub const REROLL: i64 = 2;
@@ -35,12 +39,14 @@ pub const RANGE_SCALE: f64 = 1.8;
 pub const SLOTS_START: usize = 3;
 pub const SLOTS_MAX: usize = 8;
 pub const SLOT_PRICE: [i64; 5] = [3, 5, 7, 9, 11];
-/// Slot prices with the 2026-12 economy: the 8th slot fits under the gold cap.
+/// Slot prices with the 2026-12 economy: the round's own gold always pays for the 8th slot.
 pub const SLOT_PRICE_V2: [i64; 5] = [3, 5, 7, 9, 10];
 pub const OWNERS: usize = 5;
 /// Theme cards each captain draws; the team theme is one of them.
 pub const THEME_CARDS: usize = 3;
 pub const WIN_GOLD: f64 = 3.0;
+/// Gold for a won fight or a cleared wave with the 2026-12 economy (a lost one: nothing on top of [`ROUND_GOLD`]).
+pub const WIN_GOLD_V2: f64 = 4.0;
 pub const DRAW_GOLD: f64 = 1.0;
 /// Shares of a round's level budget: answers, the new round, kills.
 const LV_ANSWER: f64 = 0.5;
@@ -264,7 +270,8 @@ pub struct Settings {
     /// Number of teams, 2–4. With 3–4, a pvp round is a free-for-all: the last team standing wins.
     #[serde(default = "two_teams")]
     pub teams: usize,
-    /// Comeback help: losing pvp teams get the draw gold, and a team behind in levels levels up faster.
+    /// Comeback help: a team behind in levels levels up faster (without `economy`, losing pvp teams also get the
+    /// draw gold).
     #[serde(default = "yes")]
     pub catch_up: bool,
     /// Boss HP: ×(2 + heroes × this). The pilot used 1: a class of 10 felled it 3 times in 10; at 0.4, 2 in 3 (examples/boss.rs).
@@ -279,7 +286,7 @@ pub struct Settings {
     /// Skills use Skill Power (half physical + half magic attack); only Kim is physical. The pilot: off.
     #[serde(default = "yes")]
     pub skill_power: bool,
-    /// 2026-12 economy: a wrong answer pays no gold, base gold up to 5, cap 14, 8th slot 10.
+    /// 2026-12 economy: [`ROUND_GOLD`] each round, more for right answers and won fights, no cap, 8th slot 10.
     /// The pilot: off (base 7, cap 10, a wrong answer 1 gold, 8th slot 11).
     #[serde(default = "yes")]
     pub economy: bool,
@@ -367,7 +374,14 @@ pub struct Carry {
 /// What the last answer and fight gave this player, for the phone's "this round" line.
 #[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
 pub struct Got {
+    /// Gold from the last question (the streak theme's included).
     pub gold: i64,
+    /// This round's gold before bonuses.
+    #[serde(default)]
+    pub base: i64,
+    /// Gold from the fight before that question.
+    #[serde(default)]
+    pub fight_gold: i64,
     pub levels: u32,
     pub streak: i64,
     pub fight_levels: u32,
@@ -513,7 +527,7 @@ pub struct AnswerResult {
     pub fast: bool,
 }
 
-/// A team's share of the last question (the average of its members' results).
+/// A team's share of the last question (the average of its members' results; the gold every owner gets from it).
 #[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
 pub struct Bank {
     pub gold: f64,
@@ -1093,8 +1107,9 @@ impl Battle {
         dg as i64 + db as i64
     }
 
-    /// Answers of one question → resources. Each team gets the average of its members' results (no answer =
-    /// wrong), so a big team earns no more than a small one; every owner gets that average.
+    /// Answers of one question → resources (no answer = wrong). Levels: every owner gets the average of the team's
+    /// results, so a big team earns no more than a small one. Gold: the owner's own answer, plus the team's share
+    /// of right answers (the pilot: the team's average, like levels).
     pub fn give_rewards(&mut self, results: &[AnswerResult]) {
         let budget = self.lv_budget();
         for &t in self.teams() {
@@ -1111,7 +1126,7 @@ impl Battle {
                 let (rg, rl) = match r {
                     Some(r) if r.correct && r.fast => (3.0, 1.0),
                     Some(r) if r.correct => (2.0, 0.8),
-                    _ => (if self.settings.economy { 0.0 } else { 1.0 }, 0.4),
+                    _ => (1.0, 0.4),
                 };
                 g += rg;
                 l += rl;
@@ -1122,7 +1137,11 @@ impl Battle {
             }
             let n = mem.len() as f64;
             let avg = Bank {
-                gold: g / n,
+                gold: if self.settings.economy {
+                    TEAM_RIGHT_GOLD * right as f64 / n
+                } else {
+                    g / n
+                },
                 levels: rx * l / n * LV_ANSWER * budget,
                 right: right as f64 / n,
                 n: mem.len(),
@@ -1138,12 +1157,25 @@ impl Battle {
             };
             for id in self.owner_ids(Some(t)) {
                 let i = self.idx(&id).unwrap();
-                let dg = self.earn(i, avg.gold);
+                let fight_gold = self.players[i].income + self.players[i].bonus;
+                let own = match results.iter().find(|r| r.id == id) {
+                    Some(r) if r.correct && r.fast => RIGHT_GOLD + FAST_GOLD,
+                    Some(r) if r.correct => RIGHT_GOLD,
+                    _ => 0.0,
+                };
+                let g = if self.settings.economy {
+                    own + avg.gold
+                } else {
+                    avg.gold
+                };
+                let dg = self.earn(i, g);
                 let dl = self.players[i].gain_levels(avg.levels);
                 let p = &mut self.players[i];
                 p.bonus += sb;
                 p.got = Got {
                     gold: dg + sb,
+                    base: 0,
+                    fight_gold,
                     levels: dl,
                     streak: sb,
                     fight_levels: 0,
@@ -1263,12 +1295,11 @@ impl Battle {
                 self.chosen.insert(t.into(), id);
             }
         }
-        let (base_max, cap) = if self.settings.economy {
-            (BASE_MAX_V2, GOLD_CAP_V2)
+        let (base, cap) = if self.settings.economy {
+            (ROUND_GOLD, i64::MAX)
         } else {
-            (BASE_MAX, GOLD_CAP)
+            (BASE_MAX.min(BASE_START + self.q as i64), GOLD_CAP)
         };
-        let base = base_max.min(BASE_START + self.q as i64);
         for id in self.owner_ids(None) {
             let i = self.idx(&id).unwrap();
             let grow = self.shop_rule(&self.players[i].team, "grow_random", 0.0);
@@ -1276,6 +1307,7 @@ impl Battle {
             let p = &mut self.players[i];
             p.lost = p.gold;
             p.gold = cap.min(base + p.income) + p.bonus;
+            p.got.base = base;
             p.income = 0;
             p.bonus = 0;
             if grow != 0.0 {
@@ -2019,6 +2051,11 @@ impl Battle {
                 }
             }
         }
+        let (win_gold, lose_gold) = if self.settings.economy {
+            (WIN_GOLD_V2, 0.0)
+        } else {
+            (WIN_GOLD, DRAW_GOLD)
+        };
         let give = |b: &mut Battle, t: &str, g: f64| {
             for id in b.owner_ids(Some(t)) {
                 let i = b.idx(&id).unwrap();
@@ -2061,9 +2098,9 @@ impl Battle {
                 if let Some(s) = cl[t] {
                     let faster =
                         done.first() == Some(&t) && done.len() > 1 && s < cl[done[1]].unwrap();
-                    give(self, t, WIN_GOLD + if faster { 1.0 } else { 0.0 });
+                    give(self, t, win_gold + if faster { 1.0 } else { 0.0 });
                 } else {
-                    give(self, t, DRAW_GOLD);
+                    give(self, t, lose_gold);
                 }
             }
             let sub = teams
@@ -2139,12 +2176,12 @@ impl Battle {
                     give(self, t, DRAW_GOLD);
                 }
             } else {
-                give(self, &w, WIN_GOLD);
+                give(self, &w, win_gold);
                 *self.wins.entry(w.clone()).or_insert(0) += 1;
-                // catch-up: the losing teams still get the draw gold
+                // catch-up without the 2026-12 economy: the losing teams still get the draw gold
                 if self.settings.catch_up {
                     for &t in teams.iter().filter(|t| **t != w) {
-                        give(self, t, DRAW_GOLD);
+                        give(self, t, lose_gold);
                     }
                 }
             }
