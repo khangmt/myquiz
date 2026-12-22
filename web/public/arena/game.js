@@ -214,12 +214,10 @@ export function apply(S, E, cat, id, a) {
   return 'Unknown action';
 }
 
-// unspent points go where the race is strongest, so nobody is weaker for forgetting
+// only the points the player spent count; unspent points stay available for later setups
 const PREF = { ma: ['agi', 'str', 'int'], nhan: ['str', 'int', 'agi'], thu: ['str', 'agi', 'int'], linh: ['int', 'agi', 'str'], tien: ['agi', 'int', 'str'], long: ['str', 'int', 'agi'], phuong: ['agi', 'int', 'str'], khoi: ['str', 'agi', 'int'], moc: ['int', 'agi', 'str'], huyet: ['str', 'agi', 'int'] };
 export function heroSpec(p) {
-  const pts = { ...p.points }; let f = freePoints(p); const pref = PREF[p.race] || PREF.nhan; let i = 0;
-  while (f-- > 0) pts[pref[i++ % 2]]++;
-  return { name: p.name, race: p.race || 'nhan', level: p.level, points: pts, tag: p.id, look: lookOf(p), attack: roleOf(p), basic: basicOf(p), el: elOf(p), target: TARGETS[p.target] ? p.target : 'near', club: p.team,
+  return { name: p.name, race: p.race || 'nhan', level: p.level, points: { ...p.points }, tag: p.id, look: lookOf(p), attack: roleOf(p), basic: basicOf(p), el: elOf(p), target: TARGETS[p.target] ? p.target : 'near', club: p.team,
     skills: p.skills.map(s => ({ id: s.id, skill_level: s.lv })), pos: p.pos };
 }
 const MOB_LOOKS = ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11'];

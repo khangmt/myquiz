@@ -232,6 +232,61 @@ fn the_host_picks_hero_leaders() {
     );
 }
 
+/// Stats on the phone and in the fight come from the points the player spent; the rest stay unspent.
+#[test]
+fn only_spent_points_count() {
+    let mut b = Battle::new("7", Settings::default());
+    for id in ["x", "y"] {
+        b.join(id, id);
+        b.apply(
+            id,
+            &Action::Pick {
+                race: "ma".into(),
+                look: None,
+                role: None,
+                hero_name: None,
+            },
+        )
+        .unwrap();
+    }
+    let i = b.players.iter().position(|p| p.id == "x").unwrap();
+    b.players[i].level = 10;
+    let points = |b: &Battle| b.hero_spec(b.player("x").unwrap())["points"].clone();
+    let stats = |b: &Battle| b.hero_stats(b.player("x").unwrap());
+    let spend = |b: &mut Battle, attr: &str| {
+        b.apply(
+            "x",
+            &Action::Point {
+                attr: attr.into(),
+                d: 1,
+            },
+        )
+        .unwrap()
+    };
+
+    b.next_question();
+    b.start_setup();
+    assert_eq!(points(&b), json!({ "str": 0, "int": 0, "agi": 0 }));
+    let before = stats(&b);
+    spend(&mut b, "int");
+    assert_eq!(points(&b), json!({ "str": 0, "int": 1, "agi": 0 }));
+    let after_int = stats(&b);
+    assert_eq!(after_int["crit"], before["crit"], "int leaves crit alone");
+    assert!(after_int["matk"].as_f64() > before["matk"].as_f64());
+    spend(&mut b, "agi");
+    assert!(stats(&b)["crit"].as_f64() > before["crit"].as_f64());
+
+    let plans = b.fight_plans();
+    let hero = plans
+        .iter()
+        .flat_map(|p| ["team_a", "team_b"].map(|t| p.setup[t].clone()))
+        .flat_map(|t| t.as_array().cloned().unwrap_or_default())
+        .find(|h| h["tag"] == "x")
+        .unwrap();
+    assert_eq!(hero["points"], json!({ "str": 0, "int": 1, "agi": 1 }));
+    assert_eq!(b.player("x").unwrap().free_points(), 8);
+}
+
 #[test]
 fn players_pick_their_team_in_the_lobby() {
     let mut b = Battle::new("3", Settings::default());

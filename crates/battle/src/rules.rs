@@ -95,13 +95,12 @@ const OLD_LOOKS: [&str; 13] = [
     "C01", "C02", "C03", "C04", "C05", "C06", "C07", "C08", "C09", "C10", "C11", "C12", "C13",
 ];
 
-/// Race id, default role, looks (first = default), preferred board row, attribute order for spare points.
+/// Race id, default role, looks (first = default) and preferred board row.
 struct Race {
     id: &'static str,
     melee: bool,
     looks: &'static [&'static str],
     row: u32,
-    pref: [&'static str; 3],
     level_x: f64,
 }
 const RACES: [Race; 10] = [
@@ -110,7 +109,6 @@ const RACES: [Race; 10] = [
         melee: true,
         looks: &["H21", "H15"],
         row: 0,
-        pref: ["str", "int", "agi"],
         level_x: 1.0,
     },
     Race {
@@ -118,7 +116,6 @@ const RACES: [Race; 10] = [
         melee: false,
         looks: &["H24", "H20", "H35"],
         row: 2,
-        pref: ["int", "agi", "str"],
         level_x: 1.0,
     },
     Race {
@@ -126,7 +123,6 @@ const RACES: [Race; 10] = [
         melee: true,
         looks: &["H22"],
         row: 0,
-        pref: ["str", "agi", "int"],
         level_x: 1.0,
     },
     Race {
@@ -134,7 +130,6 @@ const RACES: [Race; 10] = [
         melee: false,
         looks: &["H18"],
         row: 1,
-        pref: ["agi", "int", "str"],
         level_x: 1.0,
     },
     Race {
@@ -142,7 +137,6 @@ const RACES: [Race; 10] = [
         melee: true,
         looks: &["H14", "H19", "H29", "H38"],
         row: 1,
-        pref: ["agi", "str", "int"],
         level_x: 1.0,
     },
     Race {
@@ -150,7 +144,6 @@ const RACES: [Race; 10] = [
         melee: true,
         looks: &["H25", "H36"],
         row: 0,
-        pref: ["str", "int", "agi"],
         level_x: 0.9,
     },
     Race {
@@ -158,7 +151,6 @@ const RACES: [Race; 10] = [
         melee: false,
         looks: &["H17", "H26"],
         row: 1,
-        pref: ["agi", "int", "str"],
         level_x: 1.0,
     },
     Race {
@@ -166,7 +158,6 @@ const RACES: [Race; 10] = [
         melee: true,
         looks: &["H27"],
         row: 0,
-        pref: ["str", "agi", "int"],
         level_x: 1.0,
     },
     Race {
@@ -174,7 +165,6 @@ const RACES: [Race; 10] = [
         melee: false,
         looks: &["H32", "H28"],
         row: 2,
-        pref: ["int", "agi", "str"],
         level_x: 1.0,
     },
     Race {
@@ -182,7 +172,6 @@ const RACES: [Race; 10] = [
         melee: true,
         looks: &["H30", "H33"],
         row: 1,
-        pref: ["str", "agi", "int"],
         level_x: 1.0,
     },
 ];
@@ -1646,28 +1635,20 @@ impl Battle {
                 .all(|id| self.player(id).is_some_and(|p| p.ready || p.race.is_none()))
     }
 
-    /// The engine input for one hero (unspent points go where the race is strongest).
+    /// The engine input for one hero (only the points the player spent count).
     pub fn hero_spec(&self, p: &Player) -> Value {
         let r = race_or_nhan(p.race.as_deref());
-        let mut pts = p.points.clone();
-        let mut f = p.free_points();
-        let mut k = 0;
-        while f > 0 {
-            *pts.get_mut(r.pref[k % 2]).unwrap() += 1;
-            k += 1;
-            f -= 1;
-        }
         let target = p
             .target
             .as_deref()
             .filter(|t| TARGETS.contains(t))
             .unwrap_or("near");
-        json!({ "name": p.name, "race": r.id, "level": p.level, "points": pts, "tag": p.id, "look": p.look_of(),
+        json!({ "name": p.name, "race": r.id, "level": p.level, "points": p.points, "tag": p.id, "look": p.look_of(),
             "attack": if p.melee() { "melee" } else { "ranged" }, "basic": p.basic(), "el": p.el, "target": target, "club": p.team,
             "skills": p.skills.iter().map(|s| json!({ "id": s.id, "skill_level": s.lv })).collect::<Vec<_>>(), "pos": p.pos })
     }
 
-    /// The hero's main stats as the fight will use them (spare points added the same way), for the phone.
+    /// The hero's main stats as the fight will use them (from spent points only), for the phone.
     pub fn hero_stats(&self, p: &Player) -> Value {
         let spec = self.hero_spec(p);
         let pt = |k: &str| spec["points"][k].as_f64().unwrap_or(0.0);

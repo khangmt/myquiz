@@ -83,7 +83,7 @@ class Bot {
         for (let i = 0; i < shop.length && !bought; i++) if (shop[i]) bought = await this.act({ op: "buy", i });
         if (!bought) break;
       }
-      for (let k = 0; k < 20 && (this.me?.freePoints ?? 0) > 0; k++) {
+      for (let k = 0; k < 100 && (this.me?.freePoints ?? 0) > 0; k++) {
         if (!(await this.act({ op: "point", attr: ["str", "int", "agi"][k % 3], d: 1 }))) break;
       }
       await this.act({ op: "ready", on: true });
