@@ -273,6 +273,7 @@ fn only_spent_points_count() {
     let after_int = stats(&b);
     assert_eq!(after_int["crit"], before["crit"], "int leaves crit alone");
     assert!(after_int["matk"].as_f64() > before["matk"].as_f64());
+    assert!(after_int["mp"].as_f64() > before["mp"].as_f64());
     spend(&mut b, "agi");
     assert!(stats(&b)["crit"].as_f64() > before["crit"].as_f64());
 
