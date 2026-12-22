@@ -426,6 +426,10 @@ pub fn battle_json(input: &str) -> String {
     a.pierce = pierce;
     a.cd_x = cdx;
     a.cd_min = v.get("cd_min").f(0.0).max(0.0);
+    a.turbo = v
+        .get("turbo")
+        .f(1.0)
+        .clamp(1.0, crate::rules::TURBO_MAX as f64) as u32;
     a.lifesteal = lsteal;
     // theme: heroes (not mobs) heal a share of max HP every few seconds once the fight starts
     let th = v.get("theme");
@@ -495,6 +499,7 @@ pub fn battle_json(input: &str) -> String {
             if matches!(
                 e.kind,
                 "cast"
+                    | "recast"
                     | "dmg"
                     | "heal"
                     | "kill"

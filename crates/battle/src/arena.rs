@@ -25,6 +25,8 @@ pub const UNIT_MIN_CD: f64 = 3.0;
 pub const BITE_CD: f64 = 6.0;
 pub const BITE_RANGE: f64 = 240.0;
 pub const BASIC_RANGE: f64 = 200.0;
+/// Turbo mode: ms between two plays of one cast.
+pub const TURBO_GAP: f64 = 400.0;
 
 /// Something that happened, for reports and replays.
 #[derive(Clone, Debug)]
@@ -74,6 +76,8 @@ struct Cast {
     origin: (f64, f64),
     /// a hero's normal attack shown with a combo: the damage, worked out at the swing, lands once when the piece reaches the foe (-1 = none / done)
     hit: std::cell::Cell<f64>,
+    /// turbo mode: this is a repeat of a cast, not its first play
+    repeat: bool,
 }
 
 #[derive(Clone)]
@@ -96,6 +100,8 @@ enum Job {
         layer: Rc<Layer>,
         anchor: Anchor,
     },
+    /// Turbo mode: play the whole skill again.
+    Repeat,
 }
 #[derive(Clone, Copy, Debug)]
 enum Anchor {
@@ -161,6 +167,9 @@ pub struct Arena<'d> {
     /// Battle Mode: a hero skill's cooldown is never shorter than this (seconds, before cd_x), so a hero
     /// rotates through all its skills instead of recasting the first ready one; 0 = the skill's own cooldown.
     pub cd_min: f64,
+    /// Turbo mode: how many times each skill plays per cast (1 = off). MP and cooldown are paid once. Heroes and
+    /// bosses only: normal attacks and beasts do not repeat.
+    pub turbo: u32,
     /// Skills a hero fights with, from the start of its list (the workshop: 3; Battle Mode: every slot).
     pub skills_max: usize,
     /// Battle Mode: skills hit (and heal) with Skill Power = (physical + magic attack) / 2; only Kim (and pieces typed
@@ -220,6 +229,7 @@ impl<'d> Arena<'d> {
             pierce: vec![],
             cd_x: vec![],
             cd_min: 0.0,
+            turbo: 1,
             skills_max: 3,
             skill_power: false,
             lifesteal: vec![],
@@ -1391,6 +1401,7 @@ impl<'d> Arena<'d> {
             nfx: vec![],
             origin: (self.units[i].x, self.units[i].y),
             hit: std::cell::Cell::new(-1.0),
+            repeat: false,
         });
         // skill buffs on cast: the caster ("self") and its team ("team")
         let self_b: Vec<Fx> =
@@ -1434,6 +1445,19 @@ impl<'d> Arena<'d> {
             }
         }
         self.schedule(&c, &s.k.tiers[s.tier].clone(), now + CAST_DELAY);
+        if self.turbo > 1 && !self.units[i].summon {
+            let again = Rc::new(Cast {
+                repeat: true,
+                ..(*c).clone()
+            });
+            for r in 1..self.turbo {
+                self.pending.push(Pending {
+                    at: now + CAST_DELAY + r as f64 * TURBO_GAP,
+                    cast: again.clone(),
+                    job: Job::Repeat,
+                });
+            }
+        }
         let rate = self.cd_rate(i);
         let cd = s.cd.unwrap_or_else(|| {
             (if self.units[i].summon {
@@ -1503,6 +1527,7 @@ impl<'d> Arena<'d> {
                     nfx: self.units[i].nfx_debuffs.clone(),
                     origin: (self.units[i].x, self.units[i].y),
                     hit: std::cell::Cell::new(-1.0),
+                    repeat: false,
                 });
                 let ls = b.tiers[0].clone();
                 self.schedule(&c, &ls, now + 60.0);
@@ -1551,6 +1576,7 @@ impl<'d> Arena<'d> {
                     nfx: vec![],
                     origin: (self.units[i].x, self.units[i].y),
                     hit: std::cell::Cell::new(d),
+                    repeat: false,
                 });
                 self.ev("attack", i, foe, 0.0, &b.id);
                 self.schedule(&c, &ls, now);
@@ -1922,7 +1948,41 @@ impl<'d> Arena<'d> {
                 let t = self.t;
                 self.schedule_layer(&c, &layer, t, Some(anchor));
             }
+            Job::Repeat => self.repeat(&c),
         }
+    }
+
+    /// Turbo mode: plays a cast again, from where the caster stands now. A fallen caster stops repeating. If the target
+    /// fell, the repeat goes to the nearest enemy in reach (a support skill: the most hurt mate, else the caster);
+    /// with nobody in reach it plays where the target fell.
+    fn repeat(&mut self, c: &Rc<Cast>) {
+        let by = c.by;
+        if !self.units[by].alive() {
+            return;
+        }
+        let mut main = c.main;
+        if main.is_some_and(|m| !self.units[m].alive()) {
+            let other = if c.k.support() {
+                self.hurt_mate(by).or(Some(by))
+            } else {
+                let slot = self.units[by]
+                    .skills
+                    .iter()
+                    .find(|s| s.k.id == c.k.id)
+                    .cloned();
+                self.nearest_foe(by)
+                    .filter(|&f| slot.is_some_and(|s| self.dist(by, f) <= self.reach_for(by, &s)))
+            };
+            main = other.or(main);
+        }
+        let c = Rc::new(Cast {
+            main,
+            origin: (self.units[by].x, self.units[by].y),
+            ..(**c).clone()
+        });
+        let t = self.t;
+        self.schedule(&c, &c.k.tiers[c.tier], t);
+        self.ev("recast", by, main.unwrap_or(by), c.tier as f64, &c.k.id);
     }
 
     /// Who an impact hits: single (the aim, if an enemy), pierce (enemies along the line), area (enemies within the
@@ -2247,6 +2307,10 @@ impl<'d> Arena<'d> {
                 .partial_cmp(&self.units[*y].born)
                 .unwrap()
         });
+        // a turbo repeat fills free places only: it never replaces the beasts its own cast just called
+        if c.repeat && mine.len() >= a.get("max").f(2.0).max(1.0) as usize {
+            return;
+        }
         while mine.len() >= a.get("max").f(2.0).max(1.0) as usize {
             let o = mine.remove(0);
             self.units[o].die(now);

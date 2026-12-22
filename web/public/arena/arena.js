@@ -48,7 +48,7 @@ function onState(d) {
   S.serverOwners = true; S.manualOwners = !!d.manualOwners; S.captains = d.captains || {}; S.on = !!d.on; if (!d.on) { S.players = {}; changed(); return; }
   if (Array.isArray(d.teams) && d.teams.join() !== TEAMS.join()) { TEAMS = d.teams.filter(t => ALL_TEAMS.includes(t)); S.teams = TEAMS; SLOTS = null; }
   S.serverPhase = d.phase; S.q = d.q || 0; S.themes = (d.theme && typeof d.theme === 'object' && !d.theme.id) ? d.theme : {}; S.nextWins = d.wins || S.nextWins; if (S.phase !== 'fight') S.wins = S.nextWins || S.wins;   // the win count changes only when the fight has played here S.chosen = d.chosen || {};
-  S.settings.pattern = d.pattern || S.settings.pattern; S.settings.ffa = d.ffa; S.deadline = d.endsAt ? d.endsAt - clockSkew : 0; S.setupAt = d.setupAt ? d.setupAt - clockSkew : 0;
+  S.settings.pattern = d.pattern || S.settings.pattern; S.settings.ffa = d.ffa; S.settings.turbo = d.turbo || 1; S.deadline = d.endsAt ? d.endsAt - clockSkew : 0; S.setupAt = d.setupAt ? d.setupAt - clockSkew : 0;
   S.players = Object.fromEntries((d.players || []).map(p => [p.id, { ...p, owner: !!p.owner, role: p.melee ? 'melee' : 'ranged', points: { str: 0, int: 0, agi: 0 }, bench: [] }]));
   // the server's phase drives the screen, except while a fight is still playing here
   if (!(S.phase === 'fight' && fight) && !(S.phase === 'result' && d.phase === 'result')) { S.phase = d.phase; if (d.phase !== 'result') { fight = null; fight2 = null; setSplit(false); } }
@@ -63,7 +63,7 @@ function sendSettings(extra) { send('host:battle', { on: true, pattern: S.settin
 let serverFight = null;
 function onFight(d) {
   if (!d || !d.plans || d.q === lastFightQ && fight) return; lastFightQ = d.q; serverFight = d;
-  const t0 = performance.now(); S.results = d.plans.map(pl => ({ ...E.battle(pl.setup), team: pl.team, label: pl.label })); const ms = performance.now() - t0;
+  const t0 = performance.now(); S.results = d.plans.map(pl => ({ ...E.battle(pl.setup), team: pl.team, label: pl.label, turbo: pl.setup.turbo || 1 })); const ms = performance.now() - t0;
   S.results.forEach((r, i) => { r.computeMs = ms / S.results.length; const s = (d.results || [])[i]; if (s && (s.winner !== r.winner || Math.abs(s.secs - r.secs) > 0.01)) console.warn('fight differs from the server', s, r.winner, r.secs); });
   S.phase = 'fight'; S.deadline = 0; S.fi = 0; S.outcome = null;
   if (isSplit()) playBoth(); else playFight(0);
@@ -128,6 +128,7 @@ function renderSide() {
       <div class="row"><label>Teams <select id="nteams">${[2, 3, 4].map(n => `<option value="${n}"${n === TEAMS.length ? ' selected' : ''}>${n}</option>`).join('')}</select></label></div>
       ${TEAMS.length > 2 ? '<p class="muted">PvP rounds: all teams fight at once and the last team standing wins. Monster hunts: one fight per team. Boss rounds: every team against the boss.</p>' : ''}
       <div class="row"><label><input type="checkbox" id="ffa" ${S.settings.ffa === false ? '' : 'checked'} style="width:auto"> Boss rounds: the teams can also hit each other</label></div>
+      <div class="row"><label title="Each hero and boss skill plays this many times per cast. MP and cooldown are paid once.">Turbo mode <select id="turbo">${[1, 2, 3, 4, 5].map(n => `<option value="${n}"${n === (S.settings.turbo || 1) ? ' selected' : ''}>${n === 1 ? 'Off' : '×' + n}</option>`).join('')}</select></label></div>
       <div class="row"><label>Map <select id="map">${Object.entries(MAPS).map(([k, m]) => `<option value="${k}"${k === MAP_THEME ? ' selected' : ''}>${m.name}</option>`).join('')}</select></label></div>
       <div class="row"><button class="sec" id="turnOff">Turn Battle Mode off</button></div>
       <p class="muted">New players join the smaller team. On a team of more than ${MAXOWN}, the first ${MAXOWN} to join own the heroes; everyone's answers count.</p>`;
@@ -156,6 +157,7 @@ function renderSide() {
   const pt = $('pat'); if (pt) pt.onchange = () => { S.settings.pattern = PATTERNS[pt.value]; sendSettings({}); };
   const ms = $('map'); if (ms) ms.onchange = () => { MAP_THEME = ms.value; ST.setMap(ms.value); ov.width = cv.width; ov.height = cv.height; makeBoards(); };
   const nt = $('nteams'); if (nt) nt.onchange = () => sendSettings({ teams: +nt.value });
+  const tb = $('turbo'); if (tb) tb.onchange = () => sendSettings({ turbo: +tb.value });
   const fa = $('ffa'); if (fa) fa.onchange = () => { S.settings.ffa = fa.checked; sendSettings({}); };
   on('go', startFight); on('skip', () => { for (const f of [fight, fight2]) if (f) f.t = f.res.frames.length * 100; });
   el.querySelectorAll('[data-sp]').forEach(b => b.onclick = () => { speed = +b.dataset.sp; renderSide(); });
@@ -167,7 +169,7 @@ function renderSide() {
 }
 function renderHeader() {
   $('phase').textContent = S.on ? { lobby: 'Lobby', question: 'Question', setup: 'Setup', fight: 'Fight!', result: 'Result' }[S.phase] : 'Battle Mode off';
-  $('qinfo').textContent = (S.q ? 'Q' + S.q + ' · ' + ROUND_NAME[roundType(S)] : 'Game ' + S.code) + (TEAMS.some(t => themeOf(t)) ? ' · ' + TEAMS.map(t => SHORT[t] + ': ' + themeName(t)).join(', ') : '');
+  $('qinfo').textContent = (S.q ? 'Q' + S.q + ' · ' + ROUND_NAME[roundType(S)] : 'Game ' + S.code) + (S.on && S.settings.turbo > 1 ? ' · Turbo ×' + S.settings.turbo : '') + (TEAMS.some(t => themeOf(t)) ? ' · ' + TEAMS.map(t => SHORT[t] + ': ' + themeName(t)).join(', ') : '');
   const md = S.result && S.result.mode || 'pvp'; $('hpAn').textContent = md === 'pvp' ? 'Lam' : md === 'boss' ? 'Anh hùng' : TEAM_NAME[S.result.team]; $('hpBn').textContent = md === 'pvp' ? 'Hồng' : md === 'boss' ? 'Boss' : fight2 ? TEAM_NAME[fight2.res.team] : 'Quái';
   // free-for-all: a bar for every team
   const many = md === 'pvp' && TEAMS.length > 2; $('thpC').style.display = many && TEAMS.includes('C') ? '' : 'none'; $('thpD').style.display = many && TEAMS.includes('D') ? '' : 'none';
@@ -219,8 +221,8 @@ function txt(text, col, size, weight = 700) {
 const blitC = (c, x, y) => octx.drawImage(c, Math.round(x - c.width / 2), Math.round(y - c.height / 2));
 // a cast shows the skill's icon (battle-art/skill-icons, the workshop's pick) before its name; until the icon loads, the name alone
 const ICON = Object.fromEntries(CAT.skills.map(k => { const im = new Image(); im.src = `${globalThis.ARENA_ART}skill-icons/${k.id}.png`; return [k.id, im]; }));
-function castTag(k, size) {
-  const t = txt(k.name, '#ffe9a8', size), im = ICON[k.id]; if (!im || !im.complete || !im.naturalWidth) return t;
+function castTag(k, size, times = 1) {   // times: turbo mode, how often the skill plays
+  const t = txt(k.name + (times > 1 ? ' ×' + times : ''), '#ffe9a8', size), im = ICON[k.id]; if (!im || !im.complete || !im.naturalWidth) return t;
   const s = Math.round(size * 1.35), key = 'ic|' + k.id + '|' + s + '|' + t.width; let c = TXT.get(key); if (c) return c;
   c = document.createElement('canvas'); c.width = s + 2 + t.width; c.height = Math.max(s + 2, t.height); const g = c.getContext('2d'), y = Math.round((c.height - s) / 2);
   g.fillStyle = '#000c'; g.fillRect(0, y - 1, s + 2, s + 2); g.imageSmoothingEnabled = false; g.drawImage(im, 1, y, s, s);
@@ -321,8 +323,9 @@ function drawFight(f, now) {
   const nsz = TSZ() * 1.2; const F = f.st;
   while (f.ei < R.events.length && R.events[f.ei][0] <= t) { const [et, kind, from, to, amt, what] = R.events[f.ei++];
     if (kind === 'cast' || kind === 'attack') F.act[from] = { kind, t: et };
+    else if (kind === 'recast') F.act[from] = { kind: 'cast', t: et };   // turbo mode: the same skill again
     if (kind === 'cast') { const k = SK[what]; const tier = (R.units[from].skills.find(s => s.id === what) || {}).tier || 0;
-      if (k && (!f.crowd || tier >= 2)) push(f, { u: from, c: castTag(k, nsz * 0.9), t0: et, name: true }); }
+      if (k && (!f.crowd || tier >= 2)) push(f, { u: from, c: castTag(k, nsz * 0.9, R.units[from].summon ? 1 : R.turbo), t0: et, name: true }); }
     else if (kind === 'dmg' && amt > 0) { F.hit[to] = et; if (!f.crowd || amt >= R.units[to].max * 0.04) push(f, { u: to, c: txt(String(amt), '#ffffff', nsz, 800), t0: et }); }
     else if (kind === 'reflect' && amt > 0 && !f.crowd) push(f, { u: to, c: txt(String(amt), '#c9a3ff', nsz, 800), t0: et });
     else if (kind === 'heal' && amt > 0 && what !== 'theme') push(f, { u: to, c: txt('+' + amt, '#6dff8a', nsz, 800), t0: et });

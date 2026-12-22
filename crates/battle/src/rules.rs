@@ -31,6 +31,8 @@ pub const CD_SCALE: f64 = 1.5;
 /// short cooldowns kept a hero on its first slots; at 5 s every slot gets used (a 6-skill hero: 23 % of casts on
 /// slot 1, 12 % on slot 6, against 33 % and 1 % with the skills' own cooldowns).
 pub const CD_MIN: f64 = 5.0;
+/// Turbo mode: the most times a skill can play per cast.
+pub const TURBO_MAX: u32 = 5;
 pub const RANGE_SCALE: f64 = 1.8;
 pub const SLOTS_START: usize = 3;
 pub const SLOTS_MAX: usize = 8;
@@ -287,6 +289,12 @@ pub struct Settings {
     /// heroes' average level. The pilot: off (waves as big as the biggest team, boss level +5).
     #[serde(default = "yes")]
     pub fair_rounds: bool,
+    /// Turbo mode: times each hero or boss skill plays per cast, 1 (off) to [`TURBO_MAX`]; MP and cooldown are paid once.
+    #[serde(default = "turbo_off")]
+    pub turbo: u32,
+}
+fn turbo_off() -> u32 {
+    1
 }
 fn skills_max() -> usize {
     SLOTS_MAX
@@ -317,6 +325,7 @@ impl Default for Settings {
             skill_power: true,
             economy: true,
             fair_rounds: true,
+            turbo: turbo_off(),
         }
     }
 }
@@ -1729,6 +1738,9 @@ impl Battle {
         }
         if self.settings.skills_max != 3 {
             base["skills_max"] = json!(self.settings.skills_max);
+        }
+        if self.settings.turbo > 1 {
+            base["turbo"] = json!(self.settings.turbo.min(TURBO_MAX));
         }
         let seed = hash31(&format!("{}:{}", self.code, self.q), 7);
         for &t in self.teams() {

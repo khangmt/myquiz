@@ -142,7 +142,7 @@ export function Host() {
   // Exam mode: the game moves on by itself after each question.
   const [exam, setExam] = useState(false);
   // Battle Mode: on or off, and its phase (the arena window shows the fights).
-  const [battle, setBattle] = useState<{ on: boolean; phase?: string; teams?: number }>({ on: false });
+  const [battle, setBattle] = useState<{ on: boolean; phase?: string; teams?: number; turbo?: number }>({ on: false });
   // Battle Mode: the arena shows on the host page itself (Quiz | Arena), and opens by itself when the setup starts
   const [arenaTab, setArenaTab] = useState(false);
   // each player's team and whether they lead a hero (their icon in the lobby shows it)
@@ -490,6 +490,24 @@ export function Host() {
                         {[2, 3, 4].map((n) => (
                           <option key={n} value={n}>
                             {n}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
+                  {battle.on && (
+                    <label className="flex items-center gap-2 rounded-2xl border-[3px] border-ink bg-white px-3 py-1.5 text-sm font-bold shadow-[0_3px_0_var(--color-ink)]" title={t("battle.turboHint")}>
+                      {t("battle.turbo")}
+                      <select
+                        id="battle-turbo"
+                        className="rounded-lg bg-sand px-2 py-1 font-bold"
+                        value={battle.turbo ?? 1}
+                        disabled={busy}
+                        onChange={(e) => act({ t: "host:battle", d: { on: true, turbo: Number(e.target.value) } })}
+                      >
+                        {[1, 2, 3, 4, 5].map((n) => (
+                          <option key={n} value={n}>
+                            {n === 1 ? t("battle.turboOff") : `×${n}`}
                           </option>
                         ))}
                       </select>

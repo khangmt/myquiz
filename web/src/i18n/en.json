@@ -617,6 +617,9 @@
     "fightNow": "Start battle",
     "fightHint": "Start the battle with every player's current setup",
     "teams": "Teams",
+    "turbo": "Turbo mode",
+    "turboOff": "Off",
+    "turboHint": "Each hero and boss skill plays this many times per cast. MP and cooldown are paid once. Normal attacks and summoned beasts do not repeat.",
     "teamsHint": "2 teams fight each other. With 3 or 4 teams, PvP rounds are a free-for-all: the last team standing wins.",
     "phone": {
       "youCaptain": "You are your team's captain",

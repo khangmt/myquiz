@@ -6,7 +6,9 @@
 //! (`game:<pin>:battle`), changed only through an optimistic lock, so any game server may handle
 //! any phone. The setup deadline sits in `battles:deadlines` for the sweep.
 use anyhow::{Context, Result};
-use myquiz_battle::rules::{Action, AnswerResult, Battle, Phase, Plan, RoundKind, Settings};
+use myquiz_battle::rules::{
+    Action, AnswerResult, Battle, Phase, Plan, RoundKind, Settings, TURBO_MAX,
+};
 use myquiz_engine::GameState;
 use myquiz_protocol::ws::{BattlePush, HostBattle, HostHero, ServerPush};
 use serde::{Deserialize, Serialize};
@@ -95,6 +97,12 @@ impl GameService {
                 return Ok(Err("INVALID"));
             }
         }
+        if hb
+            .turbo
+            .is_some_and(|n| !(1..=TURBO_MAX).contains(&(n as u32)))
+        {
+            return Ok(Err("INVALID"));
+        }
         let (v, old) = match self.battle_doc(pin).await? {
             Some((v, d)) => (v, Some(d)),
             None => (self.store.battle(pin).await?.0, None),
@@ -133,6 +141,9 @@ impl GameService {
         }
         if let Some(f) = hb.ffa {
             doc.battle.settings.ffa = f;
+        }
+        if let Some(n) = hb.turbo {
+            doc.battle.settings.turbo = n as u32;
         }
         if let Some(n) = hb.teams {
             if let Err(e) = doc.battle.set_teams(n as usize) {
@@ -447,7 +458,7 @@ pub fn host_view(d: &BattleDoc) -> Value {
         .collect();
     json!({ "on": true, "phase": b.phase, "q": b.q, "endsAt": d.ends_at, "setupAt": d.setup_at, "round": b.round_kind(),
         "theme": b.teams().iter().map(|t| (t.to_string(), b.theme_info(t))).collect::<std::collections::BTreeMap<_, _>>(),
-        "pattern": b.settings.pattern, "ffa": b.settings.ffa, "wins": b.wins, "outcome": b.outcome, "chosen": b.chosen,
+        "pattern": b.settings.pattern, "ffa": b.settings.ffa, "turbo": b.settings.turbo, "wins": b.wins, "outcome": b.outcome, "chosen": b.chosen,
         "manualOwners": b.manual_owners, "teams": b.teams(),
         "captains": b.teams().iter().map(|t| (t.to_string(), b.captain_of(t).map(|p| p.id.clone()))).collect::<std::collections::BTreeMap<_, _>>(),
         "players": players })
@@ -464,7 +475,7 @@ pub fn me_view(d: &BattleDoc, id: &str) -> Value {
         .into_iter()
         .filter_map(|i| b.player(&i))
         .collect();
-    json!({ "on": true, "phase": b.phase, "q": b.q, "endsAt": d.ends_at, "setupAt": d.setup_at, "round": b.round_kind(), "theme": b.theme_info(&p.team), "themeCards": b.theme_cards.get(&p.team),
+    json!({ "on": true, "phase": b.phase, "q": b.q, "endsAt": d.ends_at, "setupAt": d.setup_at, "round": b.round_kind(), "turbo": b.settings.turbo, "theme": b.theme_info(&p.team), "themeCards": b.theme_cards.get(&p.team),
         "owner": b.is_owner(p), "me": p, "basic": p.basic(), "melee": p.melee(), "look": p.look_of(),
         "shopLeft": b.pool_counts(&p.shop), "slotPrice": p.slot_price(b.settings.economy), "reroll": myquiz_battle::rules::REROLL,
         "slotsMax": myquiz_battle::rules::SLOTS_MAX,
