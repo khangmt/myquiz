@@ -124,7 +124,7 @@ function renderSide() {
       ${S.manualOwners ? '<div class="row"><button class="sec" id="autoOwn">Back to automatic leaders</button></div>' : ''}
       <div class="row"><label>Rounds <select id="pat">${Object.entries({ std: 'PvP, săn quái, PvP, boss', pvp: 'Chỉ PvP', pve: 'Săn quái, PvP', boss: 'PvP, PvP, boss' }).map(([k, n]) => `<option value="${k}"${PATTERNS[k].join() === S.settings.pattern.join() ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
 </div>
-      <p class="muted"><b>Themes:</b> ${TEAMS.map(t => `${TEAM_NAME[t]}: ${esc(themeName(t))}`).join(' · ')}. Each team's captain ★★ picks its theme on their phone.</p>
+      <p class="muted"><b>Themes:</b> ${TEAMS.map(t => `${TEAM_NAME[t]}: ${S.themes[t] && !S.themes[t].picked && !themeOf(t) ? 'choosing…' : esc(themeName(t))}`).join(' · ')}. Each team's captain ★★ draws 3 theme cards on their phone and picks one.</p>
       <div class="row"><label>Teams <select id="nteams">${[2, 3, 4].map(n => `<option value="${n}"${n === TEAMS.length ? ' selected' : ''}>${n}</option>`).join('')}</select></label></div>
       ${TEAMS.length > 2 ? '<p class="muted">PvP rounds: all teams fight at once and the last team standing wins. Monster hunts: one fight per team. Boss rounds: every team against the boss.</p>' : ''}
       <div class="row"><label><input type="checkbox" id="ffa" ${S.settings.ffa === false ? '' : 'checked'} style="width:auto"> Boss rounds: the teams can also hit each other</label></div>

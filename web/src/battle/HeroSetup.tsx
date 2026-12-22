@@ -33,7 +33,9 @@ export type BattleMe = {
   /** The theme's champion of this team (a player id). */
   chosen?: string | null;
   /** This team theme (its captain picks it). */
-  theme?: { id?: string; name?: string; desc?: string; chosen?: boolean };
+  theme?: { id?: string; name?: string; desc?: string; chosen?: boolean; picked?: boolean };
+  /** The three theme cards the captain drew (theme ids); null before the draw. */
+  themeCards?: string[] | null;
   me?: {
     id: string;
     name: string;
@@ -76,29 +78,56 @@ function useThemes() {
   return list;
 }
 
-/** The team theme: the captain picks it, everyone else sees it. */
-export function TeamTheme({ b, act, disabled }: { b: BattleMe; act: Act; disabled?: boolean }) {
+/** The team theme: in the lobby the captain draws three cards and picks one; everyone else sees them. */
+export function TeamTheme({ b, act }: { b: BattleMe; act: Act }) {
   const { t } = useTranslation();
   const list = useThemes();
   const [err, setErr] = useState<string | null>(null);
-  // the captain picks it once, in the lobby; from the first question on everyone just sees it
-  const captain = !!b.me && b.captain?.id === b.me.id && b.phase === "lobby" && !b.q;
+  // drawn and picked in the lobby; from the first question on everyone just sees the theme
+  const lobby = b.phase === "lobby" && !b.q;
+  const captain = lobby && !!b.me && b.captain?.id === b.me.id;
+  const cards = lobby ? (b.themeCards ?? null) : null;
+  const go = (a: { op: string } & Record<string, unknown>) => {
+    setErr(null);
+    act(a).catch((x: unknown) => setErr(x instanceof Error ? x.message : String(x)));
+  };
   const id = b.theme?.id ?? "";
   const desc = b.theme?.desc || list?.[id]?.desc;
   return (
     <div className="flex flex-col gap-1">
-      {captain ? (
-        <label className="flex items-center gap-2 text-sm font-bold">
-          {t("battle.phone.theme")}
-          <select id="team-theme" className="min-h-11 min-w-0 flex-1 rounded-xl border-2 border-ink bg-white px-2" value={id} disabled={disabled || !list}
-            onChange={(e) => { setErr(null); act({ op: "theme", theme: e.target.value }).catch((x: unknown) => setErr(x instanceof Error ? x.message : String(x))); }}>
-            {Object.entries(list ?? { [id]: { name: b.theme?.name || id } }).map(([k, th]) => <option key={k} value={k}>{th.name}</option>)}
-          </select>
-        </label>
+      {cards ? (
+        <>
+          <p className="text-sm font-bold">{t("battle.phone.theme")}: {b.theme?.picked ? b.theme.name : t(captain ? "battle.phone.themePick" : "battle.phone.themeWait")}</p>
+          <div role={captain ? "radiogroup" : "list"} aria-label={t("battle.phone.theme")} className="grid gap-2 sm:grid-cols-3">
+            {cards.map((k) => {
+              const on = !!b.theme?.picked && k === id;
+              const look = `flex min-h-11 flex-col gap-1 rounded-2xl border-[3px] border-ink p-3 text-left ${on ? "bg-sun" : "bg-white"}`;
+              const face = (
+                <>
+                  <span className="font-black">{on ? "✔ " : ""}{list?.[k]?.name ?? k}</span>
+                  <span className="text-xs font-semibold text-ink/75">{list?.[k]?.desc}</span>
+                </>
+              );
+              return captain ? (
+                <button key={k} type="button" role="radio" aria-checked={on} className={`${look} shadow-[0_3px_0_var(--color-ink)]`} onClick={() => go({ op: "theme", theme: k })}>{face}</button>
+              ) : (
+                <div key={k} role="listitem" className={look}>{face}</div>
+              );
+            })}
+          </div>
+          {captain && <p className="text-xs text-ink/60">{t("battle.phone.themeHint")}</p>}
+        </>
+      ) : captain ? (
+        <>
+          <button type="button" className={`${btn.primary} w-full`} onClick={() => go({ op: "drawthemes" })}>🎴 {t("battle.phone.themeDraw")}</button>
+          <p className="text-xs text-ink/60">{t("battle.phone.themeHint")}</p>
+        </>
       ) : (
-        <p className="text-sm font-bold">{t("battle.phone.theme")}: {b.theme?.name || list?.[id]?.name || "—"}</p>
+        <>
+          <p className="text-sm font-bold">{t("battle.phone.theme")}: {lobby && !b.theme?.picked ? t("battle.phone.themeWait") : b.theme?.name || list?.[id]?.name || "—"}</p>
+          {id && desc && <p className="text-xs font-semibold text-ink/70">{desc}</p>}
+        </>
       )}
-      {desc && <p className="text-xs font-semibold text-ink/70">{desc}</p>}
       {err && <p role="alert" className="text-xs font-bold text-coral">{err}</p>}
     </div>
   );

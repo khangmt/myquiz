@@ -721,7 +721,11 @@
       "mp": "{{n}} MP",
       "cd": "{{n}} giây",
       "use": "Dùng",
-      "theme": "Chủ đề của đội"
+      "theme": "Chủ đề của đội",
+      "themeDraw": "Rút 3 thẻ chủ đề",
+      "themePick": "hãy chọn một thẻ",
+      "themeWait": "đội trưởng đang chọn",
+      "themeHint": "Mỗi ván chỉ rút một lần, có thể đổi thẻ đã chọn cho đến khi bắt đầu quiz. Nếu không chọn, đội nhận thẻ đầu tiên."
     }
   }
 }

@@ -729,7 +729,11 @@
       "mp": "{{n}} MP",
       "cd": "{{n}} s",
       "use": "Use",
-      "theme": "Team theme"
+      "theme": "Team theme",
+      "themeDraw": "Draw 3 theme cards",
+      "themePick": "pick one card",
+      "themeWait": "your captain is choosing",
+      "themeHint": "You draw once per game and can change your pick until the quiz starts. If you pick nothing, your team gets the first card."
     }
   }
 }
