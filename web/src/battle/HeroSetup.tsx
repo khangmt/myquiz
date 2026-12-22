@@ -301,7 +301,7 @@ export function HeroSetup({ b, cat, act, now }: { b: BattleMe; cat: Catalog | nu
                   <button type="button" disabled={ready || (b.freePoints ?? 0) < 1} className={`${btn.secondary} h-11 w-11 p-0`} aria-label={t("battle.phone.more", { attr: t(`battle.phone.attr.${a}`) })} onClick={() => go({ op: "point", attr: a, d: 1 })}>+</button>
                 </div>
               ))}
-              <p className="text-xs font-semibold text-ink/70">{t("battle.phone.autoPoints")}</p>
+              <p className="text-xs font-semibold text-ink/70">{t("battle.phone.pointsHint")}</p>
               <label className="flex items-center gap-2 font-bold">
                 {t("battle.phone.target")}
                 <select className="min-h-11 flex-1 rounded-xl border-2 border-ink bg-white px-2" value={me.target ?? "near"} disabled={ready} onChange={(e) => go({ op: "target", target: e.target.value })}>

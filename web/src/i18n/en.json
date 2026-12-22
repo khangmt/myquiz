@@ -647,7 +647,7 @@
       },
       "less": "Less {{attr}}",
       "more": "More {{attr}}",
-      "autoPoints": "Points you don't spend are added for you when the fight starts.",
+      "pointsHint": "Only the points you spend count. Unspent points are kept for later rounds.",
       "target": "Attack first",
       "targets": {
         "near": "The nearest",
@@ -689,7 +689,7 @@
       "heroTab": "Hero",
       "quizTab": "Quiz",
       "stats": "Stats",
-      "statsHint": "Spare points are counted as they will be added when the fight starts.",
+      "statsHint": "These stats count only the points you have spent.",
       "shopScroll": "{{n}} cards: scroll the list to see them all",
       "stat": {
         "hp": "HP",

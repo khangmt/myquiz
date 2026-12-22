@@ -639,7 +639,7 @@
       },
       "less": "Bớt {{attr}}",
       "more": "Thêm {{attr}}",
-      "autoPoints": "Điểm chưa cộng sẽ được tự cộng khi trận đấu bắt đầu.",
+      "pointsHint": "Chỉ điểm đã cộng mới có tác dụng. Điểm chưa cộng được giữ lại cho các vòng sau.",
       "target": "Đánh trước",
       "targets": {
         "near": "Gần nhất",
@@ -681,7 +681,7 @@
       "heroTab": "Tướng",
       "quizTab": "Câu hỏi",
       "stats": "Chỉ số",
-      "statsHint": "Điểm chưa cộng được tính như khi tự cộng lúc bắt đầu trận.",
+      "statsHint": "Chỉ số chỉ tính những điểm bạn đã cộng.",
       "shopScroll": "{{n}} thẻ: cuộn danh sách để xem hết",
       "stat": {
         "hp": "Máu",
