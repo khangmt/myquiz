@@ -1241,6 +1241,65 @@ async fn mute_stops_a_players_chat_until_unmuted() {
     assert_eq!(host.push("chat:message").await["emoji"], "clap");
 }
 
+/// The captain draws three theme cards, the team sees them, and only those can be picked.
+#[tokio::test]
+async fn battle_captain_draws_theme_cards() {
+    let env = env_or_skip!();
+    let (pin, sid, _) = seed_game(&env).await;
+    let mut host = Bot::connect(&env.addr, Some(&sid)).await;
+    host.ok("host:attach", json!({ "pin": pin })).await;
+    host.ok("host:battle", json!({ "on": true })).await;
+    let mut bots = Vec::new();
+    // join order deals the teams A, B, A: the first is A's captain, the third their teammate
+    for i in 0..3 {
+        let mut b = Bot::connect(&env.addr, None).await;
+        b.ok(
+            "player:join",
+            json!({ "pin": pin, "nickname": format!("P{i}"), "deviceId": format!("tc-{i}") }),
+        )
+        .await;
+        assert!(b.push("battle:me").await["themeCards"].is_null());
+        bots.push(b);
+    }
+    let draw = json!({ "a": { "op": "drawthemes" } });
+    let pick = |t: &str| json!({ "a": { "op": "theme", "theme": t } });
+    assert_eq!(
+        bots[2].refused("battle:act", draw.clone()).await,
+        "Only your captain picks the theme"
+    );
+    assert!(bots[2].push("battle:me").await["themeCards"].is_null());
+    bots[0].ok("battle:act", draw.clone()).await;
+    let cards = bots[0].push("battle:me").await["themeCards"].clone();
+    assert_eq!(cards.as_array().unwrap().len(), 3);
+    assert_eq!(bots[2].push("battle:me").await["themeCards"], cards);
+    // the other team does not see them
+    assert!(bots[1].push("battle:me").await["themeCards"].is_null());
+    let other = myquiz_battle::rules::themes()
+        .keys()
+        .find(|k| !k.is_empty() && !cards.as_array().unwrap().contains(&json!(k)))
+        .unwrap();
+    assert_eq!(
+        bots[0].refused("battle:act", pick(other)).await,
+        "Pick one of your theme cards"
+    );
+    let card = cards[2].as_str().unwrap();
+    bots[0].ok("battle:act", pick(card)).await;
+    let mate = bots[2].push("battle:me").await;
+    assert_eq!(mate["theme"]["id"], card);
+    assert_eq!(mate["theme"]["picked"], true);
+
+    // Team B never drew: it gets a theme when the quiz starts.
+    host.ok("host:start", json!({})).await;
+    let b = loop {
+        let m = bots[1].push("battle:me").await;
+        if m["phase"] == "question" {
+            break m;
+        }
+    };
+    assert_eq!(b["theme"]["id"], b["themeCards"][0]);
+    assert_ne!(b["theme"]["id"], "");
+}
+
 #[tokio::test]
 async fn battle_mode_setup_fight_and_rewards() {
     let env = env_or_skip!();

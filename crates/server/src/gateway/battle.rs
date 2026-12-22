@@ -175,7 +175,7 @@ impl GameService {
                 if d.battle.phase != Phase::Lobby {
                     return Err("SAME");
                 }
-                d.battle.phase = Phase::Question;
+                d.battle.leave_lobby();
                 Ok(())
             })
             .await?;
@@ -244,6 +244,11 @@ impl GameService {
             Some(Ok(_)) => Ok(()),
             Some(Err(e)) => Err(e),
         };
+        if out.is_ok() && matches!(a, Action::DrawThemes | Action::Theme { .. }) {
+            // the whole team sees the cards and the pick
+            self.push_battle_all(pin).await?;
+            return Ok(out);
+        }
         self.push_battle_me(pin, id).await?;
         if out.is_ok() {
             // Ready only tells the teacher; the teacher starts the battle.
@@ -459,7 +464,7 @@ pub fn me_view(d: &BattleDoc, id: &str) -> Value {
         .into_iter()
         .filter_map(|i| b.player(&i))
         .collect();
-    json!({ "on": true, "phase": b.phase, "q": b.q, "endsAt": d.ends_at, "setupAt": d.setup_at, "round": b.round_kind(), "theme": b.theme_info(&p.team),
+    json!({ "on": true, "phase": b.phase, "q": b.q, "endsAt": d.ends_at, "setupAt": d.setup_at, "round": b.round_kind(), "theme": b.theme_info(&p.team), "themeCards": b.theme_cards.get(&p.team),
         "owner": b.is_owner(p), "me": p, "basic": p.basic(), "melee": p.melee(), "look": p.look_of(),
         "shopLeft": b.pool_counts(&p.shop), "slotPrice": p.slot_price(b.settings.economy), "reroll": myquiz_battle::rules::REROLL,
         "slotsMax": myquiz_battle::rules::SLOTS_MAX,

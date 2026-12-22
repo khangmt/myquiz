@@ -1,6 +1,6 @@
 //! Whole games played with the server rules end in exactly the state the arena pilot's game.js reaches
 //! (shop, gold, levels, skills, pool, fights, rewards). The expected end states were made by the pilot.
-use myquiz_battle::rules::{Action, AnswerResult, Battle, Phase, Settings};
+use myquiz_battle::rules::{themes, Action, AnswerResult, Battle, Phase, Settings};
 use serde_json::{json, Value};
 
 fn play(sc: &Value) -> Vec<Value> {
@@ -409,6 +409,67 @@ fn the_captain_sets_team_choices() {
         .unwrap();
 }
 
+/// Each captain draws three theme cards and can pick only among them.
+#[test]
+fn captains_draw_three_theme_cards() {
+    let act = |t: &str| Action::Theme { theme: t.into() };
+    let mut seen = std::collections::BTreeMap::<String, u32>::new();
+    let games = 3000;
+    for g in 0..games {
+        let mut b = Battle::new(&format!("{}", 100_000 + g * 37), Settings::default());
+        for i in 0..4 {
+            b.join(&format!("p{i}"), "x");
+        }
+        let cap = b.captain_of("A").unwrap().id.clone();
+        let mate = b
+            .players
+            .iter()
+            .find(|p| p.team == "A" && p.id != cap)
+            .unwrap()
+            .id
+            .clone();
+        assert!(b.apply(&cap, &act("gift")).is_err(), "draw first");
+        assert!(b.apply(&mate, &Action::DrawThemes).is_err(), "captain only");
+        b.apply(&cap, &Action::DrawThemes).unwrap();
+        let cards = b.theme_cards["A"].clone();
+        assert_eq!(cards.len(), 3);
+        assert!(cards[0] != cards[1] && cards[1] != cards[2] && cards[0] != cards[2]);
+        // no second draw, not even for a new captain
+        b.apply(&cap, &Action::DrawThemes).unwrap();
+        b.set_captain(&mate, true).unwrap();
+        b.apply(&mate, &Action::DrawThemes).unwrap();
+        assert_eq!(b.theme_cards["A"], cards);
+        for t in themes().keys() {
+            assert_eq!(b.apply(&mate, &act(t)).is_ok(), cards.contains(t), "{t}");
+        }
+        b.apply(&mate, &act(&cards[1])).unwrap();
+        // team B never picks: it starts with the first of its own cards
+        b.leave_lobby();
+        assert_eq!(b.theme_of("A"), cards[1]);
+        assert_eq!(b.theme_of("B"), b.theme_cards["B"][0]);
+        assert!(b.apply(&mate, &act(&cards[0])).is_err(), "fixed now");
+        for c in cards.iter().chain(&b.theme_cards["B"]) {
+            *seen.entry(c.clone()).or_default() += 1;
+        }
+    }
+    assert!(!seen.contains_key(""), "normal rules are not a card");
+    let even = (games * 6) as f64 / (themes().len() - 1) as f64;
+    for t in themes().keys().filter(|t| !t.is_empty()) {
+        let n = seen.get(t).copied().unwrap_or(0) as f64;
+        assert!((n / even - 1.0).abs() < 0.15, "{t}: {n} of {even}");
+    }
+}
+
+/// A theme the host set for the whole game stays for teams that picked no card.
+#[test]
+fn the_host_theme_stands_without_a_pick() {
+    let mut b = Battle::new("7", Settings::default());
+    b.join("p0", "x");
+    b.theme = "gift".into();
+    b.leave_lobby();
+    assert_eq!(b.theme_of("A"), "gift");
+}
+
 /// Each team's captain picks that team's theme; the other team keeps its own, and a theme's shop rule
 /// (the gift theme's free card) reaches only the team that picked it.
 #[test]
@@ -432,6 +493,14 @@ fn each_captain_picks_their_team_theme() {
         "only the captain"
     );
     assert!(b.apply(&ca, &theme("nope")).is_err(), "unknown theme");
+    b.theme_cards.insert(
+        "A".into(),
+        vec!["gift".into(), "heal".into(), "crit".into()],
+    );
+    b.theme_cards.insert(
+        "B".into(),
+        vec!["gift".into(), "heal".into(), "crit".into()],
+    );
     b.apply(&ca, &theme("gift")).unwrap();
     b.apply(&cb, &theme("heal")).unwrap();
     assert_eq!(b.theme_of("A"), "gift");

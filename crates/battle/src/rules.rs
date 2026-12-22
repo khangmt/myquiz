@@ -5,6 +5,7 @@
 //! one that changes it; phones send [`Action`]s and get back their own [`Player`]. Same inputs give
 //! the same shop, the same fight and the same rewards as the pilot (see `tests/rules.rs`).
 use crate::api;
+use crate::rng::Rng;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
 use std::collections::BTreeMap;
@@ -37,6 +38,8 @@ pub const SLOT_PRICE: [i64; 5] = [3, 5, 7, 9, 11];
 /// Slot prices with the 2026-12 economy: the 8th slot fits under the gold cap.
 pub const SLOT_PRICE_V2: [i64; 5] = [3, 5, 7, 9, 10];
 pub const OWNERS: usize = 5;
+/// Theme cards each captain draws; the team theme is one of them.
+pub const THEME_CARDS: usize = 3;
 pub const WIN_GOLD: f64 = 3.0;
 pub const DRAW_GOLD: f64 = 1.0;
 /// Shares of a round's level budget: answers, the new round, kills.
@@ -235,7 +238,7 @@ fn price(sid: &str) -> f64 {
         .unwrap_or(3.0)
 }
 
-/// The themes (one per game, picked in the lobby): `themes.json`, keyed by id ("" = normal rules).
+/// The themes (one per team, picked in the lobby from the cards its captain draws): `themes.json`, keyed by id ("" = normal rules).
 pub fn themes() -> &'static Map<String, Value> {
     static T: OnceLock<Map<String, Value>> = OnceLock::new();
     T.get_or_init(|| serde_json::from_str(include_str!("../data/themes.json")).expect("themes"))
@@ -616,7 +619,10 @@ pub enum Action {
     TeamTarget {
         target: String,
     },
-    /// The captain picks the team's theme, in the lobby before the first question.
+    /// The captain draws the team's [`THEME_CARDS`] theme cards, in the lobby. Drawing again changes nothing.
+    #[serde(rename = "drawthemes")]
+    DrawThemes,
+    /// The captain picks the team's theme among the cards drawn, in the lobby before the first question.
     Theme {
         theme: String,
     },
@@ -663,6 +669,9 @@ pub struct Battle {
     /// Each team's theme, picked by its captain on the phone (team → theme id). A team without one uses `theme`.
     #[serde(default)]
     pub team_theme: BTreeMap<String, String>,
+    /// The theme cards each team drew (team → theme ids); dealt once per game, whoever is captain.
+    #[serde(default)]
+    pub theme_cards: BTreeMap<String, Vec<String>>,
 }
 
 /// `[...s].reduce((x, c) => (x * 31 + c.charCodeAt(0)) >>> 0, start)`.
@@ -721,6 +730,7 @@ impl Battle {
             captains: BTreeMap::new(),
             team_target: BTreeMap::new(),
             team_theme: BTreeMap::new(),
+            theme_cards: BTreeMap::new(),
         }
     }
 
@@ -791,6 +801,36 @@ impl Battle {
     /// A team's theme id (its captain's pick, else the game's).
     pub fn theme_of(&self, t: &str) -> &str {
         self.team_theme.get(t).unwrap_or(&self.theme)
+    }
+    /// Deals a team its theme cards, once: different themes, every one as likely (never the normal rules).
+    fn deal_themes(&mut self, t: &str) {
+        if self.theme_cards.contains_key(t) {
+            return;
+        }
+        let mut deck: Vec<&String> = themes().keys().filter(|k| !k.is_empty()).collect();
+        let mut rng = Rng::from_text(&format!("themes|{}|{t}", self.code));
+        let cards = (0..THEME_CARDS.min(deck.len()))
+            .map(|_| {
+                let i = rng.int(0, deck.len() as i64 - 1) as usize;
+                deck.swap_remove(i).clone()
+            })
+            .collect();
+        self.theme_cards.insert(t.into(), cards);
+    }
+    /// The quiz starts: teams and themes are fixed. A team whose captain picked no card gets the first of its
+    /// three, unless the host set a theme for the whole game.
+    pub fn leave_lobby(&mut self) {
+        self.phase = Phase::Question;
+        if !self.theme.is_empty() {
+            return;
+        }
+        for &t in self.teams() {
+            if !self.team_theme.contains_key(t) {
+                self.deal_themes(t);
+                self.team_theme
+                    .insert(t.into(), self.theme_cards[t][0].clone());
+            }
+        }
     }
     fn theme_v(&self, t: &str) -> Option<&'static Value> {
         themes().get(self.theme_of(t))
@@ -991,7 +1031,7 @@ impl Battle {
     pub fn theme_info(&self, team: &str) -> Value {
         let t = self.theme_v(team);
         json!({ "id": self.theme_of(team), "name": t.map(|t| t["name"].clone()).unwrap_or(json!("")), "desc": t.map(|t| t["desc"].clone()).unwrap_or(json!("")),
-            "fav": self.shop_rule(team, "fav_x", 0.0), "chosen": t.is_some_and(|t| t["chosen"].is_object()) })
+            "picked": self.team_theme.contains_key(team), "fav": self.shop_rule(team, "fav_x", 0.0), "chosen": t.is_some_and(|t| t["chosen"].is_object()) })
     }
 
     fn team_size(&self, t: &str) -> usize {
@@ -1297,17 +1337,21 @@ impl Battle {
         }
         const READY: &str = "You are ready: tap \"Change\" to edit";
         let ready = self.players[i].ready;
-        if let Action::Theme { theme } = a {
+        if matches!(a, Action::DrawThemes | Action::Theme { .. }) {
             let t = self.players[i].team.clone();
             if self.captain_of(&t).map(|c| c.id.as_str()) != Some(id) {
                 return Err("Only your captain picks the theme");
             }
-            if !themes().contains_key(theme.as_str()) {
-                return Err("Unknown theme");
-            }
             // picked once, before the quiz starts; the setup screens only show it
             if self.phase != Phase::Lobby || self.q > 0 {
                 return Err("The theme is picked before the quiz starts");
+            }
+            let Action::Theme { theme } = a else {
+                self.deal_themes(&t);
+                return Ok(());
+            };
+            if !self.theme_cards.get(&t).is_some_and(|c| c.contains(theme)) {
+                return Err("Pick one of your theme cards");
             }
             self.team_theme.insert(t, theme.clone());
             return Ok(());

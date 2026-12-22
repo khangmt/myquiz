@@ -1,6 +1,6 @@
 // Test bots the host adds from the lobby: each one is an ordinary player socket run by the host's
 // page. They answer every question (a random option, a few seconds in) and, in Battle Mode, pick a
-// hero, spend their gold and press Ready. They leave when the host page closes.
+// hero, spend their gold and press Ready; a bot captain draws and picks the theme. They leave when the host page closes.
 // shortcut: bots live in the host's browser tab, so they stop if it closes; move them to the server
 // if hosts need bots that outlive the page.
 import type { BattleMe } from "../battle/HeroSetup";
@@ -74,6 +74,7 @@ class Bot {
       if (!this.picked && !b.me.race) {
         this.picked = await this.act({ op: "pick", race: RACES[this.n % RACES.length] });
       }
+      if (b.phase === "lobby") await this.theme();
       if (b.phase !== "setup" || !b.owner || b.me.ready) return;
       await sleep(1500 + Math.random() * 2000);
       // buy what the gold allows (the server refuses the rest), then spend the free points
@@ -90,6 +91,15 @@ class Bot {
     } finally {
       this.busy = false;
     }
+  }
+
+  /** A bot captain draws the team's theme cards and picks one of them. */
+  private async theme() {
+    const mine = () => this.me?.phase === "lobby" && !!this.me.me && this.me.captain?.id === this.me.me.id && !this.me.theme?.picked;
+    if (!mine()) return;
+    if (!this.me?.themeCards) await this.act({ op: "drawthemes" });
+    const cards = this.me?.themeCards ?? [];
+    if (mine() && cards.length) await this.act({ op: "theme", theme: cards[Math.floor(Math.random() * cards.length)] });
   }
 
   close() {
