@@ -135,12 +135,13 @@ export const rewardX = S => { const th = themeOf(S); return (th && th.reward_x) 
 export const chosenOf = (S, t) => { const id = S.chosen && S.chosen[t], p = id && S.players[id]; return p && p.team === t && isOwner(S, p) ? p : null; };
 export function startSetup(S, E) {
   S.chosen = S.chosen || {}; for (const t of TEAMS) if (!chosenOf(S, t)) { const o = owners(S, t).filter(p => p.race).sort((a, b) => b.level - a.level)[0]; S.chosen[t] = o ? o.id : null; }
-  const cap = RULES.goldCap, base = Math.min(RULES.baseMax, RULES.baseStart + S.q), grow = shopRule(S, 'grow_random', 0);
+  const cap = RULES.goldCap, base = Math.min(RULES.baseMax, RULES.baseStart + S.q), th = themeOf(S), growBy = (th && th.chosen && th.chosen.grow_random) || 0;
   for (const p of owners(S)) {
     p.bench = p.bench || []; p.income = p.income || 0;
     p.roundGold = { base, income: p.income, cap, bonus: p.bonus || 0 }; p.lost = p.gold; p.gold = Math.min(cap, base + p.income) + (p.bonus || 0); p.income = 0; p.bonus = 0;
-    // theme: one random skill (active or bench) gains a level, worth `grow_value` gold when sold
-    if (grow) { const all = [...p.skills, ...p.bench].filter(k => k.lv < RULES.skillMax); if (all.length) { const h = [...(S.code + p.id + S.q)].reduce((x, c) => (x * 31 + c.charCodeAt(0)) >>> 0, 5), k = all[h % all.length]; k.lv++; k.val = valOf(k) + grow; p.grew = k.id; } else p.grew = null; }
+    // theme: one random skill (active or bench) of the team's chosen hero gains a level, worth `grow_value` gold when sold
+    const grow = chosenOf(S, p.team) === p ? growBy : 0; p.grew = null;
+    if (grow) { const all = [...p.skills, ...p.bench].filter(k => k.lv < RULES.skillMax); if (all.length) { const h = [...(S.code + p.id + S.q)].reduce((x, c) => (x * 31 + c.charCodeAt(0)) >>> 0, 5), k = all[h % all.length]; k.lv++; k.val = valOf(k) + grow; p.grew = k.id; } }
     p.rolls = 0; p.ready = false; rollShop(S, E, p); if (!p.pos || taken(S, p, p.pos.row, p.pos.col)) placeDefault(S, p); }
 }
 // every card is rolled on its own (the same skill can show up more than once); a theme may make one card free

@@ -622,3 +622,53 @@ fn round_gold_is_ten_plus_bonuses() {
     let got = &b.player(&a[0]).unwrap().got;
     assert_eq!((got.base, got.gold, got.fight_gold), (10, 0, 4));
 }
+
+/// The growth theme levels up one skill of the team's chosen hero each round, and of nobody else.
+#[test]
+fn growth_reaches_only_the_chosen_hero() {
+    let mut b = Battle::new("7", Settings::default());
+    b.theme = "growth".into();
+    for (i, race) in ["nhan", "long", "thu", "linh"].iter().enumerate() {
+        let id = format!("p{i}");
+        b.join(&id, "x");
+        b.apply(
+            &id,
+            &Action::Pick {
+                race: (*race).into(),
+                look: None,
+                role: None,
+                hero_name: None,
+            },
+        )
+        .unwrap();
+    }
+    assert_eq!(b.theme_info("A")["chosen"], true, "the captain can choose");
+    b.next_question();
+    b.start_setup();
+    let ids: Vec<String> = b.players.iter().map(|p| p.id.clone()).collect();
+    for id in &ids {
+        b.apply(id, &Action::Buy { i: 0 }).unwrap();
+    }
+    let levels = |b: &Battle| -> Vec<u32> {
+        b.players
+            .iter()
+            .map(|p| p.skills.iter().chain(&p.bench).map(|k| k.lv).sum())
+            .collect()
+    };
+    // each member of team A in turn is the chosen hero; team B keeps its default one
+    for who in b.owner_ids(Some("A")) {
+        let captain = b.captain_of("A").unwrap().id.clone();
+        b.apply(&captain, &Action::Choose { who: who.clone() })
+            .unwrap();
+        let before = levels(&b);
+        b.next_question();
+        b.start_setup();
+        let after = levels(&b);
+        for (i, p) in b.players.iter().enumerate() {
+            let chosen = b.chosen_of(&p.team).unwrap().id == p.id;
+            assert_eq!(after[i] - before[i], chosen as u32, "{}", p.id);
+            assert_eq!(p.grew.is_some(), chosen, "{}", p.id);
+        }
+        assert_eq!(b.chosen_of("A").unwrap().id, who);
+    }
+}

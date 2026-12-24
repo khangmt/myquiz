@@ -87,8 +87,8 @@
  },
  "growth": {
   "name": "Ngộ Đạo",
-  "desc": "Mỗi lượt, 1 kỹ năng ngẫu nhiên của mỗi chủ tướng (đang dùng hoặc dự bị) tự tăng 1 cấp. Cấp này tính như đã mua với giá 3 vàng khi bán.",
-  "shop": {
+  "desc": "Đầu mỗi lượt, 1 kỹ năng ngẫu nhiên của tướng được chọn của mỗi đội (đang dùng hoặc dự bị) tự tăng 1 cấp. Đổi tướng được chọn thì có tác dụng từ lượt sau. Cấp này tính như đã mua với giá 3 vàng khi bán.",
+  "chosen": {
    "grow_random": 3
   }
  },
