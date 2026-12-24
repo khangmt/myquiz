@@ -1337,7 +1337,13 @@ impl Battle {
         };
         for id in self.owner_ids(None) {
             let i = self.idx(&id).unwrap();
-            let grow = self.shop_rule(&self.players[i].team, "grow_random", 0.0);
+            // only the team's chosen hero grows a skill
+            let team = &self.players[i].team;
+            let grow = self
+                .theme_v(team)
+                .and_then(|t| t["chosen"]["grow_random"].as_f64())
+                .filter(|_| self.chosen_of(team).is_some_and(|c| c.id == id))
+                .unwrap_or(0.0);
             let hq = hash31(&format!("{}{}{}", self.code, id, self.q), 5);
             let p = &mut self.players[i];
             p.lost = p.gold;
@@ -1345,6 +1351,7 @@ impl Battle {
             p.got.base = base;
             p.income = 0;
             p.bonus = 0;
+            p.grew = None;
             if grow != 0.0 {
                 let n = p
                     .skills
@@ -1364,8 +1371,6 @@ impl Battle {
                     k.lv += 1;
                     k.val += grow;
                     p.grew = Some(k.id.clone());
-                } else {
-                    p.grew = None;
                 }
             }
             p.rolls = 0;
