@@ -20,6 +20,8 @@ export type BattleMe = {
   round?: "pvp" | "pve" | "boss";
   /** Turbo mode: times each skill plays per cast (1 = off). */
   turbo?: number;
+  /** The skill pack this game plays with (0 = the built-in skills). */
+  pack?: number;
   owner?: boolean;
   reroll?: number;
   slotPrice?: number;

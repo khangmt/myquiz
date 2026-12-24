@@ -56,6 +56,11 @@ export function Layout() {
               {t("nav.admin")}
             </Link>
           )}
+          {me.data?.role === "admin" && (
+            <a href="/skills/index.html" className="text-slate-700 hover:text-indigo-700">
+              {t("nav.skills")}
+            </a>
+          )}
           <div className="ml-auto flex items-center gap-3">
             <LanguageSelect />
             {me.data ? (

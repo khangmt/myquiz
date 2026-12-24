@@ -207,32 +207,22 @@ pub struct CatSkill {
     pub typ: String,
     pub melee: bool,
 }
-/// The skill catalog, in the engine's order (the shared pool keeps that order).
-pub fn catalog() -> &'static [CatSkill] {
-    static CAT: OnceLock<Vec<CatSkill>> = OnceLock::new();
-    CAT.get_or_init(|| {
-        let v: Value = serde_json::from_str(&api::catalog_json()).expect("catalog");
-        v["skills"]
-            .as_array()
-            .map(|a| {
-                a.iter()
-                    .map(|k| CatSkill {
-                        id: k["id"].as_str().unwrap_or_default().to_string(),
-                        price: k["price"].as_f64().filter(|p| *p != 0.0).unwrap_or(3.0),
-                        typ: k["type"].as_str().unwrap_or_default().to_string(),
-                        melee: k["melee"].as_bool().unwrap_or(false),
-                    })
-                    .collect()
-            })
-            .unwrap_or_default()
-    })
-}
-fn price(sid: &str) -> f64 {
-    catalog()
-        .iter()
-        .find(|k| k.id == sid)
-        .map(|k| k.price)
-        .unwrap_or(3.0)
+/// The skills of a catalog ([`api::catalog_json`]), in the engine's order (the shared pool keeps that order).
+pub(crate) fn cat_skills(catalog: &str) -> Vec<CatSkill> {
+    let v: Value = serde_json::from_str(catalog).expect("catalog");
+    v["skills"]
+        .as_array()
+        .map(|a| {
+            a.iter()
+                .map(|k| CatSkill {
+                    id: k["id"].as_str().unwrap_or_default().to_string(),
+                    price: k["price"].as_f64().filter(|p| *p != 0.0).unwrap_or(3.0),
+                    typ: k["type"].as_str().unwrap_or_default().to_string(),
+                    melee: k["melee"].as_bool().unwrap_or(false),
+                })
+                .collect()
+        })
+        .unwrap_or_default()
 }
 
 /// The themes (one per team, picked in the lobby from the cards its captain draws): `themes.json`, keyed by id ("" = normal rules).
@@ -299,6 +289,9 @@ pub struct Settings {
     /// Turbo mode: times each hero or boss skill plays per cast, 1 (off) to [`TURBO_MAX`]; MP and cooldown are paid once.
     #[serde(default = "turbo_off")]
     pub turbo: u32,
+    /// The skill pack of the game ([`api::Pack`]): the newest when Battle Mode was turned on; 0 = the built-in skills.
+    #[serde(default)]
+    pub pack: u32,
 }
 fn turbo_off() -> u32 {
     1
@@ -333,6 +326,7 @@ impl Default for Settings {
             economy: true,
             fair_rounds: true,
             turbo: turbo_off(),
+            pack: 0,
         }
     }
 }
@@ -723,6 +717,18 @@ pub fn spot_of(team: &str, pos: Pos) -> (f64, f64) {
 }
 
 impl Battle {
+    /// The skills of this game: the pack it started with.
+    fn catalog(&self) -> &'static [CatSkill] {
+        api::pack(self.settings.pack).cat()
+    }
+    fn price(&self, sid: &str) -> f64 {
+        self.catalog()
+            .iter()
+            .find(|k| k.id == sid)
+            .map(|k| k.price)
+            .unwrap_or(3.0)
+    }
+
     pub fn new(code: &str, settings: Settings) -> Battle {
         let nt = settings.teams.clamp(2, MAX_TEAMS);
         Battle {
@@ -1201,7 +1207,7 @@ impl Battle {
             } else {
                 ROUNDS
             };
-            self.pool = Some(catalog().iter().map(|k| (k.id.clone(), n)).collect());
+            self.pool = Some(self.catalog().iter().map(|k| (k.id.clone(), n)).collect());
         }
     }
     fn pool_left(&self, sid: &str) -> u32 {
@@ -1227,11 +1233,12 @@ impl Battle {
         let fx = self.shop_rule(&self.players[i].team, "fav_x", 0.0);
         let p = &self.players[i];
         let pool = self.pool.as_ref().unwrap();
+        let catalog = self.catalog();
         let w: Vec<f64> = pool
             .iter()
             .map(|(id, c)| {
                 // a skill removed from the data (a game started before an update) is never dealt
-                if !catalog().iter().any(|k| &k.id == id) {
+                if !catalog.iter().any(|k| &k.id == id) {
                     return 0.0;
                 }
                 *c as f64
@@ -1516,7 +1523,7 @@ impl Battle {
                 if own.is_none() && p.skills.len() >= p.slots && p.bench.len() >= BENCH {
                     return Err("Skills and bench are full: sell one or buy a slot");
                 }
-                let pr = price(&sid);
+                let pr = self.price(&sid);
                 let c = if p.free == Some(*ci) { 0.0 } else { pr };
                 // the sale value books what was paid (a free card sells for the minimum)
                 let booked = if self.settings.economy { c } else { pr };
@@ -1579,7 +1586,7 @@ impl Battle {
             }
             Action::Fav { skill } => {
                 if let Some(s) = skill.as_deref().filter(|s| !s.is_empty()) {
-                    if !catalog().iter().any(|k| k.id == s) {
+                    if !self.catalog().iter().any(|k| k.id == s) {
                         return Err("Unknown skill");
                     }
                 }
@@ -1738,7 +1745,7 @@ impl Battle {
         let spec = self.hero_spec(p);
         let pt = |k: &str| spec["points"][k].as_f64().unwrap_or(0.0);
         let s = crate::stats::hero_stats(
-            api::data(),
+            &api::pack(self.settings.pack).data,
             spec["race"].as_str().unwrap_or("nhan"),
             p.level as f64,
             crate::stats::Points {
@@ -1773,6 +1780,9 @@ impl Battle {
         }
         if self.settings.turbo > 1 {
             base["turbo"] = json!(self.settings.turbo.min(TURBO_MAX));
+        }
+        if self.settings.pack > 0 {
+            base["pack"] = json!(self.settings.pack);
         }
         let seed = hash31(&format!("{}:{}", self.code, self.q), 7);
         for &t in self.teams() {
@@ -1874,7 +1884,8 @@ impl Battle {
                 setup: with(s),
             }];
         }
-        let atk: Vec<&str> = catalog()
+        let atk: Vec<&str> = self
+            .catalog()
             .iter()
             .filter(|k| k.typ == "attack" && !k.melee)
             .map(|k| k.id.as_str())

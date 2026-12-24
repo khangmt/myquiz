@@ -12,6 +12,7 @@ import { Report } from "./reports/Report";
 import { Reports } from "./reports/Reports";
 import { QuizList } from "./pages/QuizList";
 import { Admin } from "./admin/Admin";
+import { SkillWorkshop } from "./pages/SkillWorkshop";
 
 export default function App() {
   return (
@@ -23,6 +24,15 @@ export default function App() {
         element={
           <RequireAuth>
             <Host />
+          </RequireAuth>
+        }
+      />
+      {/* The skill workshop is a page of its own (public/skills). */}
+      <Route
+        path="skills"
+        element={
+          <RequireAuth>
+            <SkillWorkshop />
           </RequireAuth>
         }
       />

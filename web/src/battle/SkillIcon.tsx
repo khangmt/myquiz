@@ -1,9 +1,9 @@
-// A skill as a small square: its game icon (public/battle-art/skill-icons/<id>.png, picked in the skill workshop)
+// A skill as a small square: its game icon (sent with a published skill, else /battle-art/skill-icons/<id>.png)
 // framed in its element's colour, with the level as stars. The full name, type, MP and effect show on tap.
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-export type SkillInfo = { id: string; name: string; type: string; elements: string[]; effect: string; effect_vi?: string; tiers_en?: string[]; tiers_vi?: string[]; price: number; mp?: number | null; cd?: number | null };
+export type SkillInfo = { id: string; name: string; type: string; elements: string[]; effect: string; effect_vi?: string; tiers_en?: string[]; tiers_vi?: string[]; price: number; mp?: number | null; cd?: number | null; icon?: string | null };
 
 /** The tier (0–3) a skill level reaches: Lv 1–2 T1, 3–5 T2, 6–9 T3, 10 T4. */
 export const tierOf = (lv: number) => (lv >= 10 ? 3 : lv >= 6 ? 2 : lv >= 3 ? 1 : 0);
@@ -21,16 +21,17 @@ export const iconUrl = (id: string) => `${(globalThis as { ARENA_ART?: string })
 
 /** The icon square. `size` in px (the art is 36 px, drawn sharp at any size). */
 export function SkillIcon({ k, id, size = 44, lv }: { k?: SkillInfo; id: string; size?: number; lv?: number }) {
-  const [broken, setBroken] = useState(false);
+  const src = k?.icon ?? iconUrl(id);
+  const [brokenSrc, setBrokenSrc] = useState("");
   const col = elColor(k?.elements);
   return (
     <span className="relative inline-block shrink-0 rounded-lg border-2 bg-ink" style={{ width: size, height: size, borderColor: col }}>
-      {broken ? (
+      {brokenSrc === src ? (
         <span aria-hidden className="flex h-full w-full items-center justify-center text-lg font-black text-white" style={{ background: col }}>
           {(k?.name ?? id).slice(0, 1)}
         </span>
       ) : (
-        <img src={iconUrl(id)} alt="" width={size - 4} height={size - 4} className="h-full w-full rounded-md" style={{ imageRendering: "pixelated" }} onError={() => setBroken(true)} />
+        <img src={src} alt="" width={size - 4} height={size - 4} className="h-full w-full rounded-md" style={{ imageRendering: "pixelated" }} onError={() => setBrokenSrc(src)} />
       )}
       {lv != null && lv > 0 && (
         <span className="absolute -bottom-1.5 -right-1.5 rounded-full border-2 border-ink bg-sand px-1 text-[11px] font-black leading-4 tabular-nums">

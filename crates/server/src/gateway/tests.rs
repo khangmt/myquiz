@@ -1499,3 +1499,42 @@ async fn battle_waits_for_the_teacher() {
         "the fight already ran"
     );
 }
+
+/// A game deals the skills published before Battle Mode was turned on, and keeps them.
+#[tokio::test]
+async fn battle_uses_the_published_skills() {
+    let env = env_or_skip!();
+    let db = sqlx::PgPool::connect(&std::env::var("DATABASE_URL").unwrap())
+        .await
+        .unwrap();
+    let publish = |id: &'static str| {
+        let skill = json!([{ "id": id, "name": "Thử", "type": "attack", "power": 150, "mp": 10, "cd": 2,
+            "tiers": [[{ "d": "fly", "p": "P363" }], [], [], []], "effect": "test" }]);
+        sqlx::query_scalar::<_, i32>("INSERT INTO skill_packs (skills) VALUES ($1) RETURNING rev")
+            .bind(skill.to_string())
+            .fetch_one(&db)
+    };
+    publish("K921").await.unwrap();
+    let (pin, sid, _) = seed_game(&env).await;
+    let mut host = Bot::connect(&env.addr, Some(&sid)).await;
+    host.ok("host:attach", json!({ "pin": pin })).await;
+    host.push("battle:state").await;
+    host.ok("host:battle", json!({ "on": true })).await;
+    let rev = host.push("battle:state").await["pack"].as_i64().unwrap();
+    assert!(rev > 0);
+    let before = host.ok("battle:catalog", json!({})).await;
+    publish("K922").await.unwrap();
+    host.ok("host:battle", json!({ "on": true, "turbo": 2 }))
+        .await;
+    assert_eq!(host.push("battle:state").await["pack"], rev);
+    assert_eq!(host.ok("battle:catalog", json!({})).await, before);
+    // another test may publish at the same time, so look at the pack itself
+    let skills: String = sqlx::query_scalar("SELECT skills FROM skill_packs WHERE rev = $1")
+        .bind(rev as i32)
+        .fetch_one(&db)
+        .await
+        .unwrap();
+    for k in serde_json::from_str::<Vec<Value>>(&skills).unwrap() {
+        assert!(before.to_string().contains(k["id"].as_str().unwrap()));
+    }
+}
