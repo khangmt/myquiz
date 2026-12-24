@@ -38,10 +38,46 @@ impl GameService {
         let (v, s) = self.store.battle(pin).await?;
         Ok(match s {
             Some(s) if s != "null" => {
-                Some((v, serde_json::from_str(&s).context("bad battle state")?))
+                let doc: BattleDoc = serde_json::from_str(&s).context("bad battle state")?;
+                // every use of the battle starts here, so its skills are always loaded
+                self.load_pack(doc.battle.settings.pack).await?;
+                Some((v, doc))
             }
             _ => None,
         })
+    }
+
+    /// Loads a published skill pack (`/skills`) into the engine, once per process.
+    async fn load_pack(&self, rev: u32) -> Result<()> {
+        if myquiz_battle::api::has_pack(rev) {
+            return Ok(());
+        }
+        let skills: String = sqlx::query_scalar("SELECT skills FROM skill_packs WHERE rev = $1")
+            .bind(rev as i32)
+            .fetch_optional(&self.db)
+            .await?
+            .with_context(|| format!("no skill pack {rev}"))?;
+        myquiz_battle::api::load_pack(rev, &skills)
+            .map_err(|e| anyhow::anyhow!("skill pack {rev}: {e}"))
+    }
+
+    /// The newest skill pack (0: nothing published, the built-in skills).
+    async fn newest_pack(&self) -> Result<u32> {
+        let rev: Option<i32> = sqlx::query_scalar("SELECT max(rev) FROM skill_packs")
+            .fetch_one(&self.db)
+            .await?;
+        let rev = rev.unwrap_or(0) as u32;
+        self.load_pack(rev).await?;
+        Ok(rev)
+    }
+
+    /// The skills and races phones show, for this game's skill pack.
+    pub async fn battle_catalog(&self, pin: &str) -> Result<Value> {
+        let rev = match self.battle_doc(pin).await? {
+            Some((_, d)) => d.battle.settings.pack,
+            None => 0,
+        };
+        Ok(myquiz_battle::api::phone_catalog(rev).clone())
     }
 
     /// Reads, changes and writes the battle state, again if another worker wrote in between.
@@ -118,6 +154,7 @@ impl GameService {
                 let quiz = self.quiz(pin).await?;
                 let settings = Settings {
                     rounds: quiz.total() as u32,
+                    pack: self.newest_pack().await?,
                     ..Settings::default()
                 };
                 let mut b = Battle::new(pin, settings);
@@ -458,7 +495,7 @@ pub fn host_view(d: &BattleDoc) -> Value {
         .collect();
     json!({ "on": true, "phase": b.phase, "q": b.q, "endsAt": d.ends_at, "setupAt": d.setup_at, "round": b.round_kind(),
         "theme": b.teams().iter().map(|t| (t.to_string(), b.theme_info(t))).collect::<std::collections::BTreeMap<_, _>>(),
-        "pattern": b.settings.pattern, "ffa": b.settings.ffa, "turbo": b.settings.turbo, "wins": b.wins, "outcome": b.outcome, "chosen": b.chosen,
+        "pattern": b.settings.pattern, "ffa": b.settings.ffa, "turbo": b.settings.turbo, "pack": b.settings.pack, "wins": b.wins, "outcome": b.outcome, "chosen": b.chosen,
         "manualOwners": b.manual_owners, "teams": b.teams(),
         "captains": b.teams().iter().map(|t| (t.to_string(), b.captain_of(t).map(|p| p.id.clone()))).collect::<std::collections::BTreeMap<_, _>>(),
         "players": players })
@@ -475,7 +512,7 @@ pub fn me_view(d: &BattleDoc, id: &str) -> Value {
         .into_iter()
         .filter_map(|i| b.player(&i))
         .collect();
-    json!({ "on": true, "phase": b.phase, "q": b.q, "endsAt": d.ends_at, "setupAt": d.setup_at, "round": b.round_kind(), "turbo": b.settings.turbo, "theme": b.theme_info(&p.team), "themeCards": b.theme_cards.get(&p.team),
+    json!({ "on": true, "phase": b.phase, "q": b.q, "endsAt": d.ends_at, "setupAt": d.setup_at, "round": b.round_kind(), "turbo": b.settings.turbo, "pack": b.settings.pack, "theme": b.theme_info(&p.team), "themeCards": b.theme_cards.get(&p.team),
         "owner": b.is_owner(p), "me": p, "basic": p.basic(), "melee": p.melee(), "look": p.look_of(),
         "shopLeft": b.pool_counts(&p.shop), "slotPrice": p.slot_price(b.settings.economy), "reroll": myquiz_battle::rules::REROLL,
         "slotsMax": myquiz_battle::rules::SLOTS_MAX,

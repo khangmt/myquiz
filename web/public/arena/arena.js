@@ -3,8 +3,21 @@ import { loadEngine } from './engine.js';
 import { Stage, loadArt, drawFightFrame, drawStanding, loadCasterSheets, MAPS, MS } from './stage.js';
 import { RULES, ALL_TEAMS, TEAM_NAME, slotQuad, LOOK, LOOKS, lookOf, BOARD, slotNo, spotOf, roundType, ROUND_NAME, isOwner, owners } from './game.js';
 
-const E = await loadEngine('arena.wasm'); const CAT = E.catalog();
-const SK = Object.fromEntries(CAT.skills.map(k => [k.id, k]));
+const E = await loadEngine('arena.wasm');
+// The skills of this game: the built-in ones, or the pack published in the skill workshop that the game started with.
+let SK = {}, ICON = {}, packShown = -1; const packs = new Map([[0, Promise.resolve()]]);
+function useCatalog(rev) {
+  if (rev === packShown) return; packShown = rev;
+  const skills = E.catalog(rev).skills; SK = Object.fromEntries(skills.map(k => [k.id, k]));
+  ICON = Object.fromEntries(skills.map(k => { const im = new Image(); im.src = k.icon || `${globalThis.ARENA_ART}skill-icons/${k.id}.png`; return [k.id, im]; }));
+  TXT.clear();   // tags already drawn show the old names and icons
+}
+// Fetches a pack once and hands it to the engine; a failed download can be tried again.
+function loadPack(rev) {
+  if (!packs.has(rev)) packs.set(rev, fetch(`/api/v1/battle/packs/${rev}`).then(r => { if (!r.ok) throw new Error('pack ' + rev + ': ' + r.status); return r.text(); })
+    .then(t => { E.pack(rev, t); }).catch(e => { packs.delete(rev); throw e; }));
+  return packs.get(rev);
+}
 const $ = id => document.getElementById(id);
 // myquiz: the game server owns the battle. This window joins the game as its host (same login cookie), draws the
 // server's state (battle:state) and replays the fights it sends (battle:fight) with the same engine, which gives the
@@ -52,6 +65,7 @@ function onState(d) {
   S.players = Object.fromEntries((d.players || []).map(p => [p.id, { ...p, owner: !!p.owner, role: p.melee ? 'melee' : 'ranged', points: { str: 0, int: 0, agi: 0 }, bench: [] }]));
   // the server's phase drives the screen, except while a fight is still playing here
   if (!(S.phase === 'fight' && fight) && !(S.phase === 'result' && d.phase === 'result')) { S.phase = d.phase; if (d.phase !== 'result') { fight = null; fight2 = null; setSplit(false); } }
+  if (d.pack) loadPack(d.pack).then(() => { if (!fight) useCatalog(d.pack); }, () => {});   // early, so the first fight does not wait for it
   changed();
 }
 let pending = false; function changed() { renderSide(); renderHeader(); }
@@ -60,9 +74,18 @@ function sendSettings(extra) { send('host:battle', { on: true, pattern: S.settin
 
 // ---------- flow ----------
 // a fight arrives from the server: replay it here (same input, same fight), then show the server's outcome
-let serverFight = null;
-function onFight(d) {
-  if (!d || !d.plans || d.q === lastFightQ && fight) return; lastFightQ = d.q; serverFight = d;
+let serverFight = null, fightLoading = 0;
+async function onFight(d) {
+  if (!d || !d.plans || d.q === lastFightQ && (fight || fightLoading === d.q)) return; lastFightQ = d.q; serverFight = d;
+  fightLoading = d.q; const rev = Math.max(0, ...d.plans.map(pl => pl.setup.pack || 0));
+  for (let k = 0; ; k++) {
+    try { await loadPack(rev); break; } catch (e) {
+      if (lastFightQ !== d.q) return;
+      if (k === 4) { console.warn(e); setLink('Could not load the skills of this game: reload this page'); fightLoading = 0; return; }
+      await new Promise(r => setTimeout(r, 500 * 2 ** k));
+    }
+  }
+  if (lastFightQ !== d.q) return; fightLoading = 0; useCatalog(rev);
   const t0 = performance.now(); S.results = d.plans.map(pl => ({ ...E.battle(pl.setup), team: pl.team, label: pl.label, turbo: pl.setup.turbo || 1 })); const ms = performance.now() - t0;
   S.results.forEach((r, i) => { r.computeMs = ms / S.results.length; const s = (d.results || [])[i]; if (s && (s.winner !== r.winner || Math.abs(s.secs - r.secs) > 0.01)) console.warn('fight differs from the server', s, r.winner, r.secs); });
   S.phase = 'fight'; S.deadline = 0; S.fi = 0; S.outcome = null;
@@ -212,6 +235,7 @@ ST.setMap(MAP_THEME);
 await loadCasterSheets(ST, LOOKS);
 face = p => p.race ? `<img src="${globalThis.ARENA_ART}thumbs/${lookOf(p)}.png" alt="">` : '<span style="width:22px;text-align:center">?</span>';
 const TXT = new Map();
+useCatalog(0);
 function txt(text, col, size, weight = 700) {
   const px = Math.max(10, Math.round(size)); const key = text + '|' + col + '|' + px + weight; let c = TXT.get(key); if (c) return c;
   if (TXT.size > 1500) TXT.clear(); const font = `${weight} ${px}px system-ui,sans-serif`; octx.font = font; const w = octx.measureText(text).width;
@@ -220,7 +244,6 @@ function txt(text, col, size, weight = 700) {
 }
 const blitC = (c, x, y) => octx.drawImage(c, Math.round(x - c.width / 2), Math.round(y - c.height / 2));
 // a cast shows the skill's icon (battle-art/skill-icons, the workshop's pick) before its name; until the icon loads, the name alone
-const ICON = Object.fromEntries(CAT.skills.map(k => { const im = new Image(); im.src = `${globalThis.ARENA_ART}skill-icons/${k.id}.png`; return [k.id, im]; }));
 function castTag(k, size, times = 1) {   // times: turbo mode, how often the skill plays
   const t = txt(k.name + (times > 1 ? ' ×' + times : ''), '#ffe9a8', size), im = ICON[k.id]; if (!im || !im.complete || !im.naturalWidth) return t;
   const s = Math.round(size * 1.35), key = 'ic|' + k.id + '|' + s + '|' + t.width; let c = TXT.get(key); if (c) return c;

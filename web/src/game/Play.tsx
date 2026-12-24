@@ -209,6 +209,7 @@ function Game({ pin, nickname, avatar, onLeave }: { pin: string; nickname: strin
   // Battle Mode: this player's hero state, the skill/race names, and whether the hero screen is in front.
   const [battle, setBattle] = useState<BattleMe | null>(null);
   const [catalog, setCatalog] = useState<Catalog | null>(null);
+  const [catalogPack, setCatalogPack] = useState<number | null>(null);
   const [heroTab, setHeroTab] = useState(false);
   const setupSeen = useRef<number | null>(null);
   const socket = useRef<GameSocket | null>(null);
@@ -331,10 +332,23 @@ function Game({ pin, nickname, avatar, onLeave }: { pin: string; nickname: strin
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pin, onPush, fromSnapshot]);
 
+  // The names of the skills this game plays with; asked again if the game starts over with a newer skill pack.
+  const wantedPack = battle?.on ? (battle.pack ?? 0) : null;
   useEffect(() => {
-    if (!battle?.on || catalog || status !== "open") return;
-    socket.current?.request<Catalog>({ t: "battle:catalog", d: {} }).then(setCatalog).catch(() => {});
-  }, [battle?.on, catalog, status]);
+    if (wantedPack === null || catalogPack === wantedPack || status !== "open") return;
+    let stale = false;
+    socket.current
+      ?.request<Catalog>({ t: "battle:catalog", d: {} })
+      .then((c) => {
+        if (stale) return;
+        setCatalog(c);
+        setCatalogPack(wantedPack);
+      })
+      .catch(() => {});
+    return () => {
+      stale = true;
+    };
+  }, [wantedPack, catalogPack, status]);
   const act: Act = (a) => (socket.current ? socket.current.request({ t: "battle:act", d: { a } }) : Promise.reject(new AckError("DISCONNECTED")));
   // After the first rewards the hero can be set up any time (during questions too) until the teacher starts the battle.
   const inSetup = !!battle?.on && !!battle.me && battle.phase !== "lobby" && !!battle.me.race && battle.q !== undefined && battle.q > 0;

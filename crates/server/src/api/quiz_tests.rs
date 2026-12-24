@@ -11,14 +11,14 @@ use super::tests::{json_body, send, unique, Env};
 use crate::live::keys;
 
 /// A user with a login session, as the sign-in flow would leave it.
-struct User {
-    id: Uuid,
+pub(super) struct User {
+    pub(super) id: Uuid,
     email: String,
     cookie: String,
     csrf: String,
 }
 
-async fn user(env: &Env) -> User {
+pub(super) async fn user(env: &Env) -> User {
     let email = format!("{}@uit.edu.vn", unique());
     let id: Uuid = sqlx::query_scalar(
         "INSERT INTO users (email, display_name) VALUES ($1, 'Test') RETURNING id",
@@ -46,7 +46,7 @@ async fn user(env: &Env) -> User {
 }
 
 impl User {
-    fn req(&self, method: &str, uri: &str, body: Option<Value>) -> Request<Body> {
+    pub(super) fn req(&self, method: &str, uri: &str, body: Option<Value>) -> Request<Body> {
         let mut b = Request::builder()
             .method(method)
             .uri(uri)

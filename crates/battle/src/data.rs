@@ -36,7 +36,7 @@ pub struct Element {
     pub fx: Value,
 }
 
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub struct Data {
     pub skills: HashMap<String, Value>,
     pub skill_order: Vec<String>,

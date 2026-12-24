@@ -2,7 +2,7 @@
 //! `battle` / `catalog` / `shop`, then read `out_len()` bytes at the returned pointer.
 //! Build: `cargo build -p myquiz-battle-wasm --release --target wasm32-unknown-unknown`.
 #![allow(clippy::missing_safety_doc)]
-use myquiz_battle::api::{battle_json, catalog_json, data, shop_json};
+use myquiz_battle::api::{battle_json, data, load_pack, pack_catalog_json, shop_json};
 use std::cell::RefCell;
 
 thread_local! { static OUT: RefCell<Vec<u8>> = const { RefCell::new(Vec::new()) }; }
@@ -33,9 +33,18 @@ pub extern "C" fn out_len() -> usize {
 pub extern "C" fn init() -> usize {
     data().skills.len()
 }
+/// The catalog of a skill pack (0 = the built-in skills).
 #[no_mangle]
-pub extern "C" fn catalog() -> *const u8 {
-    put(catalog_json())
+pub extern "C" fn catalog(rev: u32) -> *const u8 {
+    put(pack_catalog_json(rev))
+}
+/// Adds a published skill pack: `skills` is the server's JSON list. Gives `null`, or `{"error": …}`.
+#[no_mangle]
+pub unsafe extern "C" fn pack(rev: u32, p: *mut u8, len: usize) -> *const u8 {
+    put(match load_pack(rev, &arg(p, len)) {
+        Ok(()) => "null".into(),
+        Err(e) => format!("{{\"error\":{e:?}}}"),
+    })
 }
 #[no_mangle]
 pub unsafe extern "C" fn shop(p: *mut u8, len: usize) -> *const u8 {

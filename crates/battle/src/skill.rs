@@ -370,7 +370,7 @@ pub fn expand(d: &Data, ls: &Value, depth: u32) -> Vec<Value> {
 }
 
 /// A piece's catalogue damage defaults fill the damage fields the piece leaves empty (the page's `pieceDefaults`).
-fn with_defaults(d: &Data, l: &Value) -> Value {
+pub fn with_defaults(d: &Data, l: &Value) -> Value {
     let mut o = l.clone();
     let Some(p) = d.pieces.get(l.get("p").s()) else {
         return o;

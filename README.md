@@ -95,6 +95,19 @@ so `apt-get` fails with "Temporary failure resolving 'deb.debian.org'". Give Doc
 in Docker Desktop open Settings, then Docker Engine, add `"dns": ["8.8.8.8", "1.1.1.1"]` to the JSON,
 and click Apply & restart. On Linux put the same line in `/etc/docker/daemon.json` and restart Docker.
 
+## Skill workshop
+
+Admins make Battle Mode skills at `/skills` (`web/public/skills`). **Save** keeps a draft in the
+`workshop_docs` table. **Publish** checks the draft with the battle engine, brings its damage near the
+other skills and writes a new numbered skill pack (`skill_packs`). A game takes the newest pack when
+Battle Mode is turned on and keeps it to the end, so publishing never changes a running game and needs
+no release. **File > Load backup** reads a file made by **Download backup**.
+
+The page's pictures, sounds and piece data are not in git. The server serves them from
+`data/battle-art/workshop/`: the workshop's own folder (`data.json`, `east.json`, `sounds.json`, `a/`,
+`b/`, `c/`, `e/`, `h/`, `ic/`, `m/`), copied by hand. A piece needs its picture there for the editor and in
+`data/battle-art/sprites/` for the arena.
+
 ## Admins
 
 Admins can search accounts, suspend or reactivate them, and read the audit

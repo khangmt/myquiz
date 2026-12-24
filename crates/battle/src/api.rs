@@ -27,8 +27,86 @@ fn file(name: &str) -> Option<String> {
     )
 }
 
+/// The skills built into the engine (skill pack 0).
 pub fn data() -> &'static Data {
     DATA.get_or_init(|| Data::from_files(&file).expect("battle data"))
+}
+
+/// A skill pack: the built-in data with the skills published from the workshop (`/skills`) laid over it.
+/// Packs are numbered and never change, and a game keeps the number it started with (`Settings::pack`), so the
+/// server's fight and the arena's replay always use the same skills. Pack 0 is the built-in data.
+pub struct Pack {
+    pub rev: u32,
+    pub data: Data,
+    /// The skills laid over the built-in ones, as published.
+    raw: Vec<serde_json::Value>,
+    catalog: std::sync::OnceLock<Vec<crate::rules::CatSkill>>,
+    phone: std::sync::OnceLock<serde_json::Value>,
+}
+
+type Packs = std::sync::RwLock<std::collections::HashMap<u32, &'static Pack>>;
+static PACKS: std::sync::OnceLock<Packs> = std::sync::OnceLock::new();
+
+fn packs() -> &'static Packs {
+    PACKS.get_or_init(|| {
+        let base = Pack::new(0, vec![]).expect("battle data");
+        std::sync::RwLock::new([(0, &*Box::leak(Box::new(base)))].into())
+    })
+}
+
+impl Pack {
+    /// Builds a pack without registering it (the publish check fights with a skill before it is out).
+    pub fn new(rev: u32, skills: Vec<serde_json::Value>) -> Result<Pack, String> {
+        let mut d = data().clone();
+        for k in &skills {
+            let id = k["id"]
+                .as_str()
+                .filter(|i| !i.is_empty())
+                .ok_or("skill without id")?;
+            if !d.skills.contains_key(id) {
+                d.skill_order.push(id.to_string());
+            }
+            d.skills
+                .insert(id.to_string(), json::parse(&k.to_string())?);
+        }
+        Ok(Pack {
+            rev,
+            data: d,
+            raw: skills,
+            catalog: Default::default(),
+            phone: Default::default(),
+        })
+    }
+    pub(crate) fn cat(&self) -> &[crate::rules::CatSkill] {
+        self.catalog
+            .get_or_init(|| crate::rules::cat_skills(&catalog_of(&self.data)))
+    }
+}
+
+pub fn has_pack(rev: u32) -> bool {
+    packs().read().unwrap().contains_key(&rev)
+}
+
+/// A loaded pack. One that was not loaded gives the built-in skills: callers load a game's pack first.
+pub fn pack(rev: u32) -> &'static Pack {
+    let p = packs().read().unwrap();
+    p.get(&rev).copied().unwrap_or_else(|| p[&0])
+}
+
+/// Registers a published pack (`skills`: a JSON list of skills). Loading a number again changes nothing. A pack stays
+/// in memory until the process ends: about 1 MB for each one that a game uses.
+pub fn load_pack(rev: u32, skills: &str) -> Result<(), String> {
+    if has_pack(rev) {
+        return Ok(());
+    }
+    let list: Vec<serde_json::Value> = serde_json::from_str(skills).map_err(|e| e.to_string())?;
+    let p = Pack::new(rev, list)?;
+    packs()
+        .write()
+        .unwrap()
+        .entry(rev)
+        .or_insert_with(|| Box::leak(Box::new(p)));
+    Ok(())
 }
 
 fn n(v: f64) -> Value {
@@ -40,7 +118,15 @@ fn s(v: &str) -> Value {
 
 /// Everything the setup screens need: skills (name, type, elements, price, MP, cooldown per tier, strength) and races.
 pub fn catalog_json() -> String {
-    let d = data();
+    catalog_of(data())
+}
+
+/// The catalog of a pack.
+pub fn pack_catalog_json(rev: u32) -> String {
+    catalog_of(&pack(rev).data)
+}
+
+fn catalog_of(d: &Data) -> String {
     let costs = team::costs(d);
     let skills: Vec<Value> = d
         .arena_skills()
@@ -63,6 +149,7 @@ pub fn catalog_json() -> String {
                 ("mp", Value::Arr(k.mp.iter().map(|x| n(*x)).collect())),
                 ("cd", Value::Arr(k.cd.iter().map(|x| n(*x)).collect())),
                 ("factor", Value::Arr(tiers)),
+                ("icon", raw.get("icon_png").clone()),
             ]))
         })
         .collect();
@@ -168,12 +255,23 @@ pub fn board_enter(team: char, teams: usize) -> &'static str {
 }
 
 pub fn battle_json(input: &str) -> String {
-    let d = data();
-    let v = match json::parse(input) {
-        Ok(v) => v,
-        Err(e) => return format!("{{\"error\":{:?}}}", e),
-    };
-    let spec = quiz::spec_from(&v);
+    match json::parse(input) {
+        // `pack`: the skill pack of the game (0 or none = the built-in skills)
+        Ok(v) => fight(&pack(v.get("pack").f(0.0) as u32).data, &v),
+        Err(e) => format!("{{\"error\":{:?}}}", e),
+    }
+}
+
+/// A fight with the skills of a pack that is not registered (the publish check).
+pub fn battle_with(p: &Pack, setup: &serde_json::Value) -> serde_json::Value {
+    json::parse(&setup.to_string())
+        .ok()
+        .and_then(|v| serde_json::from_str(&fight(&p.data, &v)).ok())
+        .unwrap_or_default()
+}
+
+fn fight(d: &Data, v: &Value) -> String {
+    let spec = quiz::spec_from(v);
     let limit = v.get("limit_s").f(60.0) * 1000.0;
     let fms = v.get("frame_ms").f(100.0).max(50.0);
     let mut a = Arena::new(d, spec.seed);
@@ -718,17 +816,19 @@ pub fn battle_json(input: &str) -> String {
 // ---- WebAssembly interface ----
 
 /// What a phone needs to show the shop and the hero choice: skill names, effects, elements and prices,
-/// and the races. Small (a few KB) and the same for every game.
-pub fn phone_catalog() -> &'static serde_json::Value {
-    static CAT: std::sync::OnceLock<serde_json::Value> = std::sync::OnceLock::new();
-    CAT.get_or_init(|| {
-        let d = data();
+/// and the races. The same for every game with the same skill pack.
+pub fn phone_catalog(rev: u32) -> &'static serde_json::Value {
+    let pk = pack(rev);
+    pk.phone.get_or_init(|| {
+        let d = &pk.data;
         let costs = team::costs(d);
         let raw: serde_json::Value =
             serde_json::from_str(include_str!("../data/skills.json")).unwrap_or_default();
         let by_id = |id: &str| {
-            raw.as_array()
-                .and_then(|a| a.iter().find(|k| k["id"] == id))
+            pk.raw
+                .iter()
+                .chain(raw.as_array().into_iter().flatten())
+                .find(|k| k["id"] == id)
                 .cloned()
                 .unwrap_or_default()
         };
@@ -751,7 +851,7 @@ pub fn phone_catalog() -> &'static serde_json::Value {
                 let ck = skill::compile(d, id);
                 let first = |v: Option<&Vec<f64>>| v.and_then(|x| x.first().copied());
                 serde_json::json!({ "id": id, "name": k["name"], "type": k["type"], "elements": els,
-                    "effect": effect, "effect_vi": text(&k["effect_vi"]), "tiers_en": k["tiers_en"], "tiers_vi": k["tiers_vi"],
+                    "effect": effect, "effect_vi": text(&k["effect_vi"]), "tiers_en": k["tiers_en"], "tiers_vi": k["tiers_vi"], "icon": k["icon_png"],
                     "price": costs.get(id).copied().unwrap_or(3.0),
                     "mp": first(ck.as_ref().map(|c| &c.mp)),
                     "cd": first(ck.as_ref().map(|c| &c.cd)).map(|c| c.max(crate::rules::CD_MIN)) })

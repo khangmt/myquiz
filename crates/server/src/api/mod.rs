@@ -12,12 +12,15 @@ pub mod reports;
 pub mod sharing;
 pub mod signed;
 pub mod tags;
+pub mod workshop;
 pub mod zip;
 
 #[cfg(test)]
 mod quiz_tests;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod workshop_tests;
 
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -153,6 +156,20 @@ pub fn router(state: ApiState) -> Router {
         .route("/sessions/{id}/exports", post(reports::export))
         .route("/quiz-template.zip", get(zip::template))
         .route("/quiz-template.yaml", get(zip::template_yaml))
+        .route("/workshop/docs", get(workshop::docs))
+        .route(
+            "/workshop/docs/{*path}",
+            put(workshop::put)
+                .patch(workshop::merge)
+                .delete(workshop::delete),
+        )
+        .route("/workshop/published", get(workshop::published))
+        .route("/workshop/skills/{id}/check", post(workshop::check))
+        .route(
+            "/workshop/skills/{id}/publish",
+            post(workshop::publish).delete(workshop::unpublish),
+        )
+        .route("/battle/packs/{rev}", get(workshop::pack))
         // SEC-21: 1 MB for everything but uploads.
         .layer(RequestBodyLimitLayer::new(1024 * 1024));
     let uploads = Router::new()
@@ -163,8 +180,15 @@ pub fn router(state: ApiState) -> Router {
         .route("/quizzes/import", post(zip::import))
         .layer(DefaultBodyLimit::disable())
         .layer(RequestBodyLimitLayer::new(zip::MAX_IMPORT_BODY + 64 * 1024));
+    let workshop_import = Router::new()
+        .route("/workshop/import", post(workshop::import))
+        .layer(DefaultBodyLimit::disable())
+        .layer(RequestBodyLimitLayer::new(workshop::MAX_IMPORT));
     Router::new()
-        .nest("/api/v1", v1.merge(uploads).merge(imports))
+        .nest(
+            "/api/v1",
+            v1.merge(uploads).merge(imports).merge(workshop_import),
+        )
         // SEC-26, defence in depth: Caddy sets the page headers, but API
         // answers carry their own too. API data is per user, so nothing is
         // cached. A handler that sets its own header (a download) keeps it.
