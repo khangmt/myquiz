@@ -20,6 +20,7 @@ fn file(name: &str) -> Option<String> {
             "heroes.json" => include_str!("../data/heroes.json"),
             "allies.json" => include_str!("../data/allies.json"),
             "maps.json" => include_str!("../data/maps.json"),
+            "win_rates.json" => include_str!("../data/win_rates.json"),
             "game.json" => include_str!("../data/game.json"),
             _ => return None,
         }
@@ -109,6 +110,18 @@ pub fn load_pack(rev: u32, skills: &str) -> Result<(), String> {
     Ok(())
 }
 
+/// [`load_pack`] for a game that is played here: skills published without a win rate get one first, in test fights
+/// that take a few seconds. (The arena page only shows fights, so it does without.)
+pub fn load_game_pack(rev: u32, skills: &str) -> Result<(), String> {
+    if has_pack(rev) {
+        return Ok(());
+    }
+    let mut list: Vec<serde_json::Value> =
+        serde_json::from_str(skills).map_err(|e| e.to_string())?;
+    crate::publish::add_win_rates(&mut list)?;
+    load_pack(rev, &serde_json::Value::Array(list).to_string())
+}
+
 fn n(v: f64) -> Value {
     json::num(v)
 }
@@ -116,7 +129,7 @@ fn s(v: &str) -> Value {
     json::st(v)
 }
 
-/// Everything the setup screens need: skills (name, type, elements, price, MP, cooldown per tier, strength) and races.
+/// Everything the setup screens need: skills (name, type, elements, price, win rate in test fights, MP, cooldown per tier, strength) and races.
 pub fn catalog_json() -> String {
     catalog_of(data())
 }
@@ -127,7 +140,6 @@ pub fn pack_catalog_json(rev: u32) -> String {
 }
 
 fn catalog_of(d: &Data) -> String {
-    let costs = team::costs(d);
     let skills: Vec<Value> = d
         .arena_skills()
         .iter()
@@ -143,7 +155,8 @@ fn catalog_of(d: &Data) -> String {
                 ("type", s(&k.typ)),
                 ("dtype", s(&k.dtype)),
                 ("elements", raw.get("elements").clone()),
-                ("price", n(*costs.get(id).unwrap_or(&3.0))),
+                ("price", n(team::PRICE)),
+                ("win", n(d.win_rate(id))),
                 ("power", n(k.power)),
                 ("melee", Value::Bool(k.melee)),
                 ("mp", Value::Arr(k.mp.iter().map(|x| n(*x)).collect())),
@@ -821,7 +834,6 @@ pub fn phone_catalog(rev: u32) -> &'static serde_json::Value {
     let pk = pack(rev);
     pk.phone.get_or_init(|| {
         let d = &pk.data;
-        let costs = team::costs(d);
         let raw: serde_json::Value =
             serde_json::from_str(include_str!("../data/skills.json")).unwrap_or_default();
         let by_id = |id: &str| {
@@ -852,7 +864,7 @@ pub fn phone_catalog(rev: u32) -> &'static serde_json::Value {
                 let first = |v: Option<&Vec<f64>>| v.and_then(|x| x.first().copied());
                 serde_json::json!({ "id": id, "name": k["name"], "type": k["type"], "elements": els,
                     "effect": effect, "effect_vi": text(&k["effect_vi"]), "tiers_en": k["tiers_en"], "tiers_vi": k["tiers_vi"], "icon": k["icon_png"],
-                    "price": costs.get(id).copied().unwrap_or(3.0),
+                    "price": team::PRICE,
                     "mp": first(ck.as_ref().map(|c| &c.mp)),
                     "cd": first(ck.as_ref().map(|c| &c.cd)).map(|c| c.max(crate::rules::CD_MIN)) })
             })

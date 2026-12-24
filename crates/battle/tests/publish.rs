@@ -1,5 +1,7 @@
 //! Skills published from the workshop: preparing one, and playing it through a skill pack.
-use myquiz_battle::api::{battle_json, has_pack, load_pack, pack_catalog_json, phone_catalog};
+use myquiz_battle::api::{
+    battle_json, has_pack, load_game_pack, load_pack, pack_catalog_json, phone_catalog,
+};
 use myquiz_battle::publish::{prepare, Workshop};
 use myquiz_battle::rules::{Battle, Settings};
 use serde_json::{json, Value};
@@ -30,6 +32,9 @@ fn a_published_skill_is_balanced_and_plays_in_its_pack_only() {
     assert!(p.tiers[0].before.unwrap() > 2.0, "{:?}", p.tiers[0]);
     assert!(p.tiers[0].strength.unwrap() <= 1.4, "{:?}", p.tiers[0]);
     assert!(!p.tiers[2].filled);
+    // its win rate in test fights is kept with it and sets its chance in the shop
+    assert_eq!(p.skill["win"], json!(p.win));
+    assert!(p.win > 0.0 && p.win < 1.0 && p.chance > 0.0 && p.chance < 0.1);
     assert!(p.skill["tiers_vi"][0].as_str().unwrap().contains("Lôi"));
 
     assert!(!has_pack(901));
@@ -77,4 +82,16 @@ fn a_skill_the_game_cannot_play_is_refused_with_every_reason() {
     let empty = json!({ "id": "K902", "name": "x", "type": "attack", "tiers": [[], [], [], []] });
     assert!(prepare(&empty, &workshop(), true).is_err());
     assert!(prepare(&workshop().skills[0], &workshop(), true).is_err());
+}
+
+#[test]
+fn a_skill_published_without_a_win_rate_gets_one_when_a_game_loads_it() {
+    let p = prepare(&draft(), &workshop(), true).unwrap();
+    let mut old = p.skill.clone();
+    old.as_object_mut().unwrap().remove("win");
+    load_game_pack(902, &json!([old]).to_string()).unwrap();
+    let cat: Value = serde_json::from_str(&pack_catalog_json(902)).unwrap();
+    let k = cat["skills"].as_array().unwrap().iter();
+    let k = k.clone().find(|k| k["id"] == "K901").unwrap();
+    assert_eq!(k["win"], json!(p.win));
 }

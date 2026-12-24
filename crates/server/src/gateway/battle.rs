@@ -57,7 +57,9 @@ impl GameService {
             .fetch_optional(&self.db)
             .await?
             .with_context(|| format!("no skill pack {rev}"))?;
-        myquiz_battle::api::load_pack(rev, &skills)
+        // may play test fights first, for skills published without a win rate
+        tokio::task::spawn_blocking(move || myquiz_battle::api::load_game_pack(rev, &skills))
+            .await?
             .map_err(|e| anyhow::anyhow!("skill pack {rev}: {e}"))
     }
 

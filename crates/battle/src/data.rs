@@ -6,6 +6,7 @@
 //! * `heroes.json` – races, attributes and level growth.
 //! * `allies.json` – beast / NPC presets for summoning.
 //! * `maps.json` – the stage, the fighting clearing, spawn rules and scenery themes.
+//! * `win_rates.json` – how often each skill wins its test fights (`examples/win_rates.rs`): its chance in the shop.
 //! * `game.json` – team game (autochess) settings.
 
 use crate::json::{self, Value};
@@ -47,6 +48,7 @@ pub struct Data {
     pub allies: Vec<Value>,
     pub maps: Value,
     pub game: Value,
+    pub win_rates: Value,
 }
 
 fn read_with(get: &dyn Fn(&str) -> Option<String>, name: &str) -> Result<Value, String> {
@@ -121,11 +123,17 @@ impl Data {
         }
         d.maps = read(dir, "maps.json")?;
         d.game = read(dir, "game.json").unwrap_or(Value::Null);
+        d.win_rates = read(dir, "win_rates.json").unwrap_or(Value::Null);
         Ok(d)
     }
     /// A skill or a combo by id.
     pub fn skill(&self, id: &str) -> Option<&Value> {
         self.skills.get(id).or_else(|| self.combos.get(id))
+    }
+    /// How often a skill wins its test fights: measured when it was published, else the built-in table; 0.5 if unknown.
+    pub fn win_rate(&self, id: &str) -> f64 {
+        let own = self.skills.get(id).and_then(|k| k.get("win").num());
+        own.unwrap_or_else(|| self.win_rates.get(id).f(0.5))
     }
     /// Skills a hero can use in the arena (not combos, with at least one level that has pieces), in data order.
     pub fn arena_skills(&self) -> Vec<String> {

@@ -10,7 +10,9 @@ use crate::json::{self, num, st, Value as V};
 use crate::skill::{self, Aim, Debuffs, Fx, Layer};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
+use std::collections::BTreeMap;
 use std::panic::{catch_unwind, AssertUnwindSafe};
+use std::sync::Mutex;
 
 /// What the skill draws on in the workshop's storage: all skill documents (for the combos), the piece edits
 /// (`{P001: {dmg: {…}}}`) and the beast presets (`{A01: {…}}`).
@@ -48,6 +50,10 @@ pub struct Prepared {
     pub skill: Value,
     pub tiers: Vec<TierReport>,
     pub price: f64,
+    /// Share of its test fights won ([`win_rate`]).
+    pub win: f64,
+    /// How often a shop card shows it, from 0 to 1, next to the built-in skills and with no copy taken yet.
+    pub chance: f64,
     /// Things worth knowing that do not stop the publish.
     pub notes: Vec<String>,
 }
@@ -201,6 +207,81 @@ pub fn damage_rate(p: &Pack, id: &str, tier: usize) -> f64 {
         }
     }
     dmg / secs.max(1.0) / 5.0
+}
+
+/// How often heroes holding this skill win: five level-30 heroes with it against five with each built-in skill in
+/// turn, at T1–T4, Battle Mode settings. Everyone also holds the same ordinary attack skill, as in a real game, so
+/// healing and buffs have someone to help. 0.5 is an average skill; the shop deals the winners less often
+/// ([`crate::rules::shop_weight`]). Always against the built-in skills, so publishing one never moves another's.
+pub fn win_rate(p: &Pack, id: &str) -> f64 {
+    let races = ["nhan", "linh", "thu", "ma", "long"];
+    let (mut won, mut fights) = (0.0, 0.0);
+    for (i, foe) in api::data().arena_skills().iter().enumerate() {
+        if foe == id {
+            continue;
+        }
+        for tier in 0..4 {
+            for turn in 0..2 {
+                let seed = i * 8 + tier * 2 + turn + 1;
+                let with = (0..ORDINARY.len())
+                    .map(|n| ORDINARY[(seed / 2 + n) % ORDINARY.len()])
+                    .find(|k| *k != id && k != foe)
+                    .unwrap_or(ORDINARY[0]);
+                let team = |skill: &str| -> Vec<Value> {
+                    let lv = crate::game::SL_START[tier];
+                    (0..5)
+                        .map(|h| {
+                            json!({ "name": format!("H{h}"), "race": races[(h + seed) % 5], "level": 30,
+                                "points": { "str": 10, "int": 10, "agi": 10 },
+                                "skills": [{ "id": skill, "skill_level": lv }, { "id": with, "skill_level": lv }],
+                                "pos": { "row": h / 3, "col": (h * 2) % 5 }, "attack": if h % 2 == 0 { "melee" } else { "ranged" } })
+                        })
+                        .collect()
+                };
+                // each side of the field once
+                let (a, b, me) = if turn == 0 {
+                    (id, foe.as_str(), "A")
+                } else {
+                    (foe.as_str(), id, "B")
+                };
+                let r = api::battle_with(
+                    p,
+                    &json!({ "seed": seed, "limit_s": 60, "cd_min": 5, "skill_power": 1, "cd_scale": 1.5, "range_scale": 1.8,
+                        "team_a": team(a), "team_b": team(b) }),
+                );
+                won += match r["winner"].as_str() {
+                    Some(w) if w == me => 1.0,
+                    Some("A" | "B") => 0.0,
+                    _ => 0.5,
+                };
+                fights += 1.0;
+            }
+        }
+    }
+    round(won / f64::max(fights, 1.0), 1000.0)
+}
+/// Attack skills of ordinary strength that everyone holds in [`win_rate`]'s fights.
+const ORDINARY: [&str; 3] = ["K014", "K001", "K012"];
+
+/// Gives a pack's skills their win rate where it is missing: those published before win rates existed. A few seconds
+/// of fights for each, once per process.
+pub fn add_win_rates(skills: &mut [Value]) -> Result<(), String> {
+    static DONE: Mutex<BTreeMap<String, f64>> = Mutex::new(BTreeMap::new());
+    for k in skills.iter_mut().filter(|k| !k["win"].is_number()) {
+        // held during the fights, so games that start together do not all play them
+        let mut done = DONE.lock().unwrap_or_else(|e| e.into_inner());
+        let key = k.to_string();
+        let w = match done.get(&key) {
+            Some(w) => *w,
+            None => {
+                let p = Pack::new(u32::MAX, vec![k.clone()])?;
+                win_rate(&p, k["id"].as_str().unwrap_or_default())
+            }
+        };
+        done.insert(key, w);
+        k["win"] = json!(w);
+    }
+    Ok(())
 }
 
 /// The largest fight a game can have, in turbo mode, with everyone holding the skill at T4.
@@ -425,10 +506,11 @@ fn run(draft: &Value, ws: &Workshop, balance: bool) -> Result<Prepared, Vec<Stri
     }
     let ratio = |r: f64, t: usize| (r > 0.0).then(|| round(r / USUAL[t], 100.0));
     let texts = texts(&pack.data, &id);
-    let price = crate::team::costs(&pack.data)
-        .get(&id)
-        .copied()
-        .unwrap_or(3.0);
+    let win = win_rate(&pack, &id);
+    k.set("win", num(win));
+    let mine = crate::rules::shop_weight(win);
+    let others = api::pack(0).cat().iter().filter(|c| c.id != id);
+    let chance = mine / (mine + others.map(|c| c.weight).sum::<f64>());
     let mut out: Value = serde_json::from_str(&k.to_string()).map_err(|e| vec![e.to_string()])?;
     for (a, b) in serde_json::to_value(&texts)
         .unwrap_or_default()
@@ -448,7 +530,9 @@ fn run(draft: &Value, ws: &Workshop, balance: bool) -> Result<Prepared, Vec<Stri
                 scale: round(f[t], 100.0),
             })
             .collect(),
-        price,
+        price: crate::team::PRICE,
+        win,
+        chance,
         notes,
     })
 }

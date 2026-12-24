@@ -1,6 +1,6 @@
 //! Whole games played with the server rules end in exactly the state the arena pilot's game.js reaches
 //! (shop, gold, levels, skills, pool, fights, rewards). The expected end states were made by the pilot.
-use myquiz_battle::rules::{themes, Action, AnswerResult, Battle, Phase, Settings};
+use myquiz_battle::rules::{shop_weight, themes, Action, AnswerResult, Battle, Phase, Settings};
 use serde_json::{json, Value};
 
 fn play(sc: &Value) -> Vec<Value> {
@@ -16,6 +16,7 @@ fn play(sc: &Value) -> Vec<Value> {
         skill_power: false,
         economy: false,
         fair_rounds: false,
+        rare_strong: false,
         ..Default::default()
     };
     let mut b = Battle::new(sc["code"].as_str().unwrap(), st);
@@ -670,5 +671,41 @@ fn growth_reaches_only_the_chosen_hero() {
             assert_eq!(p.grew.is_some(), chosen, "{}", p.id);
         }
         assert_eq!(b.chosen_of("A").unwrap().id, who);
+    }
+}
+
+#[test]
+fn strong_skills_are_dealt_less_often_and_all_cost_the_same() {
+    let cat: Value = serde_json::from_str(&myquiz_battle::api::catalog_json()).unwrap();
+    let table: Value = serde_json::from_str(include_str!("../data/win_rates.json")).unwrap();
+    let skills = cat["skills"].as_array().unwrap();
+    for k in skills {
+        assert_eq!(k["price"], json!(3));
+        // a new built-in skill needs its win rate: run examples/win_rates.rs
+        assert!(table[k["id"].as_str().unwrap()].is_number(), "{}", k["id"]);
+    }
+    // 1,500 first shops of 3 cards
+    let mut seen = std::collections::BTreeMap::new();
+    for g in 0..1500 {
+        let mut b = Battle::new(&format!("{g}"), Settings::default());
+        b.join("p", "An");
+        b.fill_owners();
+        b.leave_lobby();
+        b.next_question();
+        b.start_setup();
+        for id in &b.players[0].shop {
+            *seen.entry(id.clone()).or_insert(0.0) += 1.0;
+        }
+    }
+    let weight = |k: &Value| shop_weight(k["win"].as_f64().unwrap());
+    let all: f64 = skills.iter().map(weight).sum();
+    for k in skills {
+        let want = 4500.0 * weight(k) / all;
+        let got = seen.get(k["id"].as_str().unwrap()).copied().unwrap_or(0.0);
+        assert!(
+            (got - want).abs() < 5.0 * want.sqrt(),
+            "{}: dealt {got} times, expected {want:.0}",
+            k["id"]
+        );
     }
 }

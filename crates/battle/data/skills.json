@@ -9700,7 +9700,7 @@
   "type": "attack",
   "mp": 20,
   "power": 150,
-  "effect": "Summons a White Wolf (35% HP, 32% attack of the caster); its bite slows 30%; max 3.",
+  "effect": "Summons a White Wolf (9% HP, 8% attack of the caster); its bite slows 30%; max 3.",
   "desc": "",
   "levels": 4,
   "text": [
@@ -9757,7 +9757,7 @@
      },
      "d": "summon",
      "p": "B03",
-     "uStr": 70
+     "uStr": 18
     }
    ],
    [
@@ -9801,7 +9801,7 @@
      },
      "d": "summon",
      "p": "B02",
-     "uStr": 170
+     "uStr": 45
     }
    ],
    [
@@ -9845,7 +9845,7 @@
      },
      "d": "summon",
      "p": "B05",
-     "uStr": 220,
+     "uStr": 60,
      "n": 2
     }
    ],
@@ -9890,7 +9890,7 @@
      },
      "d": "summon",
      "p": "B06",
-     "uStr": 420,
+     "uStr": 45,
      "n": 2
     }
    ]
@@ -9913,18 +9913,18 @@
     "vi": "Cự tượng"
    }
   ],
-  "effect_vi": "Gọi 1 Bạch Lang (35% máu, 32% công của chủ), cắn làm chậm 30%; tối đa 3 con.",
+  "effect_vi": "Gọi 1 Bạch Lang (9% máu, 8% công của chủ), cắn làm chậm 30%; tối đa 3 con.",
   "tiers_en": [
-   "White Wolf: 35% HP, 32% attack; max 3; 30 s cooldown",
-   "White Tiger: 128% HP, 102% attack, bite flinches; max 2; 20s",
-   "2 Bears: 187% HP, 132% attack each, bite roots 1.5 s",
-   "2 Elephants: 378% HP, 294% attack each, bite paralyzes 1 s"
+   "White Wolf: 9% HP, 8% attack; max 3; 30 s cooldown",
+   "White Tiger: 34% HP, 27% attack, bite flinches; max 2; 20s",
+   "2 Bears: 51% HP, 36% attack each, bite roots 1.5 s",
+   "2 Elephants: 41% HP, 32% attack each, bite paralyzes 1 s"
   ],
   "tiers_vi": [
-   "Bạch Lang: 35% máu, 32% công; tối đa 3; hồi chiêu 30 giây",
-   "Bạch Hổ: 128% máu, 102% công, cắn làm khựng; tối đa 2; 20s",
-   "2 Hùng (gấu): 187% máu, 132% công, cắn trói 1,5 giây",
-   "2 Cự Tượng: 378% máu, 294% công, cắn tê liệt 1 giây"
+   "Bạch Lang: 9% máu, 8% công; tối đa 3; hồi chiêu 30 giây",
+   "Bạch Hổ: 34% máu, 27% công, cắn làm khựng; tối đa 2; 20s",
+   "2 Hùng (gấu): 51% máu, 36% công, cắn trói 1,5 giây",
+   "2 Cự Tượng: 41% máu, 32% công, cắn tê liệt 1 giây"
   ]
  },
  {
@@ -9937,7 +9937,7 @@
   "type": "attack",
   "mp": 20,
   "power": 150,
-  "effect": "Summons a Purple Cobra (24% HP, 28% attack of the caster); ranged bite poisons 6 s; max 2.",
+  "effect": "Summons a Purple Cobra (6% HP, 7% attack of the caster); ranged bite poisons 6 s; max 2.",
   "desc": "",
   "levels": 4,
   "text": [
@@ -9947,7 +9947,7 @@
    ""
   ],
   "cd": [
-   20,
+   30,
    20,
    20,
    30
@@ -9995,7 +9995,7 @@
      "d": "summon",
      "imp": 1,
      "p": "B15",
-     "uStr": 40
+     "uStr": 10
     }
    ],
    [
@@ -10041,7 +10041,7 @@
      "hit": [],
      "imp": 1,
      "p": "B16",
-     "uStr": 130
+     "uStr": 66
     }
    ],
    [
@@ -10087,7 +10087,7 @@
      "imp": 1,
      "p": "B17",
      "ptype": "Độc",
-     "uStr": 270,
+     "uStr": 100,
      "n": 2
     }
    ],
@@ -10152,7 +10152,7 @@
      "imp": 1,
      "p": "B16",
      "tint": "#ff3b3b",
-     "uStr": 180
+     "uStr": 35
     },
     {
      "ally": {
@@ -10197,7 +10197,7 @@
      "imp": 1,
      "n": 2,
      "p": "B17",
-     "uStr": 180
+     "uStr": 35
     },
     {
      "ally": {
@@ -10239,7 +10239,7 @@
      },
      "d": "summon",
      "p": "B18",
-     "uStr": 180
+     "uStr": 35
     }
    ]
   ],
@@ -10252,18 +10252,18 @@
     "vi": ""
    }
   ],
-  "effect_vi": "Gọi 1 Tử Mãng Xà (24% máu, 28% công của chủ), cắn từ xa gây độc 6 giây; tối đa 2 con.",
+  "effect_vi": "Gọi 1 Tử Mãng Xà (6% máu, 7% công của chủ), cắn từ xa gây độc 6 giây; tối đa 2 con.",
   "tiers_en": [
-   "Purple Cobra: 24% HP, 28% attack, ranged poison bite; max 2",
-   "Bamboo Snake: 65% HP, 65% attack, melee poison bite; max 3",
-   "2 Spiders: 108% HP, 149% attack, ranged bite roots 1.5 s",
-   "1 Bamboo Snake + 2 Spiders + 1 Porcupine (72-90% HP); 30s cd"
+   "Purple Cobra: 6% HP, 7% attack, ranged poison bite; max 2",
+   "Bamboo Snake: 33% HP, 33% attack, melee poison bite; max 3",
+   "2 Spiders: 40% HP, 55% attack, ranged bite roots 1.5 s",
+   "1 Bamboo Snake + 2 Spiders + 1 Porcupine (14-18% HP); 30s cd"
   ],
   "tiers_vi": [
-   "Tử Mãng Xà: 24% máu, 28% công, cắn xa gây độc; tối đa 2",
-   "Thanh Trúc Xà: 65% máu, 65% công, cắn gần gây độc; tối đa 3",
-   "2 Độc Chu (nhện): 108% máu, 149% công, cắn xa trói 1,5 giây",
-   "1 Thanh Trúc Xà + 2 Độc Chu + 1 Nhím (72-90% máu); hồi 30s"
+   "Tử Mãng Xà: 6% máu, 7% công, cắn xa gây độc; tối đa 2",
+   "Thanh Trúc Xà: 33% máu, 33% công, cắn gần gây độc; tối đa 3",
+   "2 Độc Chu (nhện): 40% máu, 55% công, cắn xa trói 1,5 giây",
+   "1 Thanh Trúc Xà + 2 Độc Chu + 1 Nhím (14-18% máu); hồi 30s"
   ],
   "dtype": "Độc"
  }
