@@ -2824,12 +2824,8 @@ const lifeLoss=survivors=>5+2*survivors;
 const GAME={pid:'',name:'',code:'',room:null,players:{},me:null,unsub:[],showing:false,msg:'',wq:Promise.resolve(),
   init(){ try{ this.pid=localStorage.getItem('ws_game_pid')||''; if(!this.pid){ this.pid='p'+Math.random().toString(36).slice(2,10); localStorage.setItem('ws_game_pid',this.pid); } this.name=localStorage.getItem('ws_game_name')||''; }catch(e){ this.pid=this.pid||'p'+Math.random().toString(36).slice(2,10); } },
   pool(){ return ARENA.skills(); },
-  // price 2-4 gold: support skills 3; attack skills by strength (Power × damage factor of their best T), cheapest 40 % 2, top 20 % 4
-  cost(K){ const key=Object.keys(SKILLS).length; if(!this._c||this._ck!==key){ this._ck=key; const C={}, att=[];
-      for(const k of this.pool()){ if(k.type!=='attack'){ C[k.id]=3; continue; } const ts=(k.tiers||[]).map((x,q)=>x&&x.length?q:-1).filter(q=>q>=0), t=ts[ts.length-1]??0;
-        let F=0; try{ F=dmgModel(k.tiers[t]||[],skillDtype(k),k.fx||{}).F; }catch(e){} att.push([k.id,(+k.power||100)*(F||1)]); }
-      att.sort((a,b)=>a[1]-b[1]).forEach(([id],i)=>{ const q=i/Math.max(1,att.length); C[id]=q<0.4?2:q<0.8?3:4; }); this._c=C; }
-    return this._c[K.id]||3; },
+  // every skill costs the same, as in Battle Mode
+  cost(){ return 3; },
   isHost(){ return !!(this.room&&this.room.host===this.pid); },
   cfg(){ return Object.assign({},GAME_DEF,(this.room&&this.room.cfg)||{}); },
   say(t){ this.msg=t; const m=$('#gmMsg'); if(m) m.textContent=t; },
@@ -2936,7 +2932,7 @@ const GAME={pid:'',name:'',code:'',room:null,players:{},me:null,unsub:[],showing
       ${(me.log||[]).length?`<details style="margin-top:8px"><summary class="hint">Your turns</summary><ul class="hint">${me.log.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`:''}`; },
   rulesHtml(){ const c=GAME_DEF, rows=Array.from({length:10},(_,i)=>{ const sl=i+1, m=slMult(sl); return `<tr><td>${sl}</td><td>T${slTier(sl)+1}</td><td>×${(m.dmg*COMBAT.level_mult(slTier(sl))).toFixed(2)}</td><td>×${m.cd.toFixed(2)}</td><td>×${m.mp.toFixed(2)}</td><td>×${m.em.toFixed(2)}</td><td>×${m.dm.toFixed(2)}</td></tr>`; }).join('');
     return `<details style="margin-top:12px"><summary class="hint">How the game works (numbers)</summary><div class="hint">
-      <p>Each turn: ${c.income} gold, plus 1 per 10 gold you hold (at most ${c.interestMax}), plus ${c.winGold} for a win or ${c.loseGold} for a loss. The shop shows ${c.shopN} random skills; buy up to ${c.buyMax} a turn (2–4 gold: support skills 3, attack skills by strength). A new shop costs ${c.reroll}. Buying a skill you own raises its level by one (up to 10). Selling gives back 60 % of its price × its level. Each hero holds 3 skills, used in order.</p>
+      <p>Each turn: ${c.income} gold, plus 1 per 10 gold you hold (at most ${c.interestMax}), plus ${c.winGold} for a win or ${c.loseGold} for a loss. The shop shows ${c.shopN} random skills; buy up to ${c.buyMax} a turn (3 gold each). A new shop costs ${c.reroll}. Buying a skill you own raises its level by one (up to 10). Selling gives back 60 % of its price × its level. Each hero holds 3 skills, used in order.</p>
       <p>Heroes get ${c.turnExp} exp each turn and ${c.killExp} + 2 × the victim's level for each kill. A level needs 20 + 10 × level exp and gives 1 attribute point. The losing side loses 5 + 2 per hero still standing on the winning side; the game ends when a side has no life left or after the last turn. A battle stops after ${c.battleSecs} s: the side with more HP left wins.</p>
       <div class="scroll"><table class="eltab"><thead><tr><th>Skill level</th><th>Uses</th><th>Damage and heals</th><th>Cooldown</th><th>MP cost</th><th>Buff/debuff strength</th><th>Buff/debuff length</th></tr></thead><tbody>${rows}</tbody></table></div>
       <p>Damage includes the T's own step (×1, 1.35, 1.8, 2.4); the T also changes the animation, its pieces and its cooldown. A skill without art for a T keeps its last T's look but gets that T's strength.</p></div></details>`; } };
@@ -3194,7 +3190,7 @@ const PUB={on:{},builtIn:new Set(),loaded:false,run:0,texts:null,sent:null,
       if(!t.filled) return `<tr>${name}<td colspan="3" class="status">${i?'Empty: plays the level below':'Empty: this level does nothing'}</td></tr>`;
       if(s==null) return `<tr>${name}<td colspan="3" class="status">No damage of its own</td></tr>`;
       return `<tr>${name}<td><span class="meter"><i style="width:${Math.min(100,s/MAX*100)}%"></i><s style="left:${100/MAX}%" title="usual"></s></span></td><td>${x(s)}</td><td class="status">${Math.abs(t.scale-1)>0.005&&t.before!=null?`balanced from ${x(t.before)}`:''}</td></tr>`; }).join('');
-    $('#pubPrice').textContent=`Price in the shop: ${r.price} gold. The line on each bar is the usual strength (1×).`;
+    $('#pubPrice').textContent=`It wins ${Math.round(r.win*100)}% of its test fights against the other skills, so each shop card has a ${(r.chance*100).toFixed(1)}% chance to show it (stronger skills are rarer). Every skill costs ${r.price} gold. The line on each bar is the usual strength (1×).`;
     $('#pubNotes').innerHTML=r.notes.map(n=>`<li>${esc(n)}</li>`).join('');
     // a new check (balance on or off) keeps the words someone has typed
     const typed=this.texts?this.read():null, old=this.texts, t=r.texts; if(typed){ for(const k of ['effect','effect_vi']) if(typed[k]!==old[k]) t[k]=typed[k]; for(const k of ['tiers_en','tiers_vi']) t[k]=t[k].map((v,i)=>typed[k][i]!==old[k][i]?typed[k][i]:v); }
