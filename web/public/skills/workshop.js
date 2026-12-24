@@ -1481,7 +1481,7 @@ function drawStage(now){
 
 // ---------- data: classes and skills ----------
 // ---------- page by page: long lists show a few cards at a time (fewer pictures to draw and keep in memory) ----------
-const PAGER={ on:{}, pages:{}, def:{pick:20},
+const PAGER={ on:{}, pages:{}, def:{pick:20,pieces:20,kt:20,units:10,heroes:10},
   per(k){ const d=this.def[k]||5; try{ return +localStorage.getItem('ws_per_'+k)||d; }catch(e){ return d; } },
   setPer(k,n){ try{ localStorage.setItem('ws_per_'+k,String(n)); }catch(e){} },
   slice(k,list){ const per=this.per(k), pages=Math.max(1,Math.ceil(list.length/per)); let pg=this.pages[k]||0; pg=Math.max(0,Math.min(pages-1,pg)); this.pages[k]=pg; return list.slice(pg*per,pg*per+per); },
@@ -1862,8 +1862,9 @@ function renderEls(){
   $('#subs').innerHTML=`<button class="el" data-u="" style="--sc:#bbb" aria-pressed="${!curSub}">Any sub type</button><button class="el" data-u="__none" style="--sc:#8a8a8a" aria-pressed="${curSub==='__none'}"><span class="dot"></span>No sub type <small>${MODEK().filter(k=>inEl(k)&&!(k.subs||[]).length).length}</small></button>`+
     subs.map(x=>`<button class="el" data-u="${esc(x.id)}" style="--sc:${esc(x.hex)}" aria-pressed="${curSub===x.id}"><span class="dot"></span>${esc(x.id)} <small>${MODEK().filter(k=>(k.subs||[]).includes(x.id)&&inEl(k)).length}</small></button>`).join('');
   renderSubPanel(); renderElPanel();
+  $('#filtOn').textContent=[curEl==='__none'?'no element':curEl,curSub==='__none'?'no sub type':curSub,onlyMine?'edited':''].filter(Boolean).join(', ');
   const e=elOf(curEl), u=subOf(curSub);
-  $('#einfo').innerHTML=curEl==='__none'&&!u?'<h2>No element</h2><p>Skills with no main element. Instincts do not change their MP or damage.</p>':e||u?`<h2>${esc((u||e).id)}</h2><div class="han">${esc((u||e).han||'')}</div><p>${u?(u.parent?'Sub type, usually with '+esc(u.parent):'Sub type, not tied to an element')+' · ':''+esc(e.name||'')+' · '}colours: ${esc(((u||e).fams||[]).join(', '))}</p>`:'<h2>All elements</h2><p>Pick an element to focus on its skills, or a sub type to narrow further.</p>';
+  $('#einfo').innerHTML=curEl==='__none'&&!u?'<h2>No element</h2><p>Skills with no main element. Instincts do not change their MP or damage.</p>':e||u?`<h2>${esc((u||e).id)}</h2><div class="han">${esc((u||e).han||'')}</div><p>${u?(u.parent?'Sub type, usually with '+esc(u.parent):'Sub type, not tied to an element')+' · ':''+esc(e.name||'')+' · '}colours: ${esc(((u||e).fams||[]).join(', '))}</p>`:'<h2>All elements</h2>';
   document.documentElement.style.setProperty('--c',W?skillHex(W):((u||e)||{}).hex||'#e8b23a');
 }
 function selectFilter(el,sub){
@@ -1917,7 +1918,7 @@ $('#subList').addEventListener('click',async e=>{ const b=e.target.closest('[dat
     if(W&&(W.subs||[]).includes(x.id)){ W.subs=W.subs.filter(s=>s!==x.id); renderSkEls(); renderInst(); }
     if(curSub===x.id) curSub=''; renderEls(); renderSkillList(); }
   catch(err){ b.textContent='Not removed: '+(err.message||err); } });
-const PER=5; let SKPAGE=0, SKQ='', SKPAGE_FOR=null;
+const PER=10; let SKPAGE=0, SKQ='', SKPAGE_FOR=null;
 function renderSkillList(){
   let list=visibleSkills(); if(curSkillId&&SKILLS[curSkillId]&&srcOk(SKILLS[curSkillId])&&!list.some(k=>k.id===curSkillId)) list.unshift(SKILLS[curSkillId]);
   if(SKQ){ const q=SKQ.toLowerCase(); list=list.filter(k=>String(k.name||'').toLowerCase().includes(q)||String(k.id||'').toLowerCase().includes(q)||String(k.han||'').toLowerCase().includes(q)); }
@@ -1925,13 +1926,18 @@ function renderSkillList(){
   if(SKPAGE_FOR!==curSkillId){ SKPAGE_FOR=curSkillId; const i=list.findIndex(k=>k.id===curSkillId); if(i>=0) SKPAGE=Math.floor(i/PER); }
   SKPAGE=Math.min(Math.max(0,SKPAGE),pages-1); const total=list.length; list=list.slice(SKPAGE*PER,SKPAGE*PER+PER);
   $('#skPager').innerHTML=total>PER?`<button class="btn sm" data-pg="-1" ${SKPAGE?'':'disabled'} aria-label="Previous page">‹</button><span>${SKPAGE*PER+1}–${Math.min(total,SKPAGE*PER+PER)} of ${total}</span><button class="btn sm" data-pg="1" ${SKPAGE<pages-1?'':'disabled'} aria-label="Next page">›</button>`:(total?`<span>${total} ${MODE==='combo'?'combo':'skill'}${total>1?'s':''}</span>`:'');
-  $('#sklist').innerHTML=list.map(k=>`<button data-k="${esc(k.id)}" aria-pressed="${k.id===curSkillId}"><b>${ICONS.html(k.icon,22)}${esc(k.name||'(unnamed)')}${k.at?'<span class="mine" title="Edited by you">✎ yours</span>':''}</b><span class="tag ${esc(k.type)}">${esc(k.type)}</span><small>${(k.elements||[]).length||(k.subs||[]).length?'':'<span class="eb" style="--sc:#8a8a8a">no element</span>'}${(k.elements||[]).map(x=>`<span class="eb" style="--sc:${esc(elHex(x))}">${esc(x)}</span>`).join('')}${(k.subs||[]).map(x=>`<span class="eb" style="--sc:${esc(elHex(x))}">${esc(x)}</span>`).join('')}${esc(k.realm||'')}<code class="kid" title="ID">${esc(k.id)}</code></small></button>`).join('')||`<p class="status">${SKQ?'Nothing matches that name.':onlyMine?'Nothing edited by you matches this filter.':MODE==='combo'?'No combos here yet. Press New combo in the File menu.':'No skills with this element yet. Press New skill in the File menu.'}</p>`;
+  $('#sklist').innerHTML=list.map(k=>`<button data-k="${esc(k.id)}" aria-pressed="${k.id===curSkillId}"><b>${ICONS.html(k.icon,22)}<span class="nm">${esc((W&&W.id===k.id?W.name:k.name)||'(unnamed)')}</span></b>${UNSAVED.has(k.id)?'<span class="dirty">not saved</span>':PUB.on[k.id]?'<span class="live" title="Published: new games have it">● in games</span>':PUB.builtIn.has(k.id)?'<span class="status" title="New games have the version built into the game. Publish to replace it.">built-in</span>':k.type==='attack'||k.type==='combo'?'<span></span>':`<span class="tag">${esc(k.type)}</span>`}<small>${(k.elements||[]).length||(k.subs||[]).length?'':''}${(k.elements||[]).map(x=>`<span class="eb" style="--sc:${esc(elHex(x))}">${esc(x)}</span>`).join('')}${(k.subs||[]).map(x=>`<span class="eb" style="--sc:${esc(elHex(x))}">${esc(x)}</span>`).join('')}${esc(k.realm||'')}<code class="kid" title="ID">${esc(k.id)}</code></small></button>`).join('')||`<p class="status">${SKQ?'Nothing matches that name.':onlyMine?'Nothing edited by you matches this filter.':MODE==='combo'?'No combos here yet. Press + New combo above.':'No skills with this element yet. Press + New skill above.'}</p>`;
   const hid=Object.values(SKILLS).filter(srcOk).length-visibleSkills().length; if(hid>0) $('#sklist').insertAdjacentHTML('beforeend',`<p class="status" style="margin:8px 0 0">${hid} more ${MODE==='combo'?'combo':'skill'}${hid===1?' is':'s are'} hidden by the element filter. <button class="btn sm" data-showall="1">Show all</button></p>`);
   renderEls();
 }
+// an empty level: what to do next
+function emptyLevel(){ if(tier) return `<p class="hint">T${tier+1} is empty: in games it plays the level below. Add pieces to make it stronger.</p>`;
+  return MODE==='combo'?'<p class="hint">Add the pieces this combo is made of.</p>':'<ol class="steps"><li>Name the skill and pick its element.</li><li><b>Add a piece</b>: the picture that flies, falls or appears.</li><li>Watch it on the stage and adjust it. T2 to T4 are the stronger levels.</li><li>Save, then <b>Publish</b> to put it in games.</li></ol>'; }
 function guard(){ if(dirty&&!confirmLeave){ askLeave(); return false;} confirmLeave=false; return true; }
 let confirmLeave=false;
-function askLeave(){ $('#skMsg').innerHTML='<span class="dirty">Unsaved changes.</span> Save, or click again to leave without saving.'; confirmLeave=true; setTimeout(()=>{confirmLeave=false;},4000); }
+// asks first, then does what was clicked
+let lastClick=null; document.addEventListener('click',e=>{ if(!e.target.closest('dialog')) lastClick=e.target.closest('button'); },true);
+function askLeave(){ const b=lastClick, id=b&&b.dataset.k; askYes(`"${W.name||W.id}" has unsaved changes.`,'Leave without saving','Keep editing').then(y=>{ const t=id?document.querySelector(`#sklist [data-k="${CSS.escape(id)}"]`):b; if(y&&t){ confirmLeave=true; t.click(); confirmLeave=false; } }); }
 const UNSAVED=new Set(); // new or duplicated items not saved yet: dropped when you move on without saving
 function selectSkill(id,force){
   if(!force&&!guard()) return;
@@ -2022,6 +2028,7 @@ function pushUndo(){ undoStack.push(clone(W)); if(undoStack.length>40) undoStack
 function curLayers(){ if(!W) return []; return W.tiers[tier]; }
 function setCurLayers(ls){ W.tiers[tier]=ls; }
 
+const SKMAIN=['name','icon','type','power','mp','cd']; let SKREST=false;   // shown first; the rest is under More settings
 const SKF=[['name','Name','text'],['han','Chinese','text'],['icon','Icon','icon'],['tn','Name of this level','tn'],['realm','Realm / level','realm'],['mp','MP cost','mpT'],['power','Power % (damage)','num'],['type','Type','type'],['levels','Animation levels','lv'],['voice','Cast voice','voice'],['pose','Caster move','pose'],['atk','Attack','atk'],['dtype','Damage type','dtype'],['range','Range px','range'],['cd','Cooldown s (this level)','cd'],['effect','Effect (damage, slow, stun…)','area2'],['desc','Description (what it should look like)','area']];
 // each level (T1-T4) may have its own name: W.tn[t] = {vi, han, by, alts:[{by, vi, han, why}]}
 function tierName(k,t){ const n=k&&k.tn&&k.tn[t]; return n&&n.vi?n.vi:''; }
@@ -2033,20 +2040,23 @@ function renderSkill(){
   setTimeout(renderFx,0);
   const has=!!W;
   $('#skCard').hidden=!has; renderPub();
-  $('#lvCard').hidden=!has;
+  $('#lvCard').hidden=$('#skMore').hidden=!has;
   $('#saveSkill').disabled=!has;
   if(!has){ $('#tiers').innerHTML=''; $('#layers').innerHTML=''; play([]); return; }
-  $('#skForm').innerHTML=`<label>ID<span class="row" style="gap:4px"><input readonly value="${esc(W.id)}" style="flex:1;font-family:ui-monospace,monospace" aria-label="${MODE==='combo'?'Combo':'Skill'} ID" data-selall><button type="button" class="btn sm" data-copyid="${esc(W.id)}">Copy</button></span></label>`+SKF.filter(([k])=>MODE!=='combo'||['name','han','icon','desc'].includes(k)).map(([k,l,t])=>t==='icon'?ICONS.field(W):t==='tn'?`<span id="tnBox" style="display:contents">${tnField()}</span>`:t==='mpT'?`<label id="mpBox">MP cost (T${tier+1})<input type="number" inputmode="decimal" min="0" step="1" data-f="mpT" value="${esc(Array.isArray(W.mp)?(W.mp[tier]||''):(W.mp||''))}" placeholder="${mpOf(W,tier)}" title="${Array.isArray(W.mp)?'This T\'s own MP cost':'One cost for the skill: T2-T4 add 30 % each ('+[0,1,2,3].map(i=>mpOf(W,i)).join(' / ')+'). Typing here gives each T its own cost.'}"></label>`:t==='cd'?`<label>Cooldown s (T${tier+1})<input type="number" inputmode="decimal" min="0" step="0.5" data-f="cd" value="${esc(cdOf(W,tier)||'')}" placeholder="0"></label>`:t==='num'?`<label>${l}<input type="number" inputmode="decimal" min="0" step="1" data-f="${k}" value="${esc(W[k]??'')}"></label>`:t==='realm'?`<label>${l}<input data-f="realm" list="realms" value="${esc(W.realm||'')}" maxlength="60"><datalist id="realms">${REALMS.map(r=>`<option value="${r}">`).join('')}</datalist></label>`:t==='voice'?`<label>${l}<select data-f="voice"><option value="">None</option>${D.sounds.filter(x=>x.voice).map(x=>`<option value="${x.id}" ${W.voice===x.id?'selected':''}>${x.id} · ${esc(x.name)}</option>`).join('')}</select></label>`:t==='dtype'?`<label>${l}<select data-f="dtype">${typeOptions(W.dtype||'auto',['auto','Auto: '+typeName(skillDtype(Object.assign({},W,{dtype:'auto'})))+' (from element)'])}</select></label>`:t==='atk'?`<label>${l}<select data-f="atk"><option value="range" ${(W.atk||'range')==='range'?'selected':''}>Ranged</option><option value="melee" ${W.atk==='melee'?'selected':''}>Melee</option></select></label>`:t==='range'?((W.atk||'range')==='range'?`<label>${l}<input type="number" inputmode="numeric" min="80" max="900" step="10" data-f="range" value="${esc(W.range??400)}"></label>`:''):t==='pose'?`<label>${l}<select data-f="pose">${Object.entries(POSES).map(([x,n])=>`<option value="${x}" ${(W.pose||'cast')===x?'selected':''}>${n}</option>`).join('')}</select></label>`:t==='lv'?`<label>${l}<select data-f="levels">${[1,2,3,4].map(x=>`<option value="${x}" ${+W.levels===x?'selected':''}>${x}</option>`).join('')}</select></label>`:t==='type'?`<label>${l}<select data-f="${k}">${TYPES.filter(x=>x!=='beast'||W.type==='beast').map(x=>`<option ${W.type===x?'selected':''}>${x}</option>`).join('')}</select></label>`
-    : t==='text'?`<label>${l}<input data-f="${k}" value="${esc(W[k]||'')}" maxlength="120"></label>`
-    : `<label class="full">${l}<textarea data-f="${k}" rows="${t==='area'?3:2}" maxlength="2000">${esc(W[k]||'')}</textarea></label>`).join('');
+  const field=fields=>fields.map(([k,l,t])=>t==='icon'?ICONS.field(W):t==='tn'?`<span id="tnBox" style="display:contents">${tnField()}</span>`:t==='mpT'?`<label id="mpBox">MP cost (T${tier+1})<input type="number" inputmode="decimal" min="0" step="1" data-f="mpT" value="${esc(Array.isArray(W.mp)?(W.mp[tier]||''):(W.mp||''))}" placeholder="${mpOf(W,tier)}" title="${Array.isArray(W.mp)?'This T\'s own MP cost':'One cost for the skill: T2-T4 add 30 % each ('+[0,1,2,3].map(i=>mpOf(W,i)).join(' / ')+'). Typing here gives each T its own cost.'}"></label>`:t==='cd'?`<label>Cooldown s (T${tier+1})<input type="number" inputmode="decimal" min="0" step="0.5" data-f="cd" value="${esc(cdOf(W,tier)||'')}" placeholder="0"></label>`:t==='num'?`<label>${l}<input type="number" inputmode="decimal" min="0" step="1" data-f="${k}" value="${esc(W[k]??'')}"></label>`:t==='realm'?`<label>${l}<input data-f="realm" list="realms" value="${esc(W.realm||'')}" maxlength="60"><datalist id="realms">${REALMS.map(r=>`<option value="${r}">`).join('')}</datalist></label>`:t==='voice'?`<label>${l}<select data-f="voice"><option value="">None</option>${D.sounds.filter(x=>x.voice).map(x=>`<option value="${x.id}" ${W.voice===x.id?'selected':''}>${x.id} · ${esc(x.name)}</option>`).join('')}</select></label>`:t==='dtype'?`<label>${l}<select data-f="dtype">${typeOptions(W.dtype||'auto',['auto','Auto: '+typeName(skillDtype(Object.assign({},W,{dtype:'auto'})))+' (from element)'])}</select></label>`:t==='atk'?`<label>${l}<select data-f="atk"><option value="range" ${(W.atk||'range')==='range'?'selected':''}>Ranged</option><option value="melee" ${W.atk==='melee'?'selected':''}>Melee</option></select></label>`:t==='range'?((W.atk||'range')==='range'?`<label>${l}<input type="number" inputmode="numeric" min="80" max="900" step="10" data-f="range" value="${esc(W.range??400)}"></label>`:''):t==='pose'?`<label>${l}<select data-f="pose">${Object.entries(POSES).map(([x,n])=>`<option value="${x}" ${(W.pose||'cast')===x?'selected':''}>${n}</option>`).join('')}</select></label>`:t==='lv'?`<label>${l}<select data-f="levels">${[1,2,3,4].map(x=>`<option value="${x}" ${+W.levels===x?'selected':''}>${x}</option>`).join('')}</select></label>`:t==='type'?`<label>${l}<select data-f="${k}">${TYPES.filter(x=>x!=='beast'||W.type==='beast').map(x=>`<option ${W.type===x?'selected':''}>${x}</option>`).join('')}</select></label>`
+    : t==='text'?`<label${k==='name'?' data-first':''}>${l}<input data-f="${k}" value="${esc(W[k]||'')}" maxlength="120"></label>`
+    : `<label class="full">${l}<textarea data-f="${k}" rows="${t==='area'?3:2}" maxlength="2000">${esc(W[k]||'')}</textarea></label>`).join(''), used=SKF.filter(([k])=>MODE!=='combo'||['name','han','icon','desc'].includes(k)), main=used.filter(([k])=>SKMAIN.includes(k)), more=used.filter(([k])=>!SKMAIN.includes(k));
+  const idBox=`<label>ID<span class="row" style="gap:4px"><input readonly value="${esc(W.id)}" style="flex:1;font-family:ui-monospace,monospace" aria-label="${MODE==='combo'?'Combo':'Skill'} ID" data-selall><button type="button" class="btn sm" data-copyid="${esc(W.id)}">Copy</button></span></label>`;
+  $('#skForm').innerHTML=field(main)+`<details class="full more" id="skRest" ${SKREST?'open':''}><summary>More settings</summary><div class="form">${idBox}${field(more)}</div></details>`;
+  $('#skRest').addEventListener('toggle',e=>{ SKREST=e.target.open; });
   if(W.type==='beast'){ const tl=$('#skForm select[data-f="type"]'), at=tl&&tl.closest('label'); if(at) at.insertAdjacentHTML('afterend',beastPanel()); else $('#skForm').insertAdjacentHTML('afterbegin',beastPanel()); }   // right under Type
   renderSkEls(); renderInst(); renderTierBar(); renderLayers(); replay();
 }
 function renderSkEls(){
   const tags=(W.elements||[]).concat(W.subs||[]);
   const opts=sel=>`<option value="" ${!sel?'selected':''}>None</option><optgroup label="Elements">${CFG.elements.map(e=>`<option value="${esc(e.id)}" ${sel===e.id?'selected':''}>${esc(e.id)} ${esc(e.han||'')}</option>`).join('')}</optgroup>${CFG.subs.length?`<optgroup label="Sub types">${CFG.subs.map(x=>`<option value="${esc(x.id)}" ${sel===x.id?'selected':''}>${esc(x.id)} ${esc(x.han||'')}</option>`).join('')}</optgroup>`:''}`;
-  $('#skEls').innerHTML=`<div class="form"><label>Element 1<select data-tag="0">${opts(tags[0]||'')}</select></label><label>Element 2<select data-tag="1">${opts(tags[1]||'')}</select></label>
-    <p class="status" style="grid-column:1/-1;margin:0">${W.at?'✎ Edited by you, last saved '+esc(new Date(W.at).toLocaleString()):'Not edited by you yet.'}${tags.length>2?' · also tagged '+esc(tags.slice(2).join(', '))+' (kept)':''}</p></div>`;
+  $('#skEls').innerHTML=`<div class="form"><label>Element<select data-tag="0">${opts(tags[0]||'')}</select></label><label>Second element<select data-tag="1">${opts(tags[1]||'')}</select></label>
+    <p class="status" style="grid-column:1/-1;margin:0">${W.at?'Last saved '+esc(new Date(W.at).toLocaleString()):''}${tags.length>2?' · also tagged '+esc(tags.slice(2).join(', '))+' (kept)':''}</p></div>`;
   document.documentElement.style.setProperty('--c',skillHex(W));
 }
 $('#skEls').addEventListener('change',e=>{ const sel=e.target.closest('select[data-tag]'); if(!sel) return; pushUndo();
@@ -2199,7 +2209,7 @@ $('#layers').addEventListener('change',e=>{ const el=e.target; if(!W) return;
 function renderLayers(){
   setTimeout(renderDmg,0);
   const ls=curLayers();
-  $('#layers').innerHTML=ls.length?ls.map((L,i)=>layerHtml(L,String(i),0)).join(''):'<p class="hint">No pieces in this level yet. Add one, copy the previous level, or build it from a description.</p>';
+  $('#layers').innerHTML=ls.length?ls.map((L,i)=>layerHtml(L,String(i),0)).join(''):emptyLevel();
   thumbs();
 }
 let THUMBS=[];
@@ -2299,6 +2309,7 @@ $('#skForm').addEventListener('input',e=>{ const f=e.target.dataset.f; if(!f) re
     n[f==='tnv'?'vi':'han']=e.target.value; n.by='you'; setDirty(true); renderTierBtns&&renderTierBtns(); return; }
   if(f==='mpT'){ const a=Array.isArray(W.mp)?W.mp.slice():[0,1,2,3].map(i=>mpOf(W,i)); while(a.length<4) a.push(0); a[tier]=e.target.value===''?0:Math.max(0,Math.round(+e.target.value)); W.mp=a; setDirty(true); renderDmg(); return; }
   if(f==='cd'){ const a=Array.isArray(W.cd)?W.cd.slice():[0,0,0,0].map((_,i)=>+W.cd||0); while(a.length<4) a.push(0); a[tier]=e.target.value===''?0:Math.max(0,+e.target.value); W.cd=a; setDirty(true); renderDmg(); return; }
+  if(f==='name'){ const b=document.querySelector('#sklist [aria-pressed=true] .nm'); if(b) b.textContent=e.target.value||'(unnamed)'; }
   W[f]=(f==='levels'||f==='mp'||f==='power'||f==='range')?(e.target.value===''?'':+e.target.value):e.target.value; if(f==='mp'||f==='power') renderInst(); setDirty(true); if(f==='voice'&&W.voice) playSnd(W.voice,1,true); if(f==='levels'&&tier>=W.levels){ tier=W.levels-1; } if(f==='type'){ renderSkill(); return; } if(f==='levels'){ renderTierBar(); renderLayers(); replay(); }   /* a new type can bring or take away the Beast panel */ if(f==='pose'||f==='range') replay(); if(f==='atk'){ renderSkill(); replay(); } if(f==='dtype') renderFx(); });
 $('#skForm').addEventListener('change',e=>{ delete e.target.dataset.u; if(e.target.dataset.f==='power') renderDmg(); });
 $('#skForm').addEventListener('click',e=>{ const b=e.target.closest('[data-copyid]'); if(!b) return; const id=b.dataset.copyid, i=b.previousElementSibling, done=()=>{ b.textContent='Copied'; setTimeout(()=>b.textContent='Copy',1200); };
@@ -2385,7 +2396,7 @@ function remapIds(m){ IDMAP=m||{}; const olds=Object.keys(IDMAP).filter(x=>/^[A-
 function saveIdFor(k){ if(IDMAP[k.id]) return IDMAP[k.id]; if(UNSAVED.has(k.id)&&LIVEK&&LIVEK[k.id]) return newIdFor(k); return k.id; }
 function newSkillObj(o={}){ const id=newIdFor(o);
   return Object.assign({id,elements:curEl&&curEl!=='__none'?[curEl]:[],subs:curSub&&curSub!=='__none'?[curSub]:[],mp:20,power:150,name:'New skill',han:'',realm:'',type:'attack',levels:4,effect:'',desc:'',text:['','','',''],tiers:blankTiers()},o,{id}); }
-$('#newSkill').addEventListener('click',()=>{ if(!guard()) return; const isC=MODE==='combo'; const k=isC?newSkillObj({type:'combo',levels:1,name:'New combo',mp:0,tiers:blankTiers()}):newSkillObj(); if(isC&&SRC==='cgame'){ SRC=CBSRC='combo'; $('#srcSel').value='combo'; } else if(!isC&&SRC==='game'){ SRC=SKSRC='mine'; $('#srcSel').value='mine'; } SKILLS[k.id]=k; selectSkill(k.id,true); UNSAVED.add(k.id); setDirty(true); $('#skMsg').innerHTML='<span class="dirty">'+(isC?'New combo: add pieces, then Save.':'New skill: add pieces, then Save.')+'</span>'; });
+$('#newSkill').addEventListener('click',()=>{ if(!guard()) return; const isC=MODE==='combo'; const k=isC?newSkillObj({type:'combo',levels:1,name:'New combo',mp:0,tiers:blankTiers()}):newSkillObj(); if(isC&&SRC==='cgame'){ SRC=CBSRC='combo'; $('#srcSel').value='combo'; } else if(!isC&&SRC==='game'){ SRC=SKSRC='mine'; $('#srcSel').value='mine'; } SKILLS[k.id]=k; selectSkill(k.id,true); UNSAVED.add(k.id); setDirty(true); $('#skMsg').innerHTML='<span class="dirty">'+(isC?'Not saved yet':'Not saved yet')+'</span>'; const n=document.querySelector('#skForm [data-f=name]'); if(n){ n.focus({preventScroll:true}); n.select(); } if(innerWidth<=900) $('#section').scrollIntoView(); });
 $('#dupSkill').addEventListener('click',()=>{ if(!W||!guard()) return; const k=ownCopy(newSkillObj(clone(W))); k.name=W.name+' (copy)'; SKILLS[k.id]=k; selectSkill(k.id,true); UNSAVED.add(k.id); setDirty(true); });
 // A copy is always yours: it loses the game's source tag, so it shows under "Mine" (or "Combos") and can be edited freely.
 function ownCopy(k){ delete k.source; delete k.gid; delete k.visualOnly; return k; }
@@ -2976,7 +2987,7 @@ function setMode(m){ if(m===MODE&&$('#v-skills').dataset.mode===m) return; MODE=
   const C=m==='combo';
   $('#srcSel').innerHTML=C?'<option value="cmine">My combos</option><option value="cgame">Combos from the game</option><option value="combo">All combos</option>':'<option value="mine">My skills</option><option value="game">Skills from the game</option><option value="all">All skills</option>';
   SRC=C?CBSRC:SKSRC; $('#srcSel').value=SRC; SKQ=''; $('#skq').value=''; SKPAGE=0; SKPAGE_FOR=null;
-  $('#newSkill').textContent=C?'+ New combo':'+ New skill'; $('#saveSkill').textContent=C?'Save combo':'Save skill'; $('#rglItem').textContent=C?'Combo':'Skill';
+  $('#newSkill').textContent=C?'+ New combo':'+ New skill'; $('#rglItem').textContent=C?'Combo':'Skill';
   $('#skq').placeholder=C?'Search combos by name':'Search skills by name';
   document.querySelector('#skCard>h3').firstChild.textContent=C?'Combo':'Skill';
   applyPanels();
@@ -2993,11 +3004,13 @@ function renderBack(){ const b=$('#backTo'); if(MODE==='combo'&&BACK&&SKILLS[BAC
   const u=$('#usedIn'); if(MODE==='combo'&&W){ const users=Object.values(SKILLS).filter(k=>k.id!==W.id&&(k.tiers||[]).some(t=>JSON.stringify(t||[]).includes('"combo":"'+W.id+'"')));
     u.innerHTML=users.length?`Still linked from ${users.length} older skill${users.length>1?'s':''} (made before combos became copies):<br>`+users.slice(0,12).map(k=>`<button data-open="${esc(k.id)}">${esc(k.name)}</button>`).join('<br>'):'Adding this combo to a skill copies it into the skill. Changes here only affect skills you add it to afterwards.'; } else u.innerHTML=''; }
 document.addEventListener('click',async e=>{ if(e.target.closest('#goBack')){ if(dirty&&!(await askYes('This combo has unsaved changes. Leave them?','Leave them','Keep editing'))) return; const b=BACK; BACK=null; openIn('skill',b.id,b.tier); return; }
-  const o=e.target.closest('#usedIn [data-open]'); if(o){ if(dirty&&!(await askYes('This combo has unsaved changes. Leave them?','Leave them','Keep editing'))) return; BACK=null; openIn(SKILLS[o.dataset.open].type==='combo'?'combo':'skill',o.dataset.open); return; }
-  const p=e.target.closest('[data-proxy]'); if(p){ const t=document.getElementById(p.dataset.proxy); if(t&&!t.disabled) t.click(); } });
-// ---------- ribbon menu ----------
-$('#ribbon').querySelector('.rtabs').addEventListener('click',e=>{ const t=e.target.closest('[data-rt]'); if(!t) return; ribbonTab(t.dataset.rt); });
-function ribbonTab(k){ $('#ribbon').querySelectorAll('[data-rt]').forEach(b=>b.setAttribute('aria-selected',b.dataset.rt===k)); $('#ribbon').querySelectorAll('[data-rp]').forEach(p=>p.hidden=p.dataset.rp!==k); try{ localStorage.setItem('ws_rtab',k); }catch(e){} rbSize(); }
+  const o=e.target.closest('#usedIn [data-open]'); if(o){ if(dirty&&!(await askYes('This combo has unsaved changes. Leave them?','Leave them','Keep editing'))) return; BACK=null; openIn(SKILLS[o.dataset.open].type==='combo'?'combo':'skill',o.dataset.open); return; } });
+// ---------- toolbar menus ----------
+$('#ribbon').querySelector('.rtabs').addEventListener('click',e=>{ const t=e.target.closest('[data-rt]'); if(t) openMenu(t.getAttribute('aria-expanded')==='true'?null:t.dataset.rt); });
+function openMenu(k){ $('#ribbon').querySelectorAll('[data-rt]').forEach(b=>b.setAttribute('aria-expanded',b.dataset.rt===k)); $('#ribbon').querySelectorAll('[data-rp]').forEach(p=>p.hidden=p.dataset.rp!==k); }
+// a click elsewhere, a button of the File menu or Esc closes the menu
+document.addEventListener('click',e=>{ if(!e.target.closest('#ribbon')||e.target.closest('[data-rp=file] button:not(#delSkill)')||e.target.closest('.rquick,#newSkill')) openMenu(null); if(!e.target.closest('#navMore')||e.target.closest('#navMore a')) $('#navMore').open=false; });
+addEventListener('keydown',e=>{ if(e.key==='Escape'){ openMenu(null); $('#navMore').open=false; } });
 function rbSize(){ const h=$('#ribbon').getBoundingClientRect().height; document.documentElement.style.setProperty('--rbh',Math.ceil(h)+'px'); }
 addEventListener('resize',rbSize);
 // ---------- panels: hide from View, fold from their title ----------
@@ -3009,14 +3022,13 @@ function applyPanels(){ PANELS.forEach(([k])=>{ const el=document.querySelector(
     el.classList.toggle('vhide',!!PHIDE[k]||off); if(el.classList.contains('card')) el.classList.toggle('folded',!!PFOLD[k]); const f=el.querySelector(':scope>h3 .fold'); if(f){ f.textContent=PFOLD[k]?'▸':'▾'; f.setAttribute('aria-expanded',!PFOLD[k]); } });
   $('#viewChecks').innerHTML=PANELS.map(([k,l])=>{ const off=MODE==='combo'&&COMBO_OFF.includes(k); return `<label${off?' title="Not used for combos"':''}><input type="checkbox" data-vp="${k}" ${PHIDE[k]?'':'checked'} ${off?'disabled':''}> ${l}</label>`; }).join('');
   $('#rgLevel').querySelectorAll('#copyPrev,#levelCombo').forEach(b=>b.classList.toggle('vhide',MODE==='combo'));
-  $('#rglLevel').textContent=MODE==='combo'?'Pieces':'Level';
   rbSize(); }
 $('#viewChecks').addEventListener('change',e=>{ const k=e.target.dataset.vp; if(!k) return; PHIDE[k]=!e.target.checked; savePanels(); applyPanels(); });
 $('#vArt').addEventListener('click',()=>{ ['filters','battle','dmg','fx','inst'].forEach(k=>PHIDE[k]=true); PFOLD.skill=true; PFOLD.level=false; savePanels(); applyPanels(); });
 $('#vAll').addEventListener('click',()=>{ PHIDE={}; PFOLD={}; savePanels(); applyPanels(); });
 document.querySelectorAll('.card[data-panel]').forEach(c=>{ const h=c.querySelector(':scope>h3'); if(!h) return; const b=document.createElement('button'); b.type='button'; b.className='fold'; b.title='Fold or unfold this panel'; h.appendChild(b);
   b.addEventListener('click',()=>{ const k=c.dataset.panel; PFOLD[k]=!PFOLD[k]; savePanels(); applyPanels(); }); });
-{ let t='edit'; try{ t=localStorage.getItem('ws_rtab')||'edit'; }catch(e){} ribbonTab(['file','edit','play','view'].includes(t)?t:'edit'); }
+rbSize();
 applyPanels();
 function route(){ const h=location.hash.slice(1);
   // switching between Skill builder and Combo maker with unsaved changes: ask first, stay put if the answer is no
@@ -3166,7 +3178,7 @@ async function connect(){ try{
 }catch(e){ $('#dbst').textContent=$('#dbst2').textContent='The saved skills could not be loaded: '+(e.message||e)+'. Reload the page to try again.'; } }
 // ---------- publishing: put the open skill into Battle Mode ----------
 const PUB={on:{},builtIn:new Set(),loaded:false,run:0,texts:null,sent:null,
-  async load(){ try{ const r=await WS_SERVER.published(); this.on=Object.fromEntries(r.published.map(x=>[x.id,x])); this.builtIn=new Set(r.builtIn); this.loaded=true; renderPub(); }catch(e){ console.warn('published skills',e); } },
+  async load(){ try{ const r=await WS_SERVER.published(); this.on=Object.fromEntries(r.published.map(x=>[x.id,x])); this.builtIn=new Set(r.builtIn); this.loaded=true; renderPub(); renderSkillList(); }catch(e){ console.warn('published skills',e); } },
   // the icon the skill picked, cut out of the icon sheet as a small PNG
   async icon(k){ await ICONS.init(); const o=k.icon&&ICONS.by[k.icon]; if(!o) return null; const im=new Image(); im.src=ART+'ic/skill_icons.webp'; await im.decode();
     const c=document.createElement('canvas'); c.width=c.height=36; c.getContext('2d').drawImage(im,o.x,o.y,36,36,0,0,36,36); return c.toDataURL('image/png'); },
