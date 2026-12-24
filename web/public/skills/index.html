@@ -17,6 +17,7 @@ button{cursor:pointer}
 .scroll{overflow-x:auto}
 .btn{border:1px solid var(--line);background:var(--bg2);border-radius:10px;padding:8px 14px;min-height:44px;font-weight:600}
 .btn.pri{background:var(--c);color:#111;border-color:transparent}
+#v-units button:not(.btn,.elchip),#v-heroes button:not(.btn,.elchip){border:1px solid var(--line);background:var(--bg2);border-radius:10px;padding:5px 12px;min-height:36px;font-weight:600}#v-units button.primary,#v-heroes button.primary{background:var(--gold);color:#111;border-color:transparent}
 .btn.sm{min-height:36px;padding:5px 10px;font-size:14px}
 .status{font-size:13px;color:var(--dim)}
 input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:16px;color:var(--ink)}
@@ -37,26 +38,43 @@ code.kid{font:11px ui-monospace,SFMono-Regular,Menlo,monospace;opacity:.7;backgr
 <body>
 <style>
 header{background:var(--bg2);border-bottom:1px solid var(--line)}
-header .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;padding-top:18px}
-header h1{font-size:clamp(26px,3.6vw,40px);font-weight:800}
-header p{margin:6px 0 12px;color:var(--dim);max-width:70ch}
-nav{display:flex;gap:4px;flex-wrap:wrap}
-nav a{padding:12px 16px;border-radius:10px 10px 0 0;color:var(--dim);text-decoration:none;font-weight:600;min-height:44px}
-nav a[aria-current]{background:var(--bg);color:var(--ink)}
+header .wrap{display:flex;flex-wrap:wrap;gap:0 18px;align-items:center}
+header h1{font-size:20px;font-weight:800;white-space:nowrap}
+header .home{color:var(--dim);text-decoration:none;font-size:14px;padding:12px 0;white-space:nowrap}
+nav{display:flex;gap:2px;margin-left:auto;align-items:center;flex-wrap:wrap}
+nav a,nav summary{display:block;padding:10px 12px;color:var(--dim);text-decoration:none;font-weight:600;font-size:15px;min-height:44px;cursor:pointer;border-bottom:3px solid transparent}
+nav a:hover,nav summary:hover{color:var(--ink)}
+nav a[aria-current]{color:var(--ink);border-bottom-color:var(--gold)}
+nav details{position:relative}nav summary{list-style:none}nav summary::after{content:" ▾"}nav summary::-webkit-details-marker{display:none}
+nav details:has([aria-current]) summary{color:var(--ink);border-bottom-color:var(--gold)}
+nav details>div{position:absolute;right:0;top:100%;z-index:20;min-width:190px;padding:6px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.4)}
+nav details>div a{border-bottom:0;border-radius:8px}nav details>div a:hover,nav details>div a[aria-current]{background:var(--bg3)}
+@media(max-width:700px){nav{margin-left:0;width:100%;justify-content:space-between}nav a,nav summary{padding:10px 3px;font-size:13.5px}}
 </style>
 <header><div class="wrap">
- <div><h1>Skill workshop</h1>
- <p>Pick an element and a skill, stack pieces for each level, set where and how fast each one moves, then press Combine to watch it. Save keeps your work on the server. Publish puts the skill into Battle Mode: every game where you turn Battle Mode on after that has it.</p></div>
- <nav><a href="/">← myquiz</a><a href="#skills" id="nv-skills">Skill builder</a><a href="#combos" id="nv-combos">Combo maker</a><a href="#catalog" id="nv-catalog">Skill catalogue</a><a href="#units" id="nv-units">Allies &amp; NPCs</a><a href="#heroes" id="nv-heroes">Heroes</a><a href="#arena" id="nv-arena">Arena</a><a href="#game" id="nv-game">Team game</a><a href="#elements" id="nv-elements">Elements</a><a href="#pieces" id="nv-pieces">Piece catalogue</a><a href="#tiers" id="nv-tiers">How tiers scale</a></nav>
+ <a class="home" href="/">← myquiz</a><h1>Skill workshop</h1>
+ <nav><a href="#skills" id="nv-skills">Skills</a><a href="#combos" id="nv-combos">Combos</a><a href="#catalog" id="nv-catalog">Catalogue</a><a href="#pieces" id="nv-pieces">Pieces</a><a href="#arena" id="nv-arena">Arena</a><details id="navMore"><summary>More</summary><div><a href="#units" id="nv-units">Allies &amp; NPCs</a><a href="#heroes" id="nv-heroes">Heroes</a><a href="#elements" id="nv-elements">Elements</a><a href="#game" id="nv-game">Team game</a><a href="#tiers" id="nv-tiers">How tiers scale</a></div></details></nav>
 </div></header>
 
 <style>
-#v-skills>.wrap{padding-top:16px;padding-bottom:48px}
+#v-skills>.wrap{padding-bottom:48px}
+.filt{margin:10px 0;border-top:1px solid var(--line)}.filt summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:600}.filt summary::before{content:"▸";color:var(--dim)}.filt[open] summary::before{content:"▾"}#filtOn{font-weight:500;font-size:13px;color:var(--gold)}
+.filt .bar{flex-wrap:wrap;overflow:visible}.filt .bar button{min-height:36px;padding:5px 10px;font-size:13px}.filt h2{display:none}
+.instd>summary,.battle>summary{gap:8px}.instd>summary::before,.battle>summary::before{content:"▸";color:var(--dim)}.instd[open]>summary::before,.battle[open]>summary::before{content:"▾"}
+.instd>summary,.battle>summary{font-size:15px;font-weight:600;color:var(--ink);min-height:40px}#skMore .instd,#skMore .battle{margin:0;border-top:1px solid var(--line)}
+.card>h3{display:flow-root}
+@media(max-width:900px){.sklist{max-height:250px;overflow:auto}.sklist button{flex:none}#section{scroll-margin-top:var(--rbh,0px)}}
+@media(max-width:700px){.rquick{margin-left:0;width:100%}.rquick .status{flex:1}#pubSt{display:none}}
+.steps{margin:0;padding:12px 14px 12px 32px;border:1px dashed var(--line);border-radius:10px;color:var(--dim)}.steps li.done{color:var(--dim);text-decoration:line-through}.steps b{color:var(--ink)}
+.live{font-size:12px;color:#7be07b;white-space:nowrap}
+.lvtools{display:flex;gap:6px;flex-wrap:wrap}
+#skForm,#skEls,#skEls>.form{display:contents}#skEls label{order:1}#skForm>*{order:2}#skForm>[data-first]{order:0}#skForm>.full{order:3}#skEls p{order:4}
+.more>summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:600;color:var(--dim)}.more>summary::before{content:"▸ ";white-space:pre}.more[open]>summary::before{content:"▾ "}
 .bar{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;align-items:center}
 .bar button.sect{flex:none;border:1px solid var(--line);background:var(--bg2);border-radius:999px;padding:7px 14px;min-height:44px;display:flex;gap:8px;align-items:center;white-space:nowrap}
 .bar button.sect[aria-pressed=true]{border-color:var(--sc);background:color-mix(in srgb,var(--sc) 22%,var(--bg2))}
 .dot{width:12px;height:12px;border-radius:50%;background:var(--sc);flex:none}
-.grid{display:grid;grid-template-columns:minmax(0,270px) minmax(0,1fr);gap:18px;margin-top:10px}
+.grid{display:grid;grid-template-columns:minmax(0,270px) minmax(0,1fr);gap:18px}
 @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
 .side h2{font-size:26px}
 .side .han{color:var(--c);font-family:"Noto Serif",serif;font-size:20px}
@@ -69,21 +87,19 @@ nav a[aria-current]{background:var(--bg);color:var(--ink)}
 .tag.attack{background:color-mix(in srgb,var(--acc) 25%,var(--bg3));color:var(--ink)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .stagebox{background:#050605;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
-canvas#stage{display:block;width:100%;aspect-ratio:900/440;max-height:46vh;object-fit:contain}
-@media(min-width:900px) and (min-height:760px){.stagebox{position:sticky;top:var(--rbh,0px);z-index:4}}
-.ribbon{position:sticky;top:0;z-index:8;background:var(--bg);border:1px solid var(--line);border-radius:12px;margin:10px 0 6px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
-.rtabs{display:flex;align-items:center;gap:2px;padding:2px 8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
-.rtabs [role=tab]{background:none;border:0;border-bottom:3px solid transparent;padding:8px 14px;color:var(--dim);font-weight:600;min-height:40px;cursor:pointer;font:inherit}
-.rtabs [role=tab][aria-selected=true]{color:var(--ink);border-bottom-color:var(--gold)}
-.rquick{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:4px 0}
+canvas#stage{display:block;width:100%;aspect-ratio:900/440;max-height:40vh;object-fit:contain}
+@media(min-width:900px) and (min-height:700px){.top{position:sticky;top:var(--rbh,0px);z-index:4;background:var(--bg);border-bottom:1px solid var(--line)}}
+.ribbon{position:sticky;top:0;z-index:8;background:var(--bg);border-bottom:1px solid var(--line);margin:0 0 12px}
+.rtabs{display:flex;align-items:center;gap:4px;padding:8px 0;flex-wrap:wrap}
+.mb{background:none;border:0;border-radius:8px;padding:6px 12px;color:var(--dim);font-weight:600;min-height:36px}.mb::after{content:" ▾"}
+.mb:hover,.mb[aria-expanded=true]{color:var(--ink);background:var(--bg3)}
+.rquick{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .rquick .status{margin:0;font-size:13px;max-width:420px}
-.rpanel{display:flex;flex-wrap:wrap;padding:6px 4px}
+.rpanel{position:absolute;left:0;top:calc(100% - 4px);width:min(720px,100%);display:grid;gap:12px;padding:14px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.45)}
 .rpanel[hidden]{display:none}
-.rg{display:flex;flex-direction:column;justify-content:space-between;padding:2px 14px;border-right:1px solid var(--line)}
-.rg:last-child{border-right:0}
-.rgb{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;min-height:40px}
-.rgb label{display:flex;gap:6px;align-items:center;color:var(--dim);font-size:14px;min-height:36px}
-.rgl{font-size:11.5px;color:var(--dim);text-align:center;margin-top:3px;letter-spacing:.03em;text-transform:uppercase}
+.rgb{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.rgb label{display:flex;gap:6px;align-items:center;color:var(--ink);font-size:14px;min-height:36px}
+.rgl{font-size:13px;color:var(--dim);margin-bottom:4px}
 .btn.rb{min-height:36px;padding:6px 12px}
 .vhide{display:none!important}
 .card>h3 .fold{float:right;background:none;border:1px solid var(--line);border-radius:8px;color:var(--dim);min-width:36px;min-height:32px;cursor:pointer;font:inherit}
@@ -98,7 +114,7 @@ canvas#stage{display:block;width:100%;aspect-ratio:900/440;max-height:46vh;objec
 .tiers button[aria-pressed=true]{background:var(--c);color:#111;border-color:transparent}
 .gm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}.gm-card{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg2)}.gm-card h4{margin:0 0 4px;font-size:15px}.gm-card .hint{margin:2px 0}.gm-row{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:8px 0}.gm-hero{display:grid;gap:6px}.gm-card label{display:grid;gap:3px;min-width:0}.gm-card select,.gm-card input{width:100%;min-width:0;max-width:100%;box-sizing:border-box}.gm-pts{display:grid;grid-template-columns:1fr auto auto;gap:4px 6px;align-items:center}.gm-pts button{min-width:34px}.gm-pts .hint{grid-column:1/-1}.gm-tag{display:inline-block;border-radius:8px;padding:1px 7px;font-size:12px;background:var(--bg);border:1px solid var(--line)}
 .tiers button small{display:block;font-weight:500;font-size:11px;opacity:.85;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ctl{margin:12px 0;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.top .ctl{margin:8px 0}.ctl{margin:12px 0;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
 .ctl label{display:flex;gap:6px;align-items:center;color:var(--dim);font-size:14px;min-height:44px}
 .card{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px}
 .card h3{font-size:20px;margin-bottom:8px}
@@ -166,54 +182,70 @@ details.fgrp>summary>span{flex:1}details.fgrp>summary small{font-weight:400;opac
 </style>
 <main id="v-skills"><div class="wrap">
  <div class="ribbon" id="ribbon">
-  <div class="rtabs" role="tablist" aria-label="Menu">
-   <button role="tab" data-rt="file">File</button><button role="tab" data-rt="edit" aria-selected="true">Edit</button><button role="tab" data-rt="play">Play</button><button role="tab" data-rt="view">View</button>
-   <span class="rquick"><span id="rbWhat" class="hint"></span><span class="status" id="skMsg"></span><span class="pubst" id="pubSt"></span><button class="btn rb" data-proxy="undo" title="Undo (Ctrl+Z)">↶ Undo</button><button class="btn pri rb" data-proxy="saveSkill" id="qSave">Save</button><button class="btn rb" id="pubSkill" title="Put this skill into Battle Mode">Publish…</button></span>
+  <div class="rtabs" aria-label="Menu">
+   <button class="btn rb" id="newSkill">+ New skill</button>
+   <button class="mb" data-rt="file" aria-expanded="false">File</button><button class="mb" data-rt="play" aria-expanded="false">Stage</button><button class="mb" data-rt="view" aria-expanded="false">View</button>
+   <span class="rquick"><span class="status" id="skMsg" role="status"></span><span class="pubst" id="pubSt"></span><button class="btn rb" id="undo" title="Undo (Ctrl+Z)">↶ Undo</button><button class="btn pri rb" id="saveSkill">Save</button><button class="btn rb" id="pubSkill" title="Put this skill into Battle Mode">Publish…</button></span>
   </div>
   <div class="rpanel" data-rp="file" hidden>
-   <div class="rg"><div class="rgb"><button class="btn rb" id="newSkill">+ New skill</button><button class="btn rb" id="dupSkill">Duplicate</button><button class="btn rb" id="delSkill">Delete</button></div><div class="rgl" id="rglItem">Skill</div></div>
-   <div class="rg"><div class="rgb"><button class="btn pri rb" id="saveSkill">Save skill</button><button class="btn rb" id="saveAs" title="Save a copy under a new name; it appears in the Skill catalogue">Save as…</button><button class="btn rb" id="revert">Revert</button></div><div class="rgl">Save</div></div>
-   <div class="rg"><div class="rgb"><button class="btn rb" id="copyJson">Copy skill JSON</button><button class="btn rb" id="copyAll">Copy skills in view as JSON</button></div><div class="rgl">Export</div></div>
-   <div class="rg"><div class="rgb"><button class="btn rb" id="bakSave" title="Download every saved skill, combo, piece edit and hero look as one file">Download backup</button><button class="btn rb" id="bakLoad" title="Load a backup file: what is in it replaces the saved version, the rest stays">Load backup…</button><input type="file" id="bakFile" accept=".json,application/json" hidden></div><div class="rgl">Backup</div></div>
-  </div>
-  <div class="rpanel" data-rp="edit">
-   <div class="rg"><div class="rgb"><button class="btn rb" id="undo">Undo</button></div><div class="rgl">History</div></div>
-   <div class="rg"><div class="rgb"><button class="btn rb" id="addLayer">+ Add piece</button><button class="btn rb" id="addCombo">+ Add combo</button><button class="btn rb" id="addBeast">+ Add beast</button></div><div class="rgl">Insert</div></div>
-   <div class="rg" id="rgLevel"><div class="rgb"><button class="btn rb" id="copyPrev">Copy from previous level</button><button class="btn rb" id="clearTier">Clear level</button><button class="btn rb" id="levelCombo" title="Save every piece and combo of this level, with its timing, as one named combo you can reuse in any skill">Save level as combo…</button></div><div class="rgl" id="rglLevel">Level</div></div>
+   <div class="rg"><div class="rgl" id="rglItem">Skill</div><div class="rgb"><button class="btn rb" id="dupSkill">Duplicate</button><button class="btn rb" id="saveAs" title="Save a copy under a new name; it appears in the Skill catalogue">Save as…</button><button class="btn rb" id="revert" title="Go back to the last saved version">Revert</button><button class="btn rb" id="delSkill">Delete</button></div></div>
+   <div class="rg"><div class="rgl">Backup of everything</div><div class="rgb"><button class="btn rb" id="bakSave" title="Download every saved skill, combo, piece edit and hero look as one file">Download backup</button><button class="btn rb" id="bakLoad" title="Load a backup file: what is in it replaces the saved version, the rest stays">Load backup…</button><input type="file" id="bakFile" accept=".json,application/json" hidden></div></div>
+   <div class="rg"><div class="rgl">JSON</div><div class="rgb"><button class="btn rb" id="copyJson">Copy skill JSON</button><button class="btn rb" id="copyAll">Copy skills in view as JSON</button></div></div>
   </div>
   <div class="rpanel" data-rp="play" hidden>
-   <div class="rg"><div class="rgb"><label><input type="checkbox" id="cont" checked> Attack continuously</label><label id="loopLab" hidden><input type="checkbox" id="loop" checked> Loop</label><label><input type="checkbox" id="auto" checked> Replay on every change</label><label title="Fade each picture of a piece into the next, for smoother motion"><input type="checkbox" id="blendCk"> Blend frames</label><label>Map <select id="mapSel" data-map="1"></select></label><label>Speed <select id="spd"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option></select></label></div><div class="rgl">Playback</div></div>
-   <div class="rg"><div class="rgb"><label>Caster <select id="caster"><option value="">Stick figure</option></select></label><label><input type="checkbox" id="relWait" checked> Pieces wait for the release</label><label title="Two ally fighters with 10x HP fight the enemies and come back after they fall; enemies next to the hero strike it too"><input type="checkbox" id="allyOn" checked> Allies fight</label><label title="For testing healing: each enemy hit frosts the hero or ally for 3 s (healing and regeneration received -50%)"><input type="checkbox" id="foeFrost"> Enemy hits frost</label><label><input type="checkbox" id="walkIn" checked> Walk to the target</label><span class="status" id="spotInfo" style="display:inline-flex;align-items:center;gap:6px">Ground spot: at range <button type="button" class="btn sm" id="spotClear" hidden>Clear spot</button></span></div><div class="rgl">Caster</div></div>
-   <div class="rg"><div class="rgb"><label><input type="checkbox" id="sndOn" checked> Sound</label><label>Volume <input type="range" id="sndVol" min="0" max="1" step="0.05" value="0.7" style="width:90px"></label></div><div class="rgl">Sound</div></div>
+   <div class="rg"><div class="rgl">Playback</div><div class="rgb"><label><input type="checkbox" id="cont" checked> Attack continuously</label><label id="loopLab" hidden><input type="checkbox" id="loop" checked> Loop</label><label><input type="checkbox" id="auto" checked> Replay on every change</label><label title="Fade each picture of a piece into the next, for smoother motion"><input type="checkbox" id="blendCk"> Blend frames</label><label>Map <select id="mapSel" data-map="1"></select></label><label>Speed <select id="spd"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option></select></label></div></div>
+   <div class="rg"><div class="rgl">Caster</div><div class="rgb"><label>Caster <select id="caster"><option value="">Stick figure</option></select></label><label><input type="checkbox" id="relWait" checked> Pieces wait for the release</label><label title="Two ally fighters with 10x HP fight the enemies and come back after they fall; enemies next to the hero strike it too"><input type="checkbox" id="allyOn" checked> Allies fight</label><label title="For testing healing: each enemy hit frosts the hero or ally for 3 s (healing and regeneration received -50%)"><input type="checkbox" id="foeFrost"> Enemy hits frost</label><label><input type="checkbox" id="walkIn" checked> Walk to the target</label><span class="status" id="spotInfo" style="display:inline-flex;align-items:center;gap:6px">Ground spot: at range <button type="button" class="btn sm" id="spotClear" hidden>Clear spot</button></span></div></div>
+   <div class="rg"><div class="rgl">Sound</div><div class="rgb"><label><input type="checkbox" id="sndOn" checked> Sound</label><label>Volume <input type="range" id="sndVol" min="0" max="1" step="0.05" value="0.7" style="width:90px"></label></div></div>
   </div>
   <div class="rpanel" data-rp="view" hidden>
-   <div class="rg"><div class="rgb" id="viewChecks"></div><div class="rgl">Show panels</div></div>
-   <div class="rg"><div class="rgb"><button class="btn rb" id="vArt" title="Hide everything but the stage and the pieces">Focus on art</button><button class="btn rb" id="vAll">Show everything</button></div><div class="rgl">Layouts</div></div>
+   <div class="rg"><div class="rgl">Show panels</div><div class="rgb" id="viewChecks"></div></div>
+   <div class="rg"><div class="rgl">Layouts</div><div class="rgb"><button class="btn rb" id="vArt" title="Hide everything but the stage and the pieces">Focus on art</button><button class="btn rb" id="vAll">Show everything</button></div></div>
   </div>
  </div>
- <div id="pFilters" data-panel="filters">
- <div class="bar" id="els" role="group" aria-label="Element"></div>
- <div class="bar" id="subs" role="group" aria-label="Sub type"></div>
- </div>
- <p class="status" id="dbst2">Loading saved skills…</p>
  <div class="grid">
   <aside class="side">
-   <label class="hint" style="display:grid;gap:3px;margin:0 0 8px">Show<select id="srcSel"><option value="mine">My skills</option><option value="game">Skills from the game</option><option value="all">All skills</option></select></label>
-   <div id="einfo"></div>
-   <input id="skq" type="search" placeholder="Search by name or ID" autocomplete="off" style="width:100%;margin:4px 0 0">
+   <div id="backTo"></div>
+   <input id="skq" type="search" placeholder="Search by name or ID" aria-label="Search by name or ID" autocomplete="off" style="width:100%">
    <div class="sklist" id="sklist"></div>
    <div class="pager" id="skPager"></div>
-   <div id="backTo"></div>
+   <details class="filt" id="pFilters" data-panel="filters"><summary>Filter<span id="filtOn"></span></summary>
+    <label class="hint" style="display:grid;gap:3px;margin:0 0 8px">Show<select id="srcSel"><option value="mine">My skills</option><option value="game">Skills from the game</option><option value="all">All skills</option></select></label>
+    <div class="bar" id="els" role="group" aria-label="Element"></div>
+    <div class="bar" id="subs" role="group" aria-label="Sub type"></div>
+    <div id="einfo"></div>
+   </details>
    <div id="usedIn" class="hint"></div>
-   
+   <p class="status" id="dbst2" role="status">Loading saved skills…</p>
   </aside>
-  <section>
-   <div class="stagebox"><canvas id="stage" width="900" height="440"></canvas></div>
+  <section id="section">
+   <div class="top"><div class="stagebox"><canvas id="stage" width="900" height="440"></canvas></div>
    <div class="ctl">
     <div class="tiers" id="tiers"></div>
-    <button class="btn pri" id="combine">Combine ▶</button>
+    <button class="btn" id="combine">▶ Play</button>
    </div>
-   <details class="battle" id="battle" data-panel="battle" open><summary>Battle: targets and damage</summary>
+   </div>
+   <div class="card" id="skCard" data-panel="skill">
+    <h3>Skill</h3>
+    <div class="form"><div id="skForm"></div><div id="skEls"></div></div>
+   </div>
+
+   <div class="card" id="lvCard" data-panel="level">
+    <h3><span id="tierTitle">Level</span></h3>
+    <div id="layers"></div>
+
+    <div class="row" style="margin-top:10px" id="rgLevel"><button class="btn pri sm" id="addLayer">+ Add piece</button><button class="btn sm" id="addCombo">+ Add combo</button><button class="btn sm" id="addBeast">+ Add beast</button><span style="flex:1"></span>
+     <span class="lvtools"><button class="btn sm" id="copyPrev">Copy from previous level</button><button class="btn sm" id="levelCombo" title="Save every piece and combo of this level, with its timing, as one named combo you can reuse in any skill">Save level as combo…</button><button class="btn sm" id="clearTier">Clear level</button></span></div>
+    <details class="more"><summary>Note: what this level looks like</summary><textarea id="tierText" rows="2" style="width:100%" aria-label="What this level looks like" placeholder="One golden sword flies to the enemy."></textarea></details>
+   </div>
+   <div class="card" id="skMore">
+    <h3>Numbers</h3>
+    <details class="instd" id="dmgBox" data-panel="dmg"><summary class="hint">Damage per level</summary><div id="dmgOut"></div></details>
+    <details class="instd" id="fxBox" data-panel="fx"><summary class="hint">Status effects on hit</summary><div id="fxForm"></div></details>
+    <details class="instd" id="instBox" data-panel="inst"><summary class="hint">Instinct check: cost for a given cultivator</summary>
+     <div class="chips" id="instPick"></div>
+     <div id="instOut" class="inst"></div>
+    </details>
+   <details class="battle" id="battle" data-panel="battle"><summary>Test targets: HP, resistance, attack speed</summary>
     <div class="ctl" style="margin-top:6px">
      <label>Targets <select id="bBeh"><option value="wander">Wander around</option><option value="toward">Walk toward you</option><option value="strafe">Strafe up and down</option><option value="still">Stand still</option></select></label>
      <label>Target HP <input type="number" id="bHp" min="1" step="50" value="1000" style="width:90px"></label>
@@ -231,29 +263,12 @@ details.fgrp>summary>span{flex:1}details.fgrp>summary small{font-weight:400;opac
      <button class="btn sm" id="bReset">Heal and reset targets</button>
     </div>
     <p class="status" id="battleOut" style="margin:6px 0 0">No hits yet this cast.</p>
-    <p class="hint" id="bRules" style="margin:4px 0 0">Combat rules: JavaScript.</p>
     <div class="status" id="bTargets" style="margin:4px 0 0;font-size:13px;line-height:1.6"></div>
+    <details class="more"><summary>How damage is worked out</summary>
     <p class="hint" style="margin:4px 0 0">Attack speed sets how often the hero attacks, as in the game: attacks per second = 18 ÷ frames per attack (0% = 20 frames, 81% = 11, 101% = 10, 201% = 7, 501% = 4). The casting pose plays over one attack. With Attack continuously on, the hero keeps attacking the nearest target, walking closer again when it is out of reach.</p>
     <p class="hint" style="margin:4px 0 0">Damage per hit = Attack × Power % × level (1, 1.35, 1.8, 2.4 for T1–T4) × instinct bonus × the piece's damage share %, ±10%, then cut by the target's resistance to the skill's damage type (capped at 75%). Each target rolls new resistances every time it spawns. A skill's damage type is its element or sub type; which resistance it meets and which status it causes on hit are set per type in the Elements tab. Poison ticks are cut by the type's resistance. Targets regenerate HP and MP every 0.5 s; frost cuts that.</p>
-   </details>
-
-   <div class="card" id="skCard" data-panel="skill">
-    <h3>Skill</h3>
-    <div class="elpick" id="skEls" style="margin:0 0 10px"></div>
-    <div class="form" id="skForm"></div>
-    <details class="instd" id="dmgBox" data-panel="dmg" open><summary class="hint">Damage: the most one cast can do to one target</summary><div id="dmgOut"></div></details>
-    <details class="instd" id="fxBox" data-panel="fx"><summary class="hint">Status effects on hit</summary><div id="fxForm"></div></details>
-    <details class="instd" id="instBox" data-panel="inst"><summary class="hint">Instinct check: what this skill costs for a given cultivator</summary>
-     <div class="chips" id="instPick"></div>
-     <div id="instOut" class="inst"></div>
     </details>
-   </div>
-
-   <div class="card" id="lvCard" data-panel="level">
-    <h3><span id="tierTitle">Level</span></h3>
-    <label class="hint" style="display:grid;gap:3px">What this level looks like<textarea id="tierText" rows="2" placeholder="One golden sword flies to the enemy."></textarea></label>
-    <div id="layers"></div>
-    <div class="row" style="margin-top:10px"><button class="btn sm" data-proxy="addLayer">+ Add piece</button><button class="btn sm" data-proxy="addCombo">+ Add combo</button><button class="btn sm" data-proxy="addBeast">+ Add beast</button></div>
+   </details>
    </div>
   </section>
  </div>
@@ -382,7 +397,7 @@ details.fgrp>summary>span{flex:1}details.fgrp>summary small{font-weight:400;opac
  <h2 style="margin:18px 0 6px">Skill catalogue</h2>
  <p class="hint" style="margin:0 0 10px">Skills recreated from the game, your own skills, and combos. Pick a level and press Start to watch it on the card; Edit opens it in the skill builder.</p>
  <div class="row" style="flex-wrap:wrap;gap:8px;margin-bottom:10px">
-  <label class="hint" style="display:grid;gap:3px">Show<select id="ktSrc"><option value="game">Skills from the game</option><option value="mine">My skills</option><option value="combo">Combos</option><option value="all">Everything</option></select></label>
+  <label class="hint" style="display:grid;gap:3px">Show<select id="ktSrc"><option value="mine">My skills</option><option value="game">Skills from the game</option><option value="combo">Combos</option><option value="all">Everything</option></select></label>
   <label class="hint" style="display:grid;gap:3px">School<select id="ktSch"><option value="">All schools</option></select></label>
   <label class="hint" style="display:grid;gap:3px">Element<select id="ktEl"><option value="">All elements</option></select></label>
   <label class="hint" style="display:grid;gap:3px;flex:1;min-width:180px">Search<input id="ktQ" placeholder="Name, Chinese name or piece id" autocomplete="off"></label>
