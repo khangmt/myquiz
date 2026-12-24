@@ -99,7 +99,8 @@ and click Apply & restart. On Linux put the same line in `/etc/docker/daemon.jso
 
 Admins make Battle Mode skills at `/skills` (`web/public/skills`). **Save** keeps a draft in the
 `workshop_docs` table. **Publish** checks the draft with the battle engine, brings its damage near the
-other skills and writes a new numbered skill pack (`skill_packs`). A game takes the newest pack when
+other skills, measures how often it wins (stronger skills are dealt less often in the shop; every skill
+costs the same) and writes a new numbered skill pack (`skill_packs`). A game takes the newest pack when
 Battle Mode is turned on and keeps it to the end, so publishing never changes a running game and needs
 no release. **File > Load backup** reads a file made by **Download backup**.
 

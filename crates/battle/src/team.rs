@@ -4,9 +4,9 @@
 //! A turn:
 //! 1. **Shop.** Each player sees `shop_n` skills, drawn from the pool with a seed made of the room code, the player
 //!    id, the turn and how many times they rerolled (`shop`), so a server and every client agree without talking.
-//!    Buying (at most `buy_max` a turn) costs 2–4 gold (`costs`); buying a skill you own raises its level (max 10).
+//!    Buying (at most `buy_max` a turn) costs 3 gold (`PRICE`); buying a skill you own raises its level (max 10).
 //!    Levels 1/3/6/10 open T1/T2/T3/T4; inside a T each level adds damage, cuts the cooldown, etc. (`game::sl_*`).
-//!    Selling gives back 60 % of cost × level. A new shop costs `reroll` gold.
+//!    Selling gives back 60 % of price × level. A new shop costs `reroll` gold.
 //! 2. **Setup.** Each hero has 3 skill slots and attribute points (one per level: str / int / agi).
 //! 3. **Battle.** All players of side A against all of side B (`battle`), at most `battle_secs`.
 //! 4. **Settle** (`settle`): the losing side loses 5 + 2 × heroes still standing on the winning side of its life;
@@ -18,7 +18,6 @@ use crate::arena::{Arena, HeroSpec, Outcome, SkillPick};
 use crate::data::Data;
 use crate::game;
 use crate::json::{num, obj, st, Value};
-use crate::skill;
 use crate::stats::Points;
 use std::collections::BTreeMap;
 
@@ -128,7 +127,7 @@ impl Player {
             .map(String::from)
             .collect();
     }
-    pub fn buy(&mut self, d: &Data, cfg: &Config, id: &str) -> Result<u32, String> {
+    pub fn buy(&mut self, cfg: &Config, id: &str) -> Result<u32, String> {
         if !self.shop.iter().any(|x| x == id) {
             return Err(format!("{id} is not in the shop"));
         }
@@ -139,7 +138,7 @@ impl Player {
         if lv >= 10 {
             return Err("already level 10".into());
         }
-        let c = costs(d).get(id).copied().unwrap_or(3.0);
+        let c = PRICE;
         if self.gold < c {
             return Err(format!("not enough gold: {c} needed"));
         }
@@ -153,9 +152,9 @@ impl Player {
         }
         Ok(lv + 1)
     }
-    pub fn sell(&mut self, d: &Data, id: &str) -> Result<f64, String> {
+    pub fn sell(&mut self, id: &str) -> Result<f64, String> {
         let lv = self.skills.remove(id).ok_or("not owned")?;
-        let g = game::sell_value(costs(d).get(id).copied().unwrap_or(3.0), lv as f64);
+        let g = game::sell_value(PRICE, lv as f64);
         self.gold += g;
         for h in self.heroes.iter_mut() {
             for s in h.slots.iter_mut() {
@@ -218,39 +217,8 @@ impl Player {
     }
 }
 
-/// Prices: support skills 3 gold; attack skills by strength (power × damage at their top level): weakest 40 % 2, next 40 % 3, top 20 % 4.
-pub fn costs(d: &Data) -> BTreeMap<String, f64> {
-    let mut c = BTreeMap::new();
-    let mut att = vec![];
-    for id in d.arena_skills() {
-        let Some(k) = skill::compile(d, &id) else {
-            continue;
-        };
-        if k.typ != "attack" {
-            c.insert(id, 3.0);
-            continue;
-        }
-        let t = (0..4).rev().find(|&t| !k.tiers[t].is_empty()).unwrap_or(0);
-        let f = skill::damage_factor(&k.tiers[t]);
-        att.push((id, k.power * if f > 0.0 { f } else { 1.0 }));
-    }
-    att.sort_by(|a, b| a.1.partial_cmp(&b.1).unwrap());
-    let n = att.len().max(1) as f64;
-    for (i, (id, _)) in att.into_iter().enumerate() {
-        let q = i as f64 / n;
-        c.insert(
-            id,
-            if q < 0.4 {
-                2.0
-            } else if q < 0.8 {
-                3.0
-            } else {
-                4.0
-            },
-        );
-    }
-    c
-}
+/// Every skill costs the same; how strong it is sets how often the shop deals it (`rules::shop_weight`).
+pub const PRICE: f64 = 3.0;
 
 /// One turn's battle: every player's heroes on their side.
 pub fn battle<'d>(

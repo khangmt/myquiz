@@ -341,7 +341,7 @@ pub async fn check(
     let now = live(&state, &id).await?;
     let texts = publish::suggest_texts(&p.skill, now.as_ref());
     Ok(Json(
-        json!({ "tiers": p.tiers, "price": p.price, "notes": p.notes, "texts": texts, "live": now.is_some() }),
+        json!({ "tiers": p.tiers, "price": p.price, "win": p.win, "chance": p.chance, "notes": p.notes, "texts": texts, "live": now.is_some() }),
     ))
 }
 
@@ -450,7 +450,7 @@ pub async fn publish(
     )
     .await;
     Ok(Json(
-        json!({ "pack": rev, "tiers": p.tiers, "price": p.price }),
+        json!({ "pack": rev, "tiers": p.tiers, "price": p.price, "win": p.win, "chance": p.chance }),
     ))
 }
 

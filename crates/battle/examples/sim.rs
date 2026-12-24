@@ -21,6 +21,7 @@ fn main() {
         skill_power: false,
         economy: false,
         fair_rounds: false,
+        rare_strong: false,
         ..Default::default()
     };
     let mut b = Battle::new(sc["code"].as_str().unwrap(), st);

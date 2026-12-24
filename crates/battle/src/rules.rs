@@ -28,6 +28,13 @@ pub const BASE_MAX: i64 = 7;
 pub const BENCH: usize = 3;
 pub const ROUNDS: u32 = 10;
 pub const REROLL: i64 = 2;
+/// Even a skill that wins every test fight is dealt this often, next to 0.5 for an average one.
+pub const RARE_MIN: f64 = 0.1;
+/// How much a skill counts in the shop draw: the share of its test fights it *loses* (`publish::win_rate`), so a skill
+/// that wins 3 fights in 4 is dealt a third as often as one that wins 1 in 4.
+pub fn shop_weight(win: f64) -> f64 {
+    (1.0 - win).clamp(RARE_MIN, 1.0)
+}
 pub const SKILL_MAX: u32 = 10;
 pub const SELL_PCT: f64 = 0.6;
 pub const CD_SCALE: f64 = 1.5;
@@ -204,6 +211,8 @@ pub fn looks_for(race_id: &str) -> Vec<&'static str> {
 pub struct CatSkill {
     pub id: String,
     pub price: f64,
+    /// Its part in the shop draw ([`shop_weight`]).
+    pub weight: f64,
     pub typ: String,
     pub melee: bool,
 }
@@ -217,6 +226,7 @@ pub(crate) fn cat_skills(catalog: &str) -> Vec<CatSkill> {
                 .map(|k| CatSkill {
                     id: k["id"].as_str().unwrap_or_default().to_string(),
                     price: k["price"].as_f64().filter(|p| *p != 0.0).unwrap_or(3.0),
+                    weight: shop_weight(k["win"].as_f64().unwrap_or(0.5)),
                     typ: k["type"].as_str().unwrap_or_default().to_string(),
                     melee: k["melee"].as_bool().unwrap_or(false),
                 })
@@ -286,6 +296,9 @@ pub struct Settings {
     /// heroes' average level. The pilot: off (waves as big as the biggest team, boss level +5).
     #[serde(default = "yes")]
     pub fair_rounds: bool,
+    /// Strong skills are dealt less often ([`shop_weight`]). The pilot: off (only the copies left count).
+    #[serde(default = "yes")]
+    pub rare_strong: bool,
     /// Turbo mode: times each hero or boss skill plays per cast, 1 (off) to [`TURBO_MAX`]; MP and cooldown are paid once.
     #[serde(default = "turbo_off")]
     pub turbo: u32,
@@ -325,6 +338,7 @@ impl Default for Settings {
             skill_power: true,
             economy: true,
             fair_rounds: true,
+            rare_strong: true,
             turbo: turbo_off(),
             pack: 0,
         }
@@ -1226,8 +1240,8 @@ impl Battle {
             e.1 = (e.1 as i64 + d).max(0) as u32;
         }
     }
-    /// One shop card, rolled on its own from the shared pool: a skill's chance = its copies left ÷ all copies
-    /// left (a theme may weight the player's favourite).
+    /// One shop card, rolled on its own from the shared pool: a skill's chance follows its copies left
+    /// × its [`shop_weight`] (a theme may weight the player's favourite too).
     fn card(&mut self, i: usize, k: usize, rolls: u32) -> String {
         self.init_pool();
         let fx = self.shop_rule(&self.players[i].team, "fav_x", 0.0);
@@ -1238,10 +1252,15 @@ impl Battle {
             .iter()
             .map(|(id, c)| {
                 // a skill removed from the data (a game started before an update) is never dealt
-                if !catalog.iter().any(|k| &k.id == id) {
+                let Some(k) = catalog.iter().find(|k| &k.id == id) else {
                     return 0.0;
-                }
+                };
                 *c as f64
+                    * if self.settings.rare_strong {
+                        k.weight
+                    } else {
+                        1.0
+                    }
                     * if fx != 0.0 && p.fav.as_deref() == Some(id) {
                         fx
                     } else {
