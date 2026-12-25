@@ -291,9 +291,12 @@ export class Stage {
           if (mv === 'appear') { const ang = rnd() * 6.283, r = +L.r || 180; it.start = [tx + Math.cos(ang) * r, ty - 35 + Math.sin(ang) * r / 2]; it.hold = +L.hold || 250; it.turnAlways = true; }
           if (+L._hold) it.hold = +L._hold;   // a second move (next) first waits where the first move ended
           it.endUnit = unit >= 0; it.end = [tx, ty - 35];
-          if (mv === 'fan') { const spread = (+L.spread || 30) * Math.PI / 180, k = n > 1 ? copy / (n - 1) - 0.5 : 0; it.bend = k * spread * 200; }
+          if (mv === 'fan' && +L.even) { const l = Math.hypot(tx - fx, ty - fy) || 1, k = Math.min(30, l / 2) / l; it.start = [fx + (tx - fx) * k, fy + (ty - fy) * k - 35]; }   // its own straight ray
+          else if (mv === 'fan') { const spread = (+L.spread || 30) * Math.PI / 180, k = n > 1 ? copy / (n - 1) - 0.5 : 0; it.bend = k * spread * 200; }
           if (mv === 'home') it.curve = +L.curve || 100;
-          it.dur = Math.max(it.dur, (it.hold || 0) + 200); }
+          it.dur = Math.max(it.dur, (it.hold || 0) + 200);
+          // the way back to the caster or the start: from where the piece ended; one that fell from the sky (2) goes back up
+          if (+L._back) { it.start = [fx, fy - 35]; it.dur = travel; if (+L._back === 2) it.end = [tx + 60, ty - 380]; } }
         if (mv === 'scatter' || mv === 'appear' || mv === 'overhead' || mv === 'chain') it.turnAlways = true;
         // the ground under the piece at its start and end (its height above the ground is ground y − drawn y)
         if (it.move) { if (mv === 'sky') { it.g0 = it.g1 = it.end[1]; } else if (['fly', 'home', 'fan', 'overhead'].includes(mv)) { it.g0 = fy; it.g1 = ty; } else { it.g0 = it.start[1] + 35; it.g1 = it.end[1] + 35; } }
