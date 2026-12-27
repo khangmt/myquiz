@@ -104,6 +104,9 @@ costs the same) and writes a new numbered skill pack (`skill_packs`). A game tak
 Battle Mode is turned on and keeps it to the end, so publishing never changes a running game and needs
 no release. **File > Load backup** reads a file made by **Download backup**.
 
+The workshop and the arena are plain files in `web/public`. `pnpm build` adds a version to the addresses of the
+scripts they load (`web/vite.config.ts`), so browsers and Cloudflare never serve an old script after a release.
+
 The page's pictures, sounds and piece data are not in git. The server serves them from
 `data/battle-art/workshop/`: the workshop's own folder (`data.json`, `east.json`, `sounds.json`, `a/`,
 `b/`, `c/`, `e/`, `h/`, `ic/`, `m/`), copied by hand. A piece needs its picture there for the editor and in

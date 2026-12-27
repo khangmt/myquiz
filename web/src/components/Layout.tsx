@@ -57,7 +57,7 @@ export function Layout() {
             </Link>
           )}
           {me.data?.role === "admin" && (
-            <a href="/skills/index.html" className="text-slate-700 hover:text-indigo-700">
+            <a href="/skills" className="text-slate-700 hover:text-indigo-700">
               {t("nav.skills")}
             </a>
           )}
