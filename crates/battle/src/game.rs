@@ -165,10 +165,18 @@ mod unit {
     use super::*;
     #[test]
     fn levels() {
-        assert_eq!(
-            [1.0, 2.0, 3.0, 5.0, 6.0, 9.0, 10.0].map(|x| sl_tier(x)),
-            [0.0, 0.0, 1.0, 1.0, 2.0, 2.0, 3.0]
-        );
+        let tiers = [
+            (1.0, 0.0),
+            (2.0, 0.0),
+            (3.0, 1.0),
+            (5.0, 1.0),
+            (6.0, 2.0),
+            (9.0, 2.0),
+            (10.0, 3.0),
+        ];
+        for (sl, tier) in tiers {
+            assert_eq!(sl_tier(sl), tier, "level {sl}");
+        }
         assert!((sl_dmg(5.0) - 1.2).abs() < 1e-12);
         assert!((sl_cd(9.0) - 0.85).abs() < 1e-12);
         assert!((sl_em(10.0) - 1.54).abs() < 1e-12);

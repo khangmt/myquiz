@@ -95,3 +95,84 @@ fn a_skill_published_without_a_win_rate_gets_one_when_a_game_loads_it() {
     let k = k.clone().find(|k| k["id"] == "K901").unwrap();
     assert_eq!(k["win"], json!(p.win));
 }
+
+/// Plays a one-piece skill once at a foe, and returns the fight and the times of the skill's hits.
+fn publish_and_cast(rev: u32, piece: Value) -> (Value, Vec<f64>) {
+    let k = json!({ "id": "K903", "name": "Hồi kiếm", "type": "attack", "power": 10, "tiers": [[piece], [], [], []] });
+    let p = prepare(&k, &Workshop::default(), false).unwrap();
+    cast_once(rev, p.skill["tiers"][0][0].clone())
+}
+fn cast_once(rev: u32, piece: Value) -> (Value, Vec<f64>) {
+    let k = json!({ "id": "K903", "name": "Hồi kiếm", "type": "attack", "power": 10, "mp": 1, "cd": 600, "range": 400, "tiers": [[piece], [], [], []] });
+    load_pack(rev, &json!([k]).to_string()).unwrap();
+    let hero = |name: &str, skills: Value| json!({ "name": name, "race": "nhan", "level": 60, "points": { "str": 5, "int": 5, "agi": 5 }, "skills": skills });
+    let setup = json!({ "seed": 3, "pack": rev, "team_a": [hero("A", json!([{ "id": "K903", "skill_level": 1 }]))], "team_b": [hero("B", json!([]))] });
+    let r: Value = serde_json::from_str(&battle_json(&setup.to_string())).unwrap();
+    let hits = r["events"].as_array().unwrap().iter();
+    let hits = hits
+        .filter(|e| e.to_string().contains("\"K903\"") && e.to_string().contains("\"dmg\""))
+        .map(|e| e[0].as_f64().unwrap())
+        .collect();
+    (r, hits)
+}
+
+#[test]
+fn a_piece_that_returns_hits_again_on_the_way_back_after_any_move() {
+    for (i, d) in [
+        "fly", "home", "fan", "ring", "sky", "show", "orbit", "scatter", "appear", "overhead",
+        "pierce", "wall", "chain", "dash", "chop",
+    ]
+    .iter()
+    .enumerate()
+    {
+        let rev = 910 + 3 * i as u32;
+        let piece = json!({ "d": d, "p": "P363", "n": 1, "r": 400, "dmg": "single", "imp": 1 });
+        let (_, once) = cast_once(rev, piece.clone());
+        assert_eq!(once.len(), 1, "{d}");
+        for (j, to) in ["caster", "start"].iter().enumerate() {
+            let mut back = piece.clone();
+            back["next"] = json!(to);
+            let (r, hits) = cast_once(rev + 1 + j as u32, back);
+            // an orbit ends beside the caster, so nobody has to be on its way back
+            if *d != "orbit" {
+                assert_eq!(hits.len(), 2, "{d} {to}: {hits:?}");
+            }
+            let layers = r["vis_layers"].as_array().unwrap();
+            assert!(layers.iter().any(|l| l["_back"].is_number()), "{d} {to}");
+        }
+    }
+}
+
+#[test]
+fn the_old_return_tick_box_still_returns() {
+    let (_, hits) = publish_and_cast(970, json!({ "d": "pierce", "p": "P363", "back": 1 }));
+    assert_eq!(hits.len(), 2);
+    // on a move that never offered it, it had no effect
+    let (_, hits) = publish_and_cast(971, json!({ "d": "overhead", "p": "P363", "back": 1 }));
+    assert_eq!(hits.len(), 1);
+}
+
+#[test]
+fn a_fan_spreads_at_equal_angles_and_only_hits_who_it_meets() {
+    let (r, hits) = publish_and_cast(
+        980,
+        json!({ "d": "fan", "p": "P363", "n": 5, "spread": 120 }),
+    );
+    let vis = r["vis"].as_array().unwrap().iter();
+    let mut angles: Vec<f64> = vis
+        .filter(|v| v[2] == "fan")
+        .map(|v| {
+            let n = |i: usize| v[i].as_f64().unwrap();
+            (n(8) - n(5)).atan2(n(7) - n(4)).to_degrees()
+        })
+        .collect();
+    angles.sort_by(|a, b| a.partial_cmp(b).unwrap());
+    assert_eq!(angles.len(), 5);
+    for w in angles.windows(2) {
+        assert!((w[1] - w[0] - 30.0).abs() < 1.0, "{angles:?}");
+    }
+    assert_eq!(hits.len(), 1, "the four outer pieces miss a lone enemy");
+    // pieces that converge all reach it
+    let all = json!({ "d": "fan", "p": "P363", "n": 5, "spread": 120, "converge": 1 });
+    assert_eq!(publish_and_cast(981, all).1.len(), 5);
+}

@@ -40,7 +40,7 @@ const DEL={
  cast:{label:'At caster (once)',p:['t','n','rndN','nMax','gap','gapMax','s','dx','dy','rr','a','hitT'],hit:1},
  aura:{label:'Aura on caster (loop)',p:['t','s','dur','dx','dy','a']},
  burst:{label:'Burst from caster',p:['t','n','rndN','nMax','gap','gapMax','s','grow','rr','a','hitT'],hit:1},
- fly:{label:'Flies to target',p:['t','n','rndN','nMax','gap','gapMax','s','speed','dy','rr','back','a'],hit:1},
+ fly:{label:'Flies to target',p:['t','n','rndN','nMax','gap','gapMax','s','speed','dy','rr','a'],hit:1},
  home:{label:'Homing (curved)',p:['t','n','rndN','nMax','gap','gapMax','s','speed','curve','multi','rr','a'],hit:1},
  fan:{label:'Fan of projectiles',p:['t','n','rndN','nMax','s','spread','speed','converge','a'],hit:1},
  ring:{label:'Ring: outward or inward, straight or spiralling',p:['t','n','rndN','nMax','hold','s','speed','r','still','inward','inner','spin','a','hitT'],hit:1},
@@ -57,8 +57,8 @@ const DEL={
  scatter:{label:'Spreads from a point (to a circle, random spots or random enemies nearby)',p:['t','n','rndN','nMax','gap','gapMax','from','r','goal','crawl','rndSpot','hold','s','speed','face','a'],hit:1},
  appear:{label:'Appears anywhere, then homes in',p:['t','n','rndN','nMax','gap','gapMax','zone','r','hold','s','speed','curve','multi','face','a'],hit:1},
  overhead:{label:'Over caster\'s head, then flies',p:['t','n','rndN','nMax','gap','gapMax','hold','dy','rr','s','speed','multi','face','a'],hit:1},
- pierce:{label:'Flies straight through targets',p:['t','n','rndN','nMax','gap','gapMax','s','speed','range','dy','rr','back','turn','face','a'],hit:1},
- wall:{label:'Wall sweeping forward',p:['t','n','spc','s','speed','range','dy','conv','back','turn','face','a'],hit:1},
+ pierce:{label:'Flies straight through targets',p:['t','n','rndN','nMax','gap','gapMax','s','speed','range','dy','rr','turn','face','a'],hit:1},
+ wall:{label:'Wall sweeping forward',p:['t','n','spc','s','speed','range','dy','conv','turn','face','a'],hit:1},
  chain:{label:'Jumps from target to target',p:['t','chain','wait','s','speed','face','a'],hit:1},
 };
 for(const k of ['fly','home','fan','ring','sky']) DEL[k].p.splice(DEL[k].p.indexOf('a'),0,'turn','face');
@@ -67,9 +67,14 @@ for(const k of ['at','multi','field','under','mark']) DEL[k].p.splice(DEL[k].p.i
 // a second move after the first one ends: the piece stops where its own move ends (ring at full radius, sky-fall on the
 // ground, scatter spot, end of a line...) and then homes in on or converges on a target. See NX in spawn0.
 const NEXT_OK=['fly','home','fan','ring','sky','scatter','appear','overhead','pierce','wall'];
-// "Returns to the caster" counts only on a delivery that offers it (a piece switched from Flies to target to Ring can keep a stale back:1 with no tick to clear it)
-const backOn=L=>!!(+L.back&&DEL[L.d]&&DEL[L.d].p.includes('back'));
 for(const k of NEXT_OK) DEL[k].p.splice(DEL[k].p.indexOf('a'),0,'next','nextWait','nextSpd','nextCurve','nextHit1');
+// the second move can also be a return, to the caster or to where the piece started. It works after any move but a summon, and
+// hits every enemy it touches on the way, also those already hit on the way out.
+const RETURNS=['caster','start'], returnsOn=L=>!!L&&RETURNS.includes(L.next)&&L.d!=='summon'&&!(L.d==='show'&&L.life==='end');
+const nextOn=L=>!!L.next&&!RETURNS.includes(L.next)&&NEXT_OK.includes(L.d)&&!(L.d==='ring'&&+L.still);
+// "Returns to the caster" was once a tick box (back:1) of these three moves; elsewhere it was a leftover without effect
+function oldBack(L){ if(L.back==null) return L; const o=Object.assign({},L); delete o.back;
+  if(+L.back&&['fly','pierce','wall'].includes(L.d)) o.next=L.from&&L.from!=='caster'?'start':'caster'; return o; }
 const FOLLOW_DEF={mark:1,under:1};
 // ---------- one generic "Appears" move ----------
 // It replaces the ten standing moves (at caster, aura, burst, on target, around target, on every target, field, under feet,
@@ -89,7 +94,10 @@ function bladeEnds(id,g0,ax0,ay0){ const k=id+'|'+g0; if(CHOPEND[k]) return CHOP
   const band=(axis,lo)=>{ let sx=0,sy=0,n=0; const edge=axis==='x'?(lo?x0:x1):(lo?y0:y1), span=Math.max(4,(axis==='x'?x1-x0:y1-y0)*0.06);
     for(let i=0;i<pts.length;i+=2){ const q=axis==='x'?pts[i]:pts[i+1]; if(Math.abs(q-edge)<=span){ sx+=pts[i]; sy+=pts[i+1]; n++; } } return [sx/n-ax0,sy/n-ay0]; };
   return CHOPEND[k]={left:band('x',1),right:band('x',0),top:band('y',1),bottom:band('y',0),wide:(x1-x0)>=(y1-y0)}; }
-DEL.chop={label:'Chop down (blade swings down, the handle stays put)',p:['t','to','pos','chopAt','handle','chopFrom','chopTo','chopMs','chopHold','s','dx','dy','a','hitT'],hit:1};
+const RET_ONLY=['orbit','chain','dash'];
+for(const k of RET_ONLY) DEL[k].p.splice(DEL[k].p.indexOf('a'),0,'next','nextWait','nextSpd');
+DEL.show.p.splice(DEL.show.p.indexOf('a'),0,'next','nextWait','nextSpd');
+DEL.chop={label:'Chop down (blade swings down, the handle stays put)',p:['t','to','pos','chopAt','handle','chopFrom','chopTo','chopMs','chopHold','s','dx','dy','next','nextWait','nextSpd','a','hitT'],hit:1};
 // summoned beast: runs out beside the caster to its target (another one if it falls), bites it a few times, then runs off and fades
 DEL.summon={label:'Summoned beast (runs to the target and attacks)',p:['t','uStr','to','n','gap','gapMax','bites','biteGap','sumMax','bspd','s','dx','dy','a'],hit:1};
 // places on a unit: [label, x, y, on the ground, forward]; forward = towards the one it faces (caster -> target, others -> caster)
@@ -138,7 +146,7 @@ function moveKind(L){ if(!L||L.d!=='show') return L&&L.d; const own=!L.to||!['ca
   if(own) return lasting?'aura':(L.pos==='ground'||L.pos==='feet')?'burst':'cast';
   if(lasting) return L.pos==='head'?'mark':'field';
   return L.arr==='circle'?'around':L.arr==='line'?'line':'at'; }
-function upgradeLayers(ls){ return (ls||[]).map(L=>{ if(!L||typeof L!=='object') return L; const o=toShow(L);
+function upgradeLayers(ls){ return (ls||[]).map(L=>{ if(!L||typeof L!=='object') return L; const o=toShow(oldBack(L));
   if(o.dmg==='heal'||o.dmg==='buff'){ o.fOn=1; o.heal=o.dmg==='heal'?(o.share??100):0; if(o.imp!=null) o.fimp=o.imp; if(o.every!=null) o.fevery=o.every; if(o.areaR!=null) o.fareaR=o.areaR; o.dmg='none'; } if(o.hit) o.hit=upgradeLayers(o.hit); return o; }); }
 // anchors: who or where a piece starts from / aims at / is placed on
 function liveAllies(){ if(SD) return SD.matesAlive(); return [...((typeof AL!=='undefined'&&(typeof alliesOn!=='function'||alliesOn()))?AL.filter(a=>a.state!=='die'):[]),...SUMS.filter(alive)]; }
@@ -245,7 +253,7 @@ function poisonTicks(po,K,gapMs){ const m=Math.max(1,+po.ticks||6), iv=COMBAT.ti
   if(K<=0) return 0; if(mode==='stack') return K*m; if(mode==='ignore') return m*Math.max(1,Math.ceil(K*gapMs/Math.max(1,m*iv)));
   return m+(K-1)*Math.min(m,Math.floor(gapMs/iv)); }
 function dmgModel(layers,dtype,skFx,child,out,path){ out=out||{F:0,multi:0,other:0,rows:[]}; skFx=skFx||{}; if(!child&&!path) layers=expandCombos(layers||[]);
-  (layers||[]).forEach((L,i)=>{ if(!L||!L.p||!L.d||(!child&&+L.leash>0)) return; const R=resolveDmg(L,!!child), N=reachN(L), P=(path||'')+(path?'.':'')+(i+1);
+  (layers||[]).forEach((L,i)=>{ if(!L||!L.p||!L.d||(!child&&+L.leash>0)) return; const R=resolveDmg(L,!!child), N=reachN(L)*(returnsOn(L)?2:1), P=(path||'')+(path?'.':'')+(i+1);
     const t=R.ptype||dtype||'phys', TI=typeInfo(t), tf=TI.fx||{}, S=R.noDmg?0:R.share/100, K=N*R.x, gap=R.x>1?R.every:(+L.gap||0);
     let inst=0, pois=0;
     { const FR=resolveFriend(L); if(FR){ if(FR.share>0) out.H=(out.H||0)+N*FR.x*FR.share/100*(1+(skFx.hot&&skFx.hot.on?(+skFx.hot.pct||30)/100*Math.max(1,+skFx.hot.ticks||6):0)); out.rows.push({path:P,p:L.p,d:L.d,N,X:FR.x,S:FR.share,type:FR.share>0?'heal':'buff',t:'friends',inst:0,pois:0,kids:0,f:0,child:!!child,rad:0}); } }
@@ -270,7 +278,7 @@ function dmgLabel(R){ return R.x===0?'no damage':(R.type==='aoe'?'AoE':'single'+
 const TURNS={scatter:1,appear:1,overhead:1,chain:1};
 const SELORD={rot:['','90','-90','180'],yaw:['','90','-90','180']};
 function selEntries(k){ const o=SELS[k][1], ord=SELORD[k]; return ord?ord.filter(x=>x in o).map(x=>[x,o[x]]):Object.entries(o).sort((a,b)=>(a[0]===''?-1:b[0]===''?1:0)); }
-const SELS={next:['Then, when the move ends',{'':'Nothing (stops there)',home:'Homes in on the target (curved)',conv:'Converges on the target (straight)',near:'Homes in on the nearest enemy',spread:'Each piece to a different enemy'}],yaw:['Point on the ground (pieces drawn in many directions)',{'':'Along its path','90':'Turned 90° to the right (outward on a clockwise orbit)','-90':'Turned 90° to the left (inward on a clockwise orbit)','180':'Backwards'}],goal:['Goes to',{'':'Even circle',spots:'Random spots in the circle',enemies:'Random enemies in the circle'}],rot:['Turn the art once',{'':'No turn','90':'90° clockwise (horizontal ↔ vertical)','180':'180° (upside down)','-90':'90° counter-clockwise'}],mirror:['Mirror the art',{'':'No mirror',h:'Left ↔ right',v:'Top ↕ bottom'}],dmg:['Damage',{auto:'Auto',single:'Single target',aoe:'AoE (area)'}],ptype:['Damage type',{'':'The skill\'s type',phys:'Physical',ice:'Ice',fire:'Fire',light:'Lightning',poison:'Poison'}],shape:['Path',{line:'Straight',arc:'Arc',sine:'Sine wave',cosine:'Cosine bumps',zigzag:'Zigzag',spiral:'Spiral loops'}],flip:['3D flip',{'':'None',x:'Around X = 0 (vertical centre line)',y:'Around Y = 0 (horizontal centre line)',xy:'Around both'}],from:['Starts from',{'':'Default',caster:'Caster',target:'Main target',nearE:'Nearest enemy',rndE:'Random enemy',eachE:'Each enemy (one copy each)',ally:'Random ally',allyLow:'Ally with the lowest HP',eachA:'Each ally (one copy each)',spot:'Ground spot'}],to:['Aims at',{'':'Default',target:'Main target',caster:'Caster',nearE:'Nearest enemy',rndE:'Random enemy',eachE:'Each enemy (one copy each)',ally:'Random ally',allyLow:'Ally with the lowest HP',eachA:'Each ally (one copy each)',spot:'Ground spot'}],fromAt:['Start at',{'':'Default',head:'Over the head',feet:'Under the feet',right:'Right side',left:'Left side',front:'In front',behind:'Behind',sky:'High above'}],toAt:['Aim at',{'':'Default',head:'Over the head',feet:'Under the feet',right:'Right side',left:'Left side',front:'In front',behind:'Behind'}],pos:['Where on it',{chest:'Chest',head:'Over the head',feet:'Under the feet',ground:'On the ground',right:'Right side',left:'Left side',front:'In front',behind:'Behind',sky:'High above',point:'Exact point (offsets only)'}],chase:['Chases the target',{'':'Default (yes)',yes:'Yes: follows it while flying',no:'No: flies to where it was'}],impact:['Impact happens',{'':'On touch, or at the end if it misses',touch:'Only when it touches (a miss does nothing)',end:'At the end of its move (whoever is there)'}],arr:['Layout',{'':'All at one point',circle:'In a circle around it',line:'In a line going past it'}],life:['How long it stays',{'':'Plays once',dur:'Stays for a set time (loops)',end:'Stays until the skill ends'}],att:['Moving with it',{'':'Follows it',stay:'Stays where it appeared',lag:'Follows it with a delay'}],zone:['Appears',{stage:'Anywhere on the field',caster:'Around the caster',target:'Around the target'}]};
+const SELS={next:['Then, when the move ends',{'':'Nothing (stops there)',home:'Homes in on the target (curved)',conv:'Converges on the target (straight)',near:'Homes in on the nearest enemy',spread:'Each piece to a different enemy',caster:'Returns to the caster',start:'Returns to where it started'}],yaw:['Point on the ground (pieces drawn in many directions)',{'':'Along its path','90':'Turned 90° to the right (outward on a clockwise orbit)','-90':'Turned 90° to the left (inward on a clockwise orbit)','180':'Backwards'}],goal:['Goes to',{'':'Even circle',spots:'Random spots in the circle',enemies:'Random enemies in the circle'}],rot:['Turn the art once',{'':'No turn','90':'90° clockwise (horizontal ↔ vertical)','180':'180° (upside down)','-90':'90° counter-clockwise'}],mirror:['Mirror the art',{'':'No mirror',h:'Left ↔ right',v:'Top ↕ bottom'}],dmg:['Damage',{auto:'Auto',single:'Single target',aoe:'AoE (area)'}],ptype:['Damage type',{'':'The skill\'s type',phys:'Physical',ice:'Ice',fire:'Fire',light:'Lightning',poison:'Poison'}],shape:['Path',{line:'Straight',arc:'Arc',sine:'Sine wave',cosine:'Cosine bumps',zigzag:'Zigzag',spiral:'Spiral loops'}],flip:['3D flip',{'':'None',x:'Around X = 0 (vertical centre line)',y:'Around Y = 0 (horizontal centre line)',xy:'Around both'}],from:['Starts from',{'':'Default',caster:'Caster',target:'Main target',nearE:'Nearest enemy',rndE:'Random enemy',eachE:'Each enemy (one copy each)',ally:'Random ally',allyLow:'Ally with the lowest HP',eachA:'Each ally (one copy each)',spot:'Ground spot'}],to:['Aims at',{'':'Default',target:'Main target',caster:'Caster',nearE:'Nearest enemy',rndE:'Random enemy',eachE:'Each enemy (one copy each)',ally:'Random ally',allyLow:'Ally with the lowest HP',eachA:'Each ally (one copy each)',spot:'Ground spot'}],fromAt:['Start at',{'':'Default',head:'Over the head',feet:'Under the feet',right:'Right side',left:'Left side',front:'In front',behind:'Behind',sky:'High above'}],toAt:['Aim at',{'':'Default',head:'Over the head',feet:'Under the feet',right:'Right side',left:'Left side',front:'In front',behind:'Behind'}],pos:['Where on it',{chest:'Chest',head:'Over the head',feet:'Under the feet',ground:'On the ground',right:'Right side',left:'Left side',front:'In front',behind:'Behind',sky:'High above',point:'Exact point (offsets only)'}],chase:['Chases the target',{'':'Default (yes)',yes:'Yes: follows it while flying',no:'No: flies to where it was'}],impact:['Impact happens',{'':'On touch, or at the end if it misses',touch:'Only when it touches (a miss does nothing)',end:'At the end of its move (whoever is there)'}],arr:['Layout',{'':'All at one point',circle:'In a circle around it',line:'In a line going past it'}],life:['How long it stays',{'':'Plays once',dur:'Stays for a set time (loops)',end:'Stays until the skill ends'}],att:['Moving with it',{'':'Follows it',stay:'Stays where it appeared',lag:'Follows it with a delay'}],zone:['Appears',{stage:'Anywhere on the field',caster:'Around the caster',target:'Around the target'}]};
 // "Becomes an ally": the Beast skills (type beast) the summon can turn into
 Object.defineProperty(SELS,'beastId',{enumerable:true,get(){ const K=typeof SKILLS!=='undefined'?Object.values(SKILLS).filter(k=>k&&k.type==='beast').sort((a,b)=>String(a.id).localeCompare(String(b.id))):[];
   return ['Becomes an ally',Object.assign({'':'No: runs in, bites, leaves'},Object.fromEntries(K.map(k=>[k.id,k.id+' · '+(k.name||'beast')])))]; }});
@@ -302,7 +310,7 @@ const CKOPEN=new Set();
 const FGROUPS=[
   ['where','Where it appears',['from','fromAt','to','toAt','pos','chopAt','raw','arr','r','zone','goal','area','spreadR','range','spc','dx','dy','rr','stick','att','lag','leash','ldx','ldy']],
   ['time','Count and timing',['t','rep','repGap','stag','n','rndN','nMax','gap','gapMax','life','dur','hold','loop','hitT','impact','bites','biteGap','sumMax']],
-  ['move','Movement',['speed','bspd','curve','multi','spread','converge','back','turn','face','still','inward','inner','spin','keep','then','next','nextWait','nextSpd','nextCurve','nextHit1','crawl','rndSpot','conv','chase','chaseD','chaseR','chain','wait','shape','amp','waves','pass','touchR']],
+  ['move','Movement',['speed','bspd','curve','multi','spread','converge','turn','face','still','inward','inner','spin','keep','then','next','nextWait','nextSpd','nextCurve','nextHit1','crawl','rndSpot','conv','chase','chaseD','chaseR','chain','wait','shape','amp','waves','pass','touchR']],
   ['chop','Chop',['handle','chopFrom','chopTo','chopMs','chopHold']],
   ['look','Size and turning',['s','grow','rise','a','rot','fixed','yaw','mirror','flip','flipSpd']],
   ['colour','Colour',['tintM','tint','tintS','tintW','tintT']],
@@ -320,7 +328,7 @@ function groupedParams(L,pairs,path){ const by={}, rest=[];
     return `<details class="fgrp" data-fg="${g}"${open?' open':''}><summary><span>${esc(name)}</span><small>${esc(sum)}</small></summary><div class="fgbody">${items.map(x=>x[1]).join('')}</div></details>`; };
   return `<div class="fgtools"><button type="button" class="btn sm" data-fgall="1">Open all</button><button type="button" class="btn sm" data-fgall="0">Close all</button></div>`
     +FGROUPS.map(([g,name])=>sec(g,name,by[g])).join('')+sec('more','More',rest); }
-const CKS={nextHit1:'Also hit where the first move ends',raw:'Place by the art\'s anchor point (no fitting)',keep:'Keep its facing (goes round without turning, like the earth around the sun)',rndN:'Random count',multi:'Each to a different target',converge:'All converge on target',still:'Stay in place (no flight)',loop:'Loop for duration',turn:'Turn to face where it flies',back:'Returns to the caster',pass:'Pass through (keeps flying and hits every enemy it touches; off = vanishes on the first enemy it hits)',stick:'Follows the target',conv:'Converge on the target',rndSpot:'Random spots instead of even',fixed:'Keep its shape while moving (never turns or switches direction; uses the catalogue picture and Turn the art once)',inward:'Inward: appear on the circle, then close in on the centre',crawl:'Crawls along the ground (instead of flying at body height)'};
+const CKS={nextHit1:'Also hit where the first move ends',raw:'Place by the art\'s anchor point (no fitting)',keep:'Keep its facing (goes round without turning, like the earth around the sun)',rndN:'Random count',multi:'Each to a different target',converge:'All converge on target',still:'Stay in place (no flight)',loop:'Loop for duration',turn:'Turn to face where it flies',pass:'Pass through (keeps flying and hits every enemy it touches; off = vanishes on the first enemy it hits)',stick:'Follows the target',conv:'Converge on the target',rndSpot:'Random spots instead of even',fixed:'Keep its shape while moving (never turns or switches direction; uses the catalogue picture and Turn the art once)',inward:'Inward: appear on the circle, then close in on the centre',crawl:'Crawls along the ground (instead of flying at body height)'};
 const THEN={'':'Stay orbiting',fly:'Then fly to target',spread:'Then spread to targets'};
 
 // Directional pieces: the game drew some pieces once per facing direction. dir 0 = south (toward the viewer), clockwise,
@@ -530,7 +538,7 @@ const DEFSIDE={get me(){ return CASTER; },get T(){ return TG; },get main(){ retu
   matesAlive(){ return liveAllies(); },mates(){ return friends(); },get info(){ return DMG_OF(); },get atk(){ return BS.atk; }};
 const defSide=()=>DEFSIDE, SD0=S=>S===DEFSIDE?null:S, sideOf=e=>(e&&e.sc)||DEFSIDE;
 function spawn0(L,t0,ctx){
-  if(!L||!L.p||!L.d) return; const S=SD||defSide(); if(OLDMOVES.includes(L.d)) L=toShow(L);
+  if(!L||!L.p||!L.d) return; const S=SD||defSide(); L=oldBack(L); if(OLDMOVES.includes(L.d)) L=toShow(L);
   for(const k of ['from','to']) if(L[k]==='eachE'||L[k]==='eachA'){ const list=L[k]==='eachE'?S.foesAlive():S.matesAlive(), sg=+v(L,'stag')||0;
     if(!list.length){ spawn0(Object.assign({},L,{[k]:'caster'}),t0,ctx); return; }
     list.forEach((q,i)=>spawn0(Object.assign({},L,{[k]:'_u'+k}),t0+i*sg,Object.assign({},ctx,{['u'+k]:q}))); return; }
@@ -563,15 +571,16 @@ function spawn0(L,t0,ctx){
       if(!alive(U)||(dMax&&trav>=dMax)||(aR&&o0&&gdist(U,o0)>aR)) fz=c; return c; };
     return {get x(){ return pt().x; },get y(){ return pt().y; }}; };
   const hit1=(start,pt,own)=>{ if(L.hit&&L.hit.length) sched(()=>{ if(own&&own.gone) return; pickHits(L.hit).forEach(h=>spawn(h,start,{src:pt,tg:pt,child:1,sc:SD0(S)})); },start); };
-  const chainFrom=(pt,cnt,start)=>{ let cur={x:pt.x,y:pt.y-35}, tt=start; const wt=+v(L,'wait'), seen=[];
+  const chainFrom=(pt,cnt,start)=>{ let cur={x:pt.x,y:pt.y-35}, tt=start, last=null; const wt=+v(L,'wait'), seen=[];
     const here=nearT(pt); if(Math.hypot(here.x-pt.x,here.y-pt.y)<90) seen.push(here);
     for(let k=0;k<cnt;k++){ let pool=S.T.filter(q=>!seen.includes(q)); if(!pool.length){ seen.splice(0,seen.length-1); pool=S.T.filter(q=>!seen.includes(q)); } if(!pool.length) break;   // nobody else to jump to
       const nx=pool.reduce((b,q)=>Math.hypot(q.x-cur.x,q.y-35-cur.y)<Math.hypot(b.x-cur.x,b.y-35-cur.y)?q:b,pool[0]), to={x:nx.x,y:nx.y-35}, from={...cur};
       const dur=Math.max(120,Math.hypot(to.x-from.x,to.y-from.y)/sp*1000), ang=Math.atan2(to.y-from.y,to.x-from.x), st=tt+wt;
       inst.push({p:L.p,t:st,end:st+dur,s,a:al,move:u=>[from.x+(to.x-from.x)*u,from.y+(to.y-from.y)*u,ang],dir:true,loopAnim:true,turn:turnOf(L),face:+L.face||0});
-      hit1(st+dur,{x:nx.x,y:nx.y}); seen.push(nx); cur=to; tt=st+dur; } };
-  const NX=L.next&&NEXT_OK.includes(L.d)&&!backOn(L)&&!(L.d==='ring'&&+L.still);
-  const hitAt=(start,pt,force)=>{ if(NX&&!force&&!+L.nextHit1) return; const own=inst.slice(I0).reverse().find(e=>e.move&&Math.abs(e.end-start)<1.5); if(own&&L.impact==='touch') return; hit1(start,pt,own); const c=+L.chain||0; if(c>0&&L.d!=='chain'&&DEL[L.d]&&DEL[L.d].p.includes('chain')) chainFrom(pt,c,start); };
+      last=inst[inst.length-1]; last.jump=1; hit1(st+dur,{x:nx.x,y:nx.y}); seen.push(nx); cur=to; tt=st+dur; }
+    if(last) last.jump=2; return last; };   // 2 = the last jump: a returning piece starts back from there
+  const NX=nextOn(L), RET=returnsOn(L);
+  const hitAt=(start,pt,force)=>{ if(NX&&!force&&!+L.nextHit1) return; const own=inst.slice(I0).reverse().find(e=>e.move&&Math.abs(e.end-start)<1.5); if(own&&L.impact==='touch') return; hit1(start,pt,own); const c=+L.chain||0; if(c>0&&L.d!=='chain'&&DEL[L.d]&&DEL[L.d].p.includes('chain')&&chainFrom(pt,c,start)&&own) own.jump=1; };
   const travel=(from,to,start,opt={})=>{
     const dist=Math.hypot(to.x-from.x,to.y-from.y)||1, dur=opt.dur||Math.max(120,dist/sp*1000);
     inst.push({p:L.p,t:start,end:start+dur,s,a:al,move:u=>{ const fx=from.x, fy=from.y, tx=to.x, ty=to.y, ddx=tx-fx, ddy=ty-fy;
@@ -588,7 +597,6 @@ function spawn0(L,t0,ctx){
   const once=(x,y,start,sc=s,extra={},gp)=>{ inst.push(Object.assign({p:L.p,t:start,end:start+lenMs(L.p),x,y,s:sc,a:al},extra)); if(gp) hitAt(start+impT(),gp); };
   const loop=(x,y,start,dur,extra={})=>inst.push(Object.assign({p:L.p,t:start,end:start+(dur||1500),x,y,s,a:al,loopAnim:true,fade:true},extra));
   const sticks=L.stick!=null&&L.stick!==''?!!+L.stick:!!FOLLOW_DEF[L.d];
-  const linkBack=oi=>{ const r=inst[inst.length-1], o=inst[oi]; if(r&&o&&r!==o){ o.ret=r; r.out=o; } };
   const fol=(q,x,y)=>sticks&&q&&q.home?{fol:{q,dx:x-q.x,dy:y-q.y}}:{};
   const nearT=pt=>S.T.reduce((b,q)=>Math.hypot(q.x-pt.x,q.y-pt.y)<Math.hypot(b.x-pt.x,b.y-pt.y)?q:b,S.T[0]);
   switch(L.d){
@@ -628,13 +636,15 @@ function spawn0(L,t0,ctx){
       inst.push({p:L.p,t:st,end:st+mx+1200,x:x0,y:y0,s,a:al,fadeIn:180,
         beast:{q:q0,st:'run',lt:st,face:Math.atan2((tg.y-y0)*2,tg.x-x0),bites:Math.max(1,+v(L,'bites')||3),gap:Math.max(0,+v(L,'biteGap')||0),spd:+v(L,'bspd')||320,max:mx,n:0}}); }
     break; }
-  case 'fly': for(let i=0;i<n;i++){const j=jit(), a0={x:src.x+30,y:src.y-35}, b0=aimAt(tg,j.x,-35+dy+j.y,t+TT[i],src), oi=inst.length, d1=travel(a0,b0,t+TT[i]); if(L.back){ travel(b0,a0,t+TT[i]+d1,{noHit:1}); linkBack(oi); } } break;
+  case 'fly': for(let i=0;i<n;i++){const j=jit(), a0={x:src.x+30,y:src.y-35}, b0=aimAt(tg,j.x,-35+dy+j.y,t+TT[i],src); travel(a0,b0,t+TT[i]); } break;
   case 'home': for(let i=0;i<n;i++){const to0=L.multi?S.T[i%S.T.length]:tg, j=jit(), to=aimAt(to0,j.x,j.y-35,t+TT[i],CC), c=+v(L,'curve'); travel({x:CC.x+20,y:CC.y-40},to,t+TT[i],{curve:{x:0,y:(i%2?1:-1)*(c+30*(i%3))},dur:Math.max(300,Math.hypot(to.x-CC.x,to.y+35-CC.y)/sp*1000*1.3)});} break;
-  case 'fan': { const base=Math.atan2(tg.y-src.y,tg.x-src.x), spr=(+v(L,'spread'))*Math.PI/180, dist=Math.hypot(tg.x-src.x,tg.y-src.y);
-    for(let i=0;i<n;i++){const a=base+(n>1?(-spr/2+spr*i/(n-1)):0);
-      if(L.converge) travel({x:src.x+30,y:src.y-35},aimAt(tg,0,-35,t+i*25,src),t+i*25,{curve:{x:0,y:Math.sin(a-base)*dist*0.9},dur:dist/sp*1000*1.15});
-      else { let to={x:src.x+Math.cos(a)*dist,y:src.y-35+Math.sin(a)*dist}; const nt=nearT(to); if(Math.hypot(nt.x-to.x,nt.y-35-to.y)<95) to={x:nt.x,y:nt.y-35}; travel({x:src.x+30,y:src.y-35},to,t+i*25); }
-    } break; }
+  case 'fan': { // all leave together from one point, at equal angles across the spread
+    const a0={x:src.x,y:src.y-35}, base=Math.atan2(tg.y-35-a0.y,tg.x-a0.x), spr=(+v(L,'spread'))*Math.PI/180, dist=Math.hypot(tg.x-a0.x,tg.y-35-a0.y)||1;
+    for(let i=0;i<n;i++){ const a=base+(n>1?spr*(i/(n-1)-0.5):0), ux=Math.cos(a), uy=Math.sin(a);
+      // converging: each leaves along its own ray, then bends to the target (the curve's middle point lies on that ray)
+      if(L.converge) travel(a0,aimAt(tg,0,-35,t,src),t,{curve:{x:dist*(0.6*ux-0.5*Math.cos(base)),y:dist*(0.6*uy-0.5*Math.sin(base))},dur:dist/sp*1000*1.15});
+      else travel({x:a0.x+ux*Math.min(30,dist/2),y:a0.y+uy*Math.min(30,dist/2)},{x:a0.x+ux*dist,y:a0.y+uy*dist},t); }
+    break; }
   case 'ring': { const R=L.still?(+L.r||110):Math.max(60,+L.r||300);
     for(let i=0;i<n;i++){const a=i/n*Math.PI*2;
       if(L.still){ const gx=CC.x+Math.cos(a)*R, gy=CC.y+Math.sin(a)*R*0.5; once(gx,gy,t+i*60,s,{},{x:gx,y:gy}); }
@@ -691,17 +701,14 @@ function spawn0(L,t0,ctx){
     break; }
   case 'pierce': { const R=+v(L,'range');
     for(let i=0;i<n;i++){ const j=jit(), a0={x:src.x+30,y:src.y-35}, aim={x:tg.x+j.x,y:tg.y-35+dy+j.y}, d0=Math.hypot(aim.x-a0.x,aim.y-a0.y)||1, ux=(aim.x-a0.x)/d0, uy=(aim.y-a0.y)/d0;
-      const b0={x:a0.x+ux*R,y:a0.y+uy*R}, dur=R/sp*1000, st=t+TT[i], ang=Math.atan2(uy,ux), back=!!L.back;
-      const oi=inst.length; inst.push({p:L.p,t:st,end:st+dur,s,a:al,move:u=>[a0.x+ux*R*u,a0.y+uy*R*u,ang],dir:true,loopAnim:true,fade:!back,turn:L.turn?1:0,face:+L.face||0});
-      if(back){ inst.push({p:L.p,t:st+dur,end:st+2*dur,s,a:al,move:u=>[b0.x-ux*R*u,b0.y-uy*R*u,ang+Math.PI],dir:true,loopAnim:true,turn:L.turn?1:0,face:+L.face||0}); linkBack(oi); }
+      const dur=R/sp*1000, st=t+TT[i], ang=Math.atan2(uy,ux);
+      inst.push({p:L.p,t:st,end:st+dur,s,a:al,move:u=>[a0.x+ux*R*u,a0.y+uy*R*u,ang],dir:true,loopAnim:true,fade:true,turn:L.turn?1:0,face:+L.face||0});
     } break; }
   case 'wall': { const R=+v(L,'range'), sc=+v(L,'spc'), c0={x:src.x+30,y:src.y-35+dy}, aim={x:tg.x,y:tg.y-35}, d0=Math.hypot(aim.x-c0.x,aim.y-c0.y)||1, ux=(aim.x-c0.x)/d0, uy=(aim.y-c0.y)/d0, px=-uy, py=ux;
     for(let i=0;i<n;i++){ const o=(i-(n-1)/2)*sc, a0={x:c0.x+px*o,y:c0.y+py*o}, ang=Math.atan2(uy,ux);
-      if(L.conv){ const dur=d0/sp*1000, to=aim, oi=inst.length; inst.push({p:L.p,t,end:t+dur,s,a:al,move:u=>[a0.x+(to.x-a0.x)*u,a0.y+(to.y-a0.y)*u,Math.atan2(to.y-a0.y,to.x-a0.x)],dir:true,loopAnim:true,turn:L.turn?1:0,face:+L.face||0}); hitAt(t+dur,{x:tg.x,y:tg.y});
-        if(L.back){ inst.push({p:L.p,t:t+dur,end:t+2*dur,s,a:al,move:u=>[to.x+(a0.x-to.x)*u,to.y+(a0.y-to.y)*u,Math.atan2(a0.y-to.y,a0.x-to.x)],dir:true,loopAnim:true,turn:L.turn?1:0,face:+L.face||0}); linkBack(oi); } continue; }
-      const b0={x:a0.x+ux*R,y:a0.y+uy*R}, dur=R/sp*1000, back=!!L.back;
-      const oi=inst.length; inst.push({p:L.p,t,end:t+dur,s,a:al,move:u=>[a0.x+ux*R*u,a0.y+uy*R*u,ang],dir:true,loopAnim:true,fade:!back,turn:L.turn?1:0,face:+L.face||0});
-      if(back){ inst.push({p:L.p,t:t+dur,end:t+2*dur,s,a:al,move:u=>[b0.x-ux*R*u,b0.y-uy*R*u,ang+Math.PI],dir:true,loopAnim:true,turn:L.turn?1:0,face:+L.face||0}); linkBack(oi); }
+      if(L.conv){ const dur=d0/sp*1000, to=aim; inst.push({p:L.p,t,end:t+dur,s,a:al,move:u=>[a0.x+(to.x-a0.x)*u,a0.y+(to.y-a0.y)*u,Math.atan2(to.y-a0.y,to.x-a0.x)],dir:true,loopAnim:true,turn:L.turn?1:0,face:+L.face||0}); hitAt(t+dur,{x:tg.x,y:tg.y}); continue; }
+      const dur=R/sp*1000;
+      inst.push({p:L.p,t,end:t+dur,s,a:al,move:u=>[a0.x+ux*R*u,a0.y+uy*R*u,ang],dir:true,loopAnim:true,fade:true,turn:L.turn?1:0,face:+L.face||0});
     } break; }
   case 'chain': { const c=L.chain!=null?+L.chain:2; if(!ctx.tg) hit1(t,tg); chainFrom(tg,c,t); break; }
   case 'dash': { const ddx=tg.x-70-CC.x, ddy=tg.y-CC.y, dur=Math.max(120,Math.hypot(ddx,ddy)/sp*1000*0.45);
@@ -710,6 +717,16 @@ function spawn0(L,t0,ctx){
     hitAt(t+dur,tg);
     inst.push({kind:'ret',t:t+dur+640,end:t+dur+890,dx:ddx,dy:ddy}); break; }
   }
+  if(RET){ // back to the caster (followed as it moves) or to where the piece started, from where its move ended or where it hit
+    const W=+v(L,'nextWait')||0, sp2=+v(L,'nextSpd')||sp, touch=R=>R&&(R.x>0||(L.hit&&L.hit.length))?Object.assign({},R,{type:'single',pass:true,on:'',x:Math.max(1,R.x),noDmg:R.noDmg||!(R.x>0)}):null;
+    inst.slice(I0).filter(e=>e.p&&!e.beast&&e.jump!==1).forEach(e=>{ const q0=e.move&&!e.jump&&L.d!=='orbit'?e.move(0):null, home={x:q0?q0[0]:src.x,y:q0?q0[1]:src.y-35};
+      e.fade=false; let gone=0;
+      e.goBack=(p,T)=>{ if(gone) return; gone=1; const from={x:p.x,y:p.y}, to=L.next==='start'&&!['show','chop'].includes(L.d)?home:aimAt(S.me,0,-35,T,from,1), dur=Math.max(120,Math.hypot(to.x-from.x,to.y-from.y)/sp2*1000), tot=W+dur;
+        const ne={p:L.p,t:T,end:T+tot,s:e.s,a:e.a,dir:true,loopAnim:true,turn:e.move?e.turn:turnOf(L),face:+L.face||0,L,R:touch(resolveDmg(L,!!ctx.child)),FR:null,snd:null,back:1,
+          move:u=>{ const k=Math.max(0,(u*tot-W)/dur); return [from.x+(to.x-from.x)*k,from.y+(to.y-from.y)*k,Math.atan2(to.y-from.y,to.x-from.x)]; }};
+        dress(ne,L); for(const k of ['sc','faceW','lay','cid']) if(e[k]!=null) ne[k]=e[k]; inst.push(ne); };
+      const end=e.end; sched(()=>{ if(e.gone) return; let p=piecePos(e,end); if(!e.move&&!e.chop){ p=artC(e,p,!!e.ground); if(e.ground) p={x:p.x,y:p.y-35}; }   // a standing piece leaves from the middle of its picture, at body height
+        e.goBack(p,end); },end); }); }
   if(NX){ // the second move: every piece waits nextWait ms where its first move ended, then flies to its target, which it chases
     const W=+v(L,'nextWait')||0, sp2=+v(L,'nextSpd')||sp, cv=L.next==='conv'?0:+v(L,'nextCurve');
     const leg2=(e,i,st)=>{ if(e.gone) return; const q=e.move(1), from={x:q[0],y:q[1]}, gr=!!e.ground, oy=gr?0:-35, liv=S.T.filter(alive);
@@ -720,7 +737,7 @@ function spawn0(L,t0,ctx){
         return [r*r*from.x+2*r*u*cx+u*u*tx, r*r*from.y+2*r*u*cy+u*u*ty, Math.atan2(2*r*(cy-from.y)+2*u*(ty-cy),2*r*(cx-from.x)+2*u*(tx-cx))]; }});
       const ne=inst[inst.length-1]; if(e.L){ ne.L=e.L; ne.R=e.R0||e.R; ne.FR=e.FR0||e.FR; dress(ne,e.L); } for(const k of ['sc','snd','faceW']) if(e[k]!=null) ne[k]=e[k];
       hitAt(st+dur,{get x(){ return to.x; },get y(){ return to.y-oy; }},1); };
-    inst.slice(I0).filter(e=>e.move&&!e.kind&&!e.out&&!e.ret&&!e.ring&&!e.chop).forEach((e,i)=>{ const T=Math.max(1,e.end-e.t), m0=e.move;
+    inst.slice(I0).filter(e=>e.move&&!e.kind&&!e.ring&&!e.chop).forEach((e,i)=>{ const T=Math.max(1,e.end-e.t), m0=e.move;
       if(W>0){ e.move=u=>m0(Math.min(1,u*(T+W)/T)); e.end+=W; } e.fade=false; if(!+L.nextHit1) e.leg1=1;   /* the first move hits what it touches on the way, not where it stops (impact "at the end": only the second move) */ const st=e.end; sched(()=>leg2(e,i,st),st); }); }
 }
 function collect(ls,acc=new Set()){ (ls||[]).forEach(l=>{ if(l&&l.p) acc.add(l.p); if(l&&l.hit) collect(l.hit,acc);}); return acc; }
@@ -1148,8 +1165,6 @@ function hitR(e){ return touchOf(e.p,e.s,e.g_); }
 function artC(e,c,g){ if(e.chop) return c; if(e.hc&&!e.move) return {x:c.x+e.hc.x,y:c.y+e.hc.y}; const a=AT[e.p]; if(e.move||!a||a.ox==null) return c; const s=e.s||1, D=a.dox&&e.g_!=null, ox=D?a.dox[e.g_]:a.ox, oy=D?a.doy[e.g_]:a.oy; return {x:c.x+ox*s,y:g?c.y+Math.max(-(a.ar||0)*GSQ,Math.min((a.ar||0)*GSQ,oy))*s:c.y}; }  // on the ground a flat effect's centre is at most half its width behind its foot point; a tall one (a pillar, a vortex) stands on it
 function near(q,x,y,r,ground){ const by=ground?q.y:q.y-35; return Math.hypot(q.x-x,(by-y)*(ground?2:1))<=r; }
 function piecePos(e,T){ if(e.gone&&e.last) return e.last; if(e.chop) return chopTip(e.chop,T-e.t); let x=e.x,y=e.y; if(e.move){ const r=e.move(Math.min(1,(T-e.t)/Math.max(1,e.end-e.t))); x=r[0]; y=r[1]; } return {x,y}; }
-function turnBack(r,p,T){ const a=r.move(0), b=r.move(1), d0=Math.hypot(b[0]-a[0],b[1]-a[1])||1, d1=Math.hypot(b[0]-p.x,b[1]-p.y), dur=Math.max(120,(r.end-r.t)*d1/d0), ang=Math.atan2(b[1]-p.y,b[0]-p.x);
-  r.t=T; r.end=T+dur; r.move=u=>[p.x+(b[0]-p.x)*u,p.y+(b[1]-p.y)*u,ang]; }
 // heals / buffs every friend inside the piece's area: on the first friend it touches (moving), when it appears (staying) or where it
 // lands; a moving piece that has no enemy part ends on that friend. Independent of the enemy part (a piece can do both).
 function friendPart(e,T,now){ const R=e.FR, g=!!e.ground, p=artC(e,piecePos(e,T),g), ended=T>=e.end||e.gone, r=R.touchR||hitR(e), atEnd=R.on==='end'&&e.move;
@@ -1157,7 +1172,7 @@ function friendPart(e,T,now){ const R=e.FR, g=!!e.ground, p=artC(e,piecePos(e,T)
   const fr=sideOf(e).mates().filter(f=>!e.skipF||!e.skipF.includes(f));
   if(e.ftrg==null){ const q=e.move&&!atEnd?fr.find(f=>near(f,p.x,p.y,r,g)):null;
     if(e.move&&!q&&!ended) return; if(e.move&&!q&&R.on==='touch'){ e.fDone=1; return; }
-    e.ftrg=T; e.fc=0; if(e.move&&q&&!ended&&!(e.R&&e.R.x>0)){ e.gone=1; e.end=T; e.last=p; } }
+    e.ftrg=T; e.fc=0; if(e.move&&q&&!ended&&!(e.R&&e.R.x>0)){ e.gone=1; e.end=T; e.last=p; if(e.goBack) e.goBack(p,T); } }
   while(e.fc<R.x&&T>=e.ftrg+e.fc*R.every){ const c=artC(e,piecePos(e,T),g), rad=R.areaR!=null?R.areaR:Math.max(areaOf(e.p,e.s,e.rot,e.g_),r);
     let got=fr.filter(f=>near(f,c.x,c.y,rad,g)||(!e.move&&near(f,c.x,c.y,rad,!g)));
     if(R.single){ // one friend: the one it follows or touched first, else the nearest inside the area; kept for its later impacts
@@ -1172,16 +1187,16 @@ function combat(T,now){ CT=T;
     if(e.p&&e.FR&&!e.fDone&&T>=e.t) friendPart(e,T,now);
     // a piece with no damage that makes its impact only on touch still needs to find what it touches
     if(e.p&&R&&R.x<=0&&R.on==='touch'&&e.move&&!e.fxDone&&T>=e.t&&e.L&&e.L.hit&&e.L.hit.length){ const g=!!e.ground, p=artC(e,piecePos(e,T),g), r=R.touchR||hitR(e);
-      const q=(e.sc?e.sc.T.filter(alive):allW).find(q=>q!==e.skipQ&&(!e.aim||q===e.aim)&&near(q,p.x,p.y,r,g)); if(q){ e.fxDone=1; e.gone=1; e.last=p; e.end=T; spawnFx(e,q,T); } else if(T>=e.end) e.fxDone=1; }
+      const q=(e.sc?e.sc.T.filter(alive):allW).find(q=>q!==e.skipQ&&(!e.aim||q===e.aim)&&near(q,p.x,p.y,r,g)); if(q){ e.fxDone=1; e.gone=1; e.last=p; e.end=T; if(e.goBack) e.goBack(p,T); spawnFx(e,q,T); } else if(T>=e.end) e.fxDone=1; }
     if(!e.p||!R||R.x<=0||e.dmDone||T<e.t) continue;   // no enemy part
     const all=e.sc?e.sc.T.filter(alive):allW;
-    const o=e.out, live=(o?all.filter(q=>o.lock!==q&&!(o.per&&o.per[q.i])):all).filter(q=>q!==e.skipQ); // a piece starting on an enemy does not hit that enemy
+    const live=all.filter(q=>q!==e.skipQ); // a piece starting on an enemy does not hit that enemy
     const g=!!e.ground, p=artC(e,piecePos(e,T),g), ended=T>=e.end||e.gone, r=R.touchR||hitR(e), reach=e.move?r:Math.max(r,45);
     if(!e.gone) e.last=p;
     if(R.type==='single'&&!R.pass){ // one enemy: the first it touches takes every impact
       if(!e.lock){ const atEnd=R.on==='end'&&e.move; if(atEnd&&!ended) continue; // "at the end of its move": only whoever is there when it lands
         const q=live.find(q=>(!e.aim||q===e.aim)&&near(q,p.x,p.y,reach,g)); if(!q){ if(ended) e.dmDone=1; continue; }  // a piece sent at one enemy passes the others; the last frame (where it lands) still counts
-        e.lock=q; e.trg=T; e.c=0; if(e.move&&!atEnd){ e.gone=1; e.end=T; if(e.ret) turnBack(e.ret,p,T); spawnFx(e,q,T); } }
+        e.lock=q; e.trg=T; e.c=0; if(e.move&&!atEnd){ e.gone=1; e.end=T; if(e.goBack) e.goBack(p,T); spawnFx(e,q,T); } }
       while(e.c<R.x&&T>=e.trg+e.c*R.every){ deal(e.lock,e,now); e.c++; }
       if(e.c>=R.x||!alive(e.lock)) e.dmDone=1; }
     else if(R.type==='single'){ // pass through: every enemy it touches takes every impact, timed from its own first touch
@@ -1195,7 +1210,7 @@ function combat(T,now){ CT=T;
       if(e.trg==null){ const atEnd=R.on==='end'&&e.move, q=e.move&&!atEnd?live.find(q=>near(q,p.x,p.y,r,g)):null;
         if(atEnd&&!ended) continue;
         if(e.move&&!atEnd&&!q&&!ended) continue;
-        if(e.move&&!q&&R.on==='touch'){ e.dmDone=1; continue; } /* missed: nothing happens */ e.trg=T; e.c=0; if(e.move&&q&&!ended){ e.gone=1; e.end=T; if(e.ret) turnBack(e.ret,p,T); spawnFx(e,q,T); } }
+        if(e.move&&!q&&R.on==='touch'){ e.dmDone=1; continue; } /* missed: nothing happens */ e.trg=T; e.c=0; if(e.move&&q&&!ended){ e.gone=1; e.end=T; if(e.goBack) e.goBack(p,T); spawnFx(e,q,T); } }
       while(e.c<R.x&&T>=e.trg+e.c*R.every){ const c=artC(e,piecePos(e,T),g), rad=R.areaR!=null?R.areaR:Math.max(areaOf(e.p,e.s,e.rot,e.g_),r); live.filter(q=>alive(q)&&(g?near(q,c.x,c.y,rad,true):e.move?near(q,c.x,c.y,rad,false):(near(q,c.x,c.y,rad,false)||near(q,c.x,c.y,rad,true)))).forEach(q=>deal(q,e,now)); e.c++; }
       if(e.c>=R.x) e.dmDone=1; }
   } }
@@ -2095,6 +2110,8 @@ function sndOptions(sel,autoLabel){ const list=D.sounds; return (autoLabel!=null
 const sndName=id=>{ const x=SNDS[id]; return x?x.id+' · '+x.name:'none'; };
 function paramField(L,k,path){
   if(k==='then') return `<label>After orbit<select data-path="${path}" data-k="then">${Object.entries(THEN).map(([x,l])=>`<option value="${x}" ${(L.then||'')===x?'selected':''}>${l}</option>`).join('')}</select></label>`;
+  if(k==='next'){ const all=NEXT_OK.includes(L.d)&&!(L.d==='ring'&&+L.still), still=['show','chop'].includes(L.d), cur=returnsOn(L)&&still?'caster':nextOn(L)||returnsOn(L)?L.next:'';   // after the other moves a piece can only return; one that never moved, only to the caster
+    return `<label>${SELS.next[0]}<select data-path="${path}" data-k="next">${selEntries('next').filter(([x])=>all||!x||(RETURNS.includes(x)&&!(still&&x==='start'))).map(([x,l])=>`<option value="${x}" ${cur===x?'selected':''}>${l}</option>`).join('')}</select></label>`; }
   if(k==='ptype') return `<label>Damage type<select data-path="${path}" data-k="ptype">${typeOptions(L.ptype||'',['','Skill type ('+typeName(skillDtype(W))+')'])}</select></label>`;
   if(k==='dmg'){ const au=resolveDmg(Object.assign({},L,{dmg:'auto',imp:''}),path.includes('.hit.')), byCat=!!(PDMG[L.p]&&PDK.some(x=>PDMG[L.p][x]!=null&&PDMG[L.p][x]!=='')); return `<label>Damage<select data-path="${path}" data-k="dmg">${Object.entries(SELS.dmg[1]).map(([x,l])=>`<option value="${x}" ${(['single','aoe','heal','buff'].includes(L.dmg)?L.dmg:'auto')===x?'selected':''}>${x==='auto'?(byCat?'Catalogue: ':'Auto: ')+dmgLabel(au):l}</option>`).join('')}</select></label>`; }
   if(k==='from'||k==='to'){ const child=path.includes('.hit.'), lab=k==='from'?(CENTRED.includes(L.d)?'Centred on':'Starts from'):(PLACED.includes(L.d)?'Placed on':L.d==='dash'?'Dashes to':'Aims at'), def=child?'where the parent hit':(k==='from'?'caster':'target');
@@ -2154,7 +2171,7 @@ function layerHtml(L,path,depth){
     <div class="ltp" data-tabp="look" ${(LTAB.get(path)||'look')==='look'?'':'hidden'}>
     <div class="params"><label>${depth?'When it lands':'How it appears'}<select data-path="${path}" data-k="d">${[['show',DEL.show],...Object.entries(DEL).filter(([x])=>x!=='show')].filter(([x])=>!OLDMOVES.includes(x)||L.d===x).map(([x,o])=>`<option value="${x}" ${L.d===x?'selected':''}>${o.label}</option>`).join('')}</select></label>
     ${depth||!(+L.leash>0)?'':`<p class="status" style="grid-column:1/-1;margin:0">Rides along with layer #${+L.leash}: its move is copied, so this layer's own move settings are ignored.</p>`}
-    ${(()=>{ const keys=d.p.filter(k=>((L.ally||L.beastId)?!['bites','biteGap','sumMax','bspd'].includes(k):!['uStr','us0','us1','us2','us3','usLv'].includes(k))&&(depth?!['leash','ldx','ldy'].includes(k):true)&&(!(+L.leash>0)||depth||LEASHED.includes(k))&&((k!=='ldx'&&k!=='ldy')||+L.leash>0)&&(!['amp','waves'].includes(k)||(L.shape&&L.shape!=='line'))&&(k!=='waves'||L.shape!=='arc')&&(k!=='flipSpd'||L.flip)&&(k!=='flinchS'||+L.flinch>0)&&(!['share','areaR','every','pass','touchR','ptype','flinch','flinchS'].includes(k)||((R=>k==='areaR'?(R.x>0&&R.type==='aoe'):k==='pass'?(R.x>0&&R.type==='single'):k==='every'?R.x>1:R.x>0)(resolveDmg(L,depth>0))))&&(k!=='nMax'||L.rndN)&&(k!=='to'||!((L.d==='orbit'&&!L.then)||(L.d==='ring'&&L.still)))&&(k!=='hitT'||(L.hit&&L.hit.length))&&(k!=='face'||TURNS[L.d]||L.turn)&&(k!=='wait'||L.d==='chain'||+L.chain>0)&&(k!=='r'||L.d!=='appear'||(L.zone==='caster'||L.zone==='target'))&&(L.d!=='show'||((k!=='r'||L.arr==='circle')&&(k!=='dur'||L.life==='dur')&&(k!=='lag'||L.att==='lag')&&(k!=='stag'||L.to==='eachE'||L.to==='eachA')))&&(k!=='stag'||L.d==='show'||L.to==='eachE'||L.to==='eachA'||L.from==='eachE'||L.from==='eachA')&&(!['chaseD','chaseR'].includes(k)||L.chase!=='no')&&(!['chase','chaseD','chaseR'].includes(k)||L.d!=='fan'||L.converge)&&(!['chase','chaseD','chaseR'].includes(k)||L.d!=='orbit'||L.then)&&(k!=='next'||(!backOn(L)&&!(L.d==='ring'&&+L.still)))&&(!['nextWait','nextSpd','nextCurve','nextHit1'].includes(k)||(L.next&&!backOn(L)&&!(L.d==='ring'&&+L.still)))&&(k!=='nextCurve'||L.next!=='conv')&&(k!=='repGap'||+L.rep>1)&&(k!=='fromAt'||L.from!=='spot')&&(k!=='toAt'||L.to!=='spot')); LKEYS.set(path,keys.filter(k=>EFFECT_KEYS.includes(k))); return groupedParams(L,keys.filter(k=>!EFFECT_KEYS.includes(k)).map(k=>[k,paramField(L,k,path)]),path); })()}
+    ${(()=>{ const keys=d.p.filter(k=>((L.ally||L.beastId)?!['bites','biteGap','sumMax','bspd'].includes(k):!['uStr','us0','us1','us2','us3','usLv'].includes(k))&&(depth?!['leash','ldx','ldy'].includes(k):true)&&(!(+L.leash>0)||depth||LEASHED.includes(k))&&((k!=='ldx'&&k!=='ldy')||+L.leash>0)&&(!['amp','waves'].includes(k)||(L.shape&&L.shape!=='line'))&&(k!=='waves'||L.shape!=='arc')&&(k!=='flipSpd'||L.flip)&&(k!=='flinchS'||+L.flinch>0)&&(!['share','areaR','every','pass','touchR','ptype','flinch','flinchS'].includes(k)||((R=>k==='areaR'?(R.x>0&&R.type==='aoe'):k==='pass'?(R.x>0&&R.type==='single'):k==='every'?R.x>1:R.x>0)(resolveDmg(L,depth>0))))&&(k!=='nMax'||L.rndN)&&(k!=='to'||!((L.d==='orbit'&&!L.then)||(L.d==='ring'&&L.still)))&&(k!=='hitT'||(L.hit&&L.hit.length))&&(k!=='face'||TURNS[L.d]||L.turn)&&(k!=='wait'||L.d==='chain'||+L.chain>0)&&(k!=='r'||L.d!=='appear'||(L.zone==='caster'||L.zone==='target'))&&(L.d!=='show'||((k!=='r'||L.arr==='circle')&&(k!=='dur'||L.life==='dur')&&(k!=='lag'||L.att==='lag')&&(k!=='stag'||L.to==='eachE'||L.to==='eachA')))&&(k!=='stag'||L.d==='show'||L.to==='eachE'||L.to==='eachA'||L.from==='eachE'||L.from==='eachA')&&(!['chaseD','chaseR'].includes(k)||L.chase!=='no')&&(!['chase','chaseD','chaseR'].includes(k)||L.d!=='fan'||L.converge)&&(!['chase','chaseD','chaseR'].includes(k)||L.d!=='orbit'||L.then)&&(k!=='next'||!(L.d==='show'&&L.life==='end'))&&(!['nextWait','nextSpd'].includes(k)||nextOn(L)||returnsOn(L))&&(!['nextCurve','nextHit1'].includes(k)||nextOn(L))&&(k!=='nextCurve'||L.next!=='conv')&&(k!=='repGap'||+L.rep>1)&&(k!=='fromAt'||L.from!=='spot')&&(k!=='toAt'||L.to!=='spot')); LKEYS.set(path,keys.filter(k=>EFFECT_KEYS.includes(k))); return groupedParams(L,keys.filter(k=>!EFFECT_KEYS.includes(k)).map(k=>[k,paramField(L,k,path)]),path); })()}
     <label>Sound<select data-path="${path}" data-k="snd">${sndOptions(L.snd||'','Auto: '+sndName(pieceSnd(L.p)))}</select></label>
     <label class="ck"><button type="button" class="btn sm" data-act="hear" data-path="${path}" aria-label="Play this piece's sound">▶ Hear</button></label></div>${L.d==='summon'&&L.ally?allyLayerPanel(L,path):''}${catHint(L,path)}</div>
     <div class="ltp" data-tabp="fx" ${(LTAB.get(path)||'look')==='fx'?'':'hidden'}>${effectPanels(L,path,depth)}</div>`;
@@ -2320,7 +2337,7 @@ $('#layers').addEventListener('input',e=>{ const el=e.target, k=el.dataset.k; if
   if(!el.dataset.u){ pushUndo(); el.dataset.u=1; }
   if(k==='snd'&&!el.value){ delete obj.snd; } else if(el.type==='checkbox') obj[k]=el.checked?1:0; else if(el.type==='number'){ const x=parseFloat(el.value); if(!isNaN(x)) obj[k]=x; else if(k==='hitT'||k==='areaR'||k==='touchR'||k==='hPct') delete obj[k]; } else if(k==='tint'&&!el.value){ delete obj.tint; } else obj[k]=el.value;
   if(k==='tint'&&el.type==='color'){ const sel=el.closest('label').querySelector('select'); if(sel&&!([...sel.options].some(o=>o.value===el.value))){ const o=document.createElement('option'); o.value=el.value; o.textContent='Custom '+el.value; sel.appendChild(o); } if(sel) sel.value=el.value; }
-  changed((k==='tint'&&el.tagName==='SELECT')||k==='tintM'||k==='handle'||k==='chopAt'||k==='ghost'||k==='d'||k==='ftype'||k==='chase'||k==='impact'||k==='converge'||k==='then'||k==='next'||k==='rep'||k==='back'||k==='still'||k==='from'||k==='to'||k==='arr'||k==='life'||k==='att'||k==='rot'||k==='fixed'||k==='mirror'||k==='rndN'||k==='turn'||k==='zone'||k==='shape'||k==='flip'||k==='dmg'||k==='imp'||k==='pass'||((k==='chain'||k==='leash')&&L_chainToggled(el))); });
+  changed((k==='tint'&&el.tagName==='SELECT')||k==='tintM'||k==='handle'||k==='chopAt'||k==='ghost'||k==='d'||k==='ftype'||k==='chase'||k==='impact'||k==='converge'||k==='then'||k==='next'||k==='rep'||k==='still'||k==='from'||k==='to'||k==='arr'||k==='life'||k==='att'||k==='rot'||k==='fixed'||k==='mirror'||k==='rndN'||k==='turn'||k==='zone'||k==='shape'||k==='flip'||k==='dmg'||k==='imp'||k==='pass'||((k==='chain'||k==='leash')&&L_chainToggled(el))); });
 function L_chainToggled(el){ const was=el.dataset.was||el.defaultValue; el.dataset.was=el.value; return (+was>0)!==(+el.value>0); }
 $('#layers').addEventListener('change',e=>{ delete e.target.dataset.u; if(e.target.dataset.k==='tint'&&e.target.type==='color') changed(true); if(e.target.dataset.k==='hPct'||e.target.dataset.k==='hGrp') changed(true); });
 $('#layers').addEventListener('toggle',e=>{ const d=e.target; if(!d.matches||!d.matches('details.ckmenu')) return; if(d.open){ CKOPEN.clear(); CKOPEN.add(d.dataset.ckm); document.querySelectorAll('details.ckmenu[open]').forEach(x=>{ if(x!==d) x.open=false; }); } else CKOPEN.delete(d.dataset.ckm); },true);

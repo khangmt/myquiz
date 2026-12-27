@@ -168,6 +168,8 @@ pub struct Layer {
     pub every: f64,
     pub aoe: bool,
     pub radius: f64,
+    /// Touch radius of the art (`radius` is the area for an area piece).
+    pub touch: f64,
     pub pass: bool,
     pub chain: u32,
     pub chain_range: f64,
@@ -190,7 +192,8 @@ pub struct Layer {
 /// The second move of a piece (the workshop's `next`): where it goes after the first move, and how.
 #[derive(Clone, Debug)]
 pub struct Next {
-    /// `home` / `conv`: the cast's target; `near`: the enemy nearest where the first move ended; `spread`: one enemy per copy.
+    /// `home` / `conv`: the cast's target; `near`: the enemy nearest where the first move ended; `spread`: one enemy per copy;
+    /// `caster` / `start`: back to the caster or to where the piece started, hitting every enemy it touches on the way.
     pub kind: String,
     /// Pause in ms where the first move ended.
     pub wait: f64,
@@ -198,6 +201,23 @@ pub struct Next {
     pub speed: f64,
     /// Also hit where the first move ends.
     pub hit1: bool,
+    /// How long the art plays once, in ms (a piece that only appears returns after that).
+    pub len: f64,
+}
+impl Next {
+    pub fn returns(&self) -> bool {
+        matches!(self.kind.as_str(), "caster" | "start")
+    }
+}
+impl Layer {
+    /// How often one copy can hit the same enemy: on the way out, and on the way back if it returns.
+    pub fn passes(&self) -> f64 {
+        if self.next.as_ref().is_some_and(Next::returns) {
+            2.0
+        } else {
+            1.0
+        }
+    }
 }
 /// Moves that can have a second move (the workshop's `NEXT_OK`).
 const NEXT_OK: &[&str] = &[
@@ -634,10 +654,15 @@ pub fn compile_layers(d: &Data, ls: &Value, child: bool) -> Vec<Layer> {
             .flat_map(|(ls, p, g)| ls.into_iter().map(move |x| (x, p, g.clone())))
             .collect();
         let d0 = l.get("d").s();
-        let next = if !l.get("next").s().is_empty()
-            && NEXT_OK.contains(&d0)
-            && !l.get("back").truthy()
-            && !(d0 == "ring" && l.get("still").truthy())
+        let returns = matches!(l.get("next").s(), "caster" | "start")
+            && d0 != "summon"
+            && !(d0 == "show" && l.get("life").s() == "end");
+        let next = if returns
+            || (!l.get("next").s().is_empty()
+                && !matches!(l.get("next").s(), "caster" | "start")
+                && NEXT_OK.contains(&d0)
+                && !l.get("back").truthy()
+                && !(d0 == "ring" && l.get("still").truthy()))
         {
             let sp1 = l
                 .get("speed")
@@ -648,7 +673,8 @@ pub fn compile_layers(d: &Data, ls: &Value, child: bool) -> Vec<Layer> {
                 kind: l.get("next").s().into(),
                 wait: l.get("nextWait").f(0.0).max(0.0),
                 speed: if sp2 > 0.0 { sp2.max(50.0) } else { sp1 },
-                hit1: l.get("nextHit1").truthy(),
+                hit1: returns || l.get("nextHit1").truthy(),
+                len: d.pieces.get(l.get("p").s()).map_or(500.0, |p| p.len),
             })
         } else {
             None
@@ -679,6 +705,7 @@ pub fn compile_layers(d: &Data, ls: &Value, child: bool) -> Vec<Layer> {
             every: every.max(0.0),
             aoe,
             radius,
+            touch,
             pass: !aoe && pass,
             chain: if mv == "chain" {
                 l.get("chain").num().unwrap_or(2.0) as u32
@@ -736,12 +763,12 @@ pub fn damage_factor(ls: &[Layer]) -> f64 {
             let inst = if l.mv == "chain" {
                 0.0
             } else {
-                l.copies as f64 * l.impacts as f64 * s
+                l.copies as f64 * l.impacts as f64 * s * l.passes()
             };
             let kn = if l.mv == "chain" {
                 1.0
             } else {
-                l.copies as f64
+                l.copies as f64 * l.passes()
             };
             let kids: f64 = l
                 .hits

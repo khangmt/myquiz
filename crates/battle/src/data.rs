@@ -26,6 +26,8 @@ pub struct Piece {
     pub half_h: f64,
     /// Frame width (a beast's reach is 42 % of it, at least 34 px).
     pub frame_w: f64,
+    /// How long the art plays once, in ms.
+    pub len: f64,
 }
 
 /// One element or sub type.
@@ -97,6 +99,7 @@ impl Data {
                     half_w: sh.get("art_half_w").f(0.0),
                     half_h: sh.get("art_half_h").f(0.0),
                     frame_w: sh.get("frame_w").f(80.0),
+                    len: sh.get("frames").f(9.0) * sh.get("frame_ms").f(55.6),
                 },
             );
         }

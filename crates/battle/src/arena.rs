@@ -100,6 +100,17 @@ enum Job {
         layer: Rc<Layer>,
         anchor: Anchor,
     },
+    /// A piece flies back from where its move ended (`next` = caster / start).
+    Return {
+        layer: Rc<Layer>,
+        /// Where its move ended: on a unit (which may walk on until the piece leaves) or at a spot.
+        from: Anchor,
+        start: (f64, f64),
+        /// When its move ended and when it leaves, in ms.
+        ended: f64,
+        leaves: f64,
+        copy: u32,
+    },
     /// Turbo mode: play the whole skill again.
     Repeat,
 }
@@ -1744,8 +1755,21 @@ impl<'d> Arena<'d> {
                     None => from_of(self),
                 };
                 let start = t0 + l.start + ci as f64 * l.gap;
+                // a fan spreads out: each piece flies its own ray and hits who stands on it
+                let (a, drawn) = if l.mv == "fan" && l.raw.get("even").truthy() {
+                    self.fan_ray(c, &l, from, self.pos(a), ci, copies)
+                } else {
+                    (a, None)
+                };
                 let travel = match l.speed {
-                    Some(sp) => gdist(from, self.pos(a)) / sp * 1000.0,
+                    Some(sp) => {
+                        // the pieces of a fan stay on one arc: their distance is counted as it is drawn
+                        let d = match drawn {
+                            Some(p) => (p.0 - from.0).hypot(p.1 - from.1),
+                            None => gdist(from, self.pos(a)),
+                        };
+                        d / sp * 1000.0
+                    }
                     None => 0.0,
                 };
                 let first = start + l.hit_t.unwrap_or(travel);
@@ -1759,9 +1783,10 @@ impl<'d> Arena<'d> {
                             self.vis_layers.len() - 1
                         }
                     };
-                    let (unit, to) = match a {
-                        Anchor::Unit(u) => (Some(u), (self.units[u].x, self.units[u].y)),
-                        Anchor::Spot(x, y) => (None, (x, y)),
+                    let (unit, to) = match (drawn, a) {
+                        (Some(p), _) => (None, p),
+                        (None, Anchor::Unit(u)) => (Some(u), (self.units[u].x, self.units[u].y)),
+                        (None, Anchor::Spot(x, y)) => (None, (x, y)),
                     };
                     self.vis.push(Vis {
                         t: start,
@@ -1804,7 +1829,29 @@ impl<'d> Arena<'d> {
                         });
                     }
                 }
-                if let Some(nx) = &l.next {
+                if let Some(nx) = l.next.as_ref().filter(|n| n.returns()) {
+                    let (end, t_end) = drawn.map_or_else(
+                        || self.move_end(c, &l, a, from, start, travel, ci, copies),
+                        |p| (p, first),
+                    );
+                    let end = match a {
+                        Anchor::Unit(_) if end == self.pos(a) => a,
+                        _ => Anchor::Spot(end.0, end.1),
+                    };
+                    let leaves = t_end.max(first) + nx.wait;
+                    self.pending.push(Pending {
+                        at: leaves,
+                        cast: c.clone(),
+                        job: Job::Return {
+                            layer: l.clone(),
+                            from: end,
+                            start: from,
+                            ended: t_end,
+                            leaves,
+                            copy: ci,
+                        },
+                    });
+                } else if let Some(nx) = &l.next {
                     self.second_move(c, &l, nx, a, from, start, first, ci, copies, imp);
                 }
                 if let Some(f) = &l.friend {
@@ -1821,6 +1868,247 @@ impl<'d> Arena<'d> {
                 }
             }
         }
+    }
+
+    /// One piece of a fan: whom its ray hits first (else the ray's end), and where it is drawn to.
+    /// The rays leave from one point at equal angles across the spread; a piece that passes through flies the whole ray.
+    fn fan_ray(
+        &self,
+        c: &Cast,
+        l: &Layer,
+        from: (f64, f64),
+        aim: (f64, f64),
+        ci: u32,
+        copies: u32,
+    ) -> (Anchor, Option<(f64, f64)>) {
+        let (dx, dy) = (aim.0 - from.0, aim.1 - from.1);
+        let dist = dx.hypot(dy);
+        let k = if copies > 1 {
+            ci as f64 / (copies - 1) as f64 - 0.5
+        } else {
+            0.0
+        };
+        let a = dy.atan2(dx) + k * l.raw.get("spread").f(30.0).to_radians();
+        let end = (from.0 + a.cos() * dist, from.1 + a.sin() * dist);
+        if !l.pass {
+            if let Some((q, u)) = self.on_path(c.by, from, end, l.touch).first() {
+                let hit = (from.0 + (end.0 - from.0) * u, from.1 + (end.1 - from.1) * u);
+                return (Anchor::Unit(*q), Some(hit));
+            }
+        }
+        (Anchor::Spot(end.0, end.1), Some(end))
+    }
+
+    /// The living enemies of `by` that a piece touches between two points, in the order it meets them, with how far along (0–1).
+    fn on_path(&self, by: usize, a: (f64, f64), b: (f64, f64), r: f64) -> Vec<(usize, f64)> {
+        let team = self.units[by].team;
+        let (dx, dy) = (b.0 - a.0, (b.1 - a.1) * 2.0);
+        let l2 = dx * dx + dy * dy;
+        let mut v: Vec<(usize, f64)> = (0..self.units.len())
+            .filter(|&j| self.units[j].team != team && self.units[j].alive())
+            .map(|j| (j, (self.units[j].x, self.units[j].y)))
+            .filter(|(_, p)| seg_dist(*p, a, b) <= r + 20.0)
+            .map(|(j, p)| {
+                let u = if l2 > 0.0 {
+                    ((p.0 - a.0) * dx + (p.1 - a.1) * 2.0 * dy) / l2
+                } else {
+                    0.0
+                };
+                (j, u.clamp(0.0, 1.0))
+            })
+            .collect();
+        v.sort_by(|x, y| x.1.partial_cmp(&y.1).unwrap());
+        v
+    }
+
+    /// Where and when the move of one copy ends, as the arena draws it.
+    #[allow(clippy::too_many_arguments)]
+    fn move_end(
+        &self,
+        c: &Cast,
+        l: &Layer,
+        a: Anchor,
+        from: (f64, f64),
+        start: f64,
+        travel: f64,
+        ci: u32,
+        copies: u32,
+    ) -> ((f64, f64), f64) {
+        let at = self.pos(a);
+        let num = |k: &str, d: f64| match l.raw.get(k).f(0.0) {
+            v if v > 0.0 => v,
+            _ => d,
+        };
+        let sp = l.speed.unwrap_or(750.0);
+        let turn = ci as f64 / copies.max(1) as f64 * std::f64::consts::TAU;
+        let round = |c: (f64, f64), r: f64, a: f64| (c.0 + a.cos() * r, c.1 + a.sin() * r / 2.0);
+        match l.mv.as_str() {
+            "ring" | "scatter" => {
+                let r = num("r", if l.mv == "ring" { 300.0 } else { 160.0 });
+                let mid = if l.mv == "scatter" && l.raw.get("from").s() == "target" {
+                    at
+                } else {
+                    from
+                };
+                (
+                    round(mid, r, turn),
+                    start + (r / sp * 1000.0).max(200.0) + l.raw.get("hold").f(0.0),
+                )
+            }
+            "pierce" | "wall" if !l.raw.get("conv").truthy() => {
+                let (dx, dy) = (at.0 - from.0, (at.1 - from.1) * 2.0);
+                let d = dx.hypot(dy).max(1.0);
+                let (ux, uy) = (dx / d, dy / d / 2.0);
+                let r = num("range", 600.0);
+                let side = if l.mv == "wall" {
+                    (ci as f64 - (num("n", 5.0) - 1.0) / 2.0) * num("spc", 36.0)
+                } else {
+                    0.0
+                };
+                (
+                    (
+                        from.0 + ux * r - uy * side * 2.0,
+                        from.1 + uy * r + ux * side / 2.0,
+                    ),
+                    start + r / sp * 1000.0,
+                )
+            }
+            "orbit" => {
+                let dur = num("dur", 1500.0);
+                let spin = match l.raw.get("spin").f(0.0) {
+                    0.0 => 4.0,
+                    v => v,
+                };
+                (
+                    round(from, num("r", 70.0), turn + dur / 1000.0 * spin),
+                    start + dur,
+                )
+            }
+            "chain" => {
+                let last = self.victims(c, l, a, from).last().copied();
+                (
+                    last.map_or(at, |u| (self.units[u].x, self.units[u].y)),
+                    start + travel,
+                )
+            }
+            "around" => (
+                round(at, num("r", 70.0), turn),
+                start + l.next.as_ref().map_or(0.0, |n| n.len),
+            ),
+            "sky" => (at, start + (380.0 / sp * 1000.0).max(250.0)),
+            "appear" | "overhead" => (
+                at,
+                start + travel.max(num("hold", 250.0) + 200.0).max(120.0),
+            ),
+            _ if l.speed.is_some() => (at, start + travel.max(120.0)),
+            _ if l.raw.get("life").s() == "dur" => (at, start + num("dur", 1500.0)),
+            _ => (at, start + l.next.as_ref().map_or(0.0, |n| n.len)),
+        }
+    }
+
+    /// A piece flies back to its caster (where it stands now) or to where it started. Every enemy it touches on the way takes
+    /// the piece's impacts, also one it already hit on the way out.
+    fn fly_back(
+        &mut self,
+        c: &Rc<Cast>,
+        l: &Rc<Layer>,
+        from: Anchor,
+        start: (f64, f64),
+        (ended, leaves): (f64, f64),
+        copy: u32,
+    ) {
+        let Some(nx) = &l.next else { return };
+        let from = self.pos(from);
+        let to_caster = nx.kind == "caster";
+        let to = if to_caster {
+            (self.units[c.by].x, self.units[c.by].y)
+        } else if l.mv == "sky" {
+            from
+        } else {
+            start
+        };
+        // a piece that fell from the sky goes back up
+        let up = l.mv == "sky" && !to_caster;
+        let way = if up { 380.0 } else { gdist(from, to) };
+        let travel = (way / nx.speed * 1000.0).max(120.0);
+        if self.log_events {
+            let mut raw = l.raw.clone();
+            raw.set("_back", Value::Num(if up { 2.0 } else { 1.0 }));
+            self.draw_leg(
+                raw,
+                Vis {
+                    t: ended,
+                    layer: 0,
+                    mv: "fly".into(),
+                    by: c.by,
+                    from,
+                    unit: to_caster.then_some(c.by),
+                    to,
+                    travel: leaves - ended + travel,
+                    copy,
+                },
+                leaves - ended,
+            );
+        }
+        let one = Rc::new(Layer {
+            aoe: false,
+            pass: false,
+            chain: 0,
+            mv: "fly".into(),
+            radius: l.touch,
+            next: None,
+            ..(**l).clone()
+        });
+        let imp = if l.impacts == 0 && !l.hits.is_empty() {
+            1
+        } else {
+            l.impacts
+        };
+        for (q, u) in self.on_path(c.by, from, to, l.touch) {
+            for k in 0..imp {
+                self.pending.push(Pending {
+                    at: leaves + u * travel + k as f64 * l.every,
+                    cast: c.clone(),
+                    job: Job::Impact {
+                        layer: one.clone(),
+                        anchor: Anchor::Unit(q),
+                        k,
+                        from,
+                    },
+                });
+            }
+        }
+    }
+
+    /// Adds a second flight of a piece to what the arena draws; it first waits `hold` ms where it starts.
+    fn draw_leg(&mut self, mut raw: Value, mut v: Vis, hold: f64) {
+        for k in [
+            "next",
+            "nextWait",
+            "nextSpd",
+            "nextCurve",
+            "nextHit1",
+            "hit",
+            "rep",
+            "hold",
+            "n",
+            "nMax",
+            "rndN",
+        ] {
+            raw.set(k, Value::Null);
+        }
+        raw.set("d", Value::Str("fly".into()));
+        raw.set("_hold", Value::Num(hold));
+        let key = raw.to_string();
+        v.layer = match self.vis_keys.get(&key) {
+            Some(&i) => i,
+            None => {
+                self.vis_layers.push(raw);
+                self.vis_keys.insert(key, self.vis_layers.len() - 1);
+                self.vis_layers.len() - 1
+            }
+        };
+        self.vis.push(v);
     }
 
     /// The second move of one copy (`next`): it waits where the first move ended, flies to its target and hits there.
@@ -1879,44 +2167,21 @@ impl<'d> Arena<'d> {
         let land = t_end + nx.wait + travel;
         if self.log_events {
             // drawn as a flight of the same piece that first waits `nextWait` where the first move ended
-            let mut raw = l.raw.clone();
-            for k in [
-                "next",
-                "nextWait",
-                "nextSpd",
-                "nextCurve",
-                "nextHit1",
-                "hit",
-                "rep",
-                "hold",
-                "n",
-                "nMax",
-                "rndN",
-            ] {
-                raw.set(k, Value::Null);
-            }
-            raw.set("d", Value::Str("fly".into()));
-            raw.set("_hold", Value::Num(nx.wait));
-            let key = raw.to_string();
-            let li = match self.vis_keys.get(&key) {
-                Some(&i) => i,
-                None => {
-                    self.vis_layers.push(raw);
-                    self.vis_keys.insert(key, self.vis_layers.len() - 1);
-                    self.vis_layers.len() - 1
-                }
-            };
-            self.vis.push(Vis {
-                t: t_end,
-                layer: li,
-                mv: "fly".into(),
-                by: c.by,
-                from: end,
-                unit: Some(u),
-                to,
-                travel: nx.wait + travel,
-                copy: ci,
-            });
+            self.draw_leg(
+                l.raw.clone(),
+                Vis {
+                    t: t_end,
+                    layer: 0,
+                    mv: "fly".into(),
+                    by: c.by,
+                    from: end,
+                    unit: Some(u),
+                    to,
+                    travel: nx.wait + travel,
+                    copy: ci,
+                },
+                nx.wait,
+            );
         }
         for k in 0..imp {
             self.pending.push(Pending {
@@ -1948,6 +2213,14 @@ impl<'d> Arena<'d> {
                 let t = self.t;
                 self.schedule_layer(&c, &layer, t, Some(anchor));
             }
+            Job::Return {
+                layer,
+                from,
+                start,
+                ended,
+                leaves,
+                copy,
+            } => self.fly_back(&c, &layer, from, start, (ended, leaves), copy),
             Job::Repeat => self.repeat(&c),
         }
     }

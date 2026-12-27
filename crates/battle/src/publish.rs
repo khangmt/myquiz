@@ -110,6 +110,18 @@ fn bake(
 ) -> V {
     *n += 1;
     let mut o = skill::with_defaults(d, l);
+    // "Returns to the caster" was once a tick box of these moves; elsewhere it was a leftover without effect (the page's `oldBack`)
+    if o.get("back").truthy() && matches!(l.get("d").s(), "fly" | "pierce" | "wall") {
+        let own = matches!(l.get("from").s(), "" | "caster");
+        o.set("next", st(if own { "caster" } else { "start" }));
+    }
+    if o.get("back").is_set() {
+        o.set("back", V::Null);
+    }
+    // games play fans published before this mark the way they always did: every piece reaches the target
+    if l.get("d").s() == "fan" && !l.get("converge").truthy() {
+        o.set("even", num(1.0));
+    }
     let p = l.get("p").s();
     if !p.is_empty() && !d.pieces.contains_key(p) {
         problems.push(format!("T{}: the game has no piece {p}", tier + 1));
@@ -142,7 +154,7 @@ fn work(ls: &[Layer]) -> f64 {
             let friend = l.friend.as_ref().map_or(0.0, |f| f.x as f64);
             let summons = l.summon.as_ref().map_or(0.0, |s| s.n as f64 * 20.0);
             let hits = (l.impacts as f64 + friend).max(1.0) * (1.0 + l.chain as f64);
-            l.copies as f64 * hits * (1.0 + work(&kids)) + summons
+            l.copies as f64 * hits * l.passes() * (1.0 + work(&kids)) + summons
         })
         .sum()
 }
@@ -543,7 +555,7 @@ fn run(draft: &Value, ws: &Workshop, balance: bool) -> Result<Prepared, Vec<Stri
 fn sum(ls: &[Layer]) -> (f64, f64, bool, u32) {
     let mut o = (0.0, 0.0, false, 0);
     for l in ls {
-        let own = l.copies as f64 * l.impacts as f64;
+        let own = l.copies as f64 * l.impacts as f64 * l.passes();
         let share = if l.no_dmg { 0.0 } else { l.share };
         if share > 0.0 && own > 0.0 {
             o.0 += own * share;
@@ -553,7 +565,7 @@ fn sum(ls: &[Layer]) -> (f64, f64, bool, u32) {
         }
         for (h, p, g) in &l.hits {
             let s = sum(std::slice::from_ref(h));
-            let n = l.copies as f64 * skill::hit_prob(*p, g, &l.hits);
+            let n = l.copies as f64 * l.passes() * skill::hit_prob(*p, g, &l.hits);
             o.0 += n * s.0;
             o.1 += n * s.1;
             o.2 |= s.2;
