@@ -341,8 +341,9 @@ async function prepareFight(f) {
 const NUM_PER_UNIT = 3;
 function drawFight(f, now) {
   const SS = f.S || ST, ox = f === fight2 ? OX2 : 0; const R = f.res; const dt = Math.max(0, Math.min(100, now - f.last)); f.last = Math.max(f.last, now);
-  if (!f.done) f.t += dt * speed;
-  const end = (R.frames.length - 1) * R.frame_ms; const t = Math.max(0, Math.min(f.t, end));
+  // once the last blow has fallen the fighters stand still, but its pieces, the fall and the numbers play to their end
+  if (!f.done) f.t += dt * speed; else f.after = (f.after || 0) + dt * speed;
+  const end = (R.frames.length - 1) * R.frame_ms; const t = Math.max(0, Math.min(f.t, end)), vt = t + (f.after || 0);
   const nsz = TSZ() * 1.2; const F = f.st;
   while (f.ei < R.events.length && R.events[f.ei][0] <= t) { const [et, kind, from, to, amt, what] = R.events[f.ei++];
     if (kind === 'cast' || kind === 'attack') F.act[from] = { kind, t: et };
@@ -360,10 +361,10 @@ function drawFight(f, now) {
   const A = R.frames[fi], B = R.frames[Math.min(R.frames.length - 1, fi + 1)];
   // header bars: both sides of one fight, or (split) each half's heroes
   for (const tm of fight2 ? ['A'] : Object.keys(f.hp)) { const v = f.hp[tm][fi], bar = fight2 ? (f === fight ? 'A' : 'B') : tm; if (f.shown[tm] !== v) { f.shown[tm] = v; $('hp' + bar).style.width = v + '%'; $('hp' + bar + 't').textContent = v + '%'; } }
-  F.t = t;
+  F.t = vt;
   for (let i = 0; i < R.units.length; i++) { const a = A[i]; if (!a) { F.pos[i] = null; continue; } const b = B[i] || a;
     const far = Math.abs(b[0] - a[0]) + Math.abs(b[1] - a[1]) > 160; F.pos[i] = far ? (k < 0.5 ? [a[0], a[1]] : [b[0], b[1]]) : [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; const died = f.died[i];
-    F.alpha[i] = a[4] & 1 ? 1 : died != null ? Math.max(0, 1 - (t - died) / 700) : 0; F.face[i] = a[5]; F.state[i] = a[3]; F.stun[i] = a[4] & 2; }
+    F.alpha[i] = a[4] & 1 ? 1 : died != null ? Math.max(0, 1 - (vt - died) / 700) : 0; F.face[i] = a[5]; F.state[i] = a[3]; F.stun[i] = a[4] & 2; }
     SS.setView(camApply(CAM.mode === 'follow' ? smoothCam(f, SS.camAt(fi, k), dt) : SS.still, SS)); const order = drawFightFrame(SS, F, R.units, now, now);
   octx.save(); if (fight2) { octx.beginPath(); octx.rect(ox, 0, SS.cv.width, ov.height); octx.clip(); } octx.translate(ox, 0);
   // bars and names on the top layer (over the foliage)
@@ -375,7 +376,7 @@ function drawFight(f, now) {
     // names: front heroes first; a name that would cover one already placed moves up once, else it is left out this frame
     if (f.names[i]) { const c = f.names[i], w = c.width, h = c.height; let ny = by - h / 2 - 1;
       for (let k = 0; k < 2; k++) { if (!boxes.some(b => Math.abs(b[0] - x) < (b[2] + w) / 2 - 4 && Math.abs(b[1] - ny) < (b[3] + h) / 2 - 3)) { boxes.push([x, ny, w, h]); blitC(c, x, ny); break; } ny -= h - 2; } } }
-  let w = 0; for (const x of f.nums) { if (t >= x.t0 + 900) { f.per[x.u]--; continue; } f.nums[w++] = x; const P = F.pos[x.u]; if (!P || t < x.t0) continue; const age = (t - x.t0) / 900;
+  let w = 0; for (const x of f.nums) { if (vt >= x.t0 + 900) { f.per[x.u]--; continue; } f.nums[w++] = x; const P = F.pos[x.u]; if (!P || vt < x.t0) continue; const age = (vt - x.t0) / 900;
     const u = R.units[x.u], h = u.summon ? 60 : (ART.C[u.look] ? ART.C[u.look].ht : 76);
     const [sx_, sy_] = SS.toScreen(P[0], P[1], h + (x.name ? 30 : 18) + age * 30); octx.globalAlpha = 1 - age; blitC(x.c, sx_, sy_); } f.nums.length = w; octx.globalAlpha = 1; octx.restore();
   if (!f.done && f.t >= end) finishFight(f);

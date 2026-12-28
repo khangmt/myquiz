@@ -10,11 +10,13 @@ let SECTS={}, SKILLS={}, fromDb=false;
 const IMG={};
 let EAST={};
 // pieces packed together (beasts, trees) name their shared picture in a.src and their place in it (a.x0, a.y0); it is loaded once
-const IMGS={}; function srcImg(u){ if(!IMGS[u]){ const im=new Image(); im._ok=false; im.src=ART+u; IMGS[u]=im; im._p=(im.decode?im.decode():new Promise((r,j)=>{im.onload=r;im.onerror=j;})).then(()=>{im._ok=true;},()=>{}); } return IMGS[u]; }
-function img(id){ if(!IMG[id]){ if(AT[id]&&AT[id].src){ IMG[id]=srcImg(AT[id].src); return IMG[id]; } const im=new Image(); im.src=(AT[id]&&AT[id].dax&&EAST[id])||(ART+'a/'+id+'.webp'); IMG[id]=im; if(im.decode) im.decode().catch(()=>{});} return IMG[id]; }
+// a picture that could not be downloaded is asked for again a few seconds later (its piece would stay invisible until a reload)
+function again(im,C,k){ im.addEventListener('error',()=>setTimeout(()=>{ if(C[k]===im) delete C[k]; },3000),{once:true}); return im; }
+const IMGS={}; function srcImg(u){ if(!IMGS[u]){ const im=new Image(); im._ok=false; again(im,IMGS,u); im.src=ART+u; IMGS[u]=im; im._p=(im.decode?im.decode():new Promise((r,j)=>{im.onload=r;im.onerror=j;})).then(()=>{im._ok=true;},()=>{}); } return IMGS[u]; }
+function img(id){ if(!IMG[id]){ if(AT[id]&&AT[id].src){ return srcImg(AT[id].src); } const im=again(new Image(),IMG,id); im.src=(AT[id]&&AT[id].dax&&EAST[id])||(ART+'a/'+id+'.webp'); IMG[id]=im; if(im.decode) im.decode().catch(()=>{});} return IMG[id]; }
 // Full direction sheets (a/<id>.webp) are big; small right-facing copies come inline from east.json. Full sheets are big: load them only when a piece really needs a view other than right-facing, and decode
 // them off the main thread before first use. Thumbnails and the right-facing view use the small a/ image.
-const IMGD={}; function imgD(id){ if(AT[id]&&AT[id].src) return srcImg(AT[id].src); if(!IMGD[id]){ const im=new Image(); im._ok=false; im.src=ART+'a/'+id+'.webp'; IMGD[id]=im; im._p=(im.decode?im.decode():new Promise((r,j)=>{im.onload=r;im.onerror=j;})).then(()=>{im._ok=true;},()=>{}); } return IMGD[id]; }
+const IMGD={}; function imgD(id){ if(AT[id]&&AT[id].src) return srcImg(AT[id].src); if(!IMGD[id]){ const im=new Image(); im._ok=false; again(im,IMGD,id); im.src=ART+'a/'+id+'.webp'; IMGD[id]=im; im._p=(im.decode?im.decode():new Promise((r,j)=>{im.onload=r;im.onerror=j;})).then(()=>{im._ok=true;},()=>{}); } return IMGD[id]; }
 function preloadDirs(layers){ const walk=a=>(a||[]).forEach(L=>{ if(!L) return; if(L.p&&AT[L.p]&&AT[L.p].dax) imgD(L.p); walk(L.hit); }); walk(layers); }
 const KINDS=['projectile','sky-drop','impact','field','mark','cast/aura','effect','beast','tree','decor'];
 const FORMS={0:'fan',1:'line',2:'scatter',3:'ring',6:'at target',7:'at caster',12:'trigger'};
@@ -433,6 +435,11 @@ function drawPiece(ctx,id,k,x,y,s=1,r=0,alpha=1,mid=false,fx=1,fy=1,g,tint){
   const w=a.fw/a.s*s, h=a.fh/a.s*s; ctx.drawImage(src,sx,sy,a.fw,a.fh,mid?-w/2:-ax*s,mid?-h/2:-ay*s,w,h); ctx.restore();
 }
 const lenMs=id=>{const a=AT[id]; return a? a.n*a.ms : 500;};
+// When a piece leaves the picture (e.end is when its move ends and its damage is settled). A piece always shows its whole art: one
+// that lands, touches somebody or loses the unit it follows before that stays where it is until its art has played once. A piece that
+// goes on (second move, way back, next jump) leaves when it does (a jump: at hop), and its art carries on in that next flight (a0 = when the art began).
+function goesOn(e){ const c=e.lead||e; return !!c.goBack||(!!c.cont&&!c.gone); }
+function artEnd(e){ const c=e.lead||e; return c.jump===1?Math.max(e.end,c.hop):!e.p||e.beast||e.end==null||goesOn(e)?e.end:Math.max(e.end,(e.a0??e.t)+lenMs(e.p)); }
 function fitDraw(ctx,id,now,W,H,still,rot,mir,g,tint){
   const a=AT[id]; ctx.clearRect(0,0,W,H); if(!a) return;
   const turned=Math.abs(+rot||0)===90, w0=a.fw/a.s, h0=a.fh/a.s, w=turned?h0:w0, h=turned?w0:h0, sc=Math.min(1.4,(W-8)/w,(H-8)/h);
@@ -576,11 +583,11 @@ function spawn0(L,t0,ctx){
     for(let k=0;k<cnt;k++){ let pool=S.T.filter(q=>!seen.includes(q)); if(!pool.length){ seen.splice(0,seen.length-1); pool=S.T.filter(q=>!seen.includes(q)); } if(!pool.length) break;   // nobody else to jump to
       const nx=pool.reduce((b,q)=>Math.hypot(q.x-cur.x,q.y-35-cur.y)<Math.hypot(b.x-cur.x,b.y-35-cur.y)?q:b,pool[0]), to={x:nx.x,y:nx.y-35}, from={...cur};
       const dur=Math.max(120,Math.hypot(to.x-from.x,to.y-from.y)/sp*1000), ang=Math.atan2(to.y-from.y,to.x-from.x), st=tt+wt;
-      inst.push({p:L.p,t:st,end:st+dur,s,a:al,move:u=>[from.x+(to.x-from.x)*u,from.y+(to.y-from.y)*u,ang],dir:true,loopAnim:true,turn:turnOf(L),face:+L.face||0});
-      last=inst[inst.length-1]; last.jump=1; hit1(st+dur,{x:nx.x,y:nx.y}); seen.push(nx); cur=to; tt=st+dur; }
+      inst.push({p:L.p,t:st,a0:start+wt,end:st+dur,s,a:al,move:u=>[from.x+(to.x-from.x)*u,from.y+(to.y-from.y)*u,ang],dir:true,loopAnim:true,turn:turnOf(L),face:+L.face||0});
+      if(last) last.hop=st; last=inst[inst.length-1]; last.jump=1; hit1(st+dur,{x:nx.x,y:nx.y}); seen.push(nx); cur=to; tt=st+dur; }
     if(last) last.jump=2; return last; };   // 2 = the last jump: a returning piece starts back from there
   const NX=nextOn(L), RET=returnsOn(L);
-  const hitAt=(start,pt,force)=>{ if(NX&&!force&&!+L.nextHit1) return; const own=inst.slice(I0).reverse().find(e=>e.move&&Math.abs(e.end-start)<1.5); if(own&&L.impact==='touch') return; hit1(start,pt,own); const c=+L.chain||0; if(c>0&&L.d!=='chain'&&DEL[L.d]&&DEL[L.d].p.includes('chain')&&chainFrom(pt,c,start)&&own) own.jump=1; };
+  const hitAt=(start,pt,force)=>{ if(NX&&!force&&!+L.nextHit1) return; const own=inst.slice(I0).reverse().find(e=>e.move&&Math.abs(e.end-start)<1.5); if(own&&L.impact==='touch') return; hit1(start,pt,own); const c=+L.chain||0; if(c>0&&L.d!=='chain'&&DEL[L.d]&&DEL[L.d].p.includes('chain')&&chainFrom(pt,c,start)&&own){ own.jump=1; own.hop=start+(+v(L,'wait')); } };
   const travel=(from,to,start,opt={})=>{
     const dist=Math.hypot(to.x-from.x,to.y-from.y)||1, dur=opt.dur||Math.max(120,dist/sp*1000);
     inst.push({p:L.p,t:start,end:start+dur,s,a:al,move:u=>{ const fx=from.x, fy=from.y, tx=to.x, ty=to.y, ddx=tx-fx, ddy=ty-fy;
@@ -668,7 +675,7 @@ function spawn0(L,t0,ctx){
     for(let i=0;i<n;i++){ const e={p:L.p,t,end:t+dur,s,a:al,dir:!L.keep,centre:!!L.keep,loopAnim:true,follow:onCaster?1:0,ring:rg};
       const sg=spin<0?-1:1; e.move=u=>{ const a=ringAngle(rg,e,e.t+u*(e.end-e.t)); return [CC.x+Math.cos(a)*R, CC.y-35+Math.sin(a)*R*GSQ, Math.atan2(GSQ*Math.cos(a)*sg,-Math.sin(a)*sg), a+sg*Math.PI/2]; };
       e.rid=++ringOf.n; rg.mem.push(e); inst.push(e);
-      if(L.then){ const to=L.then==='spread'?S.T[i%S.T.length]:tg;
+      if(L.then){ e.cont=1; const to=L.then==='spread'?S.T[i%S.T.length]:tg;
         sched(()=>{ const q=e.move(1); travel({x:q[0],y:q[1]},aimAt(to,0,-35,t+dur+i*40,CC),t+dur+i*40,{curve:{x:0,y:(i%2?-1:1)*60}}); },t+dur+i*40); }
     } break; }
   case 'scatter': { const R=L.r!=null?+L.r:160, crawl=!!+L.crawl, lift=crawl?0:(L.from==='target'?35:40), o={x:CC.x,y:CC.y-lift}, hold=L.hold!=null?+L.hold:0;
@@ -722,7 +729,7 @@ function spawn0(L,t0,ctx){
     inst.slice(I0).filter(e=>e.p&&!e.beast&&e.jump!==1).forEach(e=>{ const q0=e.move&&!e.jump&&L.d!=='orbit'?e.move(0):null, home={x:q0?q0[0]:src.x,y:q0?q0[1]:src.y-35};
       e.fade=false; let gone=0;
       e.goBack=(p,T)=>{ if(gone) return; gone=1; const from={x:p.x,y:p.y}, to=L.next==='start'&&!['show','chop'].includes(L.d)?home:aimAt(S.me,0,-35,T,from,1), dur=Math.max(120,Math.hypot(to.x-from.x,to.y-from.y)/sp2*1000), tot=W+dur;
-        const ne={p:L.p,t:T,end:T+tot,s:e.s,a:e.a,dir:true,loopAnim:true,turn:e.move?e.turn:turnOf(L),face:+L.face||0,L,R:touch(resolveDmg(L,!!ctx.child)),FR:null,snd:null,back:1,
+        const ne={p:L.p,t:T,a0:e.a0??e.t,end:T+tot,s:e.s,a:e.a,dir:true,loopAnim:true,turn:e.move?e.turn:turnOf(L),face:+L.face||0,L,R:touch(resolveDmg(L,!!ctx.child)),FR:null,snd:null,back:1,
           move:u=>{ const k=Math.max(0,(u*tot-W)/dur); return [from.x+(to.x-from.x)*k,from.y+(to.y-from.y)*k,Math.atan2(to.y-from.y,to.x-from.x)]; }};
         dress(ne,L); for(const k of ['sc','faceW','lay','cid']) if(e[k]!=null) ne[k]=e[k]; inst.push(ne); };
       const end=e.end; sched(()=>{ if(e.gone) return; let p=piecePos(e,end); if(!e.move&&!e.chop){ p=artC(e,p,!!e.ground); if(e.ground) p={x:p.x,y:p.y-35}; }   // a standing piece leaves from the middle of its picture, at body height
@@ -732,12 +739,12 @@ function spawn0(L,t0,ctx){
     const leg2=(e,i,st)=>{ if(e.gone) return; const q=e.move(1), from={x:q[0],y:q[1]}, gr=!!e.ground, oy=gr?0:-35, liv=S.T.filter(alive);
       const U=L.next==='spread'&&liv.length?liv[i%liv.length]:L.next==='near'&&liv.length?liv.reduce((b,u)=>Math.hypot(u.x-from.x,u.y+oy-from.y)<Math.hypot(b.x-from.x,b.y+oy-from.y)?u:b):tg;
       const to=aimAt(U,0,oy,st,from,1), dur=Math.max(120,Math.hypot(to.x-from.x,to.y-from.y)/sp2*1000), side=(i%2?-1:1)*cv;
-      inst.push({leg2:U,p:L.p,t:st,end:st+dur,s:e.s,a:e.a,dir:e.dir,loopAnim:true,turn:e.turn,face:e.face,ground:e.ground,move:u=>{ const tx=to.x, ty=to.y, ddx=tx-from.x, ddy=ty-from.y, l=Math.hypot(ddx,ddy)||1;
+      inst.push({leg2:U,a0:e.t,p:L.p,t:st,end:st+dur,s:e.s,a:e.a,dir:e.dir,loopAnim:true,turn:e.turn,face:e.face,ground:e.ground,move:u=>{ const tx=to.x, ty=to.y, ddx=tx-from.x, ddy=ty-from.y, l=Math.hypot(ddx,ddy)||1;
         const cx=from.x+ddx/2-ddy/l*side, cy=from.y+ddy/2+ddx/l*side, r=1-u;   // a bend to one side; it follows the target as it moves
         return [r*r*from.x+2*r*u*cx+u*u*tx, r*r*from.y+2*r*u*cy+u*u*ty, Math.atan2(2*r*(cy-from.y)+2*u*(ty-cy),2*r*(cx-from.x)+2*u*(tx-cx))]; }});
       const ne=inst[inst.length-1]; if(e.L){ ne.L=e.L; ne.R=e.R0||e.R; ne.FR=e.FR0||e.FR; dress(ne,e.L); } for(const k of ['sc','snd','faceW']) if(e[k]!=null) ne[k]=e[k];
       hitAt(st+dur,{get x(){ return to.x; },get y(){ return to.y-oy; }},1); };
-    inst.slice(I0).filter(e=>e.move&&!e.kind&&!e.ring&&!e.chop).forEach((e,i)=>{ const T=Math.max(1,e.end-e.t), m0=e.move;
+    inst.slice(I0).filter(e=>e.move&&!e.kind&&!e.ring&&!e.chop).forEach((e,i)=>{ const T=Math.max(1,e.end-e.t), m0=e.move; e.cont=1;
       if(W>0){ e.move=u=>m0(Math.min(1,u*(T+W)/T)); e.end+=W; } e.fade=false; if(!+L.nextHit1) e.leg1=1;   /* the first move hits what it touches on the way, not where it stops (impact "at the end": only the second move) */ const st=e.end; sched(()=>leg2(e,i,st),st); }); }
 }
 function collect(ls,acc=new Set()){ (ls||[]).forEach(l=>{ if(l&&l.p) acc.add(l.p); if(l&&l.hit) collect(l.hit,acc);}); return acc; }
@@ -1426,24 +1433,26 @@ function drawStage(now){
   for(const e of inst) if(e.fol){ const q=e.fol.q; if(alive(q)){ const p=e.fol.lag?trailAt(q,T-e.fol.lag):q; e.x=p.x+e.fol.dx; e.y=p.y+e.fol.dy; } else if(e.end>T) e.end=Math.max(e.t,T); }
   if(inst.some(e=>e.untilEnd)){ let m=0; for(const o of inst) if(!o.untilEnd){ const oe=o.kind==='ev'?(o.done?0:o.t+50):(o.end||0); if(oe>m) m=oe; }
     for(const e of inst) if(e.untilEnd) e.end=Math.max(e.t+400,m); }
+  // where each flying piece is now: kept, so one that lands or touches somebody stays there (its target may fall in this very frame)
+  for(const e of inst) if(e.move&&e.p&&!e.gone&&!e.landed&&T>=e.t){ e.at=e.move(Math.min(1,(T-e.t)/Math.max(1,e.end-e.t))); if(T>=e.end) e.landed=1; }
   // attacking continuously: a new attack starts every Frame/đòn frames; walk again first if the target is out of reach
   if(!AR&&playing&&PHASE==='cast'&&contOn()&&T>=APP.ms+Math.max(atkMs(),(+CD_OF()||0)*1000)){
     if(!alive(MAIN)) MAIN=pickMain(CASTER);
     if(APP.walk&&gdist(CASTER,MAIN)>APP.reach){ PHASE='approach'; APP.ap=T; } else beginCast(T); }
   if(playing&&(contOn()||AR)&&now-(drawStage.pr||0)>500){ drawStage.pr=now; if(!AR) showStat(); // drop finished pieces so a long fight stays fast
-    inst=inst.filter(e=>e.kind==='ev'?!e.done:(e.kind==='dash'||e.kind==='ret')?T<e.end+200:!(e.end!=null&&T>e.end+400&&!(e.R&&e.R.x>0&&!e.dmDone&&(e.lock||e.per||e.trg!=null)))); }
+    inst=inst.filter(e=>e.kind==='ev'?!e.done:(e.kind==='dash'||e.kind==='ret')?T<e.end+200:!(e.end!=null&&T>artEnd(e)+400&&!(e.R&&e.R.x>0&&!e.dmDone&&(e.lock||e.per||e.trg!=null)))); }
   if(playing) combat(T,now);
   pendingHits(now);
-  const live=inst.filter(e=>e.p&&T>=e.t&&T<e.end&&!e.gone);
+  const live=inst.filter(e=>e.p&&T>=e.t&&T<artEnd(e));
   for(const e of live) if(e.snd&&!e.sp){ e.sp=1; if(T-e.t<250) playSnd(e.snd); }
   const pose=e=>{ const age=T-e.t, a=AT[e.p]; if(!a) return null; if(e.beast) return beastPose(e,T,age);
-    const k=Math.floor(age/a.ms), fr=age/a.ms-k; if(!e.loopAnim&&k>=a.n) return null;
+    const aa=T-(e.a0??e.t), k=Math.floor(aa/a.ms), fr=aa/a.ms-k; if(!e.loopAnim&&k>=a.n) return null;
     let x=e.x,y=e.y,r=0,mid=false;
     if(e.chop){ const C=e.chop, th=chopTh(C,age);
       e.rot=(th-C.th0)*180/Math.PI||1e-4; const cs=Math.cos(th-C.th0), sn=Math.sin(th-C.th0);
       x=C.piv.x-(C.hx*cs-C.hy*sn)-C.cxo; y=C.piv.y-(C.hx*sn+C.hy*cs)-C.cyo; }
     let g, wT, along=false; if(e.faceW==null) e.faceW=CFACE;
-    if(e.move){const u=Math.min(1,age/(e.end-e.t)); let wq; [x,y,r,wq]=e.move(u); const fl=(e.turn||e.dir)?r:null; if(e.turn) r-=(e.face||0)*Math.PI/180; else if(!e.dir||a.dirs<=1) r=0; mid=!!(e.turn||(e.dir&&a.dirs>1)||e.centre);
+    if(e.move){const u=Math.min(1,age/(e.end-e.t)); let wq; [x,y,r,wq]=(e.gone||e.landed)&&e.at||e.move(u); const fl=(e.turn||e.dir)?r:null; if(e.turn) r-=(e.face||0)*Math.PI/180; else if(!e.dir||a.dirs<=1) r=0; mid=!!(e.turn||(e.dir&&a.dirs>1)||e.centre);
       if(e.fixed) r=0;
       if(a.dax){ if(e.rot||e.fixed){ wT=0; } else { wT=fl!=null?(wq??worldOfScreen(fl)):e.faceW; along=fl!=null; } r=0; } }
     // directional art: take the nearest of the game's views; a piece moving along a path also turns its picture by the small
@@ -1456,7 +1465,7 @@ function drawStage(now){
       if(e.rot){ if(!mid){ x+=(a.fw/a.s/2-a.dax[g])*(e.s||1); y+=(a.fh/a.s/2-a.day[g])*(e.s||1); mid=true; } r+=e.rot*Math.PI/180; }
       e.g_=g; }
     if(e.follow){x+=off.x;y+=off.y;}
-    let al=e.a??1; if(e.fadeIn&&age<e.fadeIn) al*=age/e.fadeIn; if(e.fade){const left=e.end-T; if(left<300) al*=Math.max(0,left/300);}
+    let al=e.a??1; if(e.fadeIn&&age<e.fadeIn) al*=age/e.fadeIn; if(e.fade&&artEnd(e)===e.end){const left=e.end-T; if(left<300) al*=Math.max(0,left/300);}
     if((e.rot||e.mir)&&!a.dax){ if(!mid){ x+=(a.fw/a.s/2-a.ax)*(e.s||1); y+=(a.fh/a.s/2-a.ay)*(e.s||1); mid=true; } r+=(e.rot||0)*Math.PI/180; }
     let fx=e.mir==='h'?-1:1,fy=e.mir==='v'?-1:1; if(e.flip){ const ph=age/1000*(e.flipSpd||2)*2*Math.PI; if(e.flip.includes('x')) fx*=Math.cos(ph); if(e.flip.includes('y')) fy*=Math.cos(e.flip==='xy'?ph*0.77:ph); mid=true; }
     const P={e,k,x,y,r,mid,al,fx,fy,g,fr:(e.loopAnim||k+1<a.n)?fr:0}; if(e.rise&&age<e.rise){ const u=age/e.rise-1, c1=1.4; P.sc=(e.s||1)*Math.max(0.02,1+(c1+1)*u*u*u+c1*u*u); }   // grows out of the ground with a small overshoot
@@ -1488,7 +1497,7 @@ function drawStage(now){
   if(!AR&&(CASTER.max&&CASTER.hp<CASTER.max||CASTER.fx&&(CASTER.fx.hot||CASTER.fx.buffs||healEff(CASTER,performance.now())!==100))) allyBar(CASTER,'Hero');
   FT=FT.filter(f=>now-f.t<900); for(const f of FT){ const u=(now-f.t)/900; cx.save(); cx.globalAlpha=1-u*u; cx.font=f.big?'bold 20px system-ui,sans-serif':'bold 15px system-ui,sans-serif'; cx.textAlign='center'; cx.lineWidth=3; cx.strokeStyle=isDarkHex(f.col)?'rgba(255,255,255,.85)':'rgba(0,0,0,.8)'; cx.strokeText(f.txt,f.x,f.y-u*40); cx.fillStyle=f.col||'#ffd36b'; cx.fillText(f.txt,f.x,f.y-u*40); cx.restore(); }
   if(!AR&&playing&&PHASE!=='approach'){
-    const last=Math.max(0,...inst.filter(e=>e.end).map(e=>e.end), ...inst.filter(e=>e.kind==='ev').map(e=>e.t+50));
+    const last=Math.max(0,...inst.filter(e=>e.end).map(artEnd), ...inst.filter(e=>e.kind==='ev').map(e=>e.t+50));
     const owed=inst.some(e=>e.R&&e.R.x>0&&!e.dmDone&&(e.lock||e.per||e.trg!=null||T<e.end));
     if(!contOn() && T>last+200 && inst.every(e=>e.kind!=='ev'||e.done) && (!owed||T>last+15000) && !SUMS.some(alive)){ /* summoned beasts keep the fight going */ playing=false; PHASE='idle'; const lp=document.getElementById('loop'); if(lp&&lp.checked&&view!=='catalog') waitTimer=setTimeout(()=>{ if(!playing&&view==='skills'&&playLayers) play(playLayers); },900); }
   }

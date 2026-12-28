@@ -76,7 +76,9 @@ export async function loadArt() {
   return { AT, C, casters, scen, scenImg: await loadImg(ART + 'scenery/scenery.webp'), imgs: new Map() };
 }
 // each sheet is kept decoded (ImageBitmap): a plain <img> may be dropped from the browser's decode cache and decoded again mid-fight
-async function sheet(art, src) { let p = art.imgs.get(src); if (!p) { p = loadImg(ART + src).then(im => im && window.createImageBitmap ? createImageBitmap(im, { premultiplyAlpha: 'premultiply' }).catch(() => im) : im); art.imgs.set(src, p); } return p; }
+// a download that fails is tried again; if it still fails, the next fight asks for it once more (its pieces would stay invisible otherwise)
+async function loadSheet(art, src) { for (const wait of [300, 900, 0]) { const im = await loadImg(ART + src); if (im) return im; if (wait) await new Promise(r => setTimeout(r, wait)); } art.imgs.delete(src); return null; }
+async function sheet(art, src) { let p = art.imgs.get(src); if (!p) { p = loadSheet(art, src).then(im => im && window.createImageBitmap ? createImageBitmap(im, { premultiplyAlpha: 'premultiply' }).catch(() => im) : im); art.imgs.set(src, p); } return p; }
 
 // ---------- the field in 2.5D ----------
 // The fight runs on a flat field (FW × FH stage px). The screen shows it in perspective: a spot at depth y is drawn
@@ -276,7 +278,7 @@ export class Stage {
     this.items = R.vis.map(([t, li, mv, by, fx, fy, unit, tx, ty, travel, copy]) => {
       const L = R.vis_layers[li], a = AT[L.p]; if (!a) return null;
       const s = +L.s || 1, n = +L.n || 1, anim = a.n * a.ms, dy = +L.dy || 0, dx = +L.dx || 0;
-      const it = { t0: t, L, a, mv, by, unit, from: [fx, fy], to: [tx, ty], travel, s, alpha: L.a != null && L.a !== '' ? +L.a : 1, src: this.pieceSrc(L.p, L.tint), ground: GROUNDED.has(mv), off: [dx, dy], mid: false, turn: !!+L.turn };
+      const it = { t0: t, L, a, mv, by, unit, copy, from: [fx, fy], to: [tx, ty], travel, s, alpha: L.a != null && L.a !== '' ? +L.a : 1, src: this.pieceSrc(L.p, L.tint), ground: GROUNDED.has(mv), off: [dx, dy], mid: false, turn: !!+L.turn };
       if (+L.rr) { const ang = rnd() * 6.283, rr = Math.sqrt(rnd()) * +L.rr; it.off = [dx + Math.cos(ang) * rr, dy + Math.sin(ang) * rr / 2]; }
       const pos = L.pos || DEFPOS[mv] || 'chest';
       it.posY = POS[pos] || POS.chest;   // every item has one (a chain piece is drawn on the unit it hit)
@@ -310,7 +312,7 @@ export class Stage {
         if (mv === 'burst' && +L.grow) it.s = s * (1 + copy * +L.grow);
       }
       return it; }).filter(Boolean);
-    this.items.sort((p, q) => p.t0 - q.t0); this.R = R;
+    this.items.sort((p, q) => p.t0 - q.t0); this.R = R; this.setLives();
     // warm the GPU: draw every sheet once, invisibly
     const g = this.ctx; g.save(); g.globalAlpha = 0.004; for (const im of Object.values(loaded)) if (im) g.drawImage(im, 0, 0, 1, 1, 0, 0, 1, 1); for (const c of this.tinted.values()) g.drawImage(c, 0, 0, 1, 1, 0, 0, 1, 1); g.restore();
     // camera for every engine frame, worked out once: follow the living fighters, eased
@@ -341,6 +343,17 @@ export class Stage {
       this.still = x0 < x1 ? this.fit(x0, y0, x1, y1, 700) : this.cams[0]; }
     return this.items.length;
   }
+  // How long each piece stays in the picture. A piece always shows its whole art: one whose flight (or set duration) is shorter
+  // than its art stays where it ended until the art has played once. A piece that goes on with a second move or a way back
+  // leaves at once, and its art carries on in that second flight.
+  setLives() {
+    const firsts = this.items.filter(it => it.L.next && it.L._hold == null);
+    for (const it of this.items) if (it.L._hold != null) { let b = null, bd = 1e9;
+      for (const p of firsts) { if (p.t0 > it.t0) break; const d = Math.abs(p.t0 + p.dur - it.t0); if (d < bd && p.by === it.by && p.copy === it.copy && p.L.p === it.L.p) { b = p; bd = d; } }
+      if (b) { b.goesOn = true; it.age0 = it.t0 - b.t0; } }
+    for (const it of this.items) it.life = it.goesOn ? it.dur : Math.max(it.dur, it.a.n * it.a.ms - (it.age0 || 0));
+    this.longest = this.items.reduce((m, it) => Math.max(m, it.life), 0);
+  }
   camAt(fi, k) { const a = this.cams[fi], b = this.cams[Math.min(this.cams.length - 1, fi + 1)] || a, P = this.P, A = this.aspect || 1.6;
     let w = Math.min(a.w + (b.w - a.w) * k, P.PW, P.PH * A); const h = w / A, cx = a.x + a.w / 2 + ((b.x + b.w / 2) - (a.x + a.w / 2)) * k, cy = a.y + a.w / A / 2 + ((b.y + b.w / A / 2) - (a.y + a.w / A / 2)) * k;
     return { x: Math.max(0, Math.min(P.PW - w, cx - w / 2)), y: Math.max(0, Math.min(P.PH - h, cy - h / 2)), w, h }; }
@@ -350,8 +363,8 @@ export class Stage {
 // f: {t (ms of fight), pos[i] = [x,y] field px now, act[i] = {kind, t}, alpha[i], face[i], state[i], stun[i], hit[i]}
 export function drawFightFrame(st, f, units, frameNow, now) {
   const g = st.begin(), t = f.t;
-  const live = []; for (let i = f.i0 || 0; i < st.items.length; i++) { const it = st.items[i]; if (it.t0 > t) break; if (t < it.t0 + it.dur + 50) live.push(it); }
-  while ((f.i0 || 0) < st.items.length && st.items[f.i0 || 0].t0 + 8000 < t) f.i0 = (f.i0 || 0) + 1;
+  const live = []; for (let i = f.i0 || 0; i < st.items.length; i++) { const it = st.items[i]; if (it.t0 > t) break; if (t <= it.t0 + it.life) live.push(it); }
+  while ((f.i0 || 0) < st.items.length && st.items[f.i0 || 0].t0 + st.longest < t) f.i0 = (f.i0 || 0) + 1;
   const SK_ = window.__skip || {};
   if (!SK_.fx) for (const it of live) if (it.ground) drawItem(st, g, it, t, f);
   const order = []; for (let i = 0; i < units.length; i++) if (f.pos[i]) order.push(i); order.sort((a, b) => f.pos[a][1] - f.pos[b][1]);
@@ -361,10 +374,9 @@ export function drawFightFrame(st, f, units, frameNow, now) {
 }
 const P_ = (st, x, gy, h, s) => { const P = st.P, sc = P.sc(gy); return [P.px(x, gy), P.py(gy) - h * sc, s * sc]; };
 function drawItem(st, g, it, t, f) {
-  const a = it.a, age = t - it.t0; if (age < 0 || !it.src) return; const L = it.L;
-  let alpha = it.alpha; if (it.loop && age > it.dur - 300) alpha *= Math.max(0, (it.dur - age) / 300);
-  if (it.move) {
-    if (age > it.dur) return;
+  const a = it.a, age = t - it.t0; if (age < 0 || age > it.life || !it.src) return; const L = it.L;
+  let alpha = it.alpha; if (it.loop && it.life === it.dur && age > it.dur - 300) alpha *= Math.max(0, (it.dur - age) / 300);
+  if (it.move) {   // u stays 1 once it has landed
     const hold = it.hold || 0, u = Math.max(0, Math.min(1, (age - hold) / Math.max(1, it.dur - hold)));
     const tp = it.endUnit ? f.pos[it.unit] : null, end = tp ? [tp[0], tp[1] - 35] : it.end, g1 = tp ? tp[1] : it.g1, s0 = it.start || it.from;
     let x = s0[0] + (end[0] - s0[0]) * u, y = s0[1] + (end[1] - s0[1]) * u; const gy = it.g0 + (g1 - it.g0) * u;
@@ -372,19 +384,18 @@ function drawItem(st, g, it, t, f) {
     if (it.bend) { const dx = end[0] - s0[0], dy = end[1] - s0[1], l = Math.hypot(dx, dy) || 1, b = Math.sin(u * Math.PI) * it.bend; x += -dy / l * b; y += dx / l * b * 0.5; }
     const [X, Y, S] = P_(st, x, gy, gy - y, it.s);
     const ang = Math.atan2((end[1] - s0[1]) * 2, end[0] - s0[0]); const A0 = P_(st, s0[0], it.g0, it.g0 - s0[1], 1), A1 = P_(st, end[0], g1, g1 - end[1], 1), scrAng = Math.atan2(A1[1] - A0[1], A1[0] - A0[0]);
-    const kf = Math.floor(age / a.ms);
+    const kf = Math.floor((age + (it.age0 || 0)) / a.ms);
     if (a.dax) st.drawPiece(g, L.p, kf, X, Y, S, 0, alpha, false, 1, dirOf(a, ang), it.src);
     else if (it.turn || it.turnAlways) st.drawPiece(g, L.p, kf, X, Y, S, scrAng - (+L.face || 0) * Math.PI / 180, alpha, true, 1, null, it.src);
     else st.drawPiece(g, L.p, kf, X, Y, S, 0, alpha, false, 1, null, it.src);
     return;
   }
-  if (age > it.dur) return;
   let X, Y, S;
   if (it.orbit) { const c = (it.by >= 0 && f.pos[it.by]) || it.from, ang = it.orbit.ph + age / 1000 * it.orbit.spin; [X, Y, S] = P_(st, c[0] + Math.cos(ang) * it.orbit.r, c[1] + Math.sin(ang) * it.orbit.r / 2, 35, it.s); }
   else { const who = it.atCaster ? it.by : it.unit; const fixed = it.atCaster ? it.from : it.to;
     let base = it.follow || !it.fixedAt ? ((who != null && who >= 0 && f.pos[who]) || fixed) : it.fixedAt; if (!it.follow && !it.fixedAt) it.fixedAt = [base[0], base[1]];
     const h = who != null && who >= 0 && st.R.units[who] ? st.R.units[who].h : 70; [X, Y, S] = P_(st, base[0] + it.off[0], base[1], -(it.posY(h) + it.off[1]), it.s); }
-  const kf = it.loop ? Math.floor(age / a.ms) : Math.min(a.n - 1, Math.floor(age / a.ms));
+  const kf = it.loop || it.orbit ? Math.floor(age / a.ms) : Math.min(a.n - 1, Math.floor(age / a.ms));
   const gdir = a.dax ? dirOf(a, Math.atan2((it.to[1] - it.from[1]) * 2, it.to[0] - it.from[0])) : null;
   st.drawPiece(g, L.p, kf, X, Y, S, (+L.rot || 0) * Math.PI / 180, alpha, false, 1, gdir, it.src);
 }
