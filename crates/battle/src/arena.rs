@@ -64,6 +64,16 @@ pub struct SkillPick {
     pub skill_level: Option<f64>,
 }
 
+/// The colour of a summoned ally: its own (the workshop's Beast box), else the one of the piece that summons it.
+fn ally_tint(ally: &Value, piece: &Value) -> Value {
+    let coloured = |v: &&Value| v.get("tint").is_set() || v.get("tintM").s() == "bw";
+    let Some(from) = [ally, piece].into_iter().find(coloured) else {
+        return Value::Null;
+    };
+    let keys = ["tint", "tintM", "tintS", "tintW", "tintT"];
+    obj(keys.map(|k| (k, from.get(k).clone())).to_vec())
+}
+
 /// Information carried by one cast to its impacts.
 #[derive(Clone)]
 struct Cast {
@@ -416,6 +426,7 @@ impl<'d> Arena<'d> {
                 summon: false,
                 owner: None,
                 ally_key: String::new(),
+                tint: Value::Null,
                 born: 0.0,
                 next_cast: 0.0,
                 basic: None,
@@ -2951,6 +2962,7 @@ impl<'d> Arena<'d> {
         let team = self.units[own].team;
         let id = format!("{}·{}", self.units[own].id, a.get("name").s());
         let nfx = a.get("nfx");
+        let tint = ally_tint(&a, &l.raw);
         self.units.push(Unit {
             id,
             name: a.get("name").str_or("Beast"),
@@ -2981,6 +2993,7 @@ impl<'d> Arena<'d> {
             summon: true,
             owner: Some(own),
             ally_key: key,
+            tint,
             born: now,
             next_cast: 0.0,
             basic,
