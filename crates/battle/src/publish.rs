@@ -570,7 +570,11 @@ fn sum(ls: &[Layer]) -> (f64, f64, bool, u32) {
         }
         for (h, p, g) in &l.hits {
             let s = sum(std::slice::from_ref(h));
-            let n = l.copies as f64 * l.passes() * skill::hit_prob(*p, g, &l.hits);
+            // a sub-piece plays at every hit of its parent (once if the parent does not hit)
+            let n = l.copies as f64
+                * l.impacts.max(1) as f64
+                * l.passes()
+                * skill::hit_prob(*p, g, &l.hits);
             o.0 += n * s.0;
             o.1 += n * s.1;
             o.2 |= s.2;
@@ -730,11 +734,22 @@ fn tier_text(k: &skill::Skill, t: usize) -> (String, String) {
                 format!("triệu hồi {} linh thú", s.n),
             );
         }
-        if let Debuffs::Own(list) = &l.debuffs {
-            for x in list {
-                let (e, v) = fx_text(x);
-                add(e, v);
-            }
+        // the small chance every piece has by its kind counts too, except the short flinch nearly all of them share
+        let list = match &l.debuffs {
+            Debuffs::Own(list) => list.clone(),
+            Debuffs::Default(kind) if l.impacts > 0 && !l.no_dmg => skill::dkind(kind)
+                .into_iter()
+                .filter(|x| x.stat != "flinch")
+                .map(|x| Fx {
+                    chance: skill::DCHANCE,
+                    ..x
+                })
+                .collect(),
+            _ => vec![],
+        };
+        for x in &list {
+            let (e, v) = fx_text(x);
+            add(e, v);
         }
     }
     for b in &k.buffs {

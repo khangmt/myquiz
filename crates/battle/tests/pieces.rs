@@ -125,3 +125,34 @@ fn too_many_drops_are_refused() {
     let e = prepare(&draft, &Workshop::default(), false).unwrap_err();
     assert!(e[0].contains("hits per cast"), "{e:?}");
 }
+
+#[test]
+fn a_summoned_beast_runs_to_its_target_before_it_bites() {
+    let sting =
+        json!({ "d": "show", "p": "P010", "dmg": "single", "imp": 1, "share": 10, "dbOn": 0 });
+    let beast = json!([{ "d": "summon", "p": "B20", "n": 2, "imp": 6, "every": 500, "share": 20, "hit": [sting] }]);
+    let r = fight(916, beast.clone());
+    let beasts = drawn(&r, "B20");
+    let (t0, run) = (at(beasts[0], 0), at(beasts[0], 9));
+    assert!(run >= 350.0, "{run}");
+    let next = (beasts.iter())
+        .map(|v| at(v, 0))
+        .find(|t| *t > t0)
+        .unwrap_or(1e9);
+    let hits: Vec<f64> = (r["events"].as_array().unwrap().iter())
+        .filter(|e| e[1] == "dmg" && e[5] == "K916")
+        .map(|e| e[0].as_f64().unwrap())
+        .filter(|t| *t < next)
+        .collect();
+    assert!((hits[0] - t0 - run).abs() <= 100.0, "{hits:?} {t0} {run}");
+    // the text counts the sub-piece at every bite, and names the beast's own small chance
+    let draft = json!({ "id": "K917", "name": "Beast", "type": "attack", "power": 150, "tiers": [beast, [], [], []] });
+    let p = prepare(&draft, &Workshop::default(), false).unwrap();
+    let text = p.skill["effect"].as_str().unwrap();
+    // 2 beasts x 6 bites x (20 + 10) %
+    assert!(
+        text.starts_with("360% physical damage in 24 hits"),
+        "{text}"
+    );
+    assert!(text.contains("5% chance: paralyze for 1s"), "{text}");
+}
