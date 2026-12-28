@@ -732,6 +732,7 @@ fn fight(d: &Data, v: &Value) -> String {
                 ),
                 ("range", n(u.hs.range.round())),
                 ("look", s(&u.look)),
+                ("tint", u.tint.clone()),
                 ("race", s(&u.race)),
                 ("lv", n(u.lv)),
                 ("tag", s(&u.tag)),

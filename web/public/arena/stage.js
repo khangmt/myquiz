@@ -55,6 +55,10 @@ function colourise(p, t, add) { if (t.m === 'bw') return blackWhite(p, t.th, add
       p[i] = r + (o0 - r) * m; p[i + 1] = g + (o1 - g) * m; p[i + 2] = b + (o2 - b) * m; if (add) p[i + 3] = Math.min(255, Math.round(p[i + 3] * 1.5 * Math.min(1, vv * 2.2))); } }
   return dark; }
 
+// the colour of a piece or a summoned ally, from the workshop's fields (the page's `tintOf`); null = its own colours
+function tintOf(o) { if (!o || !(o.tint || o.tintM === 'bw')) return null; const n = (k, d) => o[k] != null && o[k] !== '' ? +o[k] : d;
+  return { c: o.tint || '#ffffff', s: n('tintS', 70), w: n('tintW', 60), m: o.tintM === 'bw' ? 'bw' : '', th: n('tintT', 45) }; }
+
 // ---------- art ----------
 export async function loadArt() {
   const [pieces, casters, scen] = await Promise.all([getJSON('pieces.json'), getJSON('casters.json'), getJSON('scenery.json')]);
@@ -247,6 +251,16 @@ export class Stage {
 
   // ---- pieces ----
   pieceSrc(id, tint) { const a = this.art.AT[id]; if (!a) return null; if (tint && tint.c) { const t = this.tinted.get(id + JSON.stringify(tint)); if (t) return t; } return a.img || null; }
+  // recolours a piece's sheet once (a beast's has one row per view)
+  tintPiece(id, t) { const a = this.art.AT[id], key = id + JSON.stringify(t); if (!t || !a || !a.img || this.tinted.has(key)) return;
+    const w = (a.bd ? a.n : a.cols) * a.fw, h = (a.bd ? 5 : Math.ceil(a.n * (a.dax ? a.dirs : 1) / a.cols)) * a.fh, c = mk(w, h), g = c.getContext('2d', { willReadFrequently: true });
+    g.drawImage(a.img, a.x0, a.y0, w, h, 0, 0, w, h); try { const d = g.getImageData(0, 0, w, h); c.dark = colourise(d.data, t, a.add); g.putImageData(d, 0, 0); c._tint = true; this.tinted.set(key, c); } catch (e) { } }
+  // the same for a fighter's whole sheet: its shading stays, like the workshop's `npcFrame`
+  tintLook(id, t) { const im = this.cimg[id], key = 'look:' + id + JSON.stringify(t); if (!t || !im || this.tinted.has(key)) return;
+    const c = mk(im.width, im.height), g = c.getContext('2d'); g.drawImage(im, 0, 0);
+    g.globalCompositeOperation = t.m === 'bw' ? 'saturation' : 'color'; g.globalAlpha = t.m === 'bw' ? 1 : Math.max(0, Math.min(1, t.s / 100)); g.fillStyle = t.m === 'bw' ? '#808080' : t.c; g.fillRect(0, 0, c.width, c.height);
+    g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in'; g.drawImage(im, 0, 0); this.tinted.set(key, c); }
+  lookSrc(id, t) { return (t && this.tinted.get('look:' + id + JSON.stringify(t))) || (this.cimg && this.cimg[id]); }
   drawPiece(g, id, k, x, y, s, r, alpha, mid, fx, gdir, src) {
     const a = this.art.AT[id]; if (!a || !src) return; k = ((k % a.n) + a.n) % a.n; const G = a.dax ? (((gdir ?? 0) % a.dirs) + a.dirs) % a.dirs : 0; let i = a.dax ? G * a.n + k : k;
     let sx = (i % a.cols) * a.fw, sy = Math.floor(i / a.cols) * a.fh; const ax = a.dax ? a.dax[G] : a.ax, ay = a.dax ? a.day[G] : a.ay;
@@ -269,9 +283,9 @@ export class Stage {
     R.units.forEach(u => { if (u.look && AT[u.look]) { AT[u.look].img = loaded[AT[u.look].src]; if (AT[u.look].atk) AT[AT[u.look].atk].img = loaded[AT[AT[u.look].atk].src]; if (AT[u.look].stand) AT[AT[u.look].stand].img = loaded[AT[AT[u.look].stand].src]; } });
     this.cimg = {}; for (const c of art.casters) if (loaded[c.file]) this.cimg[c.id] = loaded[c.file];
     // tinted pieces: recolour each used sheet once
-    for (const L of R.vis_layers) { if (!L.tint || !L.tint.c || !AT[L.p] || !AT[L.p].img) continue; const key = L.p + JSON.stringify(L.tint); if (this.tinted.has(key)) continue;
-      const a = AT[L.p], im = a.img, w = a.cols * a.fw, h = Math.ceil(a.n * (a.dax ? a.dirs : 1) / a.cols) * a.fh, c = mk(w, h), g = c.getContext('2d', { willReadFrequently: true });
-      g.drawImage(im, a.x0, a.y0, w, h, 0, 0, w, h); try { const d = g.getImageData(0, 0, w, h); c.dark = colourise(d.data, L.tint, a.add); g.putImageData(d, 0, 0); c._tint = true; this.tinted.set(key, c); } catch (e) { } }
+    for (const L of R.vis_layers) { const t = tintOf(L); if (t && AT[L.p]) for (const id of [L.p, L.d === 'summon' && AT[L.p].atk]) this.tintPiece(id, t); }
+    for (const u of R.units) { u.tc = tintOf(u.tint); if (!u.tc) continue; const a = AT[u.look];
+      if (a) for (const id of [u.look, a.atk, a.stand]) this.tintPiece(id, u.tc); else this.tintLook(unitsLook(u), u.tc); }
     // every piece copy: where it goes and for how long, worked out once
     let seed = 1234567; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     R.units.forEach((u, i) => { u.h = (u.look && AT[u.look] ? 50 : this.unitH(unitsLook(u))) * (u.size || 1); u.cl = unitsLook(u); });
@@ -279,7 +293,7 @@ export class Stage {
     this.items = R.vis.map(([t, li, mv, by, fx, fy, unit, tx, ty, travel, copy, of = -1, r1, r2]) => {
       const L = R.vis_layers[li], a = AT[L.p]; if (!a || of >= 0) return null; const rnd1 = () => r1 ?? rnd(), rnd2 = () => r2 ?? rnd();
       const s = +L.s || 1, n = +L.n || 1, anim = a.n * a.ms, dy = +L.dy || 0, dx = +L.dx || 0;
-      const it = { t0: t, L, a, mv, by, unit, copy, from: [fx, fy], to: [tx, ty], travel, s, alpha: L.a != null && L.a !== '' ? +L.a : 1, src: this.pieceSrc(L.p, L.tint), ground: GROUNDED.has(mv), off: [dx, dy], mid: false, turn: !!+L.turn };
+      const it = { t0: t, L, a, mv, by, unit, copy, from: [fx, fy], to: [tx, ty], travel, s, alpha: L.a != null && L.a !== '' ? +L.a : 1, src: this.pieceSrc(L.p, tintOf(L)), ground: GROUNDED.has(mv), off: [dx, dy], mid: false, turn: !!+L.turn };
       if (+L.rr) { const ang = rnd() * 6.283, rr = Math.sqrt(rnd()) * +L.rr; it.off = [dx + Math.cos(ang) * rr, dy + Math.sin(ang) * rr / 2]; }
       const pos = L.pos || DEFPOS[mv] || 'chest';
       it.posY = POS[pos] || POS.chest;   // every item has one (a chain piece is drawn on the unit it hit)
@@ -315,7 +329,7 @@ export class Stage {
       return it; });
     // a companion is drawn like the piece it moves along with, beside it and with its own art (one behind the other in the list, so a companion's companion works too)
     R.vis.forEach((v, i) => { const lead = v[11] >= 0 && this.items[v[11]], L = R.vis_layers[v[1]], a = AT[L.p]; if (!lead || !a) return;
-      this.items[i] = Object.assign({}, lead, { L, a, lead, s: +L.s || 1, alpha: L.a != null && L.a !== '' ? +L.a : 1, src: this.pieceSrc(L.p, L.tint), loop: true, turn: !!+L.turn, turnAlways: false, side: [(lead.side ? lead.side[0] : 0) + (+L.ldx || 0), (lead.side ? lead.side[1] : 0) + (+L.ldy || 0)] }); });
+      this.items[i] = Object.assign({}, lead, { L, a, lead, s: +L.s || 1, alpha: L.a != null && L.a !== '' ? +L.a : 1, src: this.pieceSrc(L.p, tintOf(L)), loop: true, turn: !!+L.turn, turnAlways: false, side: [(lead.side ? lead.side[0] : 0) + (+L.ldx || 0), (lead.side ? lead.side[1] : 0) + (+L.ldy || 0)] }); });
     this.items = this.items.filter(Boolean); this.items.sort((p, q) => p.t0 - q.t0); this.R = R; this.setLives();
     // warm the GPU: draw every sheet once, invisibly
     const g = this.ctx; g.save(); g.globalAlpha = 0.004; for (const im of Object.values(loaded)) if (im) g.drawImage(im, 0, 0, 1, 1, 0, 0, 1, 1); for (const c of this.tinted.values()) g.drawImage(c, 0, 0, 1, 1, 0, 0, 1, 1); g.restore();
@@ -417,11 +431,11 @@ function drawUnit(st, g, u, i, f, t, now) {
     const idle = !inA && f.state[i] !== 1 && run.stand && AT[run.stand]; const a = inA ? atk : idle ? AT[run.stand] : run, id = inA && run.atk ? run.atk : idle ? run.stand : u.look;
     const k = inA ? Math.min(a.n - 1, Math.floor((t - act.t) / a.ms)) : idle ? Math.floor(now / a.ms) % a.n : f.state[i] === 1 ? Math.floor(now / run.ms) % run.n : 0;
     const d8 = ((Math.round((ang - Math.PI / 2) / (Math.PI / 4)) % 8) + 8) % 8, G = d8 <= 4 ? d8 : 8 - d8;
-    st.drawPiece(g, id, k, X + shake, Y, s, 0, al, false, d8 <= 4 ? 1 : -1, G, (AT[id] || {}).img);
-    if (hit) st.drawPiece(g, id, k, X + shake, Y, s, 0, 0.45 * al, false, d8 <= 4 ? 1 : -1, G, (AT[id] || {}).img);
+    st.drawPiece(g, id, k, X + shake, Y, s, 0, al, false, d8 <= 4 ? 1 : -1, G, st.pieceSrc(id, u.tc));
+    if (hit) st.drawPiece(g, id, k, X + shake, Y, s, 0, 0.45 * al, false, d8 <= 4 ? 1 : -1, G, st.pieceSrc(id, u.tc));
     return;
   }
-  const c = st.art.C[u.cl], im = st.cimg && st.cimg[u.cl]; if (!c || !im) return;
+  const c = st.art.C[u.cl], im = st.lookSrc(u.cl, u.tc); if (!c || !im) return;
   if (c.hero) return drawHero(st, g, u, i, f, t, now, c, im, X, Y, s, al, act, ang, hit, shake);
   let name = 'stand', kf = Math.floor(now / CMS);
   if (act && t - act.t < (c.acts[act.kind === 'cast' ? 'cast' : 'strike1'].n * CMS)) { name = act.kind === 'cast' ? 'cast' : 'strike1'; kf = Math.floor((t - act.t) / CMS); }

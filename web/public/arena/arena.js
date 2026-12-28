@@ -333,12 +333,13 @@ async function prepareFight(f) {
     f.hp[tm] = R.frames.map(fr => { let hp = 0; for (const i of idx) { const a = fr[i]; if (a && a[4] & 1) hp += R.units[i].max * a[2] / 1000; } return mx ? Math.round(hp / mx * 100) : 0; }); }
   const SS = f.S || ST; if (R.field) SS.setField(R.field.w, R.field.h);
   SS.zoom = 1.5; CAM.dx = CAM.dy = 0;   // follow mode frames everyone, never closer than ~470 px of field; each fight starts centred
-  await SS.prepare(R, u => u.summon ? null : (ART.C[u.look] ? u.look : 'C01'));
+  await SS.prepare(R, u => ART.C[u.look] ? u.look : u.summon ? null : 'C01');
   labels(f); f.shown = {};
   f.st = { t: 0, pos: [], alpha: [], act: [], face: [], state: [], stun: [], hit: f.hit, i0: 0 };
   f.ready = true; f.last = performance.now();
 }
 const NUM_PER_UNIT = 3;
+const unitHt = u => ART.C[u.look] ? ART.C[u.look].ht : u.summon ? 60 : 76;
 function drawFight(f, now) {
   const SS = f.S || ST, ox = f === fight2 ? OX2 : 0; const R = f.res; const dt = Math.max(0, Math.min(100, now - f.last)); f.last = Math.max(f.last, now);
   // once the last blow has fallen the fighters stand still, but its pieces, the fall and the numbers play to their end
@@ -369,7 +370,7 @@ function drawFight(f, now) {
   octx.save(); if (fight2) { octx.beginPath(); octx.rect(ox, 0, SS.cv.width, ov.height); octx.clip(); } octx.translate(ox, 0);
   // bars and names on the top layer (over the foliage)
   const boxes = []; for (const i of [...order].reverse()) { const u = R.units[i], a = A[i], P = F.pos[i]; if (!(F.alpha[i] >= 1)) continue;
-    const h = (u.summon ? 60 : (ART.C[u.look] ? ART.C[u.look].ht : 76)) * (u.size || 1), [x, y, sc] = SS.toScreen(P[0], P[1], h + 6);
+    const h = unitHt(u) * (u.size || 1), [x, y, sc] = SS.toScreen(P[0], P[1], h + 6);
     const bw = Math.round(44 * sc * (u.size > 1.2 ? 2 : 1)), bx = Math.round(x - bw / 2), bh = Math.max(3, Math.round(4 * sc)), by = Math.round(y);
     octx.fillStyle = '#000a'; octx.fillRect(bx - 1, by - 1, bw + 2, bh * 2); octx.fillStyle = CLUB[clubOf(u)].bar; octx.fillRect(bx, by, Math.round(bw * a[2] / 1000), bh);
     octx.fillStyle = '#5ec8ff'; octx.fillRect(bx, by + bh + 1, Math.round(bw * a[6] / 100), Math.max(1, bh >> 1));
@@ -377,7 +378,7 @@ function drawFight(f, now) {
     if (f.names[i]) { const c = f.names[i], w = c.width, h = c.height; let ny = by - h / 2 - 1;
       for (let k = 0; k < 2; k++) { if (!boxes.some(b => Math.abs(b[0] - x) < (b[2] + w) / 2 - 4 && Math.abs(b[1] - ny) < (b[3] + h) / 2 - 3)) { boxes.push([x, ny, w, h]); blitC(c, x, ny); break; } ny -= h - 2; } } }
   let w = 0; for (const x of f.nums) { if (vt >= x.t0 + 900) { f.per[x.u]--; continue; } f.nums[w++] = x; const P = F.pos[x.u]; if (!P || vt < x.t0) continue; const age = (vt - x.t0) / 900;
-    const u = R.units[x.u], h = u.summon ? 60 : (ART.C[u.look] ? ART.C[u.look].ht : 76);
+    const u = R.units[x.u], h = unitHt(u);
     const [sx_, sy_] = SS.toScreen(P[0], P[1], h + (x.name ? 30 : 18) + age * 30); octx.globalAlpha = 1 - age; blitC(x.c, sx_, sy_); } f.nums.length = w; octx.globalAlpha = 1; octx.restore();
   if (!f.done && f.t >= end) finishFight(f);
 }

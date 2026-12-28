@@ -1,5 +1,6 @@
 //! Fighters on the stage (heroes and summoned beasts) and their statuses.
 
+use crate::json::Value;
 use crate::skill::{Fx, Skill};
 use crate::stats::{HeroStats, Points};
 use std::rc::Rc;
@@ -119,6 +120,8 @@ pub struct Unit {
     pub summon: bool,
     pub owner: Option<usize>,
     pub ally_key: String,
+    /// A summoned ally's colour as the workshop saves it (`tint`, `tintM`…), for drawing it; Null = its own colours.
+    pub tint: Value,
     pub born: f64,
     pub next_cast: f64,
     pub basic: Option<Rc<Skill>>,
