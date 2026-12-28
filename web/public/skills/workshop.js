@@ -1982,7 +1982,9 @@ $('#subList').addEventListener('click',async e=>{ const b=e.target.closest('[dat
     if(W&&(W.subs||[]).includes(x.id)){ W.subs=W.subs.filter(s=>s!==x.id); renderSkEls(); renderInst(); }
     if(curSub===x.id) curSub=''; renderEls(); renderSkillList(); }
   catch(err){ b.textContent='Not removed: '+(err.message||err); } });
-const PER=10; let SKPAGE=0, SKQ='', SKPAGE_FOR=null;
+// wide screens give the list a tab of its own: more fit on a page
+const WIDE=matchMedia('(min-width:1000px) and (min-height:560px)'); let PER=WIDE.matches?40:10; WIDE.addEventListener('change',()=>{ PER=WIDE.matches?40:10; SKPAGE_FOR=null; if(D) renderSkillList(); });
+let SKPAGE=0, SKQ='', SKPAGE_FOR=null;
 function renderSkillList(){
   let list=visibleSkills(); if(curSkillId&&SKILLS[curSkillId]&&srcOk(SKILLS[curSkillId])&&!list.some(k=>k.id===curSkillId)) list.unshift(SKILLS[curSkillId]);
   if(SKQ){ const q=SKQ.toLowerCase(); list=list.filter(k=>String(k.name||'').toLowerCase().includes(q)||String(k.id||'').toLowerCase().includes(q)||String(k.han||'').toLowerCase().includes(q)); }
@@ -2111,7 +2113,10 @@ function renderSkill(){
     : t==='text'?`<label${k==='name'?' data-first':''}>${l}<input data-f="${k}" value="${esc(W[k]||'')}" maxlength="120"></label>`
     : `<label class="full">${l}<textarea data-f="${k}" rows="${t==='area'?3:2}" maxlength="2000">${esc(W[k]||'')}</textarea></label>`).join(''), used=SKF.filter(([k])=>MODE!=='combo'||['name','han','icon','desc'].includes(k)), main=used.filter(([k])=>SKMAIN.includes(k)), more=used.filter(([k])=>!SKMAIN.includes(k));
   const idBox=`<label>ID<span class="row" style="gap:4px"><input readonly value="${esc(W.id)}" style="flex:1;font-family:ui-monospace,monospace" aria-label="${MODE==='combo'?'Combo':'Skill'} ID" data-selall><button type="button" class="btn sm" data-copyid="${esc(W.id)}">Copy</button></span></label>`;
-  $('#skForm').innerHTML=field(main)+`<details class="full more" id="skRest" ${SKREST?'open':''}><summary>More settings</summary><div class="form">${idBox}${field(more)}</div></details>`;
+  const group=(title,keys,extra='')=>{ const h=field(more.filter(([k])=>keys.includes(k)))+extra; return h?`<div class="sgrp"><h4>${title}</h4><div class="form">${h}</div></div>`:''; };
+  const texts=field(more.filter(([k])=>k==='effect'||k==='desc'));
+  $('#skForm').innerHTML=field(main)+`<details class="more" id="skRest" ${SKREST?'open':''}><summary>More settings<small>${MODE==='combo'?'Chinese name, description, ID':'names, casting, range, descriptions, ID'}</small></summary>
+    ${MODE==='combo'?group('Chinese name and ID',['han'],idBox):group('Names',['han','tn'])}${group('Casting',['pose','voice','atk','range','dtype'])}<div class="sgrp"><h4>${MODE==='combo'?'Description':'Descriptions'}</h4><div class="txt2 form">${texts}</div></div>${MODE==='combo'?'':group('Realm, levels and ID',['realm','levels'],idBox)}</details>`;
   $('#skRest').addEventListener('toggle',e=>{ SKREST=e.target.open; });
   if(W.type==='beast'){ const tl=$('#skForm select[data-f="type"]'), at=tl&&tl.closest('label'); if(at) at.insertAdjacentHTML('afterend',beastPanel()); else $('#skForm').insertAdjacentHTML('afterbegin',beastPanel()); }   // right under Type
   renderSkEls(); renderInst(); renderTierBar(); renderLayers(); replay();
@@ -2358,7 +2363,12 @@ $('#subs').addEventListener('click',e=>{const b=e.target.closest('button[data-u]
 $('#srcSel').addEventListener('change',e=>{ SRC=e.target.value; if(MODE==='combo') CBSRC=SRC; else SKSRC=SRC; SKPAGE=0; renderSkillList(); });
 $('#skq').addEventListener('input',e=>{ SKQ=e.target.value.trim(); SKPAGE=0; SKPAGE_FOR=curSkillId; renderSkillList(); });
 $('#skPager').addEventListener('click',e=>{ const b=e.target.closest('[data-pg]'); if(!b) return; SKPAGE+=+b.dataset.pg; SKPAGE_FOR=curSkillId; renderSkillList(); });
-$('#sklist').addEventListener('click',e=>{ if(e.target.closest('button[data-showall]')){ onlyMine=false; selectFilter('',''); return; } const b=e.target.closest('button[data-k]'); if(b&&b.dataset.k!==curSkillId) selectSkill(b.dataset.k);});
+$('#sklist').addEventListener('click',e=>{ if(e.target.closest('button[data-showall]')){ onlyMine=false; selectFilter('',''); return; } const b=e.target.closest('button[data-k]'); if(!b) return; if(b.dataset.k!==curSkillId) selectSkill(b.dataset.k); if(b.dataset.k===curSkillId) setLeft('arena'); });
+// the left side on wide screens: the list or the arena. Picking a skill shows it in the arena
+function setLeft(x){ $('#v-skills .grid').dataset.left=x; document.querySelectorAll('.lefttabs [data-left]').forEach(b=>{ const on=b.dataset.left===x; b.setAttribute('aria-selected',on); b.tabIndex=on?0:-1; }); }
+$('.lefttabs').addEventListener('click',e=>{ const b=e.target.closest('[data-left]'); if(b) setLeft(b.dataset.left); });
+$('.lefttabs').addEventListener('keydown',e=>{ if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight') return; const x=$('#v-skills .grid').dataset.left==='arena'?'skills':'arena'; setLeft(x); $('#lt-'+x).focus(); });
+setLeft('skills'); $('#battle').open=WIDE.matches;
 $('#tiers').addEventListener('click',e=>{
   if(e.target.closest('button[data-addt]')&&W){ pushUndo(); const L=W.levels||1; if(L>=4) return; W.levels=L+1; if(!W.tiers[L].length) W.tiers[L]=clone(W.tiers[L-1]); if(!W.text[L]) W.text[L]=''; tier=L; syncLevels(); changed(false); renderTierBar(); renderLayers(); play(curLayers()); return; }
   if(e.target.closest('button[data-delt]')&&W){ pushUndo(); W.levels=Math.max(1,(W.levels||1)-1); if(tier>=W.levels) tier=W.levels-1; syncLevels(); changed(false); renderTierBar(); renderLayers(); play(curLayers()); return; }
@@ -2473,7 +2483,7 @@ function remapIds(m){ IDMAP=m||{}; const olds=Object.keys(IDMAP).filter(x=>/^[A-
 function saveIdFor(k){ if(IDMAP[k.id]) return IDMAP[k.id]; if(UNSAVED.has(k.id)&&LIVEK&&LIVEK[k.id]) return newIdFor(k); return k.id; }
 function newSkillObj(o={}){ const id=newIdFor(o);
   return Object.assign({id,elements:curEl&&curEl!=='__none'?[curEl]:[],subs:curSub&&curSub!=='__none'?[curSub]:[],mp:20,power:150,name:'New skill',han:'',realm:'',type:'attack',levels:4,effect:'',desc:'',text:['','','',''],tiers:blankTiers()},o,{id}); }
-$('#newSkill').addEventListener('click',()=>{ if(!guard()) return; const isC=MODE==='combo'; const k=isC?newSkillObj({type:'combo',levels:1,name:'New combo',mp:0,tiers:blankTiers()}):newSkillObj(); if(isC&&SRC==='cgame'){ SRC=CBSRC='combo'; $('#srcSel').value='combo'; } else if(!isC&&SRC==='game'){ SRC=SKSRC='mine'; $('#srcSel').value='mine'; } SKILLS[k.id]=k; selectSkill(k.id,true); UNSAVED.add(k.id); setDirty(true); $('#skMsg').innerHTML='<span class="dirty">'+(isC?'Not saved yet':'Not saved yet')+'</span>'; const n=document.querySelector('#skForm [data-f=name]'); if(n){ n.focus({preventScroll:true}); n.select(); } if(innerWidth<=900) $('#section').scrollIntoView(); });
+$('#newSkill').addEventListener('click',()=>{ if(!guard()) return; const isC=MODE==='combo'; const k=isC?newSkillObj({type:'combo',levels:1,name:'New combo',mp:0,tiers:blankTiers()}):newSkillObj(); if(isC&&SRC==='cgame'){ SRC=CBSRC='combo'; $('#srcSel').value='combo'; } else if(!isC&&SRC==='game'){ SRC=SKSRC='mine'; $('#srcSel').value='mine'; } SKILLS[k.id]=k; selectSkill(k.id,true); setLeft('arena'); UNSAVED.add(k.id); setDirty(true); $('#skMsg').innerHTML='<span class="dirty">'+(isC?'Not saved yet':'Not saved yet')+'</span>'; const n=document.querySelector('#skForm [data-f=name]'); if(n){ n.focus({preventScroll:true}); n.select(); } if(innerWidth<=900) $('#section').scrollIntoView(); });
 $('#dupSkill').addEventListener('click',()=>{ if(!W||!guard()) return; const k=ownCopy(newSkillObj(clone(W))); k.name=W.name+' (copy)'; SKILLS[k.id]=k; selectSkill(k.id,true); UNSAVED.add(k.id); setDirty(true); });
 // A copy is always yours: it loses the game's source tag, so it shows under "Mine" (or "Combos") and can be edited freely.
 function ownCopy(k){ delete k.source; delete k.gid; delete k.visualOnly; return k; }
@@ -3061,14 +3071,14 @@ function setMode(m){ if(m===MODE&&$('#v-skills').dataset.mode===m) return; MODE=
   $('#srcSel').innerHTML=C?'<option value="cmine">My combos</option><option value="cgame">Combos from the game</option><option value="combo">All combos</option>':'<option value="mine">My skills</option><option value="game">Skills from the game</option><option value="all">All skills</option>';
   SRC=C?CBSRC:SKSRC; $('#srcSel').value=SRC; SKQ=''; $('#skq').value=''; SKPAGE=0; SKPAGE_FOR=null;
   $('#newSkill').textContent=C?'+ New combo':'+ New skill'; $('#rglItem').textContent=C?'Combo':'Skill';
-  $('#skq').placeholder=C?'Search combos by name':'Search skills by name';
+  $('#lt-skills').textContent=C?'Combos':'Skills'; $('#skq').placeholder=C?'Search combos by name':'Search skills by name';
   document.querySelector('#skCard>h3').firstChild.textContent=C?'Combo':'Skill';
   applyPanels();
-  if(D&&Object.keys(SKILLS).length){ const ok=W&&((W.type==='combo')===C); if(!ok){ const list=visibleSkills(); selectSkill(list[0]?.id||null,true); } else { renderSkillList(); renderSkill(); } }
+  if(D&&Object.keys(SKILLS).length){ const ok=W&&((W.type==='combo')===C); if(!ok){ const list=visibleSkills(); selectSkill(list[0]?.id||null,true); setLeft('skills'); } else { renderSkillList(); renderSkill(); } }
   renderBack(); }
 function openIn(m,id,t){ const k=SKILLS[id]; if(!k) return;
   if(m==='combo') CBSRC=k.source==='game'?'cgame':'cmine'; else SKSRC=k.source==='game'?'game':'mine';
-  selectSkill(id,true); if(t!=null&&W){ tier=Math.min(t,(W.levels||4)-1); renderTierBar(); renderLayers(); }
+  selectSkill(id,true); setLeft('arena'); if(t!=null&&W){ tier=Math.min(t,(W.levels||4)-1); renderTierBar(); renderLayers(); }
   const want=m==='combo'?'#combos':'#skills';
   if(location.hash!==want) location.hash=want; else setMode(m);
   if(MODE===m){ SRC=m==='combo'?CBSRC:SKSRC; $('#srcSel').value=SRC; SKPAGE_FOR=null; renderSkillList(); }
