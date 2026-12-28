@@ -432,7 +432,7 @@ function drawBeast(st, g, it, age, alpha, f) {
   let x = s1[0], y = s1[1], to = T, id = L.p, src = it.src, k = 0;
   if (age < arrive) { const u = age / arrive; x = s0[0] + (s1[0] - s0[0]) * u; y = s0[1] + (s1[1] - s0[1]) * u; k = Math.floor(age / run.ms); alpha *= Math.min(1, age / 180); }
   else if (age < B.rest) { const n = Math.min(B.bites - 1, Math.floor((age - arrive) / B.every)), w = age - arrive - n * B.every;
-    if (w < B.atk.n * B.ms && B.atk.img) { id = run.atk || id; src = B.atk.img; k = Math.min(B.atk.n - 1, Math.floor(w / B.ms)); } }
+    if (w < B.atk.n * B.ms && B.atk.img) { id = run.atk || id; src = st.pieceSrc(id, tintOf(L)) || B.atk.img; k = Math.min(B.atk.n - 1, Math.floor(w / B.ms)); } }
   else { const w = age - B.rest, u = w / BEAST_LEAVE, d = Math.hypot(s0[0] - x, s0[1] - y) || 1, go = 140 * u; to = s0; x += (s0[0] - x) / d * go; y += (s0[1] - y) / d * go; k = Math.floor(age / run.ms); alpha *= Math.max(0, 1 - u); }
   if (q >= 0 && f.alpha && f.alpha[q] != null) alpha *= f.alpha[q];   // its target fell: it goes too
   const ang = Math.atan2((to[1] - y) * 2, to[0] - x), d8 = ((Math.round((ang - Math.PI / 2) / (Math.PI / 4)) % 8) + 8) % 8, G = d8 <= 4 ? d8 : 8 - d8;
