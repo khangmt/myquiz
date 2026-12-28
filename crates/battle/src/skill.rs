@@ -182,12 +182,32 @@ pub struct Layer {
     pub friend: Option<Friend>,
     /// Sub-pieces that play at each impact, with their chance % and exclusive group.
     pub hits: Vec<(Layer, f64, String)>,
+    /// Sub-pieces that play again and again where this piece is, for as long as it moves (or stands).
+    pub drops: Vec<Drop>,
+    /// Sub-pieces that move along with this piece. They are only seen; what they do comes from their own `drops`.
+    pub rides: Vec<Layer>,
+    /// How long the art plays once, in ms.
+    pub len: f64,
     pub summon: Option<Summon>,
     /// A second move (`next`): after the first move ends, every copy waits, then flies to a target and hits there.
     pub next: Option<Next>,
     /// The piece's own settings (with defaults), for drawing it: scale, alpha, tint, rotation, duration…
     pub raw: Value,
 }
+
+/// A sub-piece that plays every `every` ms while its parent moves (the workshop's `when: "every"`, `evMs`).
+#[derive(Clone, Debug)]
+pub struct Drop {
+    pub layer: Layer,
+    pub every: f64,
+    /// Chance in % that it plays, rolled each time.
+    pub chance: f64,
+}
+/// The shortest time between two drops in ms, and the most drops one copy of a piece makes.
+pub const DROP_MIN_MS: f64 = 50.0;
+pub const DROP_MAX: u32 = 100;
+/// How far a piece flies when its drops are counted without a fight (px).
+const DROP_DIST: f64 = 400.0;
 
 /// The second move of a piece (the workshop's `next`): where it goes after the first move, and how.
 #[derive(Clone, Debug)]
@@ -201,8 +221,6 @@ pub struct Next {
     pub speed: f64,
     /// Also hit where the first move ends.
     pub hit1: bool,
-    /// How long the art plays once, in ms (a piece that only appears returns after that).
-    pub len: f64,
 }
 impl Next {
     pub fn returns(&self) -> bool {
@@ -217,6 +235,61 @@ impl Layer {
         } else {
             1.0
         }
+    }
+    /// A number of the piece's own settings, or `d` when it is empty or 0.
+    pub fn num_or(&self, k: &str, d: f64) -> f64 {
+        match self.raw.get(k).f(0.0) {
+            v if v > 0.0 => v,
+            _ => d,
+        }
+    }
+    /// How long a piece that does not fly stays, in ms.
+    pub fn stays(&self) -> f64 {
+        let lasting = ["aura", "field", "under", "mark", "orbit"].contains(&self.mv.as_str())
+            || self.raw.get("life").s() == "dur"
+            || (self.mv == "multi" && self.raw.get("loop").truthy());
+        if lasting {
+            self.num_or("dur", 1500.0)
+        } else {
+            self.len
+        }
+    }
+    /// About how long one copy moves in ms, its second move or way back included.
+    fn moves_for(&self) -> f64 {
+        let sp = self.speed.unwrap_or(750.0);
+        let hold = self.raw.get("hold").f(0.0);
+        let first = match self.mv.as_str() {
+            "ring" => self.num_or("r", 300.0) / sp * 1000.0 + hold,
+            "scatter" => self.num_or("r", 160.0) / sp * 1000.0 + hold,
+            "pierce" | "wall" => self.num_or("range", 600.0) / sp * 1000.0,
+            "sky" => 380.0 / sp * 1000.0,
+            "appear" | "overhead" => {
+                (DROP_DIST / sp * 1000.0).max(self.num_or("hold", 250.0) + 200.0)
+            }
+            "orbit" | "chain" => self.stays(),
+            _ if self.speed.is_some() => DROP_DIST / sp * 1000.0,
+            _ => self.stays(),
+        };
+        first
+            + self
+                .next
+                .as_ref()
+                .map_or(0.0, |n| n.wait + DROP_DIST / n.speed * 1000.0)
+    }
+    /// The pieces dropped along the way, by this piece and by those that move along with it, with how many each copy makes on average.
+    pub fn dropped(&self) -> Vec<(&Layer, f64)> {
+        fn walk<'a>(l: &'a Layer, ms: f64, out: &mut Vec<(&'a Layer, f64)>) {
+            for d in &l.drops {
+                let n = (ms / d.every).floor().min(DROP_MAX as f64);
+                out.push((&d.layer, n * d.chance / 100.0));
+            }
+            for r in &l.rides {
+                walk(r, ms, out);
+            }
+        }
+        let mut out = vec![];
+        walk(self, self.moves_for(), &mut out);
+        out
     }
 }
 /// Moves that can have a second move (the workshop's `NEXT_OK`).
@@ -261,6 +334,7 @@ impl Skill {
             ls.iter().any(|l| {
                 l.friend.as_ref().map_or(false, |f| f.share > 0.0)
                     || h(&l.hits.iter().map(|x| x.0.clone()).collect::<Vec<_>>())
+                    || l.dropped().iter().any(|x| h(std::slice::from_ref(x.0)))
             })
         }
         h(&self.tiers[t.min(3)])
@@ -389,6 +463,38 @@ pub fn expand(d: &Data, ls: &Value, depth: u32) -> Vec<Value> {
     out
 }
 
+/// Pieces tied to another piece of the list by its number (`leash`) become that piece's companions (`when: "with"`).
+/// Call it on a whole, expanded level: the numbers count its pieces.
+pub fn tie(ls: Vec<Value>) -> Vec<Value> {
+    let lead = |i: usize| ls[i].get("leash").f(0.0) as usize;
+    if (0..ls.len()).all(|i| lead(i) == 0) {
+        return ls;
+    }
+    fn with(ls: &[Value], i: usize, lead: &dyn Fn(usize) -> usize) -> Value {
+        let mut o = ls[i].clone();
+        let mut hit = o.get("hit").arr().to_vec();
+        for j in (0..ls.len()).filter(|&j| j != i && lead(j) == i + 1) {
+            let mut c = with(ls, j, lead);
+            // it turned with its lead
+            if ls[i].get("turn").truthy() && !c.get("turn").is_set() {
+                c.set("turn", Value::Num(1.0));
+                c.set("face", ls[i].get("face").clone());
+            }
+            c.set("leash", Value::Null);
+            c.set("when", Value::Str("with".into()));
+            hit.push(c);
+        }
+        if !hit.is_empty() {
+            o.set("hit", Value::Arr(hit));
+        }
+        o
+    }
+    (0..ls.len())
+        .filter(|&i| lead(i) == 0)
+        .map(|i| with(&ls, i, &lead))
+        .collect()
+}
+
 /// A piece's catalogue damage defaults fill the damage fields the piece leaves empty (the page's `pieceDefaults`).
 pub fn with_defaults(d: &Data, l: &Value) -> Value {
     let mut o = l.clone();
@@ -441,16 +547,13 @@ pub fn compile_layers(d: &Data, ls: &Value, child: bool) -> Vec<Layer> {
     let list = if child {
         ls.arr().to_vec()
     } else {
-        expand(d, ls, 0)
+        tie(expand(d, ls, 0))
     };
     let mut out = Vec::new();
     for raw in &list {
         if !raw.get("p").is_set() || !raw.get("d").is_set() {
             continue;
         }
-        if !child && raw.get("leash").f(0.0) > 0.0 {
-            continue;
-        } // rides along with another piece: no own effect
         let l = with_defaults(d, raw);
         let mv = move_kind(&l);
         let dmg = l.get("dmg").s();
@@ -640,10 +743,36 @@ pub fn compile_layers(d: &Data, ls: &Value, child: bool) -> Vec<Layer> {
         } else {
             Aim::Target
         };
+        let when = |h: &Value| h.get("when").s().to_string();
+        let sub = |h: &Value| compile_layers(d, &Value::Arr(vec![h.clone()]), true);
+        let mut drops = vec![];
+        for h in l.get("hit").arr().iter().filter(|h| when(h) == "every") {
+            let every = h.get("evMs").f(200.0).max(DROP_MIN_MS);
+            let chance = h.get("hPct").num().unwrap_or(100.0).clamp(0.0, 100.0);
+            drops.extend(sub(h).into_iter().map(|layer| Drop {
+                layer,
+                every,
+                chance,
+            }));
+        }
+        let rides = (l.get("hit").arr().iter())
+            .filter(|h| when(h) == "with")
+            .filter_map(|h| sub(h).into_iter().next())
+            .map(|r| Layer {
+                impacts: 0,
+                hits: vec![],
+                friend: None,
+                summon: None,
+                next: None,
+                debuffs: Debuffs::Off,
+                ..r
+            })
+            .collect();
         let hits = l
             .get("hit")
             .arr()
             .iter()
+            .filter(|h| !matches!(when(h).as_str(), "every" | "with"))
             .map(|h| {
                 (
                     compile_layers(d, &Value::Arr(vec![h.clone()]), true),
@@ -674,7 +803,6 @@ pub fn compile_layers(d: &Data, ls: &Value, child: bool) -> Vec<Layer> {
                 wait: l.get("nextWait").f(0.0).max(0.0),
                 speed: if sp2 > 0.0 { sp2.max(50.0) } else { sp1 },
                 hit1: returns || l.get("nextHit1").truthy(),
-                len: d.pieces.get(l.get("p").s()).map_or(500.0, |p| p.len),
             })
         } else {
             None
@@ -721,6 +849,9 @@ pub fn compile_layers(d: &Data, ls: &Value, child: bool) -> Vec<Layer> {
             flinch_s: l.get("flinchS").num().unwrap_or(0.33),
             friend,
             hits,
+            drops,
+            rides,
+            len: d.pieces.get(l.get("p").s()).map_or(500.0, |p| p.len),
             summon,
             next,
             raw: l.clone(),
@@ -778,7 +909,12 @@ pub fn damage_factor(ls: &[Layer]) -> f64 {
                     pr * damage_factor(std::slice::from_ref(h))
                 })
                 .sum();
-            inst + kn * kids
+            let dropped: f64 = l
+                .dropped()
+                .iter()
+                .map(|(x, n)| n * damage_factor(std::slice::from_ref(*x)))
+                .sum();
+            inst + kn * kids + l.copies as f64 * dropped
         })
         .sum()
 }

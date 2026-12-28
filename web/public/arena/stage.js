@@ -275,8 +275,9 @@ export class Stage {
     // every piece copy: where it goes and for how long, worked out once
     let seed = 1234567; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     R.units.forEach((u, i) => { u.h = (u.look && AT[u.look] ? 50 : this.unitH(unitsLook(u))) * (u.size || 1); u.cl = unitsLook(u); });
-    this.items = R.vis.map(([t, li, mv, by, fx, fy, unit, tx, ty, travel, copy]) => {
-      const L = R.vis_layers[li], a = AT[L.p]; if (!a) return null;
+    // `of`: moves along with that other piece; r1, r2: where a random start or end is (sent when the piece drops others on its way)
+    this.items = R.vis.map(([t, li, mv, by, fx, fy, unit, tx, ty, travel, copy, of = -1, r1, r2]) => {
+      const L = R.vis_layers[li], a = AT[L.p]; if (!a || of >= 0) return null; const rnd1 = () => r1 ?? rnd(), rnd2 = () => r2 ?? rnd();
       const s = +L.s || 1, n = +L.n || 1, anim = a.n * a.ms, dy = +L.dy || 0, dx = +L.dx || 0;
       const it = { t0: t, L, a, mv, by, unit, copy, from: [fx, fy], to: [tx, ty], travel, s, alpha: L.a != null && L.a !== '' ? +L.a : 1, src: this.pieceSrc(L.p, L.tint), ground: GROUNDED.has(mv), off: [dx, dy], mid: false, turn: !!+L.turn };
       if (+L.rr) { const ang = rnd() * 6.283, rr = Math.sqrt(rnd()) * +L.rr; it.off = [dx + Math.cos(ang) * rr, dy + Math.sin(ang) * rr / 2]; }
@@ -284,13 +285,13 @@ export class Stage {
       it.posY = POS[pos] || POS.chest;   // every item has one (a chain piece is drawn on the unit it hit)
       if (['fly', 'home', 'fan', 'ring', 'sky', 'overhead', 'appear', 'scatter', 'pierce', 'wall', 'chain', 'orbit'].includes(mv)) {
         it.move = true; it.dur = Math.max(120, travel || 400);
-        if (mv === 'sky') { const spread = (+L.area > 1 || L.spreadR != null) ? (+L.spreadR || 110) : 0; const ang = rnd() * 6.283, rr = Math.sqrt(rnd()) * spread; it.end = [tx + Math.cos(ang) * rr, ty + Math.sin(ang) * rr / 2]; it.start = [it.end[0] + 60, it.end[1] - 380]; it.dur = Math.max(250, (380 / ((+L.speed || 900) / 1000))); it.endUnit = false; }
-        else if (mv === 'ring' || mv === 'scatter') { const k = n > 1 ? copy / n : rnd(); const ang = k * 6.283, r = +L.r || (mv === 'ring' ? 300 : 160); const c0 = mv === 'scatter' && L.from === 'target' ? [tx, ty - 35] : [fx, fy - 35]; it.start = c0; it.end = [c0[0] + Math.cos(ang) * r, c0[1] + Math.sin(ang) * r / 2]; it.dur = Math.max(200, r / ((+L.speed || 750) / 1000)) + (+L.hold || 0); it.hold = +L.hold || 0; }
+        if (mv === 'sky') { const spread = (+L.area > 1 || L.spreadR != null) ? (+L.spreadR || 110) : 0; const ang = rnd1() * 6.283, rr = Math.sqrt(rnd2()) * spread; it.end = [tx + Math.cos(ang) * rr, ty + Math.sin(ang) * rr / 2]; it.start = [it.end[0] + 60, it.end[1] - 380]; it.dur = Math.max(250, (380 / ((+L.speed || 900) / 1000))); it.endUnit = false; }
+        else if (mv === 'ring' || mv === 'scatter') { const k = n > 1 ? copy / n : rnd1(); const ang = k * 6.283, r = +L.r || (mv === 'ring' ? 300 : 160); const c0 = mv === 'scatter' && L.from === 'target' ? [tx, ty - 35] : [fx, fy - 35]; it.start = c0; it.end = [c0[0] + Math.cos(ang) * r, c0[1] + Math.sin(ang) * r / 2]; it.dur = Math.max(200, r / ((+L.speed || 750) / 1000)) + (+L.hold || 0); it.hold = +L.hold || 0; }
         else if (mv === 'pierce' || mv === 'wall') { const dxx = tx - fx, dyy = (ty - fy) * 2, l = Math.hypot(dxx, dyy) || 1, range = +L.range || 600; const ux = dxx / l, uy = dyy / l / 2; it.start = [fx + ux * 30, fy - 35 + dy]; it.end = [fx + ux * range, fy - 35 + dy + uy * range]; it.dur = range / ((+L.speed || 750) / 1000); if (mv === 'wall') { const spc = +L.spc || 36, m = (copy - ((+L.n || 5) - 1) / 2) * spc; it.start[0] -= uy * m * 2; it.start[1] += ux * m / 2; it.end[0] -= uy * m * 2; it.end[1] += ux * m / 2; } }
         else if (mv === 'orbit') { it.move = false; it.orbit = { r: +L.r || 70, spin: +L.spin || 4, ph: copy / Math.max(1, n) * 6.283 }; it.dur = +L.dur || 1500; }
         else if (mv === 'chain') { it.move = false; it.dur = anim; it.at = 'unit'; }
         else { const dir = tx >= fx ? 1 : -1; it.start = [fx + 30 * dir, fy - 35 + dy]; if (mv === 'overhead') { it.start = [fx + (copy - (n - 1) / 2) * 34, fy - ((R.units[by] && R.units[by].h) || 80) - 40 + dy]; it.hold = +L.hold || 250; it.turnAlways = true; }
-          if (mv === 'appear') { const ang = rnd() * 6.283, r = +L.r || 180; it.start = [tx + Math.cos(ang) * r, ty - 35 + Math.sin(ang) * r / 2]; it.hold = +L.hold || 250; it.turnAlways = true; }
+          if (mv === 'appear') { const ang = rnd1() * 6.283, r = +L.r || 180; it.start = [tx + Math.cos(ang) * r, ty - 35 + Math.sin(ang) * r / 2]; it.hold = +L.hold || 250; it.turnAlways = true; }
           if (+L._hold) it.hold = +L._hold;   // a second move (next) first waits where the first move ended
           it.endUnit = unit >= 0; it.end = [tx, ty - 35];
           if (mv === 'fan' && +L.even) { const l = Math.hypot(tx - fx, ty - fy) || 1, k = Math.min(30, l / 2) / l; it.start = [fx + (tx - fx) * k, fy + (ty - fy) * k - 35]; }   // its own straight ray
@@ -311,8 +312,11 @@ export class Stage {
         if (mv === 'line') { const dir = tx >= fx ? 1 : -1; it.off = [it.off[0] + dir * (copy + 1) * 40, it.off[1]]; }
         if (mv === 'burst' && +L.grow) it.s = s * (1 + copy * +L.grow);
       }
-      return it; }).filter(Boolean);
-    this.items.sort((p, q) => p.t0 - q.t0); this.R = R; this.setLives();
+      return it; });
+    // a companion is drawn like the piece it moves along with, beside it and with its own art (one behind the other in the list, so a companion's companion works too)
+    R.vis.forEach((v, i) => { const lead = v[11] >= 0 && this.items[v[11]], L = R.vis_layers[v[1]], a = AT[L.p]; if (!lead || !a) return;
+      this.items[i] = Object.assign({}, lead, { L, a, lead, s: +L.s || 1, alpha: L.a != null && L.a !== '' ? +L.a : 1, src: this.pieceSrc(L.p, L.tint), loop: true, turn: !!+L.turn, turnAlways: false, side: [(lead.side ? lead.side[0] : 0) + (+L.ldx || 0), (lead.side ? lead.side[1] : 0) + (+L.ldy || 0)] }); });
+    this.items = this.items.filter(Boolean); this.items.sort((p, q) => p.t0 - q.t0); this.R = R; this.setLives();
     // warm the GPU: draw every sheet once, invisibly
     const g = this.ctx; g.save(); g.globalAlpha = 0.004; for (const im of Object.values(loaded)) if (im) g.drawImage(im, 0, 0, 1, 1, 0, 0, 1, 1); for (const c of this.tinted.values()) g.drawImage(c, 0, 0, 1, 1, 0, 0, 1, 1); g.restore();
     // camera for every engine frame, worked out once: follow the living fighters, eased
@@ -347,11 +351,12 @@ export class Stage {
   // than its art stays where it ended until the art has played once. A piece that goes on with a second move or a way back
   // leaves at once, and its art carries on in that second flight.
   setLives() {
-    const firsts = this.items.filter(it => it.L.next && it.L._hold == null);
-    for (const it of this.items) if (it.L._hold != null) { let b = null, bd = 1e9;
+    const firsts = this.items.filter(it => it.L.next && it.L._hold == null && !it.lead);
+    for (const it of this.items) if (!it.lead && it.L._hold != null) { let b = null, bd = 1e9;
       for (const p of firsts) { if (p.t0 > it.t0) break; const d = Math.abs(p.t0 + p.dur - it.t0); if (d < bd && p.by === it.by && p.copy === it.copy && p.L.p === it.L.p) { b = p; bd = d; } }
       if (b) { b.goesOn = true; it.age0 = it.t0 - b.t0; } }
     for (const it of this.items) it.life = it.goesOn ? it.dur : Math.max(it.dur, it.a.n * it.a.ms - (it.age0 || 0));
+    for (const it of this.items) if (it.lead) { let c = it.lead; while (c.lead) c = c.lead; it.life = c.life; it.age0 = c.age0; }   // it comes and goes with the piece it follows
     this.longest = this.items.reduce((m, it) => Math.max(m, it.life), 0);
   }
   camAt(fi, k) { const a = this.cams[fi], b = this.cams[Math.min(this.cams.length - 1, fi + 1)] || a, P = this.P, A = this.aspect || 1.6;
@@ -382,6 +387,7 @@ function drawItem(st, g, it, t, f) {
     let x = s0[0] + (end[0] - s0[0]) * u, y = s0[1] + (end[1] - s0[1]) * u; const gy = it.g0 + (g1 - it.g0) * u;
     if (it.curve) y -= Math.sin(u * Math.PI) * it.curve * 0.5;
     if (it.bend) { const dx = end[0] - s0[0], dy = end[1] - s0[1], l = Math.hypot(dx, dy) || 1, b = Math.sin(u * Math.PI) * it.bend; x += -dy / l * b; y += dx / l * b * 0.5; }
+    if (it.side) { x += it.side[0]; y += it.side[1]; }
     const [X, Y, S] = P_(st, x, gy, gy - y, it.s);
     const ang = Math.atan2((end[1] - s0[1]) * 2, end[0] - s0[0]); const A0 = P_(st, s0[0], it.g0, it.g0 - s0[1], 1), A1 = P_(st, end[0], g1, g1 - end[1], 1), scrAng = Math.atan2(A1[1] - A0[1], A1[0] - A0[0]);
     const kf = Math.floor((age + (it.age0 || 0)) / a.ms);
@@ -390,11 +396,11 @@ function drawItem(st, g, it, t, f) {
     else st.drawPiece(g, L.p, kf, X, Y, S, 0, alpha, false, 1, null, it.src);
     return;
   }
-  let X, Y, S;
-  if (it.orbit) { const c = (it.by >= 0 && f.pos[it.by]) || it.from, ang = it.orbit.ph + age / 1000 * it.orbit.spin; [X, Y, S] = P_(st, c[0] + Math.cos(ang) * it.orbit.r, c[1] + Math.sin(ang) * it.orbit.r / 2, 35, it.s); }
+  let X, Y, S; const [sx, sy] = it.side || [0, 0];
+  if (it.orbit) { const c = (it.by >= 0 && f.pos[it.by]) || it.from, ang = it.orbit.ph + age / 1000 * it.orbit.spin; [X, Y, S] = P_(st, c[0] + Math.cos(ang) * it.orbit.r + sx, c[1] + Math.sin(ang) * it.orbit.r / 2, 35 - sy, it.s); }
   else { const who = it.atCaster ? it.by : it.unit; const fixed = it.atCaster ? it.from : it.to;
     let base = it.follow || !it.fixedAt ? ((who != null && who >= 0 && f.pos[who]) || fixed) : it.fixedAt; if (!it.follow && !it.fixedAt) it.fixedAt = [base[0], base[1]];
-    const h = who != null && who >= 0 && st.R.units[who] ? st.R.units[who].h : 70; [X, Y, S] = P_(st, base[0] + it.off[0], base[1], -(it.posY(h) + it.off[1]), it.s); }
+    const h = who != null && who >= 0 && st.R.units[who] ? st.R.units[who].h : 70; [X, Y, S] = P_(st, base[0] + it.off[0] + sx, base[1], -(it.posY(h) + it.off[1] + sy), it.s); }
   const kf = it.loop || it.orbit ? Math.floor(age / a.ms) : Math.min(a.n - 1, Math.floor(age / a.ms));
   const gdir = a.dax ? dirOf(a, Math.atan2((it.to[1] - it.from[1]) * 2, it.to[0] - it.from[0])) : null;
   st.drawPiece(g, L.p, kf, X, Y, S, (+L.rot || 0) * Math.PI / 180, alpha, false, 1, gdir, it.src);
