@@ -66,7 +66,7 @@ export async function loadArt() {
   for (const x of pieces) { const s = x.sheet; AT[x.id] = { n: s.frames, cols: s.columns, fw: s.frame_w, fh: s.frame_h, s: s.scale, ax: s.anchor_x, ay: s.anchor_y, ms: s.frame_ms, add: s.additive, dirs: x.directions, src: s.file, x0: s.x0 || 0, y0: s.y0 || 0, kind: x.kind };
     if (s.direction_anchor_x) Object.assign(AT[x.id], { dax: s.direction_anchor_x, day: s.direction_anchor_y });
     if (s.layout === 'beast_5_views') AT[x.id].bd = 1;
-    if (s.attack) { const a = s.attack; AT[x.id].atk = x.id + 'a'; AT[x.id + 'a'] = { src: a.file, x0: a.x0, y0: a.y0, n: a.frames, cols: a.columns, fw: a.frame_w, fh: a.frame_h, s: a.scale, ax: a.anchor_x, ay: a.anchor_y, ms: a.frame_ms, add: false, dirs: 8, bd: 1 }; }
+    if (s.attack) { const a = s.attack; AT[x.id].atk = x.id + 'a'; AT[x.id + 'a'] = { src: a.file, x0: a.x0, y0: a.y0, n: a.frames, cols: a.columns, fw: a.frame_w, fh: a.frame_h, s: a.scale, ax: a.anchor_x, ay: a.anchor_y, ms: a.frame_ms, add: false, dirs: 8, bd: 1, hitF: a.hit_frame }; }
     if (s.stand) { const a = s.stand; AT[x.id].stand = x.id + 's'; AT[x.id + 's'] = { src: a.file, x0: 0, y0: 0, n: a.frames, cols: a.columns, fw: a.frame_w, fh: a.frame_h, s: a.scale, ax: a.anchor_x, ay: a.anchor_y, ms: a.frame_ms, add: false, dirs: 8, bd: 1 }; } }
   // the pre-cut sheets (tools/make_lite.py): heroes keep only the actions used, cropped; beasts get their own small sheets
   const lite = await getJSON('lite/index.json').catch(() => null);
@@ -226,6 +226,7 @@ const pickDir = ang => { const o = ((Math.round(ang / (Math.PI / 4)) % 8) + 8) %
 const dirOf = (a, worldAng) => { const d = a.dirs, st = 2 * Math.PI / d; return ((Math.round((worldAng - Math.PI / 2) / st) % d) + d) % d; };
 const CMS = 65;
 const LOOPING = new Set(['aura', 'field', 'under', 'mark', 'orbit']);
+const BEAST_LEAVE = 450;   // ms a summoned beast takes to run off
 const GROUNDED = new Set(['field', 'under', 'burst']);
 const POSN = { chest: [0, -25], head: [0, -82], feet: [0, 4], ground: [0, 0], right: [45, -25], left: [-45, -25], front: [45, -25], behind: [-45, -25], sky: [0, -150], point: [0, 0] };
 const POS = Object.fromEntries(Object.entries(POSN).map(([k, v]) => [k, () => v[1]]));
@@ -277,9 +278,9 @@ export class Stage {
   async prepare(R, unitsLook) {
     const art = this.art, AT = art.AT, need = new Set();
     R.units.forEach(u => { if (u.look && AT[u.look]) { need.add(AT[u.look].src); if (AT[u.look].atk) need.add(AT[AT[u.look].atk].src); if (AT[u.look].stand) need.add(AT[AT[u.look].stand].src); } else need.add(art.C[unitsLook(u)]?.file); });
-    const pieces = new Set(R.vis_layers.map(L => L.p).filter(p => AT[p])); for (const p of pieces) need.add(AT[p].src);
+    const pieces = new Set(R.vis_layers.map(L => L.p).filter(p => AT[p])); for (const p of pieces) { need.add(AT[p].src); if (AT[p].atk) need.add(AT[AT[p].atk].src); }
     const loaded = {}; await Promise.all([...need].filter(Boolean).map(async s => loaded[s] = await sheet(art, s)));
-    for (const p of pieces) AT[p].img = loaded[AT[p].src];
+    for (const p of pieces) { AT[p].img = loaded[AT[p].src]; if (AT[p].atk) AT[AT[p].atk].img = loaded[AT[AT[p].atk].src]; }
     R.units.forEach(u => { if (u.look && AT[u.look]) { AT[u.look].img = loaded[AT[u.look].src]; if (AT[u.look].atk) AT[AT[u.look].atk].img = loaded[AT[AT[u.look].atk].src]; if (AT[u.look].stand) AT[AT[u.look].stand].img = loaded[AT[AT[u.look].stand].src]; } });
     this.cimg = {}; for (const c of art.casters) if (loaded[c.file]) this.cimg[c.id] = loaded[c.file];
     // tinted pieces: recolour each used sheet once
@@ -324,6 +325,11 @@ export class Stage {
         it.posY = (POS[pos] || POS.chest);
         if (mv === 'around') { const ang = copy / Math.max(1, n) * 6.283, r = +L.r || 70; it.off = [it.off[0] + Math.cos(ang) * r, it.off[1] + Math.sin(ang) * r / 2]; }
         if (mv === 'line') { const dir = tx >= fx ? 1 : -1; it.off = [it.off[0] + dir * (copy + 1) * 40, it.off[1]]; }
+        if (mv === 'summon') {   // a beast that is no ally: runs to its target, bites (one attack per hit of the engine), runs off
+          const atk = AT[a.atk] || a, bites = Math.max(1, L.imp != null && L.imp !== '' ? +L.imp : +L.bites || 3), every = L.every != null && L.every !== '' ? +L.every : 300;
+          const ms = Math.min(atk.ms, Math.max(every, 100) / atk.n), lead = Math.min(travel, (atk.hitF ?? Math.round(atk.n * 0.55)) * ms);
+          const side = (copy % 2 ? 1 : -1) * Math.ceil(copy / 2) * 30, rest = travel + (bites - 1) * every + atk.n * ms - lead;
+          it.beast = { atk, bites, every, ms, lead, side, rest }; it.dur = rest + BEAST_LEAVE; }
         if (mv === 'burst' && +L.grow) it.s = s * (1 + copy * +L.grow);
       }
       return it; });
@@ -410,6 +416,7 @@ function drawItem(st, g, it, t, f) {
     else st.drawPiece(g, L.p, kf, X, Y, S, 0, alpha, false, 1, null, it.src);
     return;
   }
+  if (it.beast) return drawBeast(st, g, it, age, alpha, f);
   let X, Y, S; const [sx, sy] = it.side || [0, 0];
   if (it.orbit) { const c = (it.by >= 0 && f.pos[it.by]) || it.from, ang = it.orbit.ph + age / 1000 * it.orbit.spin; [X, Y, S] = P_(st, c[0] + Math.cos(ang) * it.orbit.r + sx, c[1] + Math.sin(ang) * it.orbit.r / 2, 35 - sy, it.s); }
   else { const who = it.atCaster ? it.by : it.unit; const fixed = it.atCaster ? it.from : it.to;
@@ -418,6 +425,19 @@ function drawItem(st, g, it, t, f) {
   const kf = it.loop || it.orbit ? Math.floor(age / a.ms) : Math.min(a.n - 1, Math.floor(age / a.ms));
   const gdir = a.dax ? dirOf(a, Math.atan2((it.to[1] - it.from[1]) * 2, it.to[0] - it.from[0])) : null;
   st.drawPiece(g, L.p, kf, X, Y, S, (+L.rot || 0) * Math.PI / 180, alpha, false, 1, gdir, it.src);
+}
+function drawBeast(st, g, it, age, alpha, f) {
+  const B = it.beast, run = it.a, L = it.L, q = it.unit, T = (q >= 0 && f.pos[q]) || it.to, fw = T[0] >= it.from[0] ? 1 : -1;
+  const s0 = [it.from[0] + 34 * fw + it.off[0], it.from[1] + B.side + it.off[1]], s1 = [T[0] - 42 * fw + it.off[0], T[1] + B.side * 0.6 + it.off[1]], arrive = it.travel - B.lead;
+  let x = s1[0], y = s1[1], to = T, id = L.p, src = it.src, k = 0;
+  if (age < arrive) { const u = age / arrive; x = s0[0] + (s1[0] - s0[0]) * u; y = s0[1] + (s1[1] - s0[1]) * u; k = Math.floor(age / run.ms); alpha *= Math.min(1, age / 180); }
+  else if (age < B.rest) { const n = Math.min(B.bites - 1, Math.floor((age - arrive) / B.every)), w = age - arrive - n * B.every;
+    if (w < B.atk.n * B.ms && B.atk.img) { id = run.atk || id; src = B.atk.img; k = Math.min(B.atk.n - 1, Math.floor(w / B.ms)); } }
+  else { const w = age - B.rest, u = w / BEAST_LEAVE, d = Math.hypot(s0[0] - x, s0[1] - y) || 1, go = 140 * u; to = s0; x += (s0[0] - x) / d * go; y += (s0[1] - y) / d * go; k = Math.floor(age / run.ms); alpha *= Math.max(0, 1 - u); }
+  if (q >= 0 && f.alpha && f.alpha[q] != null) alpha *= f.alpha[q];   // its target fell: it goes too
+  const ang = Math.atan2((to[1] - y) * 2, to[0] - x), d8 = ((Math.round((ang - Math.PI / 2) / (Math.PI / 4)) % 8) + 8) % 8, G = d8 <= 4 ? d8 : 8 - d8;
+  const [X, Y, S] = P_(st, x, y, 0, it.s);
+  st.drawPiece(g, id, k, X, Y, S, 0, alpha, false, d8 <= 4 ? 1 : -1, G, src);
 }
 const SHADOW = { A: '#3d8bd9', B: '#e0567d', M: '#3a2a22' };
 function shadow(g, X, Y, s, team, al) { g.globalAlpha = 0.45 * al; g.globalCompositeOperation = 'source-over'; g.fillStyle = SHADOW[team] || SHADOW.M; g.beginPath(); g.ellipse(X, Y + 2 * s, 24 * s, 8 * s, 0, 0, 7); g.fill(); }

@@ -24,6 +24,11 @@ pub const CAST_DELAY: f64 = 250.0;
 pub const UNIT_MIN_CD: f64 = 3.0;
 pub const BITE_CD: f64 = 6.0;
 pub const BITE_RANGE: f64 = 240.0;
+/// A beast that is only a piece (no ally) runs to its target before it bites: its speed in px/s unless the piece sets
+/// `bspd`, how close it stops, and the ms from there to its first hit.
+const BEAST_SPEED: f64 = 320.0;
+const BEAST_REACH: f64 = 50.0;
+const BEAST_WINDUP: f64 = 350.0;
 pub const BASIC_RANGE: f64 = 200.0;
 /// Turbo mode: ms between two plays of one cast.
 pub const TURBO_GAP: f64 = 400.0;
@@ -1818,6 +1823,10 @@ impl<'d> Arena<'d> {
                         };
                         d / sp * 1000.0
                     }
+                    None if l.mv == "summon" => {
+                        let run = (gdist(from, self.pos(a)) - BEAST_REACH).max(0.0);
+                        run / l.num_or("bspd", BEAST_SPEED).max(50.0) * 1000.0 + BEAST_WINDUP
+                    }
                     None => 0.0,
                 };
                 let first = start + l.hit_t.unwrap_or(travel);
@@ -1846,7 +1855,7 @@ impl<'d> Arena<'d> {
                         travel: if l.speed.is_some() {
                             travel
                         } else {
-                            l.hit_t.unwrap_or(0.0)
+                            first - start
                         },
                         copy: ci,
                         of: None,
