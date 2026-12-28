@@ -179,6 +179,26 @@ details.fgrp>summary>span{flex:1}details.fgrp>summary small{font-weight:400;opac
 .eltab{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
 .eltab td,.eltab th{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left}
 .eltab input,.eltab select{width:100%;min-width:0;padding:5px 7px;font-size:15px}
+/* wide screens: the stage with the skill list under it stay in place on the left, only the settings on the right scroll */
+@media(min-width:1000px) and (min-height:560px){
+ body:has(>#v-skills:not([hidden])){height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+ body:has(>#v-skills:not([hidden]))>header{flex:none}
+ body:has(>#v-skills:not([hidden]))>header .wrap{max-width:1880px}
+ #v-skills:not([hidden]){flex:1;min-height:0}
+ #v-skills>.wrap{max-width:1880px;height:100%;padding-bottom:0;display:flex;flex-direction:column}
+ #v-skills .ribbon{flex:none;margin-bottom:10px}
+ #v-skills .grid{flex:1;min-height:0;grid-template-columns:minmax(0,46fr) minmax(0,54fr);grid-template-rows:auto minmax(0,1fr);gap:0 18px}
+ #section{display:contents}
+ #v-skills .top{position:static;grid-area:1/1}
+ #v-skills .side{grid-area:2/1;overflow:auto;padding:10px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-content:start}
+ .side>*{grid-column:1/-1}
+ .side>#backTo{grid-row:1}
+ .side>#skq{grid-area:2/1}
+ .side>#skPager{grid-area:2/2}
+ .sklist{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+ #edit{grid-area:1/2/3/3;overflow:auto;padding:0 6px 24px 0;scrollbar-gutter:stable}
+ #edit>.card:first-child{margin-top:0}
+}
 </style>
 <main id="v-skills"><div class="wrap">
  <div class="ribbon" id="ribbon">
@@ -224,6 +244,7 @@ details.fgrp>summary>span{flex:1}details.fgrp>summary small{font-weight:400;opac
     <button class="btn" id="combine">▶ Play</button>
    </div>
    </div>
+   <div id="edit">
    <div class="card" id="skCard" data-panel="skill">
     <h3>Skill</h3>
     <div class="form"><div id="skForm"></div><div id="skEls"></div></div>
@@ -269,6 +290,7 @@ details.fgrp>summary>span{flex:1}details.fgrp>summary small{font-weight:400;opac
     <p class="hint" style="margin:4px 0 0">Damage per hit = Attack × Power % × level (1, 1.35, 1.8, 2.4 for T1–T4) × instinct bonus × the piece's damage share %, ±10%, then cut by the target's resistance to the skill's damage type (capped at 75%). Each target rolls new resistances every time it spawns. A skill's damage type is its element or sub type; which resistance it meets and which status it causes on hit are set per type in the Elements tab. Poison ticks are cut by the type's resistance. Targets regenerate HP and MP every 0.5 s; frost cuts that.</p>
     </details>
    </details>
+   </div>
    </div>
   </section>
  </div>
