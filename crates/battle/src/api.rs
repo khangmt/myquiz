@@ -762,6 +762,14 @@ fn fight(d: &Data, v: &Value) -> String {
             ])
         })
         .collect();
+    // pieces that would start after the end are left out, so a companion's lead moves up in the list
+    let mut kept = 0;
+    let place: Vec<usize> = (a.vis.iter())
+        .map(|x| {
+            kept += (x.t <= a.t) as usize;
+            kept.saturating_sub(1)
+        })
+        .collect();
     json::obj(vec![
         ("winner", s(&winner)),
         ("reason", s(reason)),
@@ -804,7 +812,7 @@ fn fight(d: &Data, v: &Value) -> String {
                     .iter()
                     .filter(|x| x.t <= a.t)
                     .map(|x| {
-                        Value::Arr(vec![
+                        let mut v = vec![
                             n(x.t.round()),
                             n(x.layer as f64),
                             s(&x.mv),
@@ -816,7 +824,14 @@ fn fight(d: &Data, v: &Value) -> String {
                             n(x.to.1.round()),
                             n(x.travel.round()),
                             n(x.copy as f64),
-                        ])
+                        ];
+                        if x.of.is_some() || x.spot.is_some() {
+                            v.push(n(x.of.map_or(-1.0, |i| place[i] as f64)));
+                        }
+                        if let Some((p, q)) = x.spot {
+                            v.extend([n((p * 1e3).round() / 1e3), n((q * 1e3).round() / 1e3)]);
+                        }
+                        Value::Arr(v)
                     })
                     .collect(),
             ),

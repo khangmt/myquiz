@@ -106,13 +106,34 @@ enum Job {
         /// Where its move ended: on a unit (which may walk on until the piece leaves) or at a spot.
         from: Anchor,
         start: (f64, f64),
-        /// When its move ended and when it leaves, in ms.
+        /// When it first started, when its move ended and when it leaves, in ms.
+        began: f64,
         ended: f64,
         leaves: f64,
         copy: u32,
     },
+    /// A piece on its way drops a sub-piece where it is now, `side` px beside its path.
+    Drop {
+        layer: Rc<Layer>,
+        path: Rc<Path>,
+        side: f64,
+        chance: f64,
+    },
     /// Turbo mode: play the whole skill again.
     Repeat,
+}
+/// One move of a piece over the ground, as the arena draws it: it waits `hold` ms, then goes from `from` to `to`.
+#[derive(Clone, Copy, Debug)]
+struct Path {
+    from: (f64, f64),
+    to: Anchor,
+    t0: f64,
+    t1: f64,
+    hold: f64,
+    /// How far it bends to the side at its middle, px.
+    bend: f64,
+    /// Around `to` instead: radius, angle at the start and turn in rad/s.
+    round: Option<(f64, f64, f64)>,
 }
 #[derive(Clone, Copy, Debug)]
 enum Anchor {
@@ -131,6 +152,10 @@ pub struct Vis {
     pub to: (f64, f64),
     pub travel: f64,
     pub copy: u32,
+    /// It moves along with this other piece (its place in the list).
+    pub of: Option<usize>,
+    /// Where a piece with a random start or end is, as two numbers from 0 to 1: set when it drops pieces, so they fall where it is drawn.
+    pub spot: Option<(f64, f64)>,
 }
 struct Pending {
     at: f64,
@@ -1699,6 +1724,17 @@ impl<'d> Arena<'d> {
     /// `at`: for a sub-piece, where its parent hit (the unit it hit, or the spot). A sub-piece aimed at the target plays
     /// there, and every sub-piece starts there (a ring or a flying piece leaves from the impact, not from the caster).
     fn schedule_layer(&mut self, c: &Rc<Cast>, l: &Layer, t0: f64, at: Option<Anchor>) {
+        self.schedule_to(c, l, t0, at, None);
+    }
+    /// `goal`: what a sub-piece aims at instead of where its parent is.
+    fn schedule_to(
+        &mut self,
+        c: &Rc<Cast>,
+        l: &Layer,
+        t0: f64,
+        at: Option<Anchor>,
+        goal: Option<Anchor>,
+    ) {
         let ctx = match at {
             Some(Anchor::Unit(u)) => Some(u),
             _ => None,
@@ -1718,6 +1754,7 @@ impl<'d> Arena<'d> {
             return;
         }
         let anchors = match (at, l.aim) {
+            _ if goal.is_some() => goal.into_iter().collect(),
             (Some(a), Aim::Target) => vec![a],
             (Some(a), Aim::Spot) => {
                 let p = self.pos(a);
@@ -1773,16 +1810,15 @@ impl<'d> Arena<'d> {
                     None => 0.0,
                 };
                 let first = start + l.hit_t.unwrap_or(travel);
+                let drops = !l.dropped().is_empty();
+                let part = |k: f64| {
+                    ((start * 0.618_034 + ci as f64 * 0.754_878) * k)
+                        .fract()
+                        .abs()
+                };
+                let spot = (part(1.0), part(7.0));
                 if self.log_events {
-                    let key = l.raw.to_string();
-                    let li = match self.vis_keys.get(&key) {
-                        Some(&i) => i,
-                        None => {
-                            self.vis_layers.push(l.raw.clone());
-                            self.vis_keys.insert(key, self.vis_layers.len() - 1);
-                            self.vis_layers.len() - 1
-                        }
-                    };
+                    let li = self.vis_layer(&l.raw);
                     let (unit, to) = match (drawn, a) {
                         (Some(p), _) => (None, p),
                         (None, Anchor::Unit(u)) => (Some(u), (self.units[u].x, self.units[u].y)),
@@ -1802,7 +1838,14 @@ impl<'d> Arena<'d> {
                             l.hit_t.unwrap_or(0.0)
                         },
                         copy: ci,
+                        of: None,
+                        spot: drops.then_some(spot),
                     });
+                }
+                if drops || !l.rides.is_empty() {
+                    let path =
+                        self.first_path(c, &l, a, drawn, from, start, travel, (ci, copies), spot);
+                    self.along(c, &l, path, start, 0.0);
                 }
                 let imp = if l.impacts == 0 && !l.hits.is_empty() {
                     1
@@ -1846,6 +1889,7 @@ impl<'d> Arena<'d> {
                             layer: l.clone(),
                             from: end,
                             start: from,
+                            began: start,
                             ended: t_end,
                             leaves,
                             copy: ci,
@@ -1991,10 +2035,7 @@ impl<'d> Arena<'d> {
                     start + travel,
                 )
             }
-            "around" => (
-                round(at, num("r", 70.0), turn),
-                start + l.next.as_ref().map_or(0.0, |n| n.len),
-            ),
+            "around" => (round(at, num("r", 70.0), turn), start + l.len),
             "sky" => (at, start + (380.0 / sp * 1000.0).max(250.0)),
             "appear" | "overhead" => (
                 at,
@@ -2002,7 +2043,7 @@ impl<'d> Arena<'d> {
             ),
             _ if l.speed.is_some() => (at, start + travel.max(120.0)),
             _ if l.raw.get("life").s() == "dur" => (at, start + num("dur", 1500.0)),
-            _ => (at, start + l.next.as_ref().map_or(0.0, |n| n.len)),
+            _ => (at, start + l.len),
         }
     }
 
@@ -2014,7 +2055,7 @@ impl<'d> Arena<'d> {
         l: &Rc<Layer>,
         from: Anchor,
         start: (f64, f64),
-        (ended, leaves): (f64, f64),
+        (began, ended, leaves): (f64, f64, f64),
         copy: u32,
     ) {
         let Some(nx) = &l.next else { return };
@@ -2046,10 +2087,26 @@ impl<'d> Arena<'d> {
                     to,
                     travel: leaves - ended + travel,
                     copy,
+                    of: None,
+                    spot: None,
                 },
                 leaves - ended,
             );
         }
+        let path = Path {
+            from,
+            to: if to_caster {
+                Anchor::Unit(c.by)
+            } else {
+                Anchor::Spot(to.0, to.1)
+            },
+            t0: ended,
+            t1: leaves + travel,
+            hold: leaves - ended,
+            bend: 0.0,
+            round: None,
+        };
+        self.along(c, l, path, began, 0.0);
         let one = Rc::new(Layer {
             aoe: false,
             pass: false,
@@ -2080,6 +2137,223 @@ impl<'d> Arena<'d> {
         }
     }
 
+    /// The place of a piece's settings in what the arena gets to draw; equal ones are sent once.
+    fn vis_layer(&mut self, raw: &Value) -> usize {
+        let key = raw.to_string();
+        if let Some(&i) = self.vis_keys.get(&key) {
+            return i;
+        }
+        self.vis_layers.push(raw.clone());
+        self.vis_keys.insert(key, self.vis_layers.len() - 1);
+        self.vis_layers.len() - 1
+    }
+
+    /// The first move of one copy, for what it drops on the way.
+    #[allow(clippy::too_many_arguments)]
+    fn first_path(
+        &self,
+        c: &Cast,
+        l: &Layer,
+        a: Anchor,
+        drawn: Option<(f64, f64)>,
+        from: (f64, f64),
+        start: f64,
+        travel: f64,
+        (ci, copies): (u32, u32),
+        spot: (f64, f64),
+    ) -> Path {
+        let at = self.pos(a);
+        let turn = ci as f64 / copies.max(1) as f64 * std::f64::consts::TAU;
+        let sp = l.speed.unwrap_or(750.0);
+        let mut p = Path {
+            from,
+            to: a,
+            t0: start,
+            t1: start
+                + if travel > 0.0 {
+                    travel.max(120.0)
+                } else {
+                    400.0
+                },
+            hold: 0.0,
+            bend: 0.0,
+            round: None,
+        };
+        let mid = (ci as f64) - (copies.max(1) - 1) as f64 / 2.0;
+        if let Some((x, y)) = drawn {
+            p.to = Anchor::Spot(x, y);
+            return p;
+        }
+        match l.mv.as_str() {
+            "fan" if copies > 1 => {
+                let k = mid / (copies - 1) as f64;
+                p.bend = k * l.num_or("spread", 30.0).to_radians() * 200.0;
+            }
+            "overhead" | "appear" => {
+                p.hold = l.num_or("hold", 250.0);
+                p.t1 = p.t1.max(start + p.hold + 200.0);
+                p.from = if l.mv == "overhead" {
+                    (from.0 + mid * 34.0, from.1)
+                } else {
+                    let (r, k) = (l.num_or("r", 180.0), spot.0 * std::f64::consts::TAU);
+                    (at.0 + k.cos() * r, at.1 + k.sin() * r / 2.0)
+                };
+            }
+            "sky" => {
+                let many = l.raw.get("area").f(1.0) > 1.0 || l.raw.get("spreadR").is_set();
+                let r = if many {
+                    l.num_or("spreadR", 110.0)
+                } else {
+                    0.0
+                } * spot.1.sqrt();
+                let k = spot.0 * std::f64::consts::TAU;
+                p.from = (at.0 + k.cos() * r, at.1 + k.sin() * r / 2.0);
+                p.to = Anchor::Spot(p.from.0, p.from.1);
+                p.t1 = start + (380.0 / sp * 1000.0).max(250.0);
+            }
+            "ring" | "scatter" => {
+                let r = l.num_or("r", if l.mv == "ring" { 300.0 } else { 160.0 });
+                let k = if copies > 1 {
+                    turn
+                } else {
+                    spot.0 * std::f64::consts::TAU
+                };
+                if l.mv == "scatter" && l.raw.get("from").s() == "target" {
+                    p.from = at;
+                }
+                p.to = Anchor::Spot(p.from.0 + k.cos() * r, p.from.1 + k.sin() * r / 2.0);
+                p.hold = l.raw.get("hold").f(0.0);
+                p.t1 = start + (r / sp * 1000.0).max(200.0) + p.hold;
+            }
+            "pierce" | "wall" => {
+                let (end, t) = self.move_end(c, l, a, from, start, travel, ci, copies);
+                p.t1 = t;
+                p.to = Anchor::Spot(end.0, end.1);
+                if l.mv == "wall" && !l.raw.get("conv").truthy() {
+                    // each piece of a wall starts beside the middle and flies parallel to it
+                    let (dx, dy) = (at.0 - from.0, (at.1 - from.1) * 2.0);
+                    let (d, r) = (dx.hypot(dy).max(1.0), l.num_or("range", 600.0));
+                    p.from = (end.0 - dx / d * r, end.1 - dy / d / 2.0 * r);
+                }
+            }
+            "orbit" => {
+                let spin = match l.raw.get("spin").f(0.0) {
+                    0.0 => 4.0,
+                    v => v,
+                };
+                p.to = Anchor::Unit(c.by);
+                p.round = Some((l.num_or("r", 70.0), turn, spin));
+                p.t1 = start + l.stays();
+            }
+            _ if l.speed.is_some() && l.mv != "chain" => {}
+            _ => {
+                // it stands: on its unit if it follows it, else where the unit is now
+                p.t1 = start + l.stays();
+                let dx = l.raw.get("dx").f(0.0);
+                let (r, k) = match l.mv.as_str() {
+                    "around" => (l.num_or("r", 70.0), turn),
+                    _ => (0.0, 0.0),
+                };
+                let line = if l.mv == "line" {
+                    (ci as f64 + 1.0) * 40.0 * if at.0 >= from.0 { 1.0 } else { -1.0 }
+                } else {
+                    0.0
+                };
+                let side = (dx + line + k.cos() * r, k.sin() * r / 2.0);
+                let follows =
+                    matches!(l.mv.as_str(), "under" | "mark") || l.raw.get("att").s() == "follow";
+                if follows {
+                    p.round = Some((
+                        side.0.hypot(side.1 * 2.0),
+                        (side.1 * 2.0).atan2(side.0),
+                        0.0,
+                    ));
+                } else {
+                    p.from = (at.0 + side.0, at.1 + side.1);
+                    p.to = Anchor::Spot(p.from.0, p.from.1);
+                }
+            }
+        }
+        p
+    }
+
+    /// Where a piece on a path is over the ground at time `t`.
+    fn on(&self, p: &Path, t: f64) -> (f64, f64) {
+        let to = self.pos(p.to);
+        if let Some((r, a, spin)) = p.round {
+            let a = a + (t - p.t0) / 1000.0 * spin;
+            return (to.0 + a.cos() * r, to.1 + a.sin() * r / 2.0);
+        }
+        let u = ((t - p.t0 - p.hold) / (p.t1 - p.t0 - p.hold).max(1.0)).clamp(0.0, 1.0);
+        let (dx, dy) = (to.0 - p.from.0, to.1 - p.from.1);
+        let b = (u * std::f64::consts::PI).sin() * p.bend / dx.hypot(dy).max(1.0);
+        (p.from.0 + dx * u - dy * b, p.from.1 + dy * u + dx * b * 0.5)
+    }
+
+    /// One move of a piece: its companions are drawn beside it, and it and they drop their pieces every so many ms, counted
+    /// from when the piece first started (`began`), so a second move or a way back keeps the beat. The piece itself is the
+    /// last one in `vis`.
+    fn along(&mut self, c: &Rc<Cast>, l: &Layer, path: Path, began: f64, side: f64) {
+        let lead = self.vis.len().checked_sub(1).filter(|_| self.log_events);
+        self.along_of(c, l, &Rc::new(path), began, side, lead);
+    }
+    fn along_of(
+        &mut self,
+        c: &Rc<Cast>,
+        l: &Layer,
+        path: &Rc<Path>,
+        began: f64,
+        side: f64,
+        lead: Option<usize>,
+    ) {
+        for d in &l.drops {
+            let layer = Rc::new(d.layer.clone());
+            let k0 = ((path.t0 - began) / d.every).floor().max(0.0) as u32 + 1;
+            for k in k0..=skill::DROP_MAX {
+                let at = began + k as f64 * d.every;
+                if at > path.t1 {
+                    break;
+                }
+                self.pending.push(Pending {
+                    at,
+                    cast: c.clone(),
+                    job: Job::Drop {
+                        layer: layer.clone(),
+                        path: path.clone(),
+                        side,
+                        chance: d.chance,
+                    },
+                });
+            }
+        }
+        for r in &l.rides {
+            let mine = lead.map(|i| {
+                let layer = self.vis_layer(&r.raw);
+                let v = Vis {
+                    layer,
+                    mv: "ride".into(),
+                    of: Some(i),
+                    ..self.vis[i].clone()
+                };
+                self.vis.push(v);
+                self.vis.len() - 1
+            });
+            self.along_of(c, r, path, began, side + r.raw.get("ldx").f(0.0), mine);
+        }
+    }
+
+    /// Plays a dropped piece at a spot. One that flies leaves from there, by default to the cast's target; the others
+    /// play there unless they are aimed elsewhere.
+    fn drop(&mut self, c: &Rc<Cast>, l: &Layer, t: f64, at: (f64, f64)) {
+        let to = l.raw.get("to").s();
+        let flies =
+            ["fly", "home", "fan", "appear", "overhead", "pierce", "wall"].contains(&l.mv.as_str());
+        let main = (to == "target" || (to.is_empty() && flies))
+            .then(|| self.anchor_for(c, Aim::Target, None).first().copied())
+            .flatten();
+        self.schedule_to(c, l, t, Some(Anchor::Spot(at.0, at.1)), main);
+    }
+
     /// Adds a second flight of a piece to what the arena draws; it first waits `hold` ms where it starts.
     fn draw_leg(&mut self, mut raw: Value, mut v: Vis, hold: f64) {
         for k in [
@@ -2099,15 +2373,7 @@ impl<'d> Arena<'d> {
         }
         raw.set("d", Value::Str("fly".into()));
         raw.set("_hold", Value::Num(hold));
-        let key = raw.to_string();
-        v.layer = match self.vis_keys.get(&key) {
-            Some(&i) => i,
-            None => {
-                self.vis_layers.push(raw);
-                self.vis_keys.insert(key, self.vis_layers.len() - 1);
-                self.vis_layers.len() - 1
-            }
-        };
+        v.layer = self.vis_layer(&raw);
         self.vis.push(v);
     }
 
@@ -2179,10 +2445,22 @@ impl<'d> Arena<'d> {
                     to,
                     travel: nx.wait + travel,
                     copy: ci,
+                    of: None,
+                    spot: None,
                 },
                 nx.wait,
             );
         }
+        let path = Path {
+            from: end,
+            to: Anchor::Unit(u),
+            t0: t_end,
+            t1: land,
+            hold: nx.wait,
+            bend: 0.0,
+            round: None,
+        };
+        self.along(c, l, path, start, 0.0);
         for k in 0..imp {
             self.pending.push(Pending {
                 at: land + k as f64 * l.every,
@@ -2217,10 +2495,22 @@ impl<'d> Arena<'d> {
                 layer,
                 from,
                 start,
+                began,
                 ended,
                 leaves,
                 copy,
-            } => self.fly_back(&c, &layer, from, start, (ended, leaves), copy),
+            } => self.fly_back(&c, &layer, from, start, (began, ended, leaves), copy),
+            Job::Drop {
+                layer,
+                path,
+                side,
+                chance,
+            } => {
+                if chance >= 100.0 || self.rng.next() * 100.0 < chance {
+                    let (x, y) = self.on(&path, p.at);
+                    self.drop(&c, &layer, p.at, (x + side, y));
+                }
+            }
             Job::Repeat => self.repeat(&c),
         }
     }
@@ -2704,13 +2994,19 @@ impl<'d> Arena<'d> {
                 let mut kk = (*k).clone();
                 let fx = bite_fx(bite.get("fx").s());
                 if !fx.is_empty() {
-                    fn set(ls: &mut Vec<Layer>, fx: &[Fx]) {
+                    fn set(ls: &mut [Layer], fx: &[Fx]) {
                         for l in ls.iter_mut() {
                             l.debuffs = Debuffs::Own(fx.to_vec());
                             let mut hs: Vec<Layer> = l.hits.iter().map(|h| h.0.clone()).collect();
                             set(&mut hs, fx);
                             for (x, h) in l.hits.iter_mut().zip(hs) {
                                 x.0 = h;
+                            }
+                            for d in l.drops.iter_mut() {
+                                set(std::slice::from_mut(&mut d.layer), fx);
+                            }
+                            for r in l.rides.iter_mut() {
+                                set(std::slice::from_mut(r), fx);
                             }
                         }
                     }

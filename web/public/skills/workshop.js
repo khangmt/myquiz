@@ -179,7 +179,7 @@ const SHAPED=['fly','home','fan','sky','ring','scatter','appear','overhead','pie
 for(const k of SHAPED) DEL[k].p.splice(DEL[k].p.indexOf('a'),0,'shape','amp','waves');
 for(const k in DEL) DEL[k].p.push('ghost','ghostGap','ghostA0','ghostA1','tintM','tint','tintS','tintW','tintT','rot','fixed','yaw','mirror','flip','flipSpd','leash','ldx','ldy');
 const DMGK=['dmg','imp','every','pass','touchR','areaR','ptype','share','flinch','flinchS'];
-const LEASHED=['leash','ldx','ldy','s','a','tint','tintS','tintW','tintM','tintT','ghost','ghostGap','ghostA0','ghostA1','turn','face','rot','fixed','yaw','mirror','flip','flipSpd',...DMGK];
+const LEASHED=['leash','ldx','ldy','s','a','tint','tintS','tintW','tintM','tintT','ghost','ghostGap','ghostA0','ghostA1','turn','face','rot','fixed','yaw','mirror','flip','flipSpd'];
 for(const k in DEL) DEL[k].p.push(...DMGK);
 // chasing: moving pieces aimed at a unit follow it while they fly; they give up after a distance or when it leaves an area
 const CHASERS=['fly','home','fan','appear','overhead','orbit'];
@@ -215,6 +215,22 @@ let UPR={}; const turnOf=L=>(L.turn!=null&&L.turn!=='')?(+L.turn?1:0):(UPR[L.p]?
 let PDMG={}; const PDK=['dmg','imp','every','pass','areaR','touchR','ptype','share'];
 function pieceDefaults(L){ const d=L&&PDMG[L.p]; if(!d) return L; let o=null;
   for(const k of PDK){ if(d[k]==null||d[k]==='') continue; const cur=L[k]; if(cur==null||cur===''||(k==='dmg'&&cur==='auto')){ o=o||Object.assign({},L); o[k]=d[k]; } } return o||L; }
+// ---------- when an attached piece plays ----------
+// A piece in another piece's list (hit) plays at its impacts, or, with `when`: 'every' = again and again (each evMs ms) where that
+// piece is while it moves or stands; 'with' = moves along with it, ldx / ldy px beside it. A companion is only seen: what it does
+// comes from the pieces it drops itself.
+const DROP_MIN=50, DROP_MAX=100, DROP_DIST=400;   // shortest gap ms, most drops of one piece, and the flight px assumed when counting them (as in the game, crates/battle/src/skill.rs)
+const isDrop=h=>!!h&&h.when==='every', isRide=h=>!!h&&h.when==='with', onHits=L=>((L&&L.hit)||[]).filter(h=>h&&!isDrop(h)&&!isRide(h)), dropGap=h=>Math.max(DROP_MIN,+h.evMs||200);
+const FLIERS=['fly','home','fan','appear','overhead','pierce','wall'];   // dropped, these fly from there to the cast's target
+// older skills tie a piece to layer number `leash`: it becomes that layer's companion. The list keeps its places (null where one was tied).
+function tie(ls){ const lead=L=>L?Math.trunc(+L.leash||0):0; if(!(ls||[]).some(L=>lead(L)>0)) return ls||[];
+  const grow=i=>{ const o=Object.assign({},ls[i]), more=[]; ls.forEach((x,j)=>{ if(j===i||lead(x)!==i+1) return; const c=grow(j); if(+o.turn&&(c.turn==null||c.turn==='')){ c.turn=1; c.face=o.face; } delete c.leash; c.when='with'; more.push(c); }); if(more.length) o.hit=(o.hit||[]).concat(more); return o; };
+  return ls.map((L,i)=>L&&!(lead(L)>0)?grow(i):null); }
+// about how long one copy of a piece moves (second move or way back included), to count what it drops
+function moveMs(L){ const k=moveKind(L), num=(x,d)=>+L[x]>0?+L[x]:d, sp=Math.max(50,+L.speed||(k==='sky'?900:750)), hold=+L.hold||0, stay=['aura','field','under','mark','orbit'].includes(k)||L.life==='dur'?num('dur',1500):lenMs(L.p);
+  const first=k==='ring'?num('r',300)/sp*1000+hold:k==='scatter'?num('r',160)/sp*1000+hold:k==='pierce'||k==='wall'?num('range',600)/sp*1000:k==='sky'?380/sp*1000:k==='appear'||k==='overhead'?Math.max(DROP_DIST/sp*1000,num('hold',250)+200):k==='fly'||k==='home'||k==='fan'||k==='dash'?DROP_DIST/sp*1000:stay;
+  return first+(nextOn(L)||returnsOn(L)?(+L.nextWait||0)+DROP_DIST/(+L.nextSpd||sp)*1000:0); }
+const dropCount=(h,ms)=>Math.min(DROP_MAX,Math.floor(ms/dropGap(h)));
 function resolveDmg(L,child){ L=pieceDefaults(L);
   const g=GHIT[L.p], rep=g&&g.rule.startsWith('repeat');
   if(L&&L.d==='show') L=Object.assign({},L,{d:moveKind(L)});
@@ -254,20 +270,25 @@ function reachN1(L){ if(L&&L.d==='show') L=Object.assign({},L,{d:moveKind(L)}); 
 function poisonTicks(po,K,gapMs){ const m=Math.max(1,+po.ticks||6), iv=COMBAT.tick_interval(m,+po.secs||3.3), mode=po.mode||'refresh';
   if(K<=0) return 0; if(mode==='stack') return K*m; if(mode==='ignore') return m*Math.max(1,Math.ceil(K*gapMs/Math.max(1,m*iv)));
   return m+(K-1)*Math.min(m,Math.floor(gapMs/iv)); }
-function dmgModel(layers,dtype,skFx,child,out,path){ out=out||{F:0,multi:0,other:0,rows:[]}; skFx=skFx||{}; if(!child&&!path) layers=expandCombos(layers||[]);
-  (layers||[]).forEach((L,i)=>{ if(!L||!L.p||!L.d||(!child&&+L.leash>0)) return; const R=resolveDmg(L,!!child), N=reachN(L)*(returnsOn(L)?2:1), P=(path||'')+(path?'.':'')+(i+1);
+function dmgModel(layers,dtype,skFx,child,out,path){ out=out||{F:0,multi:0,other:0,rows:[]}; skFx=skFx||{}; if(!child&&!path) layers=tie(expandCombos(layers||[]));
+  (layers||[]).forEach((L,i)=>{ if(!L||!L.p||!L.d) return; const R=resolveDmg(L,!!child), N=reachN(L)*(returnsOn(L)?2:1), P=(path||'')+(path?'.':'')+(i+1);
     const t=R.ptype||dtype||'phys', TI=typeInfo(t), tf=TI.fx||{}, S=R.noDmg?0:R.share/100, K=N*R.x, gap=R.x>1?R.every:(+L.gap||0);
     let inst=0, pois=0;
     { const FR=resolveFriend(L); if(FR){ if(FR.share>0) out.H=(out.H||0)+N*FR.x*FR.share/100*(1+(skFx.hot&&skFx.hot.on?(+skFx.hot.pct||30)/100*Math.max(1,+skFx.hot.ticks||6):0)); out.rows.push({path:P,p:L.p,d:L.d,N,X:FR.x,S:FR.share,type:FR.share>0?'heal':'buff',t:'friends',inst:0,pois:0,kids:0,f:0,child:!!child,rad:0}); } }
     if(R.x>0){ inst=K*S; if(skFx.poison&&skFx.poison.on) pois=S*(+skFx.poison.pct||30)/100*poisonTicks(skFx.poison,K,gap);
       const pd=layerDebuffs(L,R,t).find(b=>b&&b.stat==='poison'); if(pd&&S>0){ const tk=Math.max(1,Math.round(+pd.secs||6)); pois+=S*(+pd.val||0)/100/tk*(+pd.chance==null||pd.chance===''?1:Math.min(100,+pd.chance)/100)*poisonTicks({ticks:tk,secs:+pd.secs||6,mode:'refresh'},K,gap); } }
     const pr=child?hitProb(L,layers):1; inst*=pr; pois*=pr;   // an impact piece with a chance counts by how often it happens
-    const sub=dmgModel(L.hit,dtype,skFx,true,null,P), KN=(L.d==='chain'?(child?0:1):N)*pr, kids=KN*sub.F, f=inst+pois+kids; // a top-level chain puts its hit pieces on the main target once
+    const sub=dmgModel((L.hit||[]).map(h=>isDrop(h)||isRide(h)?null:h),dtype,skFx,true,null,P), KN=(L.d==='chain'?(child?0:1):N)*pr, kids=KN*sub.F, f=inst+pois+kids; // a top-level chain puts its hit pieces on the main target once
     const multi=R.x>0&&(R.type==='aoe'||R.pass||moveKind(L)==='multi'||(L.d==='sky'&&N>1)), chainJ=(L.d==='chain'?(L.chain!=null?+L.chain:2):+L.chain||0);
     out.F+=f; out.multi+=(multi?inst+pois:0)+KN*sub.multi; out.other+=chainJ*(R.x*S)*pr+KN*sub.other; out.multi+=0;
     const sc=+v(L,'s')||1, rad=R.type==='aoe'?(R.areaR!=null?R.areaR:Math.max(areaOf(L.p,sc,L.rot),R.touchR||touchOf(L.p,sc))):(R.touchR||touchOf(L.p,sc));
     out.rows.push({path:P,p:L.p,d:L.d,N,X:R.x,S:R.share,type:R.x?R.type+(R.pass?' pass':''):'none',t,inst,pois,kids,f,child:!!child,rad:Math.round(rad)});
-    out.rows.push(...sub.rows); });
+    out.rows.push(...sub.rows);
+    // the pieces it drops on its way, and those its companions drop
+    const drops=(X,ms,at)=>(X.hit||[]).forEach((h,j)=>{ if(isRide(h)) drops(h,ms,at+'.'+(j+1)); if(!isDrop(h)) return; const n=dropCount(h,ms)*Math.max(1,reachN(L))*pr; if(!n) return;
+      const D=dmgModel(X.hit.map((x,q)=>q===j?Object.assign({},x,{hGrp:''}):null),dtype,skFx,true,null,at); out.F+=n*D.F; out.multi+=n*D.multi; out.other+=n*D.other; if(D.H) out.H=(out.H||0)+n*D.H;
+      out.rows.push(...D.rows.map(r=>Object.assign({},r,{N:r.N*n,inst:r.inst*n,pois:r.pois*n,kids:r.kids*n,f:r.f*n}))); });
+    drops(L,moveMs(L),P); });
   return out; }
 function cdOf(k,t){ if(!k) return 0; const c=k.cd; return Array.isArray(c)?(+c[t]||0):(+c||0); }
 // MP cost of T t: a list gives each T its own cost; one number rises 30 % per T
@@ -292,9 +313,9 @@ SELS.usLv=['Level of the skills set here',{'-2':'T1, or T2 if summoned at T3/T4'
 const TINT_PRESETS={'':'No colour change','#5ab4ff':'Ice blue','#4dff6a':'Poison green','#b06bff':'Violet','#ff3b3b':'Blood red','#ff8a2a':'Fire orange','#ffd23d':'Gold','#3dffc0':'Jade','#ff5fc8':'Pink','#ffffff':'White','#9aa4b4':'Silver grey','#4a1a7a':'Dark purple','#3a0a0a':'Dark blood','#101014':'Black shadow'};
 // repeat: a piece (and its impact pieces) plays again rep times, repGap ms apart; each repeat picks its targets when it starts
 for(const k in DEL){ const p=DEL[k].p; if(p.includes('rep')) continue; const i=p.indexOf('t'); p.splice(i<0?0:i+1,0,'rep','repGap'); }
-const PRM={rep:['Repeat (times it plays)',1,1,20,1],repGap:['Delay between repeats ms',250,0,5000,10],nextWait:['Pause before the second move ms',0,0,3000,10],nextSpd:['Speed of the second move (0 = same as the first)',0,0,4000,10],nextCurve:['Curve of the second move px',60,0,400,5],chaseD:['Stop chasing after flying px (0 = never)',0,0,3000,10],chaseR:['Give up when the target is this far from the start px (0 = never)',0,0,3000,10],lag:['Follow delay ms',250,0,3000,10],stag:['Delay between targets ms',0,0,2000,10],tintS:['Colour strength %',70,0,100,5],tintW:['Keep the bright core white %',60,0,100,5],tintT:['Turns white above brightness %',45,1,99,1],t:['Start ms',0,0,10000,50],n:['Count',1,1,60,1],gap:['Gap ms (min)',0,0,3000,10],gapMax:['Gap max ms',0,0,5000,10],nMax:['Count max',1,1,60,1],hitT:['Impact at ms','',0,10000,10],inner:['Distance to centre px','',0,400,5],rr:['Random radius px',0,0,400,5],s:['Scale',1,0.1,5,0.1],dx:['Move X px',0,-400,400,5],dy:['Move Y px',0,-400,400,5],
+const PRM={evMs:['Every … ms',200,DROP_MIN,10000,10],rep:['Repeat (times it plays)',1,1,20,1],repGap:['Delay between repeats ms',250,0,5000,10],nextWait:['Pause before the second move ms',0,0,3000,10],nextSpd:['Speed of the second move (0 = same as the first)',0,0,4000,10],nextCurve:['Curve of the second move px',60,0,400,5],chaseD:['Stop chasing after flying px (0 = never)',0,0,3000,10],chaseR:['Give up when the target is this far from the start px (0 = never)',0,0,3000,10],lag:['Follow delay ms',250,0,3000,10],stag:['Delay between targets ms',0,0,2000,10],tintS:['Colour strength %',70,0,100,5],tintW:['Keep the bright core white %',60,0,100,5],tintT:['Turns white above brightness %',45,1,99,1],t:['Start ms',0,0,10000,50],n:['Count',1,1,60,1],gap:['Gap ms (min)',0,0,3000,10],gapMax:['Gap max ms',0,0,5000,10],nMax:['Count max',1,1,60,1],hitT:['Impact at ms','',0,10000,10],inner:['Distance to centre px','',0,400,5],rr:['Random radius px',0,0,400,5],s:['Scale',1,0.1,5,0.1],dx:['Move X px',0,-400,400,5],dy:['Move Y px',0,-400,400,5],
  a:['Opacity',1,0,1,0.05],dur:['Duration ms',1500,100,10000,50],grow:['Grow each',0,0,2,0.05],speed:['Speed px/s',750,50,4000,10],curve:['Curve px',100,0,400,10],
- spread:['Spread °',30,0,180,1],r:['Radius px',70,0,400,5],area:['Count',1,1,40,1],spreadR:['Random radius px',110,0,400,5],spin:['Spin',4,-20,20,0.5],face:['Art points at °',0,-180,180,5],hold:['Wait before flying ms',300,0,5000,50],chain:['Jumps to more targets',0,0,10,1],range:['Max distance px',600,50,1500,10],share:['Damage share %',100,0,1000,5],imp:['Impacts (0 = no damage)',1,0,200,1],every:['ms between impacts',300,0,10000,10],touchR:['Touch radius px (0 = art size)',0,0,600,5],areaR:['Area radius px (empty = art size)','',10,600,5],tick:['Tick every ms',500,50,5000,50],hitsMax:['Max hits per enemy (0 = no limit)',0,0,200,1],nHit:['Hits per impact',1,1,50,1],nGap:['ms between those hits',200,0,5000,10],spc:['Spacing px',36,4,200,1],amp:['Curve size px',40,-300,300,5],waves:['Waves',2,0.5,12,0.5],flipSpd:['Flips per second',2,0.1,20,0.1],leash:['Leash to layer # (0 = off)',0,0,12,1],ldx:['Leash offset X px',0,-300,300,1],ldy:['Leash offset Y px',0,-300,300,1],wait:['Pause between jumps ms',80,0,3000,10],flinch:['Flinch chance % (0 = none)',0,0,100,5],flinchS:['Flinch seconds',0.33,0.05,5,0.05]};
+ spread:['Spread °',30,0,180,1],r:['Radius px',70,0,400,5],area:['Count',1,1,40,1],spreadR:['Random radius px',110,0,400,5],spin:['Spin',4,-20,20,0.5],face:['Art points at °',0,-180,180,5],hold:['Wait before flying ms',300,0,5000,50],chain:['Jumps to more targets',0,0,10,1],range:['Max distance px',600,50,1500,10],share:['Damage share %',100,0,1000,5],imp:['Impacts (0 = no damage)',1,0,200,1],every:['ms between impacts',300,0,10000,10],touchR:['Touch radius px (0 = art size)',0,0,600,5],areaR:['Area radius px (empty = art size)','',10,600,5],tick:['Tick every ms',500,50,5000,50],hitsMax:['Max hits per enemy (0 = no limit)',0,0,200,1],nHit:['Hits per impact',1,1,50,1],nGap:['ms between those hits',200,0,5000,10],spc:['Spacing px',36,4,200,1],amp:['Curve size px',40,-300,300,5],waves:['Waves',2,0.5,12,0.5],flipSpd:['Flips per second',2,0.1,20,0.1],leash:['Leash to layer # (0 = off)',0,0,12,1],ldx:['Beside it: X px (right +)',0,-300,300,1],ldy:['Beside it: Y px (down +)',0,-300,300,1],wait:['Pause between jumps ms',80,0,3000,10],flinch:['Flinch chance % (0 = none)',0,0,100,5],flinchS:['Flinch seconds',0.33,0.05,5,0.05]};
 Object.assign(PRM,{chopMs:['Swing time ms',220,60,3000,10],chopHold:['Stays after the chop ms',350,0,5000,10],chopFrom:['Starts at angle ° (0 = lying flat, − = raised)',0,-120,90,5],chopTo:['Ends at angle ° (90 = straight down)',90,0,200,5],
   uStr:['Ally strength % (its HP and attack, on top of its own stats)',100,10,1000,5],
   us0:['Ally skill 1 (this skill overrides)',''],us1:['Ally skill 2 (this skill overrides)',''],us2:['Ally skill 3 (this skill overrides)',''],us3:['Ally skill 4 (this skill overrides)',''],usLv:['Level of the skills set here','-2'],
@@ -438,8 +459,8 @@ const lenMs=id=>{const a=AT[id]; return a? a.n*a.ms : 500;};
 // When a piece leaves the picture (e.end is when its move ends and its damage is settled). A piece always shows its whole art: one
 // that lands, touches somebody or loses the unit it follows before that stays where it is until its art has played once. A piece that
 // goes on (second move, way back, next jump) leaves when it does (a jump: at hop), and its art carries on in that next flight (a0 = when the art began).
-function goesOn(e){ const c=e.lead||e; return !!c.goBack||(!!c.cont&&!c.gone); }
-function artEnd(e){ const c=e.lead||e; return c.jump===1?Math.max(e.end,c.hop):!e.p||e.beast||e.end==null||goesOn(e)?e.end:Math.max(e.end,(e.a0??e.t)+lenMs(e.p)); }
+function goesOn(e){ let c=e; while(c.lead) c=c.lead; return !!c.goBack||(!!c.cont&&!c.gone); }
+function artEnd(e){ if(e.lead&&!goesOn(e)) return Math.max(artEnd(e.lead),(e.a0??e.t)+lenMs(e.p)); const c=e.lead||e; return c.jump===1?Math.max(e.end,c.hop):!e.p||e.beast||e.end==null||goesOn(e)?e.end:Math.max(e.end,(e.a0??e.t)+lenMs(e.p)); }
 function fitDraw(ctx,id,now,W,H,still,rot,mir,g,tint){
   const a=AT[id]; ctx.clearRect(0,0,W,H); if(!a) return;
   const turned=Math.abs(+rot||0)===90, w0=a.fw/a.s, h0=a.fh/a.s, w=turned?h0:w0, h=turned?w0:h0, sc=Math.min(1.4,(W-8)/w,(H-8)/h);
@@ -532,10 +553,22 @@ function dress(e,L){
   const pt=u=>{ const r=m0(u), q=Math.max(0,Math.min(1,((r[0]-P0[0])*ux+(r[1]-P0[1])*uy)/len)), [a,b]=f(q), k=amp*env(q); return [r[0]+nx*a*k+ux*b*k*-1, r[1]+ny*a*k+uy*b*k*-1, r[2]]; };
   e.move=u=>{ const p=pt(u), u2=Math.min(1,u+0.004), p2=u2>u?pt(u2):pt(Math.max(0,u-0.004)), dx=(u2>u?1:-1)*(p2[0]-p[0]), dy=(u2>u?1:-1)*(p2[1]-p[1]); return [p[0],p[1],Math.hypot(dx,dy)>0.01?Math.atan2(dy,dx):p[2]]; };
   e.shaped=1; }
-function leashSpawn(L,me,k){ const SN=layerSnd(L), s=+v(L,'s')||1, al=+v(L,'a'), ox=+L.ldx||0, oy=+L.ldy||0;
-  inst.filter(e=>e.lay===k&&e.p&&e.cid===CASTN).forEach(e=>{ const c={lead:e,ox,oy,p:L.p,t:e.t,end:e.end,s,a:al,x:e.x!=null?e.x+ox:undefined,y:e.y!=null?e.y+oy:undefined,loopAnim:true,dir:e.dir,centre:e.centre,turn:L.turn?1:e.turn,face:L.turn?(+L.face||0):e.face,follow:e.follow,ground:e.ground,fade:e.fade,fadeIn:e.fadeIn,snd:SN,lay:me};
-    if(e.move) c.move=u=>{ const r=e.move(u); return [r[0]+ox,r[1]+oy,r[2]]; };
-    if(L.flip){ c.flip=L.flip; c.flipSpd=+v(L,'flipSpd'); } if(+L.rot) c.rot=+L.rot; if(L.mirror) c.mir=L.mirror; inst.push(c); }); }
+// every frame, after a piece has started: its companions join it, and it drops its pieces, counted from when it first started, so a second
+// move, a way back or a next jump keeps the beat
+function companions(T){ for(const e of inst.slice()){ const L=e.L, a0=e.a0??e.t; if(!e.p||e.beast||!L||!L.hit||T<e.t) continue;
+  if(!e.joined){ e.joined=1; for(const h of L.hit) if(isRide(h)&&h.p) inst.push(rideOn(e,h)); }
+  L.hit.forEach((h,i)=>{ if(!isDrop(h)||!h.p) return; const D=e.drops||(e.drops={}), gap=dropGap(h); if(D[i]==null) D[i]=Math.floor((e.t-a0)/gap)+1;
+    while(D[i]<=DROP_MAX&&a0+D[i]*gap<=Math.min(T,e.end)){ const t=a0+D[i]++*gap; if(Math.random()*100>=hitPct(h)) continue; const at=groundOf(e,t), i0=inst.length;
+      spawn(Object.assign({},h,{from:'',fromAt:''}),t,{src:at,tg:!h.to&&FLIERS.includes(h.d)?undefined:at,child:1,drop:1,sc:e.sc}); for(let k=i0;k<inst.length;k++) inst[k].dropped=1; } }); } }
+function rideOn(e,L){ const ox=+L.ldx||0, oy=+L.ldy||0, c={lead:e,ox,oy,L,R:{type:'single',x:0,on:''},FR:null,shaped:1,p:L.p,t:e.t,a0:e.a0,end:e.end,s:+v(L,'s')||1,a:+v(L,'a'),loopAnim:true,dir:e.dir,centre:e.centre,turn:+L.turn?1:0,face:+L.face||0,follow:e.follow,ground:e.ground,fade:e.fade,fadeIn:e.fadeIn,snd:layerSnd(L)};
+  for(const k of ['sc','faceW','dropped']) if(e[k]!=null) c[k]=e[k];
+  if(e.move) c.move=u=>{ const r=e.move(u); return [r[0]+ox,r[1]+oy,r[2],r[3]]; }; else { c.x=e.x+ox; c.y=e.y+oy; }
+  dress(c,L); return c; }
+// the spot on the ground under a piece at time t (a companion: beside the spot under the piece it follows)
+function groundOf(e,t){ let c=e, ox=0; while(c.lead){ ox+=c.ox; c=c.lead; } const u=Math.min(1,Math.max(0,(t-c.t)/Math.max(1,c.end-c.t)));
+  if(c.move){ const r=c.move(u); if(c.L&&c.L.d==='sky'){ const l=c.move(1); return {x:l[0]+ox,y:l[1]+10}; } return {x:r[0]+ox,y:c.ground?r[1]:r[1]+(c.alt?c.alt(u):35)}; }
+  if(c.chop){ const p=chopTip(c.chop,t-c.t); return {x:p.x+ox,y:p.y+25}; }
+  return c.gp?{x:c.gp.x+ox,y:c.gp.y}:{x:c.x+ox,y:c.y}; }
 const nowT=()=>playing?(performance.now()-tStart)*speed:0;
 // ---------- sides: who casts, who are its foes and mates ----------
 // The workshop has one side (the hero, its allies, the enemies). The arena runs many casters at once: each spawn carries its side
@@ -563,7 +596,7 @@ function spawn0(L,t0,ctx){
   // when both land on the same unit, the random / nearest one is picked again among the others (or it starts from the caster).
   const PICK=['rndE','nearE','ally','allyLow']; let toU=L.to?anchorOf(L.to,ctx):(ctx.tg||S.main), frU=L.from?anchorOf(L.from,ctx):null;
   if(frU&&toU&&frU===toU&&frU.home&&L.d!=='show'){ if(PICK.includes(L.from)) frU=anchorOf(L.from,ctx,toU)||S.me; else if(PICK.includes(L.to)){ const o=anchorOf(L.to,ctx,frU); if(o) toU=o; } }
-  const CC=frU?shifted(frU,L.fromAt):shifted(S.me,L.fromAt), src=frU?shifted(frU,L.fromAt):shifted(ctx.src||S.me,L.fromAt), tg=shifted(toU,L.d==='show'?'':L.toAt), onCaster=CC===S.me;
+  const CC=frU?shifted(frU,L.fromAt):shifted(ctx.drop?ctx.src:S.me,L.fromAt), src=frU?shifted(frU,L.fromAt):shifted(ctx.src||S.me,L.fromAt), tg=shifted(toU,L.d==='show'?'':L.toAt), onCaster=CC===S.me;
   const unitOf=u=>u&&(u.unit||u), stickQ=pt=>{ const u=unitOf(pt); return u&&(u.home||u===S.me)?(u===S.me?null:u):(L.to==='spot'||L.to==='caster')?null:(q=>q&&Math.hypot(q.x-pt.x,(q.y-pt.y)*2)<=60?q:null)(nearT(pt)); };   // a point sticks to an enemy only if it is on one
   const fromU=unitOf(CC); spawn0.fromU=fromU&&fromU.home&&S.T.includes(fromU)?fromU:null;
   const I0=inst.length;
@@ -594,6 +627,7 @@ function spawn0(L,t0,ctx){
       if(opt.curve){const cxp=fx+ddx/2+opt.curve.x, cyp=fy+ddy/2+opt.curve.y, q=1-u;
         return [q*q*fx+2*q*u*cxp+u*u*tx, q*q*fy+2*q*u*cyp+u*u*ty, Math.atan2(2*q*(cyp-fy)+2*u*(ty-cyp),2*q*(cxp-fx)+2*u*(tx-cxp))];}
       return [fx+ddx*u, fy+ddy*u, Math.atan2(ddy,ddx)];},dir:true,loopAnim:true,turn:L.turn?1:0,face:+L.face||0});
+    if(opt.lift) inst[inst.length-1].alt=u=>35-2*u*(1-u)*opt.curve.y;   // its bend is height, not a way round
     if(!opt.noHit) hitAt(start+dur,{get x(){ return to.x; },get y(){ return to.y+35; }});
     return dur;
   };
@@ -608,7 +642,7 @@ function spawn0(L,t0,ctx){
   const nearT=pt=>S.T.reduce((b,q)=>Math.hypot(q.x-pt.x,q.y-pt.y)<Math.hypot(b.x-pt.x,b.y-pt.y)?q:b,S.T[0]);
   switch(L.d){
   case 'show': { // appears on a unit or place: at a spot on it, in a layout, once / for a time / until the skill ends, staying or following
-    const life=L.life||'', base=life?(stickQ(tg)||tg):tg, own=base===S.me, R=+v(L,'r');
+    const life=L.life||'', loose=ctx.drop&&!L.to, base=life&&!loose?(stickQ(tg)||tg):tg, own=base===S.me, R=+v(L,'r');
     let lx=base.x-S.me.x, ly=base.y-S.me.y; if(Math.hypot(lx,ly)<1){ const m=S.main||{x:S.me.x+1,y:S.me.y}; lx=m.x-S.me.x; ly=m.y-S.me.y; }
     const N=life&&L.arr!=='circle'&&L.arr!=='line'&&L.n==null?1:n, att=L.att==='stay'?'':(L.att||'follow'), lag=att==='lag'?+v(L,'lag'):0, P2=posOff(base,L.pos||'chest',false);
     for(let i=0;i<N;i++){ let ox=P2.x+dx, oy=dy; const j=jit();
@@ -618,8 +652,9 @@ function spawn0(L,t0,ctx){
       let x=hx, y=hy+P2.y, hc=null;
       if(!+L.raw&&key!=='point'&&key!=='sky'){ const sp=unitSpot(base,key), f=fitPiece(L.p,sc,key,hx-P2.x+sp.x,hy+sp.y); x=f.x; y=f.y; hc=f.hc; }
       const ex={follow:own?1:0}; if(P2.g) ex.ground=1; if(hc) ex.hc=hc; if(+L.rise>0) ex.rise=+L.rise;
-      const fq=own?S.me:base.home?base:(base.unit&&base.unit.home)?base.unit:stickQ(tg); if(att&&fq) ex.fol={q:fq,dx:x-fq.x,dy:y-fq.y,lag};
+      const fq=own?S.me:base.home?base:(base.unit&&base.unit.home)?base.unit:loose?null:stickQ(tg); if(att&&fq) ex.fol={q:fq,dx:x-fq.x,dy:y-fq.y,lag};
       const gp=ex.fol?(F=>({get x(){ return F.q.x+hx-x+F.dx; },get y(){ return F.q.y+hy-y+F.dy; }}))(ex.fol):{x:hx,y:hy};  // the hit point moves with a following piece
+      ex.gp=gp;
       if(!life) once(x,y,st,sc,ex,gp);
       else { loop(x,y,st,life==='end'?3.6e6:+v(L,'dur'),Object.assign({s:sc},ex)); if(life==='end') inst[inst.length-1].untilEnd=1; hitAt(st+impT(),gp); } }   // a staying piece has its impact moment too (its impact pieces start there)
     break; }
@@ -644,7 +679,7 @@ function spawn0(L,t0,ctx){
         beast:{q:q0,st:'run',lt:st,face:Math.atan2((tg.y-y0)*2,tg.x-x0),bites:Math.max(1,+v(L,'bites')||3),gap:Math.max(0,+v(L,'biteGap')||0),spd:+v(L,'bspd')||320,max:mx,n:0}}); }
     break; }
   case 'fly': for(let i=0;i<n;i++){const j=jit(), a0={x:src.x+30,y:src.y-35}, b0=aimAt(tg,j.x,-35+dy+j.y,t+TT[i],src); travel(a0,b0,t+TT[i]); } break;
-  case 'home': for(let i=0;i<n;i++){const to0=L.multi?S.T[i%S.T.length]:tg, j=jit(), to=aimAt(to0,j.x,j.y-35,t+TT[i],CC), c=+v(L,'curve'); travel({x:CC.x+20,y:CC.y-40},to,t+TT[i],{curve:{x:0,y:(i%2?1:-1)*(c+30*(i%3))},dur:Math.max(300,Math.hypot(to.x-CC.x,to.y+35-CC.y)/sp*1000*1.3)});} break;
+  case 'home': for(let i=0;i<n;i++){const to0=L.multi?S.T[i%S.T.length]:tg, j=jit(), to=aimAt(to0,j.x,j.y-35,t+TT[i],CC), c=+v(L,'curve'); travel({x:CC.x+20,y:CC.y-40},to,t+TT[i],{curve:{x:0,y:(i%2?1:-1)*(c+30*(i%3))},dur:Math.max(300,Math.hypot(to.x-CC.x,to.y+35-CC.y)/sp*1000*1.3),lift:1});} break;
   case 'fan': { // all leave together from one point, at equal angles across the spread
     const a0={x:src.x,y:src.y-35}, base=Math.atan2(tg.y-35-a0.y,tg.x-a0.x), spr=(+v(L,'spread'))*Math.PI/180, dist=Math.hypot(tg.x-a0.x,tg.y-35-a0.y)||1;
     for(let i=0;i<n;i++){ const a=base+(n>1?spr*(i/(n-1)-0.5):0), ux=Math.cos(a), uy=Math.sin(a);
@@ -704,7 +739,8 @@ function spawn0(L,t0,ctx){
   case 'overhead': { const hold=+v(L,'hold');
     for(let i=0;i<n;i++){ const to0=L.multi?S.T[i%S.T.length]:tg, to=aimAt(to0,0,-35,t+TT[i],CC), j=jit(), aa=n>1?(-160+140*i/(n-1))*Math.PI/180:-Math.PI/2, RA=(n>1&&(gap||gmax))?Math.min(110,45+12*n):0, p0={x:CC.x+Math.cos(aa)*RA+j.x, y:CC.y-105+dy+Math.sin(aa)*RA*0.8+j.y};
       const dur=Math.max(150,Math.hypot(to.x-p0.x,to.y-p0.y)/sp*1000), ang=Math.atan2(to.y-p0.y,to.x-p0.x);
-      flight(t+TT[i],hold,dur,u=>{const e=u*u*(1.6-0.6*u), tx=to.x, ty=to.y; return [p0.x+(tx-p0.x)*e,p0.y+(ty-p0.y)*e,u>0.02?Math.atan2(ty-p0.y,tx-p0.x):ang];},{get x(){ return to.x; },get y(){ return to.y+35; }}); }
+      flight(t+TT[i],hold,dur,u=>{const e=u*u*(1.6-0.6*u), tx=to.x, ty=to.y; return [p0.x+(tx-p0.x)*e,p0.y+(ty-p0.y)*e,u>0.02?Math.atan2(ty-p0.y,tx-p0.x):ang];},{get x(){ return to.x; },get y(){ return to.y+35; }});
+      const h0=105-dy; inst[inst.length-1].alt=u=>{ const k=Math.max(0,(u*(hold+dur)-hold)/dur), e=k*k*(1.6-0.6*k); return h0+(35-h0)*e; }; }
     break; }
   case 'pierce': { const R=+v(L,'range');
     for(let i=0;i<n;i++){ const j=jit(), a0={x:src.x+30,y:src.y-35}, aim={x:tg.x+j.x,y:tg.y-35+dy+j.y}, d0=Math.hypot(aim.x-a0.x,aim.y-a0.y)||1, ux=(aim.x-a0.x)/d0, uy=(aim.y-a0.y)/d0;
@@ -725,7 +761,7 @@ function spawn0(L,t0,ctx){
     inst.push({kind:'ret',t:t+dur+640,end:t+dur+890,dx:ddx,dy:ddy}); break; }
   }
   if(RET){ // back to the caster (followed as it moves) or to where the piece started, from where its move ended or where it hit
-    const W=+v(L,'nextWait')||0, sp2=+v(L,'nextSpd')||sp, touch=R=>R&&(R.x>0||(L.hit&&L.hit.length))?Object.assign({},R,{type:'single',pass:true,on:'',x:Math.max(1,R.x),noDmg:R.noDmg||!(R.x>0)}):null;
+    const W=+v(L,'nextWait')||0, sp2=+v(L,'nextSpd')||sp, touch=R=>R&&(R.x>0||onHits(L).length)?Object.assign({},R,{type:'single',pass:true,on:'',x:Math.max(1,R.x),noDmg:R.noDmg||!(R.x>0)}):null;
     inst.slice(I0).filter(e=>e.p&&!e.beast&&e.jump!==1).forEach(e=>{ const q0=e.move&&!e.jump&&L.d!=='orbit'?e.move(0):null, home={x:q0?q0[0]:src.x,y:q0?q0[1]:src.y-35};
       e.fade=false; let gone=0;
       e.goBack=(p,T)=>{ if(gone) return; gone=1; const from={x:p.x,y:p.y}, to=L.next==='start'&&!['show','chop'].includes(L.d)?home:aimAt(S.me,0,-35,T,from,1), dur=Math.max(120,Math.hypot(to.x-from.x,to.y-from.y)/sp2*1000), tot=W+dur;
@@ -749,7 +785,7 @@ function spawn0(L,t0,ctx){
 }
 function collect(ls,acc=new Set()){ (ls||[]).forEach(l=>{ if(l&&l.p) acc.add(l.p); if(l&&l.hit) collect(l.hit,acc);}); return acc; }
 function play(layers){
-  if(typeof PREVIEW_OF==='function') layers=PREVIEW_OF(layers); BEFORE_PLAY(); playLayers=expandCombos(clone(layers||[])); preloadDirs(playLayers); inst=[]; RINGS=new Map(); clearTimeout(waitTimer);
+  if(typeof PREVIEW_OF==='function') layers=PREVIEW_OF(layers); BEFORE_PLAY(); playLayers=tie(expandCombos(clone(layers||[]))).filter(Boolean); preloadDirs(playLayers); inst=[]; RINGS=new Map(); clearTimeout(waitTimer);
   const ids=[...collect(playLayers)], AW=allyWarm(playLayers), warmAll=AW.extra.length?[...playLayers,...AW.extra]:playLayers;
   Promise.all([...ids.map(id=>{const im=img(id); return Promise.all([im.complete?0:new Promise(r=>{im.addEventListener('load',r,{once:true}); im.addEventListener('error',r,{once:true});}), AT[id]&&AT[id].dax?Promise.race([imgD(id)._p,new Promise(r=>setTimeout(r,1500))]):0]);}),warmPics(warmAll,AW.ims),warmSnds(warmAll)]).then(()=>{ warmTints(warmAll,250);
     poseNow=POSE_OF()||'cast';
@@ -760,15 +796,11 @@ function play(layers){
     if(walk&&gdist(CASTER,MAIN)>reach) PHASE='approach'; else { if(!walk){ const p=stopPoint(MAIN,reach); CASTER.x=p.x; CASTER.y=p.y; } beginCast(0); }
   });
 }
-let CASTN=0;
 function beginCast(T){
   { const now=performance.now(); applyBuffs(CASTER,'self',now); for(const f of friends()) applyBuffs(f,'team',now); }
-  PHASE='cast'; APP.ms=T; faceTo(MAIN); CASTN++; STAT.casts=(STAT.casts||0)+1; if(STAT.t0==null) STAT.t0=T;
+  PHASE='cast'; APP.ms=T; faceTo(MAIN); STAT.casts=(STAT.casts||0)+1; if(STAT.t0==null) STAT.t0=T;
   const rw=document.getElementById('relWait'); relMs=(!rw||rw.checked)?releaseAt():0;
-  const c0=inst.length;
-  playLayers.forEach((l,i)=>{ if(+l.leash>0) return; const i0=inst.length; spawn(l,T+relMs,{}); for(let k=i0;k<inst.length;k++){ inst[k].lay=i; inst[k].cid=CASTN; } });
-  playLayers.forEach((l,i)=>{ if(+l.leash>0&&+l.leash-1!==i) leashSpawn(l,i,+l.leash-1); });
-  for(let k=c0;k<inst.length;k++) inst[k].cid=CASTN;
+  playLayers.forEach(l=>spawn(l,T+relMs,{}));
   sched(()=>{},T+poseLen()); const vo=VOICE_OF(); if(vo) playSnd(vo);
 }
 // ---------- caster character ----------
@@ -1193,7 +1225,7 @@ function combat(T,now){ CT=T;
     if(e.beast){ beastStep(e,T,now); continue; }
     if(e.p&&e.FR&&!e.fDone&&T>=e.t) friendPart(e,T,now);
     // a piece with no damage that makes its impact only on touch still needs to find what it touches
-    if(e.p&&R&&R.x<=0&&R.on==='touch'&&e.move&&!e.fxDone&&T>=e.t&&e.L&&e.L.hit&&e.L.hit.length){ const g=!!e.ground, p=artC(e,piecePos(e,T),g), r=R.touchR||hitR(e);
+    if(e.p&&R&&R.x<=0&&R.on==='touch'&&e.move&&!e.fxDone&&T>=e.t&&onHits(e.L).length){ const g=!!e.ground, p=artC(e,piecePos(e,T),g), r=R.touchR||hitR(e);
       const q=(e.sc?e.sc.T.filter(alive):allW).find(q=>q!==e.skipQ&&(!e.aim||q===e.aim)&&near(q,p.x,p.y,r,g)); if(q){ e.fxDone=1; e.gone=1; e.last=p; e.end=T; if(e.goBack) e.goBack(p,T); spawnFx(e,q,T); } else if(T>=e.end) e.fxDone=1; }
     if(!e.p||!R||R.x<=0||e.dmDone||T<e.t) continue;   // no enemy part
     const all=e.sc?e.sc.T.filter(alive):allW;
@@ -1322,7 +1354,7 @@ function unitReach(u,s){ const K=s.K; if(s.bite) return K.atk==='melee'?(u.melee
 // an ally casts in the workshop: a skill, its bite, or its basic attack (a basic: power 100, no name shown, no cooldown of its own)
 function wsUnitCast(u,s,foe,now,T){ const K=s.K, S2=Object.create(u.side); S2.info={power:s.basic?100:(+K.power||100),lv:s.tier,inst:1,dtype:skillDtype(K),fx:K.fx||{},buffs:s.basic?[]:(K.buffs||[]),sid:K.id+'@'+u.id}; S2.main=foe;
   u.state='atk'; u.st0=now; if(!s.basic){ u.stat.casts++; applyBuffs(u,'self',now,S2.info,S2); }
-  for(const l of (s.basic?withHitFx(expandCombos(clone(K.tiers[s.tier]||[])),u):expandCombos(clone(K.tiers[s.tier]||[]))).filter(l=>l&&!(+l.leash>0)&&l.d!=='dash')) spawn(l,T+(s.basic?60:120),{sc:S2});
+  for(const l of tie(s.basic?withHitFx(expandCombos(clone(K.tiers[s.tier]||[])),u):expandCombos(clone(K.tiers[s.tier]||[]))).filter(l=>l&&l.d!=='dash')) spawn(l,T+(s.basic?60:120),{sc:S2});
   if(s.basic){ if(u.nfx&&(u.nfx.buffs||[]).length) applyList(u,u.nfx.buffs,'nfxb|'+u.id,now,false,null,0); return; }
   s.ready=now+(s.cd?s.cd:Math.max(UNIT_MIN_CD,cdOf(K,s.tier)||0))*1000/speed; u.nextCast=now+unitCastGap(u)/speed; u.next=now+1000/u.hs.aspd/speed; FT.push({x:u.x,y:u.y-80,t:now,txt:s.bite?K.name:((tierName&&tierName(K,s.tier))||K.name),col:s.bite?'#ffd6a0':'#bfe6ff'}); }
 function updateSums(now,dt,T){ if(!SUMS.length) return;
@@ -1392,7 +1424,7 @@ function beastPose(e,T,age){ const B=e.beast, run=AT[e.p], atk=AT[run.atk]||run,
 function hitProb(h,sibs){ const g=(h.hGrp||'').trim(); if(!g) return hitPct(h)/100; const tot=(sibs||[]).filter(x=>x&&(x.hGrp||'').trim()===g).reduce((a,x)=>a+hitPct(x),0); return tot>0?hitPct(h)/Math.max(100,tot):0; }
 function hitPct(h){ return h.hPct==null||h.hPct===''?100:Math.max(0,Math.min(100,+h.hPct||0)); }
 function pickHits(list,rnd=Math.random){ if(!list||!list.length) return []; const on=new Set(), G={};
-  for(const h of list){ if(!h) continue; const g=(h.hGrp||'').trim(), c=hitPct(h); if(g){ (G[g]||(G[g]=[])).push([h,c]); continue; } if(c>=100||rnd()*100<c) on.add(h); }
+  for(const h of list){ if(!h||isDrop(h)||isRide(h)) continue; const g=(h.hGrp||'').trim(), c=hitPct(h); if(g){ (G[g]||(G[g]=[])).push([h,c]); continue; } if(c>=100||rnd()*100<c) on.add(h); }
   for(const ms of Object.values(G)){ const tot=ms.reduce((a,m)=>a+m[1],0); let r=rnd()*Math.max(100,tot); for(const [h,c] of ms){ if(r<c){ on.add(h); break; } r-=c; } }
   return list.filter(h=>on.has(h)); }
 function spawnFx(e,q,T){ if(e.L.hit&&e.L.hit.length) pickHits(e.L.hit).forEach(h=>spawn(h,T,{src:{x:q.x,y:q.y},tg:{x:q.x,y:q.y},child:1,sc:e.sc})); }
@@ -1428,10 +1460,12 @@ function drawStage(now){
   let off={x:0,y:0}, mode=playing&&PHASE==='approach'?'run':'', flip=false;
   for(const e of inst){ if(e.kind==='dash'&&T>=e.t){const u=Math.min(1,(T-e.t)/(e.end-e.t)); off={x:e.dx*u,y:e.dy*u}; if(u<1) mode='run';}
     if(e.kind==='ret'&&T>=e.t){const u=Math.min(1,(T-e.t)/(e.end-e.t)); off={x:e.dx*(1-u),y:e.dy*(1-u)}; if(u<1){ mode='run'; flip=true; }} }
+  if(playing) companions(T);
   for(const e of inst) if(e.lead){ e.t=e.lead.t; e.end=e.lead.end; if(e.lead.gone&&!e.gone){ e.gone=1; e.last=e.lead.last&&{x:e.lead.last.x+e.ox,y:e.lead.last.y+e.oy}; } }
   if(inst.some(e=>e.fol&&e.fol.lag)) for(const q of [CASTER,...TG,...(typeof AL!=='undefined'?AL:[]),...(AR?AR.units:[])]){ const tr=q.trail||(q.trail=[]); if(tr.length&&tr[tr.length-1].T>T) tr.length=0; tr.push({T,x:q.x,y:q.y}); while(tr.length&&tr[0].T<T-4000) tr.shift(); }
   for(const e of inst) if(e.fol){ const q=e.fol.q; if(alive(q)){ const p=e.fol.lag?trailAt(q,T-e.fol.lag):q; e.x=p.x+e.fol.dx; e.y=p.y+e.fol.dy; } else if(e.end>T) e.end=Math.max(e.t,T); }
-  if(inst.some(e=>e.untilEnd)){ let m=0; for(const o of inst) if(!o.untilEnd){ const oe=o.kind==='ev'?(o.done?0:o.t+50):(o.end||0); if(oe>m) m=oe; }
+  for(const e of inst) if(e.lead&&!e.move){ e.x=e.lead.x+e.ox; e.y=e.lead.y+e.oy; e.end=e.lead.end; }
+  if(inst.some(e=>e.untilEnd)){ let m=0; for(const o of inst) if(!o.untilEnd&&!o.dropped&&!o.lead){ const oe=o.kind==='ev'?(o.done?0:o.t+50):(o.end||0); if(oe>m) m=oe; }
     for(const e of inst) if(e.untilEnd) e.end=Math.max(e.t+400,m); }
   // where each flying piece is now: kept, so one that lands or touches somebody stays there (its target may fall in this very frame)
   for(const e of inst) if(e.move&&e.p&&!e.gone&&!e.landed&&T>=e.t){ e.at=e.move(Math.min(1,(T-e.t)/Math.max(1,e.end-e.t))); if(T>=e.end) e.landed=1; }
@@ -1983,7 +2017,7 @@ function skillModel(k,t){ const M=dmgModel(((k.tiers||[])[t])||[],skillDtype(k),
 // Balancing: one scale for the whole skill, set so its first damaging level meets the target; higher levels keep the design
 // (more pieces = more damage) but must do at least BAL.grow more per cast and per second than the level below, and at most BAL.cap more per second.
 const NICE_CD=[0,1,1.5,2,2.5,3,4,5,6,8,10,12,15,20];
-function scaleShares(ls,f){ const walk=(arr,child)=>(arr||[]).forEach(L=>{ if(!L||!L.p) return; if(!(child===false&&+L.leash>0)){ const R=resolveDmg(L,child); if(R.x>0&&R.type!=='heal'&&R.type!=='buff') L.share=Math.max(1,Math.round(R.share*f)); } walk(L.hit,true); }); walk(ls,false); }
+function scaleShares(ls,f){ const walk=(arr,child)=>(arr||[]).forEach(L=>{ if(!L||!L.p) return; if(!isRide(L)&&!(child===false&&+L.leash>0)){ const R=resolveDmg(L,child); if(R.x>0&&R.type!=='heal'&&R.type!=='buff') L.share=Math.max(1,Math.round(R.share*f)); } walk(L.hit,true); }); walk(ls,false); }
 function fitLevel(k,t,wantF){ for(let pass=0;pass<4;pass++){ const F=skillModel(k,t).M.F; if(!(F>0)||Math.abs(wantF/F-1)<0.015) return; scaleShares(k.tiers[t],wantF/F); } }
 function levelStats(k,t){ const {M}=skillModel(k,t), at=COMBAT.attack_frames(BAL.aspd)*1000/18, C=Math.max(cdOf(k,t)*1000,at), pc=(+k.power||0)/100*COMBAT.level_mult(t)*M.F; return {F:M.F,C,pc,ps:pc/(C/1000)}; }
 function balanceSkill(k){ const n=Math.min(4,k.levels||4); if(!+k.power) return [];
@@ -2123,7 +2157,7 @@ function paramField(L,k,path){
     return `<label>${SELS.next[0]}<select data-path="${path}" data-k="next">${selEntries('next').filter(([x])=>all||!x||(RETURNS.includes(x)&&!(still&&x==='start'))).map(([x,l])=>`<option value="${x}" ${cur===x?'selected':''}>${l}</option>`).join('')}</select></label>`; }
   if(k==='ptype') return `<label>Damage type<select data-path="${path}" data-k="ptype">${typeOptions(L.ptype||'',['','Skill type ('+typeName(skillDtype(W))+')'])}</select></label>`;
   if(k==='dmg'){ const au=resolveDmg(Object.assign({},L,{dmg:'auto',imp:''}),path.includes('.hit.')), byCat=!!(PDMG[L.p]&&PDK.some(x=>PDMG[L.p][x]!=null&&PDMG[L.p][x]!=='')); return `<label>Damage<select data-path="${path}" data-k="dmg">${Object.entries(SELS.dmg[1]).map(([x,l])=>`<option value="${x}" ${(['single','aoe','heal','buff'].includes(L.dmg)?L.dmg:'auto')===x?'selected':''}>${x==='auto'?(byCat?'Catalogue: ':'Auto: ')+dmgLabel(au):l}</option>`).join('')}</select></label>`; }
-  if(k==='from'||k==='to'){ const child=path.includes('.hit.'), lab=k==='from'?(CENTRED.includes(L.d)?'Centred on':'Starts from'):(PLACED.includes(L.d)?'Placed on':L.d==='dash'?'Dashes to':'Aims at'), def=child?'where the parent hit':(k==='from'?'caster':'target');
+  if(k==='from'||k==='to'){ const child=path.includes('.hit.'), lab=k==='from'?(CENTRED.includes(L.d)?'Centred on':'Starts from'):(PLACED.includes(L.d)?'Placed on':L.d==='dash'?'Dashes to':'Aims at'), drop=child&&isDrop(L), def=drop?(FLIERS.includes(L.d)?'target':'where the piece above is'):child?'where the parent hit':(k==='from'?'caster':'target');
     return `<label>${lab}<select data-path="${path}" data-k="${k}">${selEntries(k).map(([x,l])=>`<option value="${x}" ${(L[k]||'')===x?'selected':''}>${x?l:'Default ('+def+')'}</option>`).join('')}</select></label>`; }
   if(k==='yaw'&&(!(L.p&&AT[L.p]&&AT[L.p].dax)||+L.fixed)) return '';
   if((k==='tintS'||k==='tintW')&&(!L.tint||L.tintM==='bw')) return '';
@@ -2146,10 +2180,10 @@ function paramField(L,k,path){
   if(k==='r'&&L.d==='scatter'){ def=160; lab='Circle radius px'; } if(k==='r'&&L.d==='appear'){ def=180; lab='Area radius px'; } if(k==='dy'&&L.d==='overhead') lab='Height offset px'; if(k==='hold'&&(L.d==='ring'||L.d==='scatter')){ def=0; lab='Wait at centre ms'; } if(k==='chain'&&L.d==='chain'){ def=2; lab='Number of jumps'; } if(k==='n'&&L.d==='wall'){ def=5; lab='Pieces in the wall'; } if(k==='imp'||k==='every'){ const R0=resolveDmg(Object.assign({},L,{[k]:''}),path.includes('.hit.')); def=k==='imp'?R0.x:R0.every; } if(k==='tick'&&GHIT[L.p]&&GHIT[L.p].iv&&GHIT[L.p].rule.startsWith('repeat')) def=GHIT[L.p].iv; if(k==='hitsMax'&&GHIT[L.p]&&GHIT[L.p].rule.startsWith('repeat')) def=GHIT[L.p].hits; return `<label>${lab}<input type="number" inputmode="decimal" data-path="${path}" data-k="${k}" value="${esc(L[k]??def)}" min="${mn}" max="${mx}" step="${st}"></label>`;
 }
 function catText(d){ if(!d) return ''; const t=[]; if(d.dmg) t.push(d.dmg==='aoe'?'AoE':'single target'); if(d.imp!=null&&d.imp!=='') t.push(+d.imp===0?'no damage':d.imp+' impact'+(+d.imp>1?'s':'')); if(d.every) t.push('every '+d.every+' ms'); if(d.pass!=null&&d.pass!=='') t.push(+d.pass?'pass through':'vanishes on hit'); if(d.areaR) t.push('area '+d.areaR+' px'); if(d.touchR) t.push('touch '+d.touchR+' px'); if(d.ptype) t.push(typeName(d.ptype)); if(d.share!=null&&d.share!==''&&+d.imp!==0) t.push('share '+d.share+'%'); return t.join(', '); }
-function catHint(L,path){ const d=PDMG[L.p]; if(!d) return ''; const txt=catText(d); if(!txt) return ''; const over=PDK.filter(k=>d[k]!=null&&d[k]!==''&&L[k]!=null&&L[k]!==''&&!(k==='dmg'&&L[k]==='auto'));
+function catHint(L,path){ const d=PDMG[L.p]; if(!d||isRide(L)) return ''; const txt=catText(d); if(!txt) return ''; const over=PDK.filter(k=>d[k]!=null&&d[k]!==''&&L[k]!=null&&L[k]!==''&&!(k==='dmg'&&L[k]==='auto'));
   return `<p class="hint" style="margin:6px 0 0">Catalogue damage for ${esc(L.p)}: ${esc(txt)}.${over.length?` This piece overrides: ${esc(over.join(', '))}. <button type="button" class="btn sm" data-act="usecat" data-path="${path}" style="min-height:30px">Use catalogue values</button>`:' Used here.'}</p>`; }
 // plain words for what can happen at each impact, shown above a layer's impact pieces once any of them has a chance or a group
-function hitOdds(hs){ if(!hs.some(h=>hitPct(h)<100||(h.hGrp||'').trim())) return ''; const nm=h=>{ const n=(EDITS[h.p]&&EDITS[h.p].name)||(CAT[h.p]&&CAT[h.p].name)||''; return esc(n?n+' ('+h.p+')':h.p); }, G={}, solo=[];
+function hitOdds(hs){ hs=hs.filter(h=>!isDrop(h)&&!isRide(h)); if(!hs.some(h=>hitPct(h)<100||(h.hGrp||'').trim())) return ''; const nm=h=>{ const n=(EDITS[h.p]&&EDITS[h.p].name)||(CAT[h.p]&&CAT[h.p].name)||''; return esc(n?n+' ('+h.p+')':h.p); }, G={}, solo=[];
   hs.forEach(h=>{ const g=(h.hGrp||'').trim(); if(g) (G[g]||(G[g]=[])).push(h); else solo.push(h); });
   const parts=solo.map(h=>`${nm(h)} ${hitPct(h)}%`);
   for(const [g,ms] of Object.entries(G)){ const tot=ms.reduce((a,h)=>a+hitPct(h),0), k=tot>100?100/tot:1;
@@ -2174,24 +2208,26 @@ function layerHtml(L,path,depth){
     <button class="btn sm" data-act="down" data-path="${path}" aria-label="Move down">↓</button>
     <button class="btn sm" data-act="dup" data-path="${path}">Copy</button>
     <button class="btn sm" data-act="del" data-path="${path}">Remove</button></div>
-    ${depth?`<div class="params hitch"><label title="Chance that this piece happens at each impact">Chance on each impact %<input type="number" min="0" max="100" step="1" data-path="${path}" data-k="hPct" value="${L.hPct??''}" placeholder="100"></label>
-      <label title="Impact pieces with the same group name are exclusive: at most one of them happens at each impact">Exclusive group<input type="text" maxlength="20" data-path="${path}" data-k="hGrp" value="${esc(L.hGrp||'')}" placeholder="none: rolls on its own"></label></div>`:''}
+    ${depth?`<div class="params hitch"><label>When it plays<select data-path="${path}" data-k="when">${[['','At each impact'],['every','Every … ms'],['with','Moves along']].map(([x,l])=>`<option value="${x}" ${(L.when||'')===x?'selected':''}>${l}</option>`).join('')}</select></label>
+      ${isRide(L)?paramField(L,'ldx',path)+paramField(L,'ldy',path):`${isDrop(L)?paramField(L,'evMs',path):''}<label title="Chance that this piece happens each time">Chance ${isDrop(L)?'each time':'on each impact'} %<input type="number" min="0" max="100" step="1" data-path="${path}" data-k="hPct" value="${L.hPct??''}" placeholder="100"></label>
+      ${isDrop(L)?'':`<label title="Impact pieces with the same group name are exclusive: at most one of them happens at each impact">Exclusive group<input type="text" maxlength="20" data-path="${path}" data-k="hGrp" value="${esc(L.hGrp||'')}" placeholder="none: rolls on its own"></label>`}`}</div>
+      ${isRide(L)?'<p class="hint" style="margin:4px 0 0">It moves with the piece above and is only seen. To make it hit, add a piece to it that plays every … ms.</p>':isDrop(L)?'<p class="hint" style="margin:4px 0 0">It plays where the piece above is, again and again while that one moves. The first one comes after that time, so a flight shorter than that drops none. Its damage is set in its own Effect on impact.</p>':''}`:''}
     ${(()=>{ const tb=LTAB.get(path)||'look'; return `<div class="ltabs" role="tablist"><button type="button" role="tab" data-ltab="look" data-path="${path}" aria-selected="${tb==='look'}">Look and motion</button><button type="button" role="tab" data-ltab="fx" data-path="${path}" aria-selected="${tb==='fx'}">Effect on impact · ${esc(effectSummary(L,depth>0))}</button></div>`; })()}
     <div class="ltp" data-tabp="look" ${(LTAB.get(path)||'look')==='look'?'':'hidden'}>
-    <div class="params"><label>${depth?'When it lands':'How it appears'}<select data-path="${path}" data-k="d">${[['show',DEL.show],...Object.entries(DEL).filter(([x])=>x!=='show')].filter(([x])=>!OLDMOVES.includes(x)||L.d===x).map(([x,o])=>`<option value="${x}" ${L.d===x?'selected':''}>${o.label}</option>`).join('')}</select></label>
+    <div class="params"><label${isRide(L)?' style="display:none"':''}>${isDrop(L)?'How it plays':depth?'When it lands':'How it appears'}<select data-path="${path}" data-k="d">${[['show',DEL.show],...Object.entries(DEL).filter(([x])=>x!=='show')].filter(([x])=>!OLDMOVES.includes(x)||L.d===x).map(([x,o])=>`<option value="${x}" ${L.d===x?'selected':''}>${o.label}</option>`).join('')}</select></label>
     ${depth||!(+L.leash>0)?'':`<p class="status" style="grid-column:1/-1;margin:0">Rides along with layer #${+L.leash}: its move is copied, so this layer's own move settings are ignored.</p>`}
-    ${(()=>{ const keys=d.p.filter(k=>((L.ally||L.beastId)?!['bites','biteGap','sumMax','bspd'].includes(k):!['uStr','us0','us1','us2','us3','usLv'].includes(k))&&(depth?!['leash','ldx','ldy'].includes(k):true)&&(!(+L.leash>0)||depth||LEASHED.includes(k))&&((k!=='ldx'&&k!=='ldy')||+L.leash>0)&&(!['amp','waves'].includes(k)||(L.shape&&L.shape!=='line'))&&(k!=='waves'||L.shape!=='arc')&&(k!=='flipSpd'||L.flip)&&(k!=='flinchS'||+L.flinch>0)&&(!['share','areaR','every','pass','touchR','ptype','flinch','flinchS'].includes(k)||((R=>k==='areaR'?(R.x>0&&R.type==='aoe'):k==='pass'?(R.x>0&&R.type==='single'):k==='every'?R.x>1:R.x>0)(resolveDmg(L,depth>0))))&&(k!=='nMax'||L.rndN)&&(k!=='to'||!((L.d==='orbit'&&!L.then)||(L.d==='ring'&&L.still)))&&(k!=='hitT'||(L.hit&&L.hit.length))&&(k!=='face'||TURNS[L.d]||L.turn)&&(k!=='wait'||L.d==='chain'||+L.chain>0)&&(k!=='r'||L.d!=='appear'||(L.zone==='caster'||L.zone==='target'))&&(L.d!=='show'||((k!=='r'||L.arr==='circle')&&(k!=='dur'||L.life==='dur')&&(k!=='lag'||L.att==='lag')&&(k!=='stag'||L.to==='eachE'||L.to==='eachA')))&&(k!=='stag'||L.d==='show'||L.to==='eachE'||L.to==='eachA'||L.from==='eachE'||L.from==='eachA')&&(!['chaseD','chaseR'].includes(k)||L.chase!=='no')&&(!['chase','chaseD','chaseR'].includes(k)||L.d!=='fan'||L.converge)&&(!['chase','chaseD','chaseR'].includes(k)||L.d!=='orbit'||L.then)&&(k!=='next'||!(L.d==='show'&&L.life==='end'))&&(!['nextWait','nextSpd'].includes(k)||nextOn(L)||returnsOn(L))&&(!['nextCurve','nextHit1'].includes(k)||nextOn(L))&&(k!=='nextCurve'||L.next!=='conv')&&(k!=='repGap'||+L.rep>1)&&(k!=='fromAt'||L.from!=='spot')&&(k!=='toAt'||L.to!=='spot')); LKEYS.set(path,keys.filter(k=>EFFECT_KEYS.includes(k))); return groupedParams(L,keys.filter(k=>!EFFECT_KEYS.includes(k)).map(k=>[k,paramField(L,k,path)]),path); })()}
+    ${(()=>{ const keys=d.p.filter(k=>((L.ally||L.beastId)?!['bites','biteGap','sumMax','bspd'].includes(k):!['uStr','us0','us1','us2','us3','usLv'].includes(k))&&(depth?!['leash','ldx','ldy'].includes(k):k!=='leash'||+L.leash>0)&&(!(depth?isRide(L):+L.leash>0)||LEASHED.includes(k))&&(!isDrop(L)||!['from','fromAt'].includes(k))&&((k!=='ldx'&&k!=='ldy')||+L.leash>0)&&(!['amp','waves'].includes(k)||(L.shape&&L.shape!=='line'))&&(k!=='waves'||L.shape!=='arc')&&(k!=='flipSpd'||L.flip)&&(k!=='flinchS'||+L.flinch>0)&&(!['share','areaR','every','pass','touchR','ptype','flinch','flinchS'].includes(k)||((R=>k==='areaR'?(R.x>0&&R.type==='aoe'):k==='pass'?(R.x>0&&R.type==='single'):k==='every'?R.x>1:R.x>0)(resolveDmg(L,depth>0))))&&(k!=='nMax'||L.rndN)&&(k!=='to'||!((L.d==='orbit'&&!L.then)||(L.d==='ring'&&L.still)))&&(k!=='hitT'||(L.hit&&L.hit.length))&&(k!=='face'||TURNS[L.d]||L.turn)&&(k!=='wait'||L.d==='chain'||+L.chain>0)&&(k!=='r'||L.d!=='appear'||(L.zone==='caster'||L.zone==='target'))&&(L.d!=='show'||((k!=='r'||L.arr==='circle')&&(k!=='dur'||L.life==='dur')&&(k!=='lag'||L.att==='lag')&&(k!=='stag'||L.to==='eachE'||L.to==='eachA')))&&(k!=='stag'||L.d==='show'||L.to==='eachE'||L.to==='eachA'||L.from==='eachE'||L.from==='eachA')&&(!['chaseD','chaseR'].includes(k)||L.chase!=='no')&&(!['chase','chaseD','chaseR'].includes(k)||L.d!=='fan'||L.converge)&&(!['chase','chaseD','chaseR'].includes(k)||L.d!=='orbit'||L.then)&&(k!=='next'||!(L.d==='show'&&L.life==='end'))&&(!['nextWait','nextSpd'].includes(k)||nextOn(L)||returnsOn(L))&&(!['nextCurve','nextHit1'].includes(k)||nextOn(L))&&(k!=='nextCurve'||L.next!=='conv')&&(k!=='repGap'||+L.rep>1)&&(k!=='fromAt'||L.from!=='spot')&&(k!=='toAt'||L.to!=='spot')); LKEYS.set(path,keys.filter(k=>EFFECT_KEYS.includes(k))); return groupedParams(L,keys.filter(k=>!EFFECT_KEYS.includes(k)).map(k=>[k,paramField(L,k,path)]),path); })()}
     <label>Sound<select data-path="${path}" data-k="snd">${sndOptions(L.snd||'','Auto: '+sndName(pieceSnd(L.p)))}</select></label>
     <label class="ck"><button type="button" class="btn sm" data-act="hear" data-path="${path}" aria-label="Play this piece's sound">▶ Hear</button></label></div>${L.d==='summon'&&L.ally?allyLayerPanel(L,path):''}${catHint(L,path)}</div>
     <div class="ltp" data-tabp="fx" ${(LTAB.get(path)||'look')==='fx'?'':'hidden'}>${effectPanels(L,path,depth)}</div>`;
   if(d.hit){ const hs=(L.hit||[]).filter(Boolean), odds=hitOdds(hs); if(odds) h+=`<p class="hint" style="margin:8px 0 0 18px">At each impact: ${odds}</p>`;
     (L.hit||[]).forEach((hl,i)=>{ h+=layerHtml(hl,path+'.hit.'+i,depth+1); });
-    h+=`<div class="${depth?'':'hit'}" style="margin-top:6px"><button class="btn sm" data-act="addhitcombo" data-path="${path}" style="margin-right:6px">+ Combo on hit</button><button class="btn sm" data-act="addhitbeast" data-path="${path}" style="margin-right:6px" title="A beast is summoned when this piece hits">+ Beast on hit</button><button class="btn sm" data-act="addhit" data-path="${path}">${['fly','home','fan','sky','dash','orbit','ring','scatter','appear','overhead','chain','pierce'].includes(L.d)&&!(L.d==='ring'&&L.still)?'+ On hit, add a piece':'+ Impact: add a piece'}</button></div>`; }
+    const ride=isRide(L)||(!depth&&+L.leash>0); h+=`<div class="${depth?'':'hit'}" style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px 0">${L.d==='summon'?'':`<button class="btn sm" data-act="addevery" data-path="${path}" style="margin-right:6px" title="Plays again and again where this piece is, while it moves">+ Every … ms, add a piece</button><button class="btn sm" data-act="addwith" data-path="${path}" style="margin-right:6px" title="Moves with this piece, a little beside it">+ Moves along, add a piece</button>`}${ride?'':`<button class="btn sm" data-act="addhitcombo" data-path="${path}" style="margin-right:6px">+ Combo on hit</button><button class="btn sm" data-act="addhitbeast" data-path="${path}" style="margin-right:6px" title="A beast is summoned when this piece hits">+ Beast on hit</button><button class="btn sm" data-act="addhit" data-path="${path}">${['fly','home','fan','sky','dash','orbit','ring','scatter','appear','overhead','chain','pierce'].includes(L.d)&&!(L.d==='ring'&&L.still)?'+ On hit, add a piece':'+ Impact: add a piece'}</button>`}</div>`; }
   return h+'</div>';
 }
 // ---------- a piece's two tabs: look and motion / effect on impact ----------
 const LTAB=new Map(), LKEYS=new Map(), EFFECT_KEYS=['dmg','imp','every','share','ptype','areaR','flinch','flinchS'];
-function effectSummary(L,child){ const R=resolveDmg(L,child), p=[]; if(R.x>0&&!R.noDmg) p.push('damage'); const FR=resolveFriend(L); if(FR) p.push((FR.single?'single ':'area ')+(FR.share>0?'heal':'buff')+((FR.buffs||[]).length?' ×'+FR.buffs.length:''));
+function effectSummary(L,child){ if(isRide(L)||+L.leash>0) return 'only seen'; const R=resolveDmg(L,child), p=[]; if(R.x>0&&!R.noDmg) p.push('damage'); const FR=resolveFriend(L); if(FR) p.push((FR.single?'single ':'area ')+(FR.share>0?'heal':'buff')+((FR.buffs||[]).length?' ×'+FR.buffs.length:''));
   { const DB=layerDebuffs(L,R,W&&skillDtype(W)); if(DB.length) p.push(+L.dbOn===1&&(L.debuffs||[]).length?'debuff ×'+DB.length:'debuff: '+(DB.some(b=>b.stat==='poison')?'poison + ':'')+pieceKinds(L.p).map(k=>(DKINDS[k]||{}).name).join(' → ')); } return p.length?p.join(', '):'none'; }
 function listRows(L,path,list,foe){ const B=L[list]||[], opt=(o,v)=>Object.entries(o).map(([k,l])=>`<option value="${k}" ${v===k?'selected':''}>${esc(l)}</option>`).join('');
   return B.map((b,i)=>`<div class="params bfrow"><label>Stat<select data-lpath="${path}" data-ll="${list}" data-li="${i}" data-lk="stat">${opt(BSTATS,b.stat||'move')}</select></label>
@@ -2201,7 +2237,7 @@ function listRows(L,path,list,foe){ const B=L[list]||[], opt=(o,v)=>Object.entri
     <label>Chance %<input type="number" min="0" max="100" step="5" data-lpath="${path}" data-ll="${list}" data-li="${i}" data-lk="chance" value="${esc(b.chance??100)}"></label>
     <label class="ck"><button type="button" class="btn sm" data-ldel="${i}" data-lpath="${path}" data-ll="${list}">Remove</button></label></div>`).join('')
     +`<button type="button" class="btn sm" data-ladd="${list}" data-lpath="${path}" style="margin-top:6px">+ Add ${foe?'debuff':'buff'}</button>`; }
-function effectPanels(L,path,depth){ const dmgOn=L.dmg!=='none'&&L.dmg!=='heal'&&L.dmg!=='buff', keys=LKEYS.get(path)||[], R0=resolveDmg(L,depth>0), dbList=layerDebuffs(L,R0,skillDtype(W)), hasPoi=dbList.some(b=>b.stat==='poison'), dbOn=dbList.length>0, own=+L.dbOn===1&&(L.debuffs||[]).length, dk=DKINDS[pieceDkind(L.p)]||DKINDS.flinch, rot=pieceKinds(L.p), cat=CAT[L.p]||{};
+function effectPanels(L,path,depth){ if(isRide(L)||(!depth&&+L.leash>0)) return '<p class="hint" style="margin:6px 0">A piece that moves along is only seen. To make it hit, add a piece to it that plays every … ms.</p>'; const dmgOn=L.dmg!=='none'&&L.dmg!=='heal'&&L.dmg!=='buff', keys=LKEYS.get(path)||[], R0=resolveDmg(L,depth>0), dbList=layerDebuffs(L,R0,skillDtype(W)), hasPoi=dbList.some(b=>b.stat==='poison'), dbOn=dbList.length>0, own=+L.dbOn===1&&(L.debuffs||[]).length, dk=DKINDS[pieceDkind(L.p)]||DKINDS.flinch, rot=pieceKinds(L.p), cat=CAT[L.p]||{};
   const head=(k,on,title,sub)=>`<label class="fxhead"><input type="checkbox" data-lon="${k}" data-lpath="${path}" ${on?'checked':''}><b>${title}</b><span class="hint">${sub}</span></label>`;
   return `<div class="fxp${dmgOn?'':' off'}">${head('dmg',dmgOn,'Damage','to enemies it hits')}${dmgOn?`<div class="params">${keys.map(k=>paramField(L,k,path)).join('')}</div>`:''}</div>
   <div class="fxp${+L.fOn?'':' off'}">${head('fOn',+L.fOn,'Buff','heal and buffs for the hero and allies it reaches')}${+L.fOn?`<div class="params">
@@ -2346,7 +2382,7 @@ $('#layers').addEventListener('input',e=>{ const el=e.target, k=el.dataset.k; if
   if(!el.dataset.u){ pushUndo(); el.dataset.u=1; }
   if(k==='snd'&&!el.value){ delete obj.snd; } else if(el.type==='checkbox') obj[k]=el.checked?1:0; else if(el.type==='number'){ const x=parseFloat(el.value); if(!isNaN(x)) obj[k]=x; else if(k==='hitT'||k==='areaR'||k==='touchR'||k==='hPct') delete obj[k]; } else if(k==='tint'&&!el.value){ delete obj.tint; } else obj[k]=el.value;
   if(k==='tint'&&el.type==='color'){ const sel=el.closest('label').querySelector('select'); if(sel&&!([...sel.options].some(o=>o.value===el.value))){ const o=document.createElement('option'); o.value=el.value; o.textContent='Custom '+el.value; sel.appendChild(o); } if(sel) sel.value=el.value; }
-  changed((k==='tint'&&el.tagName==='SELECT')||k==='tintM'||k==='handle'||k==='chopAt'||k==='ghost'||k==='d'||k==='ftype'||k==='chase'||k==='impact'||k==='converge'||k==='then'||k==='next'||k==='rep'||k==='still'||k==='from'||k==='to'||k==='arr'||k==='life'||k==='att'||k==='rot'||k==='fixed'||k==='mirror'||k==='rndN'||k==='turn'||k==='zone'||k==='shape'||k==='flip'||k==='dmg'||k==='imp'||k==='pass'||((k==='chain'||k==='leash')&&L_chainToggled(el))); });
+  changed((k==='tint'&&el.tagName==='SELECT')||k==='when'||k==='tintM'||k==='handle'||k==='chopAt'||k==='ghost'||k==='d'||k==='ftype'||k==='chase'||k==='impact'||k==='converge'||k==='then'||k==='next'||k==='rep'||k==='still'||k==='from'||k==='to'||k==='arr'||k==='life'||k==='att'||k==='rot'||k==='fixed'||k==='mirror'||k==='rndN'||k==='turn'||k==='zone'||k==='shape'||k==='flip'||k==='dmg'||k==='imp'||k==='pass'||((k==='chain'||k==='leash')&&L_chainToggled(el))); });
 function L_chainToggled(el){ const was=el.dataset.was||el.defaultValue; el.dataset.was=el.value; return (+was>0)!==(+el.value>0); }
 $('#layers').addEventListener('change',e=>{ delete e.target.dataset.u; if(e.target.dataset.k==='tint'&&e.target.type==='color') changed(true); if(e.target.dataset.k==='hPct'||e.target.dataset.k==='hGrp') changed(true); });
 $('#layers').addEventListener('toggle',e=>{ const d=e.target; if(!d.matches||!d.matches('details.ckmenu')) return; if(d.open){ CKOPEN.clear(); CKOPEN.add(d.dataset.ckm); document.querySelectorAll('details.ckmenu[open]').forEach(x=>{ if(x!==d) x.open=false; }); } else CKOPEN.delete(d.dataset.ckm); },true);
@@ -2367,6 +2403,8 @@ $('#layers').addEventListener('click',async e=>{ const b=e.target.closest('butto
   if(act==='up'&&idx>0) [parent[idx-1],parent[idx]]=[parent[idx],parent[idx-1]];
   if(act==='down'&&idx<parent.length-1) [parent[idx+1],parent[idx]]=[parent[idx],parent[idx+1]];
   if(act==='addhitbeast'){ undoStack.pop(); openPicker(id=>{ pushUndo(); const o=getRef(path).obj; (o.hit=o.hit||[]).push(newL(id)); changed(true); },id=>{ const ls=clone(curLayers()); const o=getRefIn(ls,path).obj; (o.hit=o.hit||[]).push(newL(id)); return ls; },null,'__ally'); return; }
+  if(act==='addevery'||act==='addwith'){ undoStack.pop(); const add=(o,id)=>(o.hit=o.hit||[]).push(act==='addwith'?{d:'show',p:id,when:'with',ldx:0,ldy:0}:{d:'show',p:id,when:'every',evMs:200});
+    openPicker(id=>{ pushUndo(); add(getRef(path).obj,id); changed(true); },id=>{ const ls=clone(curLayers()); add(getRefIn(ls,path).obj,id); return ls; }); return; }
   if(act==='addhit'){ undoStack.pop(); openPicker(id=>{ pushUndo(); const o=getRef(path).obj; (o.hit=o.hit||[]).push({d:'show',p:id}); changed(true); },id=>{ const ls=clone(curLayers()); const o=getRefIn(ls,path).obj; (o.hit=o.hit||[]).push({d:'show',p:id}); return ls; }); return; }
   changed(true); });
 const newD=()=>W.type==='attack'?(curLayers().length?'show':'fly'):'show';
@@ -2383,7 +2421,7 @@ $('#layers').addEventListener('click',async e=>{ const b=e.target.closest('[data
 $('#addBeast').addEventListener('click',()=>{ if(!W) return; openPicker(id=>{ pushUndo(); curLayers().push(newL(id)); changed(true); },id=>{ const ls=clone(curLayers()); ls.push(newL(id)); return ls; },null,'__ally'); });
 $('#addCombo').addEventListener('click',()=>{ if(!W) return; openComboPicker(id=>{ pushUndo(); const ls=comboCopy(id); curLayers().push(...ls); changed(true); $('#skMsg').textContent='Added a copy of the combo "'+comboName(id)+'" ('+ls.length+' layer'+(ls.length>1?'s':'')+'). Change it freely here: the combo itself is not affected.'; }); });
 async function makeCombo(path){ const {obj,parent,idx}=getRef(path); const nm=await askText('Name for the new combo (it can be reused in any skill):',(EDITS[obj.p]?.name)||obj.p); if(!nm) return;
-  const id=nextId('C'), lay=clone(obj); delete lay.t; delete lay.leash; delete lay.ldx; delete lay.ldy;
+  const id=nextId('C'), lay=clone(obj); delete lay.t; delete lay.leash; delete lay.ldx; delete lay.ldy; delete lay.when; delete lay.evMs;
   const doc={id,name:nm.trim().slice(0,80),type:'combo',levels:1,tiers:[[lay],[],[],[]],text:['','','',''],elements:(W.elements||[]).slice(),subs:(W.subs||[]).slice(),power:150,at:Date.now()};
   try{ await writeDoc('skills/'+id,doc); SKILLS[id]=doc; syncCombos(); $('#skMsg').innerHTML='Combo saved: '+esc(doc.name)+'. It is now in the Combo maker; this skill keeps its own copy of the piece.'; }
   catch(err){ $('#skMsg').textContent='Combo not saved: '+(err.message||err); } }
@@ -2628,12 +2666,12 @@ const fxText=b=>`${BSTATUS[b.stat]?(b.stat==='frost'?'frost −'+(b.val||50)+'% 
 function layerBrief(L,child){ if(!L||!L.p) return ''; const d=DEL[L.d]?DEL[L.d].label.split('(')[0].trim().toLowerCase():L.d;
   const n=L.rndN&&+L.nMax>(+L.n||1)?(+L.n||1)+'–'+L.nMax+'× ':+L.n>1?L.n+'× ':'';
   const where=[L.from?'from '+L.from:'',L.to?'to '+L.to:'',L.pos?L.pos:'',L.life==='dur'?'stays '+(L.dur||1500)+' ms':L.life==='end'?'until the skill ends':''].filter(Boolean).join(', ');
-  const R=resolveDmg(L,child), FR=resolveFriend(L), fx=[];
+  const seen=isRide(L), R=seen?{x:0}:resolveDmg(L,child), FR=seen?null:resolveFriend(L), fx=[];
   if(R.x>0&&!R.noDmg) fx.push(`${R.type==='aoe'?'area':R.pass?'pass-through':'single-target'} damage ${R.share}%${R.x>1?' ×'+R.x:''}${L.ptype?' ('+L.ptype+')':''}`);
-  { const DB=layerDebuffs(L,R); if(DB.length) fx.push('debuffs enemies '+(+L.dbOn===1&&(L.debuffs||[]).length?DB.map(fxText).join(', '):(DB.some(b=>b.stat==='poison')?'poison + ':'')+(pieceKinds(L.p).length>1?pieceKinds(L.p).map(k=>(DKINDS[k]||{}).name).join(' → ')+' in turn, one per impact ('+DCHANCE+'% chance)':(DKINDS[pieceDkind(L.p)]||{}).name+' ('+DB.map(fxText).join(', ')+')'))); }
+  { const DB=seen?[]:layerDebuffs(L,R); if(DB.length) fx.push('debuffs enemies '+(+L.dbOn===1&&(L.debuffs||[]).length?DB.map(fxText).join(', '):(DB.some(b=>b.stat==='poison')?'poison + ':'')+(pieceKinds(L.p).length>1?pieceKinds(L.p).map(k=>(DKINDS[k]||{}).name).join(' → ')+' in turn, one per impact ('+DCHANCE+'% chance)':(DKINDS[pieceDkind(L.p)]||{}).name+' ('+DB.map(fxText).join(', ')+')'))); }
   if(FR){ const who=FR.single?'one friend':'friends in its area'; if(FR.share>0) fx.push(`heals ${who} ${FR.share}%${FR.x>1?' ×'+FR.x:''}`); if((FR.buffs||[]).length) fx.push(`buffs ${who} `+FR.buffs.map(fxText).join(', ')); }
-  const kids=(L.hit||[]).map(h=>layerBrief(h,true)).filter(Boolean);
-  return `${n}${pieceName(L.p)}, ${d}${where?' ('+where+')':''}${L.tint?', tinted '+L.tint:''}: ${fx.length?fx.join('; '):'visual only'}${kids.length?'; on impact → '+kids.join(' + '):''}`; }
+  const say=ls=>ls.map(h=>layerBrief(h,true)).filter(Boolean), kids=say(onHits(L)), more=(L.hit||[]).filter(h=>isDrop(h)||isRide(h)).map(h=>(isDrop(h)?`every ${dropGap(h)} ms on its way → `:'moving along → ')+layerBrief(h,true)).join('; ');
+  return `${n}${pieceName(L.p)}, ${d}${where?' ('+where+')':''}${L.tint?', tinted '+L.tint:''}: ${fx.length?fx.join('; '):'visual only'}${kids.length?'; on impact → '+kids.join(' + '):''}${more?'; '+more:''}`; }
 function skillBrief(K){ if(!K) return ''; const lines=[`${K.name||'(unnamed)'} [${K.id}] — ${K.type||'?'}${(K.elements||[]).length?', '+K.elements.join('/'):''}${(K.subs||[]).length?', '+K.subs.join('/'):''}, Power ${K.power||0}%${K.mp?', MP '+[0,1,2,3].filter(t=>((K.tiers||[])[t]||[]).length).map(t=>mpOf(K,t)).join('/'):''}`];
   if(K.effect||K.desc) lines.push('  Idea: '+String(K.effect||K.desc).replace(/\s+/g,' ').slice(0,200));
   const fxOn=Object.entries(K.fx||{}).filter(([,o])=>o&&o.on).map(([k,o])=>k+(o.pct!=null?' '+o.pct+'%':'')+(o.secs!=null?' '+o.secs+'s':'')+(o.chance!=null&&+o.chance<100?' ('+o.chance+'% chance)':''));
@@ -2764,7 +2802,7 @@ const ARENA={on:false,paused:true,units:[],cfg:{A:[],B:[]},events:[],over:'',
     S.info={power:(+K.power||100)*(s.m?s.m.dmg:1),lv:s.tier,inst:1,dtype:skillDtype(K),fx:K.fx||{},buffs:K.buffs||[],sid:K.id+'@'+u.id,em:s.m?s.m.em:1,dm:s.m?s.m.dm:1};
     S.main=tgt; u.state='atk'; u.st0=now; u.stat.casts++; u.stat.used[j]++; u.mp-=s.mp; u.stat.mpUsed+=s.mp;
     applyBuffs(u,'self',now,S.info,S); for(const m of S.mates()) applyBuffs(m,'team',now,S.info,S);
-    const ls=expandCombos(clone((K.tiers||[])[s.tier]||[])).filter(l=>l&&!(+l.leash>0)&&l.d!=='dash');
+    const ls=tie(expandCombos(clone((K.tiers||[])[s.tier]||[]))).filter(l=>l&&l.d!=='dash');
     for(const l of ls) spawn(l,T+250,{sc:S});
     s.ready=now+(s.cd?s.cd:Math.max(u.summon?UNIT_MIN_CD:0,cdOf(K,s.tier)*(s.m?s.m.cd:1)))*1000/speed/this.cdRate(u,now); if(u.summon) u.nextCast=now+unitCastGap(u)/speed; u.next=now+1000/this.aspd(u,now)/speed;
     { const secs=[...(K.buffs||[]).map(b=>+b.secs||5),...ls.flatMap(l=>[...(+l.fOn?(l.fbuffs||[]).map(b=>+b.secs||5):[]),l.life==='dur'?(+l.dur||1500)/1000:0])]; s.activeUntil=now+Math.max(3,...secs)*1000/speed; }
@@ -2773,7 +2811,7 @@ const ARENA={on:false,paused:true,units:[],cfg:{A:[],B:[]},events:[],over:'',
     u.state='atk'; u.st0=now; u.stat.attacks++; u.next=now+1000/this.aspd(u,now)/speed;
     if(u.summon&&u.basic){ const K=u.basic.K, S=Object.create(u.side); S.info={power:100,lv:0,inst:1,dtype:skillDtype(K),fx:K.fx||{},buffs:[],sid:K.id+'@'+u.id}; S.main=foe;
       if(u.nfx&&(u.nfx.buffs||[]).length) applyList(u,u.nfx.buffs,'nfxb|'+u.id,now,false,null,0);
-      for(const l of withHitFx(expandCombos(clone((K.tiers||[])[0]||[])),u).filter(l=>l&&!(+l.leash>0)&&l.d!=='dash')) spawn(l,(now-tStart)*speed+60,{sc:S}); return; }
+      for(const l of tie(withHitFx(expandCombos(clone((K.tiers||[])[0]||[])),u)).filter(l=>l&&l.d!=='dash')) spawn(l,(now-tStart)*speed+60,{sc:S}); return; }
     const cm=rollCrit(u,now), raw=u.hs.patk*(0.9+Math.random()*0.2)*(cm||1)*Math.max(0,1+buffSum(u,'dmg',now)/100), d=COMBAT.resisted(raw,resOf(foe,'phys',now));
     foe.lastBy=u; hurt(foe,d,now,'#e8e2d0',cm); reflectTo(u,foe,d,now); if(u.summon) unitHitFx(u,foe,now,raw); if(cm) u.stat.crits=(u.stat.crits||0)+1; this.events.push({kind:'dmg',from:u,to:foe,amt:d}); u.stat.dmg+=d; if(foe.stat) foe.stat.taken+=d; },
   update(now,dt){ if(this.paused) return; const T=(now-tStart)*speed;

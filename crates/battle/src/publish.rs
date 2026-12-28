@@ -154,7 +154,12 @@ fn work(ls: &[Layer]) -> f64 {
             let friend = l.friend.as_ref().map_or(0.0, |f| f.x as f64);
             let summons = l.summon.as_ref().map_or(0.0, |s| s.n as f64 * 20.0);
             let hits = (l.impacts as f64 + friend).max(1.0) * (1.0 + l.chain as f64);
-            l.copies as f64 * hits * l.passes() * (1.0 + work(&kids)) + summons
+            let dropped: f64 = l
+                .dropped()
+                .iter()
+                .map(|(x, n)| n * (1.0 + work(std::slice::from_ref(*x))))
+                .sum();
+            l.copies as f64 * (hits * l.passes() * (1.0 + work(&kids)) + dropped) + summons
         })
         .sum()
 }
@@ -374,7 +379,7 @@ fn run(draft: &Value, ws: &Workshop, balance: bool) -> Result<Prepared, Vec<Stri
     let mut tiers: Vec<V> = vec![];
     for t in 0..4 {
         let mut n = 0;
-        let ls: Vec<V> = skill::expand(&d, raw.get("tiers").idx(t), 0)
+        let ls: Vec<V> = skill::tie(skill::expand(&d, raw.get("tiers").idx(t), 0))
             .iter()
             .filter(|l| l.get("p").is_set() && l.get("d").is_set())
             .map(|l| bake(&d, ws, l, &mut problems, t, &mut n))
@@ -571,6 +576,13 @@ fn sum(ls: &[Layer]) -> (f64, f64, bool, u32) {
             o.2 |= s.2;
             o.3 = o.3.max(s.3);
         }
+        for (x, n) in l.dropped() {
+            let s = sum(std::slice::from_ref(x));
+            o.0 += l.copies as f64 * n * s.0;
+            o.1 += l.copies as f64 * n * s.1;
+            o.2 |= s.2;
+            o.3 = o.3.max(s.3);
+        }
     }
     o
 }
@@ -580,6 +592,9 @@ fn all<'a>(ls: &'a [Layer], out: &mut Vec<&'a Layer>) {
         out.push(l);
         for h in &l.hits {
             all(std::slice::from_ref(&h.0), out);
+        }
+        for (x, _) in l.dropped() {
+            all(std::slice::from_ref(x), out);
         }
     }
 }

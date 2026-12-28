@@ -107,6 +107,10 @@ no release. **File > Load backup** reads a file made by **Download backup**.
 The workshop and the arena are plain files in `web/public`. `pnpm build` adds a version to the addresses of the
 scripts they load (`web/vite.config.ts`), so browsers and Cloudflare never serve an old script after a release.
 
+A piece attached to another one plays at each impact, every so many ms while the piece above it moves, or moves along
+with it (**When it plays**, saved as `when`: empty, `every` with `evMs`, or `with` with `ldx` / `ldy`). A companion is only
+seen; to make it hit, attach a piece to it that plays every so many ms.
+
 The page's pictures, sounds and piece data are not in git. The server serves them from
 `data/battle-art/workshop/`: the workshop's own folder (`data.json`, `east.json`, `sounds.json`, `a/`,
 `b/`, `c/`, `e/`, `h/`, `ic/`, `m/`), copied by hand. A piece needs its picture there for the editor and in
