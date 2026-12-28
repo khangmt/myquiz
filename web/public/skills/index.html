@@ -179,24 +179,42 @@ details.fgrp>summary>span{flex:1}details.fgrp>summary small{font-weight:400;opac
 .eltab{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
 .eltab td,.eltab th{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left}
 .eltab input,.eltab select{width:100%;min-width:0;padding:5px 7px;font-size:15px}
-/* wide screens: the stage with the skill list under it stay in place on the left, only the settings on the right scroll */
+#skCard .form{align-items:start}
+#skForm>#skRest{order:3;grid-column:1/-1;justify-self:stretch;width:100%;text-align:left;border-top:1px solid var(--line);margin-top:4px}
+#skRest>summary small{font-weight:400;margin-left:8px}#skRest[open]>summary small{display:none}
+.sgrp{padding:10px 0 12px}.sgrp+.sgrp{border-top:1px solid var(--line)}
+.sgrp h4{margin:0 0 8px;font-size:14px;color:var(--gold)}
+.sgrp .txt2.form{grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px 12px}
+.sgrp .txt2 label.full{grid-column:auto}
+.lefttabs{display:none}
+/* wide screens: the left side is one tab, the arena or the list; on the right the levels stay on top and the settings scroll */
 @media(min-width:1000px) and (min-height:560px){
  body:has(>#v-skills:not([hidden])){height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
  body:has(>#v-skills:not([hidden]))>header{flex:none}
  body:has(>#v-skills:not([hidden]))>header .wrap{max-width:1880px}
  #v-skills:not([hidden]){flex:1;min-height:0}
  #v-skills>.wrap{max-width:1880px;height:100%;padding-bottom:0;display:flex;flex-direction:column}
- #v-skills .ribbon{flex:none;margin-bottom:10px}
+ #v-skills .ribbon{flex:none;margin-bottom:8px}
  #v-skills .grid{flex:1;min-height:0;grid-template-columns:minmax(0,46fr) minmax(0,54fr);grid-template-rows:auto minmax(0,1fr);gap:0 18px}
  #section{display:contents}
- #v-skills .top{position:static;grid-area:1/1}
- #v-skills .side{grid-area:2/1;overflow:auto;padding:10px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-content:start}
+ .lefttabs{display:flex;grid-area:1/1;margin:0 0 10px}
+ .lefttabs button{min-height:44px;padding:6px 18px}
+ #v-skills .grid[data-left=skills] #arenaPane,#v-skills .grid[data-left=arena] .side{display:none}
+ #arenaPane{grid-area:2/1;overflow:auto;padding-bottom:16px}
+ #v-skills .top{position:static;border:0}
+ canvas#stage{max-height:62vh}
+ #v-skills .side{grid-area:2/1;overflow:auto;padding:0 0 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-content:start}
  .side>*{grid-column:1/-1}
  .side>#backTo{grid-row:1}
- .side>#skq{grid-area:2/1}
+ .side>#skq{grid-area:2/1;align-self:start}
  .side>#skPager{grid-area:2/2}
  .sklist{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
- #edit{grid-area:1/2/3/3;overflow:auto;padding:0 6px 24px 0;scrollbar-gutter:stable}
+ #tiers{grid-area:1/2;flex-wrap:nowrap;margin:0 0 10px;align-items:stretch}
+ #tiers button{flex:0 0 auto;padding:4px 14px}
+ #tiers button[data-t]{flex:1 1 0;overflow:hidden}
+ #tiers button small{max-width:100%}
+ #edit{grid-area:2/2;overflow:auto;padding:0 6px 24px 0;scrollbar-gutter:stable}
+ #v-skills[data-mode=combo] #edit{grid-row:1/3}
  #edit>.card:first-child{margin-top:0}
 }
 </style>
@@ -222,8 +240,9 @@ details.fgrp>summary>span{flex:1}details.fgrp>summary small{font-weight:400;opac
    <div class="rg"><div class="rgl">Layouts</div><div class="rgb"><button class="btn rb" id="vArt" title="Hide everything but the stage and the pieces">Focus on art</button><button class="btn rb" id="vAll">Show everything</button></div></div>
   </div>
  </div>
- <div class="grid">
-  <aside class="side">
+ <div class="grid" data-left="skills">
+  <div class="ltabs lefttabs" role="tablist" aria-label="Left side"><button type="button" role="tab" id="lt-skills" data-left="skills" aria-selected="true" aria-controls="skSide">Skills</button><button type="button" role="tab" id="lt-arena" data-left="arena" aria-selected="false" aria-controls="arenaPane">Arena</button></div>
+  <aside class="side" id="skSide">
    <div id="backTo"></div>
    <input id="skq" type="search" placeholder="Search by name or ID" aria-label="Search by name or ID" autocomplete="off" style="width:100%">
    <div class="sklist" id="sklist"></div>
@@ -238,12 +257,38 @@ details.fgrp>summary>span{flex:1}details.fgrp>summary small{font-weight:400;opac
    <p class="status" id="dbst2" role="status">Loading saved skills…</p>
   </aside>
   <section id="section">
+   <div id="arenaPane">
    <div class="top"><div class="stagebox"><canvas id="stage" width="900" height="440"></canvas></div>
    <div class="ctl">
-    <div class="tiers" id="tiers"></div>
     <button class="btn" id="combine">▶ Play</button>
    </div>
    </div>
+   <details class="battle" id="battle" data-panel="battle"><summary>Test targets: HP, resistance, attack speed</summary>
+    <p class="status" id="battleOut" style="margin:6px 0 0">No hits yet this cast.</p>
+    <div class="status" id="bTargets" style="margin:4px 0 0;font-size:13px;line-height:1.6"></div>
+    <div class="ctl" style="margin-top:6px">
+     <label>Targets <select id="bBeh"><option value="wander">Wander around</option><option value="toward">Walk toward you</option><option value="strafe">Strafe up and down</option><option value="still">Stand still</option></select></label>
+     <label>Target HP <input type="number" id="bHp" min="1" step="50" value="1000" style="width:90px"></label>
+     <label>Random resistance from <input type="number" id="bRmin" min="0" max="75" step="5" value="0" style="width:64px"></label>
+     <label>to <input type="number" id="bRmax" min="0" max="75" step="5" value="50" style="width:64px"> %</label>
+     <label>HP regen % per 0.5 s <input type="number" id="bHpr" min="0" step="0.1" value="0.5" style="width:64px"></label>
+     <label>Target MP <input type="number" id="bMp" min="0" step="50" value="500" style="width:80px"></label>
+     <label>MP regen % <input type="number" id="bMpr" min="0" step="0.1" value="1" style="width:64px"></label>
+     <label>Attack <input type="number" id="bAtk" min="1" step="10" value="100" style="width:80px"></label>
+     <label title="Chance of a critical hit (hero skills, ally and enemy strikes)">Crit % <input type="number" id="bCrit" min="0" max="100" step="5" value="25" style="width:64px"></label>
+     <label title="Damage of a critical hit, % of a normal hit">Crit damage % <input type="number" id="bCritD" min="100" step="10" value="200" style="width:72px"></label>
+     <label>Attack speed % <input type="number" id="bAspd" min="0" max="1000" step="1" value="81" style="width:72px"></label><span class="hint" id="bAspdOut"></span>
+     <label>Caster instinct <select id="bInst"><option value="">None</option></select></label>
+     <span style="display:inline-flex;align-items:center;gap:6px">Enemies <button class="btn sm" id="bLess" aria-label="Remove an enemy">−</button><b id="bCount">3</b><button class="btn sm" id="bMore" aria-label="Add an enemy">+</button></span>
+     <button class="btn sm" id="bReset">Heal and reset targets</button>
+    </div>
+    <details class="more"><summary>How damage is worked out</summary>
+    <p class="hint" style="margin:4px 0 0">Attack speed sets how often the hero attacks, as in the game: attacks per second = 18 ÷ frames per attack (0% = 20 frames, 81% = 11, 101% = 10, 201% = 7, 501% = 4). The casting pose plays over one attack. With Attack continuously on, the hero keeps attacking the nearest target, walking closer again when it is out of reach.</p>
+    <p class="hint" style="margin:4px 0 0">Damage per hit = Attack × Power % × level (1, 1.35, 1.8, 2.4 for T1–T4) × instinct bonus × the piece's damage share %, ±10%, then cut by the target's resistance to the skill's damage type (capped at 75%). Each target rolls new resistances every time it spawns. A skill's damage type is its element or sub type; which resistance it meets and which status it causes on hit are set per type in the Elements tab. Poison ticks are cut by the type's resistance. Targets regenerate HP and MP every 0.5 s; frost cuts that.</p>
+    </details>
+   </details>
+   </div>
+   <div class="tiers" id="tiers" role="group" aria-label="Level"></div>
    <div id="edit">
    <div class="card" id="skCard" data-panel="skill">
     <h3>Skill</h3>
@@ -266,30 +311,6 @@ details.fgrp>summary>span{flex:1}details.fgrp>summary small{font-weight:400;opac
      <div class="chips" id="instPick"></div>
      <div id="instOut" class="inst"></div>
     </details>
-   <details class="battle" id="battle" data-panel="battle"><summary>Test targets: HP, resistance, attack speed</summary>
-    <div class="ctl" style="margin-top:6px">
-     <label>Targets <select id="bBeh"><option value="wander">Wander around</option><option value="toward">Walk toward you</option><option value="strafe">Strafe up and down</option><option value="still">Stand still</option></select></label>
-     <label>Target HP <input type="number" id="bHp" min="1" step="50" value="1000" style="width:90px"></label>
-     <label>Random resistance from <input type="number" id="bRmin" min="0" max="75" step="5" value="0" style="width:64px"></label>
-     <label>to <input type="number" id="bRmax" min="0" max="75" step="5" value="50" style="width:64px"> %</label>
-     <label>HP regen % per 0.5 s <input type="number" id="bHpr" min="0" step="0.1" value="0.5" style="width:64px"></label>
-     <label>Target MP <input type="number" id="bMp" min="0" step="50" value="500" style="width:80px"></label>
-     <label>MP regen % <input type="number" id="bMpr" min="0" step="0.1" value="1" style="width:64px"></label>
-     <label>Attack <input type="number" id="bAtk" min="1" step="10" value="100" style="width:80px"></label>
-     <label title="Chance of a critical hit (hero skills, ally and enemy strikes)">Crit % <input type="number" id="bCrit" min="0" max="100" step="5" value="25" style="width:64px"></label>
-     <label title="Damage of a critical hit, % of a normal hit">Crit damage % <input type="number" id="bCritD" min="100" step="10" value="200" style="width:72px"></label>
-     <label>Attack speed % <input type="number" id="bAspd" min="0" max="1000" step="1" value="81" style="width:72px"></label><span class="hint" id="bAspdOut"></span>
-     <label>Caster instinct <select id="bInst"><option value="">None</option></select></label>
-     <span style="display:inline-flex;align-items:center;gap:6px">Enemies <button class="btn sm" id="bLess" aria-label="Remove an enemy">−</button><b id="bCount">3</b><button class="btn sm" id="bMore" aria-label="Add an enemy">+</button></span>
-     <button class="btn sm" id="bReset">Heal and reset targets</button>
-    </div>
-    <p class="status" id="battleOut" style="margin:6px 0 0">No hits yet this cast.</p>
-    <div class="status" id="bTargets" style="margin:4px 0 0;font-size:13px;line-height:1.6"></div>
-    <details class="more"><summary>How damage is worked out</summary>
-    <p class="hint" style="margin:4px 0 0">Attack speed sets how often the hero attacks, as in the game: attacks per second = 18 ÷ frames per attack (0% = 20 frames, 81% = 11, 101% = 10, 201% = 7, 501% = 4). The casting pose plays over one attack. With Attack continuously on, the hero keeps attacking the nearest target, walking closer again when it is out of reach.</p>
-    <p class="hint" style="margin:4px 0 0">Damage per hit = Attack × Power % × level (1, 1.35, 1.8, 2.4 for T1–T4) × instinct bonus × the piece's damage share %, ±10%, then cut by the target's resistance to the skill's damage type (capped at 75%). Each target rolls new resistances every time it spawns. A skill's damage type is its element or sub type; which resistance it meets and which status it causes on hit are set per type in the Elements tab. Poison ticks are cut by the type's resistance. Targets regenerate HP and MP every 0.5 s; frost cuts that.</p>
-    </details>
-   </details>
    </div>
    </div>
   </section>
