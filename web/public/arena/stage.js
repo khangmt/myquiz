@@ -96,9 +96,12 @@ function tintOf(o) { if (!o || !(o.tint || o.tintM === 'bw')) return null; const
 export async function loadArt() {
   const [pieces, casters, scen] = await Promise.all([getJSON('pieces.json'), getJSON('casters.json'), getJSON('scenery.json')]);
   const AT = {};
+  // the game pack's beasts, NPCs, bosses and trees as pieces: one row per action, facing right (the workshop reads the same list)
+  const pack = await fetch('/skills/pack-pieces.json').then(r => r.ok ? r.json() : []).catch(() => []); const own = new Set(pieces.map(x => x.id)); pieces.push(...pack.filter(x => !own.has(x.id)));
   for (const x of pieces) { const s = x.sheet; AT[x.id] = { n: s.frames, cols: s.columns, fw: s.frame_w, fh: s.frame_h, s: s.scale, ax: s.anchor_x, ay: s.anchor_y, ms: s.frame_ms, add: s.additive, dirs: x.directions, src: s.file, x0: s.x0 || 0, y0: s.y0 || 0, kind: x.kind };
     if (s.direction_anchor_x) Object.assign(AT[x.id], { dax: s.direction_anchor_x, day: s.direction_anchor_y });
     if (s.layout === 'beast_5_views') AT[x.id].bd = 1;
+    if (s.layout === 'side_view') { AT[x.id].bd = AT[x.id].one = 1; for (const [k, q] of [['atk', s.attack], ['stand', s.stand]]) { const id = AT[x.id][k] = x.id + k[0]; AT[id] = Object.assign({}, AT[x.id], { y0: q.y0, n: q.frames, cols: q.columns, ms: q.frame_ms, hitF: q.hit_frame }); } continue; }
     if (s.attack) { const a = s.attack; AT[x.id].atk = x.id + 'a'; AT[x.id + 'a'] = { src: a.file, x0: a.x0, y0: a.y0, n: a.frames, cols: a.columns, fw: a.frame_w, fh: a.frame_h, s: a.scale, ax: a.anchor_x, ay: a.anchor_y, ms: a.frame_ms, add: false, dirs: 8, bd: 1, hitF: a.hit_frame }; }
     if (s.stand) { const a = s.stand; AT[x.id].stand = x.id + 's'; AT[x.id + 's'] = { src: a.file, x0: 0, y0: 0, n: a.frames, cols: a.columns, fw: a.frame_w, fh: a.frame_h, s: a.scale, ax: a.anchor_x, ay: a.anchor_y, ms: a.frame_ms, add: false, dirs: 8, bd: 1 }; } }
   // the pre-cut sheets (tools/make_lite.py): heroes keep only the actions used, cropped; beasts get their own small sheets
@@ -297,7 +300,7 @@ export class Stage {
   pieceSrc(id, tint) { const a = this.art.AT[id]; if (!a) return null; if (tint && tint.c) { const t = this.tinted.get(id + JSON.stringify(tint)); if (t) return t; } return a.img || null; }
   // recolours a piece's sheet once (a beast's has one row per view)
   tintPiece(id, t) { const a = this.art.AT[id], key = id + JSON.stringify(t); if (!t || !a || !a.img || this.tinted.has(key)) return;
-    const w = (a.bd ? a.n : a.cols) * a.fw, h = (a.bd ? 5 : Math.ceil(a.n * (a.dax ? a.dirs : 1) / a.cols)) * a.fh, c = mk(w, h), g = c.getContext('2d', { willReadFrequently: true });
+    const w = (a.bd ? a.n : a.cols) * a.fw, h = (a.one ? 1 : a.bd ? 5 : Math.ceil(a.n * (a.dax ? a.dirs : 1) / a.cols)) * a.fh, c = mk(w, h), g = c.getContext('2d', { willReadFrequently: true });
     g.drawImage(a.img, a.x0, a.y0, w, h, 0, 0, w, h); try { const d = g.getImageData(0, 0, w, h); c.dark = colourise(d.data, t, a.add); g.putImageData(d, 0, 0); c._tint = true; this.tinted.set(key, c); } catch (e) { } }
   // the same for a fighter's whole sheet: its shading stays, like the workshop's `npcFrame`
   tintLook(id, t) { const im = this.cimg[id], key = 'look:' + id + JSON.stringify(t); if (!t || !im || this.tinted.has(key)) return;
@@ -308,7 +311,7 @@ export class Stage {
   drawPiece(g, id, k, x, y, s, r, alpha, mid, fx, gdir, src) {
     const a = this.art.AT[id]; if (!a || !src) return; k = ((k % a.n) + a.n) % a.n; const G = a.dax ? (((gdir ?? 0) % a.dirs) + a.dirs) % a.dirs : 0; let i = a.dax ? G * a.n + k : k;
     let sx = (i % a.cols) * a.fw, sy = Math.floor(i / a.cols) * a.fh; const ax = a.dax ? a.dax[G] : a.ax, ay = a.dax ? a.day[G] : a.ay;
-    if (a.bd) { const B = gdir == null ? 2 : Math.max(0, Math.min(4, gdir | 0)); if (gdir == null) fx = -(fx || 1); sx = k * a.fw; sy = B * a.fh; }
+    if (a.bd) { const B = gdir == null ? 2 : Math.max(0, Math.min(4, gdir | 0)); if (gdir == null) fx = -(fx || 1); sx = k * a.fw; sy = B * a.fh; if (a.one) { sy = 0; fx = -fx; } }
     if (!src._tint) { sx += a.x0; sy += a.y0; }
     if (!(alpha > 0.004)) return;
     const w = a.fw / a.s * s, h = a.fh / a.s * s;
