@@ -327,7 +327,7 @@ function drawPreview(now) {          // lobby / setup: heroes stand where their 
 const TSZ = () => 14 * ST.cv.width / 1400;
 // every slot of both boards as field spots with its number, for the board drawn on the ground during lobby / setup
 let SLOTS = null; function slotList() { if (SLOTS) return SLOTS; SLOTS = []; for (const t of TEAMS) for (let r = 0; r < BOARD.rows; r++) for (let c = 0; c < BOARD.cols; c++) { const o = spotOf(t, { row: r, col: c }, TEAMS.length); SLOTS.push({ team: t, x: o.x, y: o.y, q: slotQuad(t, TEAMS.length), n: slotNo({ row: r, col: c }), dk: (r + c) % 2 }); } return SLOTS; }
-function labels(f) { const R = f.res; f.names = R.units.map(u => u.summon ? null : txt((S.captains && S.captains[u.club] === u.tag ? '★★ ' : '') + (S.chosen && S.chosen[u.club] === u.tag && themeHasChosen(u.club) ? '🌟 ' : '') + u.name, CLUB[clubOf(u)].name, TSZ() * (u.size > 1.2 ? 1.25 : 1), 600)); }
+function labels(f) { const R = f.res; f.names = R.units.map(u => u.summon ? null : txt((S.captains && S.captains[u.club] === u.tag ? '★★ ' : '') + (S.chosen && S.chosen[u.club] === u.tag && themeHasChosen(u.club) ? '🌟 ' : '') + u.name, u.tag === 'boss' ? '#ffd75e' : CLUB[clubOf(u)].name, TSZ() * (u.size > 1.2 ? 1.25 : 1), 600)); }
 // a boss or mob whose picture is not on the server yet: one of the 11 older enemy looks, always the same one
 const spareLook = u => 'E' + String([...u.look].reduce((h, c) => h * 31 + c.charCodeAt(0), 7) % 11 + 1).padStart(2, '0');
 async function prepareFight(f) {

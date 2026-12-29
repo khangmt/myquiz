@@ -251,6 +251,14 @@ pub struct Foe {
     pub name: String,
     pub el: String,
     pub size: f64,
+    /// A boss's own strength, on top of what every boss gets: a Thiếu Lâm master lasts longer, a Đường Môn one hits harder.
+    #[serde(default = "one")]
+    pub hp: f64,
+    #[serde(default = "one")]
+    pub atk: f64,
+}
+fn one() -> f64 {
+    1.0
 }
 impl Foe {
     /// Its place in [`ELEMENTS`] and [`RANGED_BASICS`].
@@ -266,9 +274,19 @@ pub struct FoePack {
 }
 #[derive(Deserialize)]
 pub struct Foes {
+    /// The Boss Hoàng Kim, one per boss round.
     pub bosses: Vec<Foe>,
+    /// Elite fighters and sacred beasts: one leads each wave of mobs.
+    pub leaders: Vec<Foe>,
     pub packs: Vec<FoePack>,
 }
+/// A Boss Hoàng Kim against the pilot's boss: more HP, softer hits, so the fight
+/// lasts longer. A class of 10 fells it about 1 time in 5 in examples/boss.rs; the pilot's numbers gave 1 in 25.
+const NAMED_BOSS_HP: f64 = 1.15;
+const NAMED_BOSS_ATK: f64 = 0.6;
+/// The leader of a wave has this many times a mob's HP and attack; the others give up as much, so the wave stays as strong.
+const LEADER_X: f64 = 1.5;
+
 /// Who the heroes meet in boss rounds and monster hunts (`foes.json`).
 pub fn foes() -> &'static Foes {
     static F: OnceLock<Foes> = OnceLock::new();
@@ -2007,6 +2025,9 @@ impl Battle {
                 boss["el"] = json!(foe.el);
                 boss["basic"] = json!(RANGED_BASICS[foe.el_index()]);
                 boss["size"] = json!(foe.size);
+                boss["hp_x"] =
+                    json!((2.0 + n_all as f64 * self.settings.boss_hp) * NAMED_BOSS_HP * foe.hp);
+                boss["atk_x"] = json!(NAMED_BOSS_ATK * foe.atk);
                 boss["skills"] = json!(boss_skills(self.catalog(), &foe.el, seed)
                     .iter()
                     .map(|id| json!({ "id": id, "skill_level": 8 }))
@@ -2052,8 +2073,17 @@ impl Battle {
                         "enter": if other == "A" { "L" } else { "R" } });
                     if self.settings.named_foes {
                         let pack = &foes().packs[s % foes().packs.len()].mobs;
-                        let foe = &pack[i % pack.len()];
-                        let again = i / pack.len();
+                        let lead = &foes().leaders[s / 7 % foes().leaders.len()];
+                        let k = i.saturating_sub(1);
+                        let foe = if i == 0 { lead } else { &pack[k % pack.len()] };
+                        let again = k / pack.len();
+                        let x = if i == 0 {
+                            LEADER_X
+                        } else {
+                            (size as f64 - LEADER_X) / (size as f64 - 1.0)
+                        };
+                        mob["hp_x"] = json!(0.8 * x);
+                        mob["atk_x"] = json!(0.6 * x);
                         mob["name"] = json!(if again > 0 {
                             format!("{} {}", foe.name, again + 1)
                         } else {

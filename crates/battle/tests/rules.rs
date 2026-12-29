@@ -715,12 +715,18 @@ fn strong_skills_are_dealt_less_often_and_all_cost_the_same() {
 fn foes_are_complete() {
     use myquiz_battle::rules::{foes, ELEMENTS};
     let f = foes();
-    assert!(f.bosses.len() > 50 && f.packs.len() > 10);
+    assert!(f.bosses.len() == 19 && f.leaders.len() > 30 && f.packs.len() > 10);
     assert!(f.packs.iter().all(|p| p.mobs.len() >= 3));
-    for x in f.bosses.iter().chain(f.packs.iter().flat_map(|p| &p.mobs)) {
+    for x in f
+        .bosses
+        .iter()
+        .chain(&f.leaders)
+        .chain(f.packs.iter().flat_map(|p| &p.mobs))
+    {
         assert!(ELEMENTS.contains(&x.el.as_str()), "{}: {}", x.look, x.el);
         assert!((0.5..=2.0).contains(&x.size), "{}: {}", x.look, x.size);
         assert!(!x.name.is_empty());
+        assert!((0.8..=1.25).contains(&x.hp) && (0.8..=1.25).contains(&x.atk));
     }
 }
 
@@ -790,7 +796,17 @@ fn boss_and_mobs_have_their_own_name_look_and_element() {
             let names: std::collections::BTreeSet<&str> =
                 mobs.iter().map(|m| m["name"].as_str().unwrap()).collect();
             assert_eq!(names.len(), mobs.len(), "names tell the mobs apart");
-            assert!(foes().packs.iter().any(|k| mobs
+            assert!(foes()
+                .leaders
+                .iter()
+                .any(|f| mobs[0]["look"] == f.look.as_str()));
+            assert!(mobs[0]["hp_x"].as_f64() > mobs[1]["hp_x"].as_f64());
+            let hp: f64 = mobs.iter().map(|m| m["hp_x"].as_f64().unwrap()).sum();
+            assert!(
+                (hp - 0.8 * mobs.len() as f64).abs() < 1e-9,
+                "a leader makes no wave stronger"
+            );
+            assert!(foes().packs.iter().any(|k| mobs[1..]
                 .iter()
                 .all(|m| k.mobs.iter().any(|f| m["look"] == f.look.as_str()))));
         }

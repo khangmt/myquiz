@@ -486,6 +486,8 @@ const SHADOW = { A: '#3d8bd9', B: '#e0567d', M: '#3a2a22' };
 function shadow(g, X, Y, s, team, al) { g.globalAlpha = 0.45 * al; g.globalCompositeOperation = 'source-over'; g.fillStyle = SHADOW[team] || SHADOW.M; g.beginPath(); g.ellipse(X, Y + 2 * s, 24 * s, 8 * s, 0, 0, 7); g.fill(); }
 function drawUnit(st, g, u, i, f, t, now) {
   const p = f.pos[i]; const al = f.alpha[i]; if (!(al > 0.01)) return; const AT = st.art.AT, P = st.P, s = P.sc(p[1]) * (u.size || 1), X = P.px(p[0], p[1]), Y = P.py(p[1]);
+  if (u.tag === 'boss') { const k = 1 + 0.08 * Math.sin(now / 320); g.globalCompositeOperation = 'source-over'; g.fillStyle = '#ffc83d';   // a Boss Hoàng Kim stands in a pool of gold light
+    for (const [r, o] of [[46, 0.16], [36, 0.24], [27, 0.32]]) { g.globalAlpha = o * al; g.beginPath(); g.ellipse(X, Y + 2 * s, r * k * s, r * k * s * 0.36, 0, 0, 7); g.fill(); } }
   shadow(g, X, Y, s, u.club || u.team, al);
   const act = f.act[i], ang = (f.face[i] || 0) * Math.PI / 180, hit = f.hit[i] != null && t - f.hit[i] < 110, stun = f.stun[i];
   const shake = stun ? Math.sin(now / 28) * 2.5 * s : 0;
