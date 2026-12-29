@@ -1,6 +1,6 @@
 import './config.js';
 import { loadEngine } from './engine.js';
-import { Stage, loadArt, drawFightFrame, drawStanding, loadCasterSheets, MAPS, MS } from './stage.js';
+import { Stage, loadArt, drawFightFrame, drawStanding, loadCasterSheets, loadMap, MAPS, MS } from './stage.js';
 import { RULES, ALL_TEAMS, TEAM_NAME, slotQuad, LOOK, LOOKS, lookOf, BOARD, slotNo, spotOf, roundType, ROUND_NAME, isOwner, owners } from './game.js';
 
 const E = await loadEngine('arena.wasm');
@@ -178,7 +178,9 @@ function renderSide() {
   const on = (id, f) => { const b = $(id); if (b) b.onclick = f; };
   on('turnOn', () => sendSettings({})); on('turnOff', () => send('host:battle', { on: false }));
   const pt = $('pat'); if (pt) pt.onchange = () => { S.settings.pattern = PATTERNS[pt.value]; sendSettings({}); };
-  const ms = $('map'); if (ms) ms.onchange = () => { MAP_THEME = ms.value; ST.setMap(ms.value); ov.width = cv.width; ov.height = cv.height; makeBoards(); };
+  const ms = $('map'); if (ms) ms.onchange = async () => { const was = MAP_THEME, k = MAP_THEME = ms.value, ok = await loadMap(ART, k); if (MAP_THEME !== k) return;   // another map was picked meanwhile
+    if (!ok) { MAP_THEME = was; const m = $('map'); if (m) m.value = was; return; }
+    ST.setMap(k); ov.width = cv.width; ov.height = cv.height; makeBoards(); };
   const nt = $('nteams'); if (nt) nt.onchange = () => sendSettings({ teams: +nt.value });
   const tb = $('turbo'); if (tb) tb.onchange = () => sendSettings({ turbo: +tb.value });
   const fa = $('ffa'); if (fa) fa.onchange = () => { S.settings.ffa = fa.checked; sendSettings({}); };
@@ -231,6 +233,7 @@ const cv = $('cv'), ov = $('ov'), octx = ov.getContext('2d');
 const ART = await loadArt();
 const ST = new Stage(ART, { cv });
 const params = new URLSearchParams(location.search);
+if (!await loadMap(ART, MAP_THEME)) MAP_THEME = 'glade';
 ST.setMap(MAP_THEME);
 await loadCasterSheets(ST, LOOKS);
 face = p => p.race ? `<img src="${globalThis.ARENA_ART}thumbs/${lookOf(p)}.png" alt="">` : '<span style="width:22px;text-align:center">?</span>';
@@ -325,6 +328,8 @@ const TSZ = () => 14 * ST.cv.width / 1400;
 // every slot of both boards as field spots with its number, for the board drawn on the ground during lobby / setup
 let SLOTS = null; function slotList() { if (SLOTS) return SLOTS; SLOTS = []; for (const t of TEAMS) for (let r = 0; r < BOARD.rows; r++) for (let c = 0; c < BOARD.cols; c++) { const o = spotOf(t, { row: r, col: c }, TEAMS.length); SLOTS.push({ team: t, x: o.x, y: o.y, q: slotQuad(t, TEAMS.length), n: slotNo({ row: r, col: c }), dk: (r + c) % 2 }); } return SLOTS; }
 function labels(f) { const R = f.res; f.names = R.units.map(u => u.summon ? null : txt((S.captains && S.captains[u.club] === u.tag ? '★★ ' : '') + (S.chosen && S.chosen[u.club] === u.tag && themeHasChosen(u.club) ? '🌟 ' : '') + u.name, CLUB[clubOf(u)].name, TSZ() * (u.size > 1.2 ? 1.25 : 1), 600)); }
+// a boss or mob whose picture is not on the server yet: one of the 11 older enemy looks, always the same one
+const spareLook = u => 'E' + String([...u.look].reduce((h, c) => h * 31 + c.charCodeAt(0), 7) % 11 + 1).padStart(2, '0');
 async function prepareFight(f) {
   const R = f.res; const n = Math.max(...ALL_TEAMS.map(tm => R.units.filter(u => u.team === tm && !u.summon).length)); f.crowd = n > 8;
   // free-for-all (3–4 teams): one bar per team; otherwise heroes ('A', and a boss free-for-all's 'C'…'E') against side 'B'
@@ -333,7 +338,7 @@ async function prepareFight(f) {
     f.hp[tm] = R.frames.map(fr => { let hp = 0; for (const i of idx) { const a = fr[i]; if (a && a[4] & 1) hp += R.units[i].max * a[2] / 1000; } return mx ? Math.round(hp / mx * 100) : 0; }); }
   const SS = f.S || ST; if (R.field) SS.setField(R.field.w, R.field.h);
   SS.zoom = 1.5; CAM.dx = CAM.dy = 0;   // follow mode frames everyone, never closer than ~470 px of field; each fight starts centred
-  await SS.prepare(R, u => ART.C[u.look] ? u.look : u.summon ? null : 'C01');
+  await SS.prepare(R, u => ART.C[u.look] ? u.look : u.summon ? null : u.mob ? spareLook(u) : 'C01');
   labels(f); f.shown = {};
   f.st = { t: 0, pos: [], alpha: [], act: [], face: [], state: [], stun: [], hit: f.hit, i0: 0 };
   f.ready = true; f.last = performance.now();

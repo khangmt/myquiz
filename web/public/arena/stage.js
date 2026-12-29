@@ -33,6 +33,39 @@ export const MAPS = {
     rocks: [...T_('rock_b42cd031', [0, 3, 5, 10, 13]), ...T_('rock_2275a8ac', [0, 2])], front: [...T_('grass_3fa54b44', [0, 1, 5, 9]), ...T_('grass_558851ae', [0, 1, 2])] },
   beach: { name: 'Sand beach', ground: T_('tile_395be9b5', [0, 1, 2, 3, 4, 5]), clear: null, lineY: 70,
     trees: T_('tree_c144b385', [0, 4]), small: [...T_('grass_3fa54b44', [0, 1, 9]), ...T_('grass_558851ae', [0, 1])], rocks: T_('rock_2275a8ac', [0, 2]), front: T_('grass_3fa54b44', [0, 1, 5, 9]), tint: 'rgba(40,30,0,.06)' },
+  // these use the second scenery sheet (scenery/scenery2.webp), loaded when one of them is picked: see loadMap
+  snow: { name: 'Snow mountain', second: true, ground: T_('w_ground_3d0ac5ab', [0, 1, 2, 3]), clear: T_('w_ground_56e3e258', [0, 1, 2, 3]), clearA: 0.55, lamps: [],
+    trees: [...T_('w_tree_2ae531c8', [0, 2]), ...T_('w_tree_66c645f8', [1, 2]), ...T_('w_tree_e1ccf4b9', [0, 1]), ...T_('w_tree_2ae531c8', [0, 2])],
+    small: [...T_('w_bush_617134d1', [0, 1, 3]), ...T_('w_bush_af152539', [5, 7, 14])],
+    rocks: [...T_('w_rock_48e35df7', [3, 14, 15, 24])], front: [...T_('w_bush_617134d1', [0, 1, 3])], tint: 'rgba(60,90,140,.16)' },
+  willow: { name: 'Jiangnan willows', second: true, ground: T_('w_ground_ef1ffcf4', [0, 1, 2, 3]), clear: T_('w_ground_af193fa8', [0, 1, 2, 3]), clearA: 0.85,
+    trees: [...T_('w_tree_30de3e72', [4, 7]), ...T_('w_tree_926001f7', [5, 6]), ...T_('w_tree_efa97047', [3, 4]), ...T_('w_tree_3ac7385b', [2, 5, 7])],
+    small: [...T_('w_flower_grass_60bd9b63', [6, 7, 8, 9]), ...T_('w_flower_grass_60347bc6', [0, 7, 10]), ...T_('w_flower_grass_68f1db5c', [0, 1, 2])],
+    rocks: [...T_('w_rock_a00308d5', [3, 4, 8])], front: [...T_('w_flower_grass_60bd9b63', [6, 7, 8, 9]), ...T_('w_flower_grass_568a899d', [0, 1, 2, 3])], tint: 'rgba(10,40,20,.08)' },
+  maple: { name: 'Maple valley', second: true, ground: T_('w_ground_2aa668e1', [0, 1, 2, 3]), clear: T_('w_ground_d8896d9c', [0, 1, 2, 3]), clearA: 0.8,
+    trees: [...T_('w_tree_72a98edb', [1, 2, 4]), ...T_('w_tree_a47d1bcf', [0, 4]), ...T_('w_tree_9553d1f0', [2, 4]), ...T_('w_tree_53181790', [0, 4]), ...T_('w_tree_a1eb1c8b', [0, 2])],
+    small: [...T_('w_flower_grass_568a899d', [0, 1, 2, 3]), ...T_('w_flower_grass_60347bc6', [0, 7, 10]), ...T_('w_bush_b6cdf6e2', [0, 2, 3])],
+    rocks: [...T_('w_rock_f32bb0f0', [3, 4, 8])], front: [...T_('w_flower_grass_568a899d', [0, 1, 2, 3])], tint: 'rgba(70,25,0,.10)' },
+  bamboo: { name: 'Bamboo forest', second: true, ground: T_('w_ground_b3f12435', [0, 1, 2, 3]), clear: T_('w_ground_af193fa8', [0, 1, 2, 3]), clearA: 0.75,
+    trees: [...T_('w_tree_0196985e', [7, 22, 27, 29, 30]), ...T_('w_tree_a6a8b698', [2, 6, 30])],
+    small: [...T_('w_flower_grass_568a899d', [0, 1, 2, 3]), ...T_('w_bush_b07a0d31', [0, 1, 2]), ...T_('w_flower_grass_60bd9b63', [6, 7, 8, 9])],
+    rocks: [...T_('w_rock_a00308d5', [3, 4, 8])], front: [...T_('w_flower_grass_568a899d', [0, 1, 2, 3]), ...T_('w_bush_b07a0d31', [0, 1, 2])], tint: 'rgba(0,40,20,.14)' },
+  desert: { name: 'Desert', second: true, ground: T_('w_ground_6e6c2838', [0, 1, 2, 3]), clear: T_('w_ground_84e1fca4', [0, 1, 2, 3]), clearA: 0.45, lamps: [],
+    trees: [...T_('w_tree_a629d38f', [3, 6, 13, 14])],
+    small: [...T_('w_dead_tree_f8c9c6c8', [0, 2, 3])],
+    rocks: [...T_('w_rock_5882407a', [3, 4, 8])], front: [...T_('w_dead_tree_f8c9c6c8', [0, 2, 3])], tint: 'rgba(70,40,0,.08)' },
+  swamp: { name: 'Poison swamp', second: true, ground: T_('w_ground_71d101f5', [0, 1, 2, 3]), clear: T_('w_ground_532103c2', [0, 1, 2, 3]), clearA: 0.7, lamps: [],
+    trees: [...T_('w_dead_tree_53f4fa22', [0, 4, 6]), ...T_('w_tree_e998ad1a', [2, 3]), ...T_('w_tree_efdb6fba', [1, 3]), ...T_('w_dead_tree_a6396a73', [0, 3])],
+    small: [...T_('w_tree_54750f95', [3, 4, 5]), ...T_('w_cave_wall_49f5f118', [3, 5, 7]), ...T_('w_flower_grass_60bd9b63', [6, 7, 8, 9])],
+    rocks: [...T_('w_rock_f32bb0f0', [3, 4, 8])], front: [...T_('w_flower_grass_60bd9b63', [6, 7, 8, 9])], tint: 'rgba(30,60,0,.20)' },
+  lava: { name: 'Lava cave', second: true, ground: T_('w_ground_926054ac', [0, 1, 2, 3]), clear: T_('w_ground_11e95ce8', [0, 1, 2, 3]), clearA: 1, lamps: [],
+    trees: [...T_('w_rock_ef1cb1e6', [2, 13, 16])],
+    small: [...T_('w_cave_wall_49f5f118', [3, 5, 7])],
+    rocks: [...T_('w_rock_5882407a', [3, 4, 8])], front: [...T_('w_rock_5882407a', [3, 4, 8])], tint: 'rgba(30,0,0,.25)' },
+  cave: { name: 'Rock cave', second: true, ground: T_('w_ground_b8240614', [0, 1, 2, 3]), clear: T_('w_ground_532103c2', [0, 1, 2, 3]), clearA: 0.7, lamps: [],
+    trees: [...T_('w_rock_ef1cb1e6', [2, 13, 16])],
+    small: [...T_('w_cave_wall_49f5f118', [3, 5, 7]), ...T_('w_dead_tree_f8c9c6c8', [0, 2, 3])],
+    rocks: [...T_('w_rock_f32bb0f0', [3, 4, 8])], front: [...T_('w_rock_f32bb0f0', [3, 4, 8])], tint: 'rgba(0,0,20,.35)' },
 };
 
 // ---------- colour (from player.html): recolour a whole sheet once ----------
@@ -76,8 +109,18 @@ export async function loadArt() {
   // hero looks from the workshop's race data (tools/make_heroes.py): one facing, 8 actions incl. walk, hurt and die
   const heroes = await getJSON('heroes/index.json').catch(() => null);
   if (heroes) for (const h of Object.values(heroes.looks)) { const c = { id: h.id, name: h.name, race: h.race, ht: h.ht, k: h.k || 1, file: h.file, lite: h.acts, acts: Object.fromEntries(Object.entries(h.acts).map(([k, v]) => [k, { n: v.n }])), hero: true }; casters.push(c); C[c.id] = c; }
+  // bosses and mobs by name (the engine's foes.json): drawn like the hero looks
+  const foes = await getJSON('foes/index.json').catch(() => null);
+  if (foes) for (const h of Object.values(foes.looks)) { const c = { id: h.id, name: h.name, ht: h.ht, file: h.file, lite: h.acts, acts: Object.fromEntries(Object.entries(h.acts).map(([k, v]) => [k, { n: v.n }])), hero: true }; casters.push(c); C[c.id] = c; }
   if (lite) for (const [id, f] of Object.entries(lite.beasts)) if (AT[id]) Object.assign(AT[id], { src: f, x0: 0, y0: 0 });
   return { AT, C, casters, scen, scenImg: await loadImg(ART + 'scenery/scenery.webp'), imgs: new Map() };
+}
+// gets the art a map needs that is not there yet; false = it could not be loaded
+export async function loadMap(art, theme) {
+  if (!(MAPS[theme] || {}).second || art.scenImg2) return true;
+  const [rects, im] = await Promise.all([getJSON('scenery/scenery2.json').catch(() => null), loadImg(ART + 'scenery/scenery2.webp')]);
+  if (!rects || !im) return false;
+  Object.assign(art.scen, rects); art.scenImg2 = im; return true;
 }
 // each sheet is kept decoded (ImageBitmap): a plain <img> may be dropped from the browser's decode cache and decoded again mid-fight
 // a download that fails is tried again; if it still fails, the next fight asks for it once more (its pieces would stay invisible otherwise)
@@ -98,12 +141,12 @@ export function makeProj(FW, FH) {
 }
 function makeGround(art, theme, P) {
   if ((MAPS[theme] || {}).ink) return makeInk(art, MAPS[theme], P);
-  const M = MAPS[theme] || MAPS.glade, SCEN = art.scen, im = art.scenImg; let sd = 11 + theme.length * 97;
+  const M = MAPS[theme] || MAPS.glade, SCEN = art.scen, im = art.scenImg, sheetOf = r => r.s2 ? art.scenImg2 : im; let sd = 11 + theme.length * 97;
   const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; }, pick = a => a[Math.floor(rnd() * a.length)];
   const { FW, FH } = P, EXT = Math.ceil(FW * (1 / S0 - 1) / 2) + 40, WW = FW + EXT * 2;   // flat ground wide enough for the far edge
   // 1. flat ground (world px × MS)
   const FS = 2, fg = mk(WW * FS, FH * FS), c = fg.getContext('2d'); c.scale(FS, FS);   // tiles are 128 px art: the flat ground needs no more than 1×
-  const tiles = (c, list) => { for (let y = 0; y < FH; y += 128) for (let x = 0; x < WW; x += 128) { const r = SCEN[pick(list)]; if (r && im) c.drawImage(im, r.x, r.y, r.w, r.h, x, y, 129, 129); } };
+  const tiles = (c, list) => { for (let y = 0; y < FH; y += 128) for (let x = 0; x < WW; x += 128) { const r = SCEN[pick(list)]; if (r && im) c.drawImage(sheetOf(r), r.x, r.y, r.w, r.h, x, y, 129, 129); } };
   tiles(c, M.ground);
   const CX = EXT + FW / 2, CY = FH * 0.6, RX = FW * 0.43, RY = FH * 0.34, inClear = (x, y) => ((x - FW / 2) / RX) ** 2 + ((y - CY) / RY) ** 2;
   if (M.clear) { const k = mk(WW * FS, FH * FS), kc = k.getContext('2d'); kc.scale(FS, FS); tiles(kc, M.clear); kc.globalCompositeOperation = 'destination-in'; kc.save(); kc.translate(CX, CY); kc.scale(1, RY / RX);
@@ -124,9 +167,9 @@ function makeGround(art, theme, P) {
   const hz = gc.createLinearGradient(0, 0, 0, P.PH * MS * 0.45); hz.addColorStop(0, 'rgba(8,14,22,.55)'); hz.addColorStop(1, 'rgba(8,14,22,0)'); gc.fillStyle = hz; gc.fillRect(0, 0, g.width, g.height);
   // 3. scenery by depth (world spots → screen, scaled by depth)
   const put = (cc, name, x, y, sz = 1, flip = false, al = 1, dark = 0) => { const r = SCEN[name]; if (!r || !im) return; const k = P.sc(y) * MS * sz, X = P.px(x, y) * MS, Y = P.py(y) * MS;
-    cc.save(); cc.globalAlpha = al; if (dark) cc.filter = `brightness(${1 - dark}) saturate(.85)`; cc.translate(X, Y); if (flip) cc.scale(-1, 1); cc.drawImage(im, r.x, r.y, r.w, r.h, -r.ax * k, -r.ay * k, r.w * k, r.h * k); cc.restore(); };
+    cc.save(); cc.globalAlpha = al; if (dark) cc.filter = `brightness(${1 - dark}) saturate(.85)`; cc.translate(X, Y); if (flip) cc.scale(-1, 1); cc.drawImage(sheetOf(r), r.x, r.y, r.w, r.h, -r.ax * k, -r.ay * k, r.w * k, r.h * k); cc.restore(); };
   const back = [], front = [], X0 = -EXT, X1 = FW + EXT;
-  const BUSH = Object.keys(SCEN).filter(k => k.startsWith('bush_')), LAMPS = M.lamps || Object.keys(SCEN).filter(k => k.startsWith('lamp_'));
+  const BUSH = M.second ? [] : Object.keys(SCEN).filter(k => k.startsWith('bush_')), LAMPS = M.lamps || Object.keys(SCEN).filter(k => k.startsWith('lamp_'));
   for (let n = 0; n < 420; n++) { const x = X0 + rnd() * (X1 - X0), y = 150 + rnd() * (FH - 150); if (inClear(x, y) < 1.05) continue; back.push({ n: pick(M.small), x, y, s: 0.75 + rnd() * 0.3, f: rnd() < .5 }); }
   for (let n = 0; n < 160; n++) { const x = rnd() * FW, y = 200 + rnd() * (FH - 200); if (inClear(x, y) < 0.55) continue; back.push({ n: pick(M.small), x, y, s: 0.6 + rnd() * 0.25, f: rnd() < .5, a: 0.85 }); }
   if (M.rocks) for (let n = 0; n < 26; n++) { const x = X0 + rnd() * (X1 - X0), y = 160 + rnd() * (FH - 160); if (inClear(x, y) < 1.1) { n--; continue; } back.push({ n: pick(M.rocks), x, y, s: 0.22 + rnd() * 0.12, f: rnd() < .5 }); }
