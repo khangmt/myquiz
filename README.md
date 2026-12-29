@@ -113,7 +113,7 @@ seen; to make it hit, attach a piece to it that plays every so many ms.
 
 The page's pictures, sounds and piece data are not in git. The server serves them from
 `data/battle-art/workshop/`: the workshop's own folder (`data.json`, `east.json`, `sounds.json`, `a/`,
-`b/`, `c/`, `e/`, `h/`, `ic/`, `m/`), copied by hand. A piece needs its picture there for the editor and in
+`b/`, `c/`, `e/`, `h/`, `ic/`, `m/`, `w/`), copied by hand. A piece needs its picture there for the editor and in
 `data/battle-art/sprites/` for the arena.
 
 Bosses (the 19 Boss Hoàng Kim), the leaders of mob waves and the mobs are listed in `crates/battle/data/foes.json` (name, look,
@@ -121,6 +121,10 @@ element, size; a boss also has its own `hp` and `atk` multipliers). Their pictur
 `data/battle-art/foes/`, and the scenery of the snow, willow, maple, bamboo, desert, swamp, lava and cave maps in
 `data/battle-art/scenery/scenery2.webp` and `.json`. Without them a fight uses the 11 older enemy looks, and picking one
 of these maps keeps the current one.
+
+The workshop draws the same fighters and maps, with their sizes and mob lists from `workshop/w/world.json`: as looks for allies, in map
+battles on its Arena page, and through the presets of `web/public/skills/pack-allies.json`. Those join the saved presets until the list is
+saved once, so a preset deleted later stays deleted.
 
 ## Admins
 

@@ -44,3 +44,29 @@ fn a_colour_set_on_the_summoning_piece_counts_when_the_ally_has_none() {
     let plain = json!({ "d": "summon", "p": "B16", "ally": snake("") });
     assert!(ally(935, plain)["tint"].is_null());
 }
+
+/// The workshop's game pack presets (`web/public/skills/pack-allies.json`): complete, and playable in a fight.
+#[test]
+fn the_game_packs_allies_can_be_summoned() {
+    use myquiz_battle::rules::ELEMENTS;
+    let list: Vec<Value> =
+        serde_json::from_str(include_str!("../../../web/public/skills/pack-allies.json")).unwrap();
+    let d = myquiz_battle::api::data();
+    let mut seen = std::collections::BTreeSet::new();
+    for a in &list {
+        let s = |k: &str| a[k].as_str().unwrap();
+        assert!(seen.insert(s("id")) && seen.insert(s("p")), "{a}");
+        assert!(ELEMENTS.contains(&s("el")), "{a}");
+        assert!(d.ally(s("id")).is_none(), "{} is taken", s("id"));
+        assert!(s("basic") == "melee" || d.combos.contains_key(s("basic")));
+    }
+    for (i, id) in ["A37", "A66", "A70", "A138"].iter().enumerate() {
+        let a = list.iter().find(|a| a["id"] == *id).unwrap();
+        let u = ally(
+            940 + i as u32,
+            json!({ "d": "summon", "p": "B01", "ally": a }),
+        );
+        assert_eq!(u["look"], a["p"]);
+        assert_eq!(u["name"], a["name"]);
+    }
+}
