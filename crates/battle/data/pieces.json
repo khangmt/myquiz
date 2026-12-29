@@ -41437,5 +41437,6350 @@
    "kind": "burn"
   },
   "elements": []
+ },
+ {
+  "id": "B26",
+  "name": "Đông Bắc Hổ",
+  "description": "Beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "gold",
+  "element": "Kim",
+  "kind": "beast",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 121,
+   "frame_ms": 75,
+   "art_half_w": 51,
+   "art_half_h": 18
+  },
+  "default_debuff": {
+   "kind": "flinch",
+   "element": "Kim",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Kim"
+  ],
+  "source": "game pack ani001",
+  "move": "summon"
+ },
+ {
+  "id": "B27",
+  "name": "Hoa Nam Hổ",
+  "description": "Beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "red",
+  "element": "Hỏa",
+  "kind": "beast",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 108,
+   "frame_ms": 75,
+   "art_half_w": 45,
+   "art_half_h": 16
+  },
+  "default_debuff": {
+   "kind": "burn",
+   "element": "Hỏa",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Hỏa"
+  ],
+  "source": "game pack ani002",
+  "move": "summon"
+ },
+ {
+  "id": "B28",
+  "name": "Bạch Hổ",
+  "description": "Beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "gold",
+  "element": "Kim",
+  "kind": "beast",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 108,
+   "frame_ms": 75,
+   "art_half_w": 45,
+   "art_half_h": 16
+  },
+  "default_debuff": {
+   "kind": "flinch",
+   "element": "Kim",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Kim"
+  ],
+  "source": "game pack ani003",
+  "move": "summon"
+ },
+ {
+  "id": "B29",
+  "name": "Kim Tiền Báo",
+  "description": "Beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "gold",
+  "element": "Kim",
+  "kind": "beast",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 108,
+   "frame_ms": 75,
+   "art_half_w": 45,
+   "art_half_h": 16
+  },
+  "default_debuff": {
+   "kind": "flinch",
+   "element": "Kim",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Kim"
+  ],
+  "source": "game pack ani005",
+  "move": "summon"
+ },
+ {
+  "id": "B30",
+  "name": "Báo Trắng",
+  "description": "Beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "cyan",
+  "element": "Phong",
+  "kind": "beast",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 106,
+   "frame_ms": 75,
+   "art_half_w": 45,
+   "art_half_h": 16
+  },
+  "default_debuff": {
+   "kind": "flinch",
+   "element": "Phong",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Phong"
+  ],
+  "source": "game pack ani006",
+  "move": "summon"
+ },
+ {
+  "id": "B31",
+  "name": "Sói Xám",
+  "description": "Beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "gold",
+  "element": "Kim",
+  "kind": "beast",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 76,
+   "frame_ms": 75,
+   "art_half_w": 32,
+   "art_half_h": 17
+  },
+  "default_debuff": {
+   "kind": "flinch",
+   "element": "Kim",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Kim"
+  ],
+  "source": "game pack ani009",
+  "move": "summon"
+ },
+ {
+  "id": "B32",
+  "name": "Sói Lửa",
+  "description": "Beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "red",
+  "element": "Hỏa",
+  "kind": "beast",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 74,
+   "frame_ms": 75,
+   "art_half_w": 31,
+   "art_half_h": 16
+  },
+  "default_debuff": {
+   "kind": "burn",
+   "element": "Hỏa",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Hỏa"
+  ],
+  "source": "game pack ani010",
+  "move": "summon"
+ },
+ {
+  "id": "B33",
+  "name": "Sói Xanh",
+  "description": "Beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "cyan",
+  "element": "Phong",
+  "kind": "beast",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 68,
+   "frame_ms": 75,
+   "art_half_w": 29,
+   "art_half_h": 15
+  },
+  "default_debuff": {
+   "kind": "flinch",
+   "element": "Phong",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Phong"
+  ],
+  "source": "game pack ani011",
+  "move": "summon"
+ },
+ {
+  "id": "B34",
+  "name": "Sói Tuyết",
+  "description": "Beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "white",
+  "element": "Thủy",
+  "kind": "beast",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 73,
+   "frame_ms": 75,
+   "art_half_w": 31,
+   "art_half_h": 16
+  },
+  "default_debuff": {
+   "kind": "frost",
+   "element": "Băng",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Băng"
+  ],
+  "source": "game pack ani012",
+  "move": "summon"
+ },
+ {
+  "id": "B35",
+  "name": "Hồ Ly",
+  "description": "Beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "green",
+  "element": "Mộc",
+  "kind": "beast",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 63,
+   "frame_ms": 75,
+   "art_half_w": 26,
+   "art_half_h": 10
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack ani013",
+  "move": "summon"
+ },
+ {
+  "id": "B36",
+  "name": "Cáo Đỏ",
+  "description": "Beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "red",
+  "element": "Hỏa",
+  "kind": "beast",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 80,
+   "frame_ms": 75,
+   "art_half_w": 34,
+   "art_half_h": 14
+  },
+  "default_debuff": {
+   "kind": "burn",
+   "element": "Hỏa",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Hỏa"
+  ],
+  "source": "game pack ani015",
+  "move": "summon"
+ },
+ {
+  "id": "B37",
+  "name": "Heo Rừng",
+  "description": "Beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "orange",
+  "element": "Thổ",
+  "kind": "beast",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 83,
+   "frame_ms": 75,
+   "art_half_w": 35,
+   "art_half_h": 16
+  },
+  "default_debuff": {
+   "kind": "root",
+   "element": "Thổ",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Thổ"
+  ],
+  "source": "game pack ani018",
+  "move": "summon"
+ },
+ {
+  "id": "B38",
+  "name": "Nhím",
+  "description": "Beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "green",
+  "element": "Mộc",
+  "kind": "beast",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 55,
+   "frame_ms": 75,
+   "art_half_w": 23,
+   "art_half_h": 14
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack ani019",
+  "move": "summon"
+ },
+ {
+  "id": "B39",
+  "name": "Voi Châu á",
+  "description": "Beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "orange",
+  "element": "Thổ",
+  "kind": "beast",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 206,
+   "frame_ms": 75,
+   "art_half_w": 87,
+   "art_half_h": 46
+  },
+  "default_debuff": {
+   "kind": "root",
+   "element": "Thổ",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Thổ"
+  ],
+  "source": "game pack ani021",
+  "move": "summon"
+ },
+ {
+  "id": "B40",
+  "name": "Voi Hoàng Hà",
+  "description": "Beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "gold",
+  "element": "Kim",
+  "kind": "beast",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 206,
+   "frame_ms": 75,
+   "art_half_w": 87,
+   "art_half_h": 46
+  },
+  "default_debuff": {
+   "kind": "flinch",
+   "element": "Kim",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Kim"
+  ],
+  "source": "game pack ani024",
+  "move": "summon"
+ },
+ {
+  "id": "B41",
+  "name": "Gấu Nâu",
+  "description": "Beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "orange",
+  "element": "Thổ",
+  "kind": "beast",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 89,
+   "frame_ms": 75,
+   "art_half_w": 37,
+   "art_half_h": 17
+  },
+  "default_debuff": {
+   "kind": "root",
+   "element": "Thổ",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Thổ"
+  ],
+  "source": "game pack ani025",
+  "move": "summon"
+ },
+ {
+  "id": "B42",
+  "name": "Gấu Đen",
+  "description": "Beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "orange",
+  "element": "Thổ",
+  "kind": "beast",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 87,
+   "frame_ms": 75,
+   "art_half_w": 37,
+   "art_half_h": 17
+  },
+  "default_debuff": {
+   "kind": "root",
+   "element": "Thổ",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Thổ"
+  ],
+  "source": "game pack ani026",
+  "move": "summon"
+ },
+ {
+  "id": "B43",
+  "name": "Trâu Rừng",
+  "description": "Beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "orange",
+  "element": "Thổ",
+  "kind": "beast",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 115,
+   "frame_ms": 75,
+   "art_half_w": 48,
+   "art_half_h": 26
+  },
+  "default_debuff": {
+   "kind": "root",
+   "element": "Thổ",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Thổ"
+  ],
+  "source": "game pack ani029",
+  "move": "summon"
+ },
+ {
+  "id": "B44",
+  "name": "Cá Sấu",
+  "description": "Beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "blue",
+  "element": "Thủy",
+  "kind": "beast",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 171,
+   "frame_ms": 75,
+   "art_half_w": 72,
+   "art_half_h": 12
+  },
+  "default_debuff": {
+   "kind": "slow",
+   "element": "Thủy",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Thủy"
+  ],
+  "source": "game pack ani033",
+  "move": "summon"
+ },
+ {
+  "id": "B45",
+  "name": "Thằn Lằn Đỏ",
+  "description": "Beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "red",
+  "element": "Hỏa",
+  "kind": "beast",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 171,
+   "frame_ms": 75,
+   "art_half_w": 72,
+   "art_half_h": 12
+  },
+  "default_debuff": {
+   "kind": "burn",
+   "element": "Hỏa",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Hỏa"
+  ],
+  "source": "game pack ani036",
+  "move": "summon"
+ },
+ {
+  "id": "B46",
+  "name": "Địa Xà",
+  "description": "Beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "orange",
+  "element": "Thổ",
+  "kind": "beast",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 57,
+   "frame_ms": 75,
+   "art_half_w": 24,
+   "art_half_h": 15
+  },
+  "default_debuff": {
+   "kind": "root",
+   "element": "Thổ",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Thổ"
+  ],
+  "source": "game pack ani037",
+  "move": "summon"
+ },
+ {
+  "id": "B47",
+  "name": "Rắn Độc",
+  "description": "Beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "purple",
+  "element": "Mộc",
+  "kind": "beast",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 105,
+   "frame_ms": 75,
+   "art_half_w": 44,
+   "art_half_h": 17
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Độc",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Độc"
+  ],
+  "source": "game pack ani038",
+  "move": "summon"
+ },
+ {
+  "id": "B48",
+  "name": "Tiểu Xà",
+  "description": "Beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "green",
+  "element": "Mộc",
+  "kind": "beast",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 69,
+   "frame_ms": 75,
+   "art_half_w": 29,
+   "art_half_h": 10
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack ani039",
+  "move": "summon"
+ },
+ {
+  "id": "B49",
+  "name": "Xích Luyện Mãng Xà",
+  "description": "Beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "purple",
+  "element": "Mộc",
+  "kind": "beast",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 85,
+   "frame_ms": 75,
+   "art_half_w": 36,
+   "art_half_h": 23
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Độc",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Độc"
+  ],
+  "source": "game pack ani040",
+  "move": "summon"
+ },
+ {
+  "id": "B50",
+  "name": "Kim Điêu",
+  "description": "Beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "cyan",
+  "element": "Phong",
+  "kind": "beast",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 42,
+   "frame_ms": 75,
+   "art_half_w": 18,
+   "art_half_h": 12
+  },
+  "default_debuff": {
+   "kind": "flinch",
+   "element": "Phong",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Phong"
+  ],
+  "source": "game pack ani041",
+  "move": "summon"
+ },
+ {
+  "id": "B51",
+  "name": "Thương Ưng",
+  "description": "Beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "cyan",
+  "element": "Phong",
+  "kind": "beast",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 28,
+   "frame_ms": 75,
+   "art_half_w": 12,
+   "art_half_h": 11
+  },
+  "default_debuff": {
+   "kind": "flinch",
+   "element": "Phong",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Phong"
+  ],
+  "source": "game pack ani042",
+  "move": "summon"
+ },
+ {
+  "id": "B52",
+  "name": "Kền Kền",
+  "description": "Beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "purple",
+  "element": "Mộc",
+  "kind": "beast",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 36,
+   "frame_ms": 75,
+   "art_half_w": 15,
+   "art_half_h": 12
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Độc",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Độc"
+  ],
+  "source": "game pack ani043",
+  "move": "summon"
+ },
+ {
+  "id": "B53",
+  "name": "Dơi Chúa",
+  "description": "Beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "blue",
+  "element": "Thủy",
+  "kind": "beast",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 15,
+   "frame_ms": 75,
+   "art_half_w": 6,
+   "art_half_h": 9
+  },
+  "default_debuff": {
+   "kind": "slow",
+   "element": "Thủy",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Thủy"
+  ],
+  "source": "game pack ani045",
+  "move": "summon"
+ },
+ {
+  "id": "B54",
+  "name": "Dơi Chúa Đỏ",
+  "description": "Beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "red",
+  "element": "Hỏa",
+  "kind": "beast",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 14,
+   "frame_ms": 75,
+   "art_half_w": 6,
+   "art_half_h": 9
+  },
+  "default_debuff": {
+   "kind": "burn",
+   "element": "Hỏa",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Hỏa"
+  ],
+  "source": "game pack ani046",
+  "move": "summon"
+ },
+ {
+  "id": "B55",
+  "name": "Dơi Dung Động",
+  "description": "Beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "cyan",
+  "element": "Phong",
+  "kind": "beast",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 17,
+   "frame_ms": 75,
+   "art_half_w": 7,
+   "art_half_h": 11
+  },
+  "default_debuff": {
+   "kind": "flinch",
+   "element": "Phong",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Phong"
+  ],
+  "source": "game pack ani047",
+  "move": "summon"
+ },
+ {
+  "id": "B56",
+  "name": "Dơi Hút Máu",
+  "description": "Beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "purple",
+  "element": "Mộc",
+  "kind": "beast",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 13,
+   "frame_ms": 75,
+   "art_half_w": 5,
+   "art_half_h": 8
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Độc",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Độc"
+  ],
+  "source": "game pack ani048",
+  "move": "summon"
+ },
+ {
+  "id": "B57",
+  "name": "Kim Miêu",
+  "description": "Beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "gold",
+  "element": "Kim",
+  "kind": "beast",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 40,
+   "frame_ms": 75,
+   "art_half_w": 17,
+   "art_half_h": 9
+  },
+  "default_debuff": {
+   "kind": "flinch",
+   "element": "Kim",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Kim"
+  ],
+  "source": "game pack ani049",
+  "move": "summon"
+ },
+ {
+  "id": "B58",
+  "name": "Xá Lị",
+  "description": "Beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "blue",
+  "element": "Thủy",
+  "kind": "beast",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 44,
+   "frame_ms": 75,
+   "art_half_w": 18,
+   "art_half_h": 9
+  },
+  "default_debuff": {
+   "kind": "slow",
+   "element": "Thủy",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Thủy"
+  ],
+  "source": "game pack ani050",
+  "move": "summon"
+ },
+ {
+  "id": "B59",
+  "name": "Gấu Mèo",
+  "description": "Beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "green",
+  "element": "Mộc",
+  "kind": "beast",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 54,
+   "frame_ms": 75,
+   "art_half_w": 23,
+   "art_half_h": 9
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack ani051",
+  "move": "summon"
+ },
+ {
+  "id": "B60",
+  "name": "Linh Miêu",
+  "description": "Beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "cyan",
+  "element": "Phong",
+  "kind": "beast",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 58,
+   "frame_ms": 75,
+   "art_half_w": 24,
+   "art_half_h": 8
+  },
+  "default_debuff": {
+   "kind": "flinch",
+   "element": "Phong",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Phong"
+  ],
+  "source": "game pack ani052",
+  "move": "summon"
+ },
+ {
+  "id": "B61",
+  "name": "Tàng Vực Hầu",
+  "description": "Beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "orange",
+  "element": "Thổ",
+  "kind": "beast",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 32,
+   "frame_ms": 75,
+   "art_half_w": 13,
+   "art_half_h": 13
+  },
+  "default_debuff": {
+   "kind": "root",
+   "element": "Thổ",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Thổ"
+  ],
+  "source": "game pack ani053",
+  "move": "summon"
+ },
+ {
+  "id": "B62",
+  "name": "Khôi Diệp Hầu",
+  "description": "Beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "green",
+  "element": "Mộc",
+  "kind": "beast",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 47,
+   "frame_ms": 75,
+   "art_half_w": 20,
+   "art_half_h": 12
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack ani054",
+  "move": "summon"
+ },
+ {
+  "id": "B63",
+  "name": "Hắc Diệp Hầu",
+  "description": "Beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "blue",
+  "element": "Thủy",
+  "kind": "beast",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 47,
+   "frame_ms": 75,
+   "art_half_w": 20,
+   "art_half_h": 12
+  },
+  "default_debuff": {
+   "kind": "slow",
+   "element": "Thủy",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Thủy"
+  ],
+  "source": "game pack ani055",
+  "move": "summon"
+ },
+ {
+  "id": "B64",
+  "name": "Linh Hầu",
+  "description": "Beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "gold",
+  "element": "Kim",
+  "kind": "beast",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 43,
+   "frame_ms": 75,
+   "art_half_w": 18,
+   "art_half_h": 12
+  },
+  "default_debuff": {
+   "kind": "flinch",
+   "element": "Kim",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Kim"
+  ],
+  "source": "game pack ani056",
+  "move": "summon"
+ },
+ {
+  "id": "B65",
+  "name": "Sài",
+  "description": "Beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "orange",
+  "element": "Thổ",
+  "kind": "beast",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 66,
+   "frame_ms": 75,
+   "art_half_w": 28,
+   "art_half_h": 17
+  },
+  "default_debuff": {
+   "kind": "root",
+   "element": "Thổ",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Thổ"
+  ],
+  "source": "game pack ani058",
+  "move": "summon"
+ },
+ {
+  "id": "B66",
+  "name": "Tuyết Quái",
+  "description": "Beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "white",
+  "element": "Thủy",
+  "kind": "beast",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 33,
+   "frame_ms": 75,
+   "art_half_w": 14,
+   "art_half_h": 24
+  },
+  "default_debuff": {
+   "kind": "frost",
+   "element": "Băng",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Băng"
+  ],
+  "source": "game pack ani059",
+  "move": "summon"
+ },
+ {
+  "id": "B67",
+  "name": "Cóc",
+  "description": "Beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "purple",
+  "element": "Mộc",
+  "kind": "beast",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 20,
+   "frame_ms": 75,
+   "art_half_w": 8,
+   "art_half_h": 8
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Độc",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Độc"
+  ],
+  "source": "game pack ani060",
+  "move": "summon"
+ },
+ {
+  "id": "B68",
+  "name": "Hươu",
+  "description": "Beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "green",
+  "element": "Mộc",
+  "kind": "beast",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 59,
+   "frame_ms": 75,
+   "art_half_w": 25,
+   "art_half_h": 22
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack ani061",
+  "move": "summon"
+ },
+ {
+  "id": "B69",
+  "name": "Heo Trắng",
+  "description": "Beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "blue",
+  "element": "Thủy",
+  "kind": "beast",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 58,
+   "frame_ms": 75,
+   "art_half_w": 24,
+   "art_half_h": 11
+  },
+  "default_debuff": {
+   "kind": "slow",
+   "element": "Thủy",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Thủy"
+  ],
+  "source": "game pack ani063",
+  "move": "summon"
+ },
+ {
+  "id": "B70",
+  "name": "Bò Cạp",
+  "description": "Beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "purple",
+  "element": "Mộc",
+  "kind": "beast",
+  "sheet": {
+   "frames": 7,
+   "frame_w": 54,
+   "frame_ms": 75,
+   "art_half_w": 23,
+   "art_half_h": 10
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Độc",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Độc"
+  ],
+  "source": "game pack ani065",
+  "move": "summon"
+ },
+ {
+  "id": "B71",
+  "name": "Nhện",
+  "description": "Beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "purple",
+  "element": "Mộc",
+  "kind": "beast",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 59,
+   "frame_ms": 75,
+   "art_half_w": 25,
+   "art_half_h": 14
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Độc",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Độc"
+  ],
+  "source": "game pack ani066",
+  "move": "summon"
+ },
+ {
+  "id": "B72",
+  "name": "Rết",
+  "description": "Beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "purple",
+  "element": "Mộc",
+  "kind": "beast",
+  "sheet": {
+   "frames": 6,
+   "frame_w": 85,
+   "frame_ms": 75,
+   "art_half_w": 36,
+   "art_half_h": 2
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Độc",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Độc"
+  ],
+  "source": "game pack ani067",
+  "move": "summon"
+ },
+ {
+  "id": "B73",
+  "name": "Tay Thỏ",
+  "description": "Beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "white",
+  "element": "Thủy",
+  "kind": "beast",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 23,
+   "frame_ms": 75,
+   "art_half_w": 10,
+   "art_half_h": 7
+  },
+  "default_debuff": {
+   "kind": "frost",
+   "element": "Băng",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Băng"
+  ],
+  "source": "game pack ani068",
+  "move": "summon"
+ },
+ {
+  "id": "B74",
+  "name": "Thuần Lộc",
+  "description": "Beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "white",
+  "element": "Thủy",
+  "kind": "beast",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 96,
+   "frame_ms": 75,
+   "art_half_w": 40,
+   "art_half_h": 36
+  },
+  "default_debuff": {
+   "kind": "frost",
+   "element": "Băng",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Băng"
+  ],
+  "source": "game pack ani069",
+  "move": "summon"
+ },
+ {
+  "id": "B75",
+  "name": "Bò Nhỏ",
+  "description": "Special beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "gold",
+  "element": "Kim",
+  "kind": "beast",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 84,
+   "frame_ms": 75,
+   "art_half_w": 35,
+   "art_half_h": 20
+  },
+  "default_debuff": {
+   "kind": "flinch",
+   "element": "Kim",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Kim"
+  ],
+  "source": "game pack boss079",
+  "move": "summon"
+ },
+ {
+  "id": "B76",
+  "name": "Đại Xuân Ngưu",
+  "description": "Special beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "orange",
+  "element": "Thổ",
+  "kind": "beast",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 103,
+   "frame_ms": 75,
+   "art_half_w": 43,
+   "art_half_h": 24
+  },
+  "default_debuff": {
+   "kind": "root",
+   "element": "Thổ",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Thổ"
+  ],
+  "source": "game pack boss080",
+  "move": "summon"
+ },
+ {
+  "id": "B77",
+  "name": "Ngưu Ma Vương",
+  "description": "Special beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "red",
+  "element": "Hỏa",
+  "kind": "beast",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 106,
+   "frame_ms": 75,
+   "art_half_w": 45,
+   "art_half_h": 27
+  },
+  "default_debuff": {
+   "kind": "burn",
+   "element": "Hỏa",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Hỏa"
+  ],
+  "source": "game pack boss081",
+  "move": "summon"
+ },
+ {
+  "id": "B78",
+  "name": "Vua Nhím",
+  "description": "Special beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "green",
+  "element": "Mộc",
+  "kind": "beast",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 79,
+   "frame_ms": 75,
+   "art_half_w": 33,
+   "art_half_h": 16
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack boss083",
+  "move": "summon"
+ },
+ {
+  "id": "B79",
+  "name": "Xà Vương",
+  "description": "Special beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "purple",
+  "element": "Mộc",
+  "kind": "beast",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 74,
+   "frame_ms": 75,
+   "art_half_w": 31,
+   "art_half_h": 14
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Độc",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Độc"
+  ],
+  "source": "game pack boss085",
+  "move": "summon"
+ },
+ {
+  "id": "B80",
+  "name": "Bí Hí",
+  "description": "Special beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "blue",
+  "element": "Thủy",
+  "kind": "beast",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 146,
+   "frame_ms": 75,
+   "art_half_w": 61,
+   "art_half_h": 27
+  },
+  "default_debuff": {
+   "kind": "slow",
+   "element": "Thủy",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Thủy"
+  ],
+  "source": "game pack boss120",
+  "move": "summon"
+ },
+ {
+  "id": "B81",
+  "name": "Ôn Ma",
+  "description": "Special beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "red",
+  "element": "Hỏa",
+  "kind": "beast",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 135,
+   "frame_ms": 75,
+   "art_half_w": 57,
+   "art_half_h": 38
+  },
+  "default_debuff": {
+   "kind": "burn",
+   "element": "Hỏa",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Hỏa"
+  ],
+  "source": "game pack boss123",
+  "move": "summon"
+ },
+ {
+  "id": "B82",
+  "name": "Sói Đói",
+  "description": "Special beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "orange",
+  "element": "Thổ",
+  "kind": "beast",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 127,
+   "frame_ms": 75,
+   "art_half_w": 53,
+   "art_half_h": 21
+  },
+  "default_debuff": {
+   "kind": "root",
+   "element": "Thổ",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Thổ"
+  ],
+  "source": "game pack boss137",
+  "move": "summon"
+ },
+ {
+  "id": "B83",
+  "name": "Thanh Long",
+  "description": "Special beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "cyan",
+  "element": "Phong",
+  "kind": "beast",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 215,
+   "frame_ms": 75,
+   "art_half_w": 90,
+   "art_half_h": 57
+  },
+  "default_debuff": {
+   "kind": "flinch",
+   "element": "Phong",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Phong"
+  ],
+  "source": "game pack boss149",
+  "move": "summon"
+ },
+ {
+  "id": "B84",
+  "name": "Huyền Vũ",
+  "description": "Special beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "blue",
+  "element": "Thủy",
+  "kind": "beast",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 247,
+   "frame_ms": 75,
+   "art_half_w": 104,
+   "art_half_h": 41
+  },
+  "default_debuff": {
+   "kind": "slow",
+   "element": "Thủy",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Thủy"
+  ],
+  "source": "game pack boss150",
+  "move": "summon"
+ },
+ {
+  "id": "B85",
+  "name": "Phượng Hoàng",
+  "description": "Special beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "red",
+  "element": "Hỏa",
+  "kind": "beast",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 177,
+   "frame_ms": 75,
+   "art_half_w": 74,
+   "art_half_h": 35
+  },
+  "default_debuff": {
+   "kind": "burn",
+   "element": "Hỏa",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Hỏa"
+  ],
+  "source": "game pack boss151",
+  "move": "summon"
+ },
+ {
+  "id": "B86",
+  "name": "Bạch Hổ Thần",
+  "description": "Special beast: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "gold",
+  "element": "Kim",
+  "kind": "beast",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 239,
+   "frame_ms": 75,
+   "art_half_w": 100,
+   "art_half_h": 45
+  },
+  "default_debuff": {
+   "kind": "flinch",
+   "element": "Kim",
+   "from": "beast",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Kim"
+  ],
+  "source": "game pack boss162",
+  "move": "summon"
+ },
+ {
+  "id": "N01",
+  "name": "Cấm Cung",
+  "description": "Mob: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "gold",
+  "element": "Kim",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 108,
+   "frame_ms": 75,
+   "art_half_w": 45,
+   "art_half_h": 33
+  },
+  "default_debuff": {
+   "kind": "flinch",
+   "element": "Kim",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Kim"
+  ],
+  "source": "game pack boss030",
+  "move": "summon"
+ },
+ {
+  "id": "N02",
+  "name": "Cấm Nhận",
+  "description": "Mob: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "red",
+  "element": "Hỏa",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 108,
+   "frame_ms": 75,
+   "art_half_w": 45,
+   "art_half_h": 34
+  },
+  "default_debuff": {
+   "kind": "burn",
+   "element": "Hỏa",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Hỏa"
+  ],
+  "source": "game pack boss032",
+  "move": "summon"
+ },
+ {
+  "id": "N03",
+  "name": "Ân Lê Đình",
+  "description": "Mob: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "orange",
+  "element": "Thổ",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 40,
+   "frame_ms": 75,
+   "art_half_w": 17,
+   "art_half_h": 41
+  },
+  "default_debuff": {
+   "kind": "root",
+   "element": "Thổ",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Thổ"
+  ],
+  "source": "game pack boss109",
+  "move": "summon"
+ },
+ {
+  "id": "N04",
+  "name": "Phá Lang",
+  "description": "Mob: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "cyan",
+  "element": "Phong",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 208,
+   "frame_ms": 75,
+   "art_half_w": 87,
+   "art_half_h": 58
+  },
+  "default_debuff": {
+   "kind": "flinch",
+   "element": "Phong",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Phong"
+  ],
+  "source": "game pack boss168",
+  "move": "summon"
+ },
+ {
+  "id": "N05",
+  "name": "Dạ Xoa",
+  "description": "Mob: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "red",
+  "element": "Hỏa",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 103,
+   "frame_ms": 75,
+   "art_half_w": 43,
+   "art_half_h": 31
+  },
+  "default_debuff": {
+   "kind": "burn",
+   "element": "Hỏa",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Hỏa"
+  ],
+  "source": "game pack enemy023",
+  "move": "summon"
+ },
+ {
+  "id": "N06",
+  "name": "Giám Quân Kim",
+  "description": "Mob: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "gold",
+  "element": "Kim",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 93,
+   "frame_ms": 75,
+   "art_half_w": 39,
+   "art_half_h": 23
+  },
+  "default_debuff": {
+   "kind": "flinch",
+   "element": "Kim",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Kim"
+  ],
+  "source": "game pack enemy036",
+  "move": "summon"
+ },
+ {
+  "id": "N07",
+  "name": "Kiếm Hoàng Đệ Tử",
+  "description": "Mob: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "gold",
+  "element": "Kim",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 28,
+   "frame_ms": 75,
+   "art_half_w": 12,
+   "art_half_h": 26
+  },
+  "default_debuff": {
+   "kind": "flinch",
+   "element": "Kim",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Kim"
+  ],
+  "source": "game pack enemy067",
+  "move": "summon"
+ },
+ {
+  "id": "N08",
+  "name": "Văn Di",
+  "description": "Mob: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "blue",
+  "element": "Thủy",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 52,
+   "frame_ms": 75,
+   "art_half_w": 22,
+   "art_half_h": 23
+  },
+  "default_debuff": {
+   "kind": "slow",
+   "element": "Thủy",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Thủy"
+  ],
+  "source": "game pack enemy069",
+  "move": "summon"
+ },
+ {
+  "id": "N09",
+  "name": "Đường Nhất Trần",
+  "description": "Mob: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "green",
+  "element": "Mộc",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 44,
+   "frame_ms": 75,
+   "art_half_w": 18,
+   "art_half_h": 26
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack enemy082",
+  "move": "summon"
+ },
+ {
+  "id": "N10",
+  "name": "Đồng Nhân",
+  "description": "Mob: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "gold",
+  "element": "Kim",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 68,
+   "frame_ms": 75,
+   "art_half_w": 29,
+   "art_half_h": 35
+  },
+  "default_debuff": {
+   "kind": "flinch",
+   "element": "Kim",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Kim"
+  ],
+  "source": "game pack enemy093",
+  "move": "summon"
+ },
+ {
+  "id": "N11",
+  "name": "Hỏa Đường Đường Chủ",
+  "description": "Mob: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "red",
+  "element": "Hỏa",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 36,
+   "frame_ms": 75,
+   "art_half_w": 15,
+   "art_half_h": 25
+  },
+  "default_debuff": {
+   "kind": "burn",
+   "element": "Hỏa",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Hỏa"
+  ],
+  "source": "game pack enemy107",
+  "move": "summon"
+ },
+ {
+  "id": "N12",
+  "name": "Trần Tiều",
+  "description": "Mob: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "green",
+  "element": "Mộc",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 62,
+   "frame_ms": 75,
+   "art_half_w": 26,
+   "art_half_h": 31
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack enemy125",
+  "move": "summon"
+ },
+ {
+  "id": "N13",
+  "name": "Sơn Tặc",
+  "description": "Mob: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "blue",
+  "element": "Thủy",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 32,
+   "frame_ms": 75,
+   "art_half_w": 13,
+   "art_half_h": 25
+  },
+  "default_debuff": {
+   "kind": "slow",
+   "element": "Thủy",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Thủy"
+  ],
+  "source": "game pack enemy133",
+  "move": "summon"
+ },
+ {
+  "id": "N14",
+  "name": "Lưu Manh",
+  "description": "Mob: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "gold",
+  "element": "Kim",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 22,
+   "frame_ms": 75,
+   "art_half_w": 9,
+   "art_half_h": 23
+  },
+  "default_debuff": {
+   "kind": "flinch",
+   "element": "Kim",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Kim"
+  ],
+  "source": "game pack enemy135",
+  "move": "summon"
+ },
+ {
+  "id": "N15",
+  "name": "Hắc Cân",
+  "description": "Mob: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "red",
+  "element": "Hỏa",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 54,
+   "frame_ms": 75,
+   "art_half_w": 23,
+   "art_half_h": 26
+  },
+  "default_debuff": {
+   "kind": "burn",
+   "element": "Hỏa",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Hỏa"
+  ],
+  "source": "game pack enemy136",
+  "move": "summon"
+ },
+ {
+  "id": "N16",
+  "name": "Ảnh Côn",
+  "description": "Mob: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "cyan",
+  "element": "Phong",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 73,
+   "frame_ms": 75,
+   "art_half_w": 31,
+   "art_half_h": 24
+  },
+  "default_debuff": {
+   "kind": "flinch",
+   "element": "Phong",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Phong"
+  ],
+  "source": "game pack enemy137",
+  "move": "summon"
+ },
+ {
+  "id": "N17",
+  "name": "Lang Bổng",
+  "description": "Mob: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "orange",
+  "element": "Thổ",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 55,
+   "frame_ms": 75,
+   "art_half_w": 23,
+   "art_half_h": 32
+  },
+  "default_debuff": {
+   "kind": "root",
+   "element": "Thổ",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Thổ"
+  ],
+  "source": "game pack enemy138",
+  "move": "summon"
+ },
+ {
+  "id": "N18",
+  "name": "Sơn Tặc",
+  "description": "Mob: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "gold",
+  "element": "Kim",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 46,
+   "frame_ms": 75,
+   "art_half_w": 19,
+   "art_half_h": 26
+  },
+  "default_debuff": {
+   "kind": "flinch",
+   "element": "Kim",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Kim"
+  ],
+  "source": "game pack enemy144",
+  "move": "summon"
+ },
+ {
+  "id": "N19",
+  "name": "Sơn Tặc Đao Khách",
+  "description": "Mob: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "orange",
+  "element": "Thổ",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 26,
+   "frame_ms": 75,
+   "art_half_w": 11,
+   "art_half_h": 24
+  },
+  "default_debuff": {
+   "kind": "root",
+   "element": "Thổ",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Thổ"
+  ],
+  "source": "game pack enemy145",
+  "move": "summon"
+ },
+ {
+  "id": "N20",
+  "name": "Quái Nhân",
+  "description": "Mob: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "green",
+  "element": "Mộc",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 20,
+   "frame_ms": 75,
+   "art_half_w": 8,
+   "art_half_h": 24
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack enemy157",
+  "move": "summon"
+ },
+ {
+  "id": "N21",
+  "name": "Con Rối",
+  "description": "Mob: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "purple",
+  "element": "Lôi",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 40,
+   "frame_ms": 75,
+   "art_half_w": 17,
+   "art_half_h": 23
+  },
+  "default_debuff": {
+   "kind": "paralyze",
+   "element": "Lôi",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Lôi"
+  ],
+  "source": "game pack enemy171",
+  "move": "summon"
+ },
+ {
+  "id": "N22",
+  "name": "Ác Quỷ",
+  "description": "Mob: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "purple",
+  "element": "Mộc",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 19,
+   "frame_ms": 75,
+   "art_half_w": 8,
+   "art_half_h": 24
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Độc",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Độc"
+  ],
+  "source": "game pack enemy172",
+  "move": "summon"
+ },
+ {
+  "id": "N23",
+  "name": "Hoa Tặc",
+  "description": "Mob: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "green",
+  "element": "Mộc",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 54,
+   "frame_ms": 75,
+   "art_half_w": 23,
+   "art_half_h": 23
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack enemy205",
+  "move": "summon"
+ },
+ {
+  "id": "N24",
+  "name": "Long Cửu Thiên",
+  "description": "Elite boss: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "gold",
+  "element": "Kim",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 48,
+   "frame_ms": 75,
+   "art_half_w": 20,
+   "art_half_h": 44
+  },
+  "default_debuff": {
+   "kind": "flinch",
+   "element": "Kim",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Kim"
+  ],
+  "source": "game pack boss087",
+  "move": "summon"
+ },
+ {
+  "id": "N25",
+  "name": "Vân Kiếm Thất",
+  "description": "Elite boss: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "red",
+  "element": "Hỏa",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 73,
+   "frame_ms": 75,
+   "art_half_w": 31,
+   "art_half_h": 26
+  },
+  "default_debuff": {
+   "kind": "burn",
+   "element": "Hỏa",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Hỏa"
+  ],
+  "source": "game pack boss088",
+  "move": "summon"
+ },
+ {
+  "id": "N26",
+  "name": "Triệu Thương Lục",
+  "description": "Elite boss: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "red",
+  "element": "Hỏa",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 73,
+   "frame_ms": 75,
+   "art_half_w": 31,
+   "art_half_h": 26
+  },
+  "default_debuff": {
+   "kind": "burn",
+   "element": "Hỏa",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Hỏa"
+  ],
+  "source": "game pack boss089",
+  "move": "summon"
+ },
+ {
+  "id": "N27",
+  "name": "Lưu Liên Ngũ",
+  "description": "Elite boss: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "red",
+  "element": "Hỏa",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 73,
+   "frame_ms": 75,
+   "art_half_w": 31,
+   "art_half_h": 26
+  },
+  "default_debuff": {
+   "kind": "burn",
+   "element": "Hỏa",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Hỏa"
+  ],
+  "source": "game pack boss090",
+  "move": "summon"
+ },
+ {
+  "id": "N28",
+  "name": "Trương Vực Tứ",
+  "description": "Elite boss: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "red",
+  "element": "Hỏa",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 73,
+   "frame_ms": 75,
+   "art_half_w": 31,
+   "art_half_h": 26
+  },
+  "default_debuff": {
+   "kind": "burn",
+   "element": "Hỏa",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Hỏa"
+  ],
+  "source": "game pack boss091",
+  "move": "summon"
+ },
+ {
+  "id": "N29",
+  "name": "Thiên Trùng Lâu",
+  "description": "Elite boss: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "gold",
+  "element": "Kim",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 76,
+   "frame_ms": 75,
+   "art_half_w": 32,
+   "art_half_h": 35
+  },
+  "default_debuff": {
+   "kind": "flinch",
+   "element": "Kim",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Kim"
+  ],
+  "source": "game pack boss092",
+  "move": "summon"
+ },
+ {
+  "id": "N30",
+  "name": "Mục Côn",
+  "description": "Elite boss: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "gold",
+  "element": "Kim",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 64,
+   "frame_ms": 75,
+   "art_half_w": 27,
+   "art_half_h": 39
+  },
+  "default_debuff": {
+   "kind": "flinch",
+   "element": "Kim",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Kim"
+  ],
+  "source": "game pack boss094",
+  "move": "summon"
+ },
+ {
+  "id": "N31",
+  "name": "Đại Đệ Tử Thiếu Lâm",
+  "description": "Elite boss: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "gold",
+  "element": "Kim",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 64,
+   "frame_ms": 75,
+   "art_half_w": 27,
+   "art_half_h": 36
+  },
+  "default_debuff": {
+   "kind": "flinch",
+   "element": "Kim",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Kim"
+  ],
+  "source": "game pack boss102",
+  "move": "summon"
+ },
+ {
+  "id": "N32",
+  "name": "Đại Đệ Tử Thiên Vương",
+  "description": "Elite boss: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "gold",
+  "element": "Kim",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 81,
+   "frame_ms": 75,
+   "art_half_w": 34,
+   "art_half_h": 39
+  },
+  "default_debuff": {
+   "kind": "flinch",
+   "element": "Kim",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Kim"
+  ],
+  "source": "game pack boss103",
+  "move": "summon"
+ },
+ {
+  "id": "N33",
+  "name": "Đại Đệ Tử Ngũ Độc",
+  "description": "Elite boss: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "purple",
+  "element": "Mộc",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 91,
+   "frame_ms": 75,
+   "art_half_w": 38,
+   "art_half_h": 35
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Độc",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Độc"
+  ],
+  "source": "game pack boss106",
+  "move": "summon"
+ },
+ {
+  "id": "N34",
+  "name": "Đại Đệ Tử Đường Môn",
+  "description": "Elite boss: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "green",
+  "element": "Mộc",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 79,
+   "frame_ms": 75,
+   "art_half_w": 33,
+   "art_half_h": 38
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack boss107",
+  "move": "summon"
+ },
+ {
+  "id": "N35",
+  "name": "Đại Đệ Tử Thúy Yên",
+  "description": "Elite boss: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "blue",
+  "element": "Thủy",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 111,
+   "frame_ms": 75,
+   "art_half_w": 47,
+   "art_half_h": 32
+  },
+  "default_debuff": {
+   "kind": "slow",
+   "element": "Thủy",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Thủy"
+  ],
+  "source": "game pack boss110",
+  "move": "summon"
+ },
+ {
+  "id": "N36",
+  "name": "Đại Đệ Tử Thiên Nhẫn",
+  "description": "Elite boss: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "red",
+  "element": "Hỏa",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 69,
+   "frame_ms": 75,
+   "art_half_w": 29,
+   "art_half_h": 43
+  },
+  "default_debuff": {
+   "kind": "burn",
+   "element": "Hỏa",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Hỏa"
+  ],
+  "source": "game pack boss112",
+  "move": "summon"
+ },
+ {
+  "id": "N37",
+  "name": "Đại Đệ Tử Cái Bang",
+  "description": "Elite boss: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "red",
+  "element": "Hỏa",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 101,
+   "frame_ms": 75,
+   "art_half_w": 42,
+   "art_half_h": 38
+  },
+  "default_debuff": {
+   "kind": "burn",
+   "element": "Hỏa",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Hỏa"
+  ],
+  "source": "game pack boss113",
+  "move": "summon"
+ },
+ {
+  "id": "N38",
+  "name": "Đại Đệ Tử Võ Đang",
+  "description": "Elite boss: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "orange",
+  "element": "Thổ",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 55,
+   "frame_ms": 75,
+   "art_half_w": 23,
+   "art_half_h": 41
+  },
+  "default_debuff": {
+   "kind": "root",
+   "element": "Thổ",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Thổ"
+  ],
+  "source": "game pack boss116",
+  "move": "summon"
+ },
+ {
+  "id": "N39",
+  "name": "Đại Đệ Tử Côn Lôn",
+  "description": "Elite boss: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "purple",
+  "element": "Lôi",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 115,
+   "frame_ms": 75,
+   "art_half_w": 48,
+   "art_half_h": 38
+  },
+  "default_debuff": {
+   "kind": "paralyze",
+   "element": "Lôi",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Lôi"
+  ],
+  "source": "game pack boss118",
+  "move": "summon"
+ },
+ {
+  "id": "N40",
+  "name": "Kiếm Tiên Lý Bạch",
+  "description": "Elite boss: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "gold",
+  "element": "Kim",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 75,
+   "frame_ms": 75,
+   "art_half_w": 32,
+   "art_half_h": 50
+  },
+  "default_debuff": {
+   "kind": "flinch",
+   "element": "Kim",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Kim"
+  ],
+  "source": "game pack boss135",
+  "move": "summon"
+ },
+ {
+  "id": "N41",
+  "name": "Vũ An Lan",
+  "description": "Elite boss: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "gold",
+  "element": "Kim",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 95,
+   "frame_ms": 75,
+   "art_half_w": 40,
+   "art_half_h": 46
+  },
+  "default_debuff": {
+   "kind": "flinch",
+   "element": "Kim",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Kim"
+  ],
+  "source": "game pack boss138",
+  "move": "summon"
+ },
+ {
+  "id": "N42",
+  "name": "Ngụy Thắng",
+  "description": "Elite boss: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "gold",
+  "element": "Kim",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 92,
+   "frame_ms": 75,
+   "art_half_w": 39,
+   "art_half_h": 44
+  },
+  "default_debuff": {
+   "kind": "flinch",
+   "element": "Kim",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Kim"
+  ],
+  "source": "game pack boss147",
+  "move": "summon"
+ },
+ {
+  "id": "N43",
+  "name": "Liệt Nhẫn",
+  "description": "Elite boss: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "red",
+  "element": "Hỏa",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 75,
+   "frame_ms": 75,
+   "art_half_w": 32,
+   "art_half_h": 49
+  },
+  "default_debuff": {
+   "kind": "burn",
+   "element": "Hỏa",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Hỏa"
+  ],
+  "source": "game pack boss165",
+  "move": "summon"
+ },
+ {
+  "id": "N44",
+  "name": "Kim Chinh Ác",
+  "description": "Elite boss: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "gold",
+  "element": "Kim",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 208,
+   "frame_ms": 75,
+   "art_half_w": 87,
+   "art_half_h": 84
+  },
+  "default_debuff": {
+   "kind": "flinch",
+   "element": "Kim",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Kim"
+  ],
+  "source": "game pack boss166",
+  "move": "summon"
+ },
+ {
+  "id": "N45",
+  "name": "Thổ Tư Cơ",
+  "description": "Elite boss: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "orange",
+  "element": "Thổ",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 151,
+   "frame_ms": 75,
+   "art_half_w": 63,
+   "art_half_h": 51
+  },
+  "default_debuff": {
+   "kind": "root",
+   "element": "Thổ",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Thổ"
+  ],
+  "source": "game pack boss167",
+  "move": "summon"
+ },
+ {
+  "id": "N46",
+  "name": "Đại Tống Phủ",
+  "description": "Elite boss: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "green",
+  "element": "Mộc",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 54,
+   "frame_ms": 75,
+   "art_half_w": 23,
+   "art_half_h": 56
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack boss169",
+  "move": "summon"
+ },
+ {
+  "id": "N47",
+  "name": "Địa Huyền",
+  "description": "Elite boss: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "red",
+  "element": "Hỏa",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 128,
+   "frame_ms": 75,
+   "art_half_w": 54,
+   "art_half_h": 59
+  },
+  "default_debuff": {
+   "kind": "burn",
+   "element": "Hỏa",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Hỏa"
+  ],
+  "source": "game pack boss170",
+  "move": "summon"
+ },
+ {
+  "id": "N48",
+  "name": "Hỏa Nguyên Giả",
+  "description": "Elite boss: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "red",
+  "element": "Hỏa",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 130,
+   "frame_ms": 75,
+   "art_half_w": 55,
+   "art_half_h": 51
+  },
+  "default_debuff": {
+   "kind": "burn",
+   "element": "Hỏa",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Hỏa"
+  ],
+  "source": "game pack boss171",
+  "move": "summon"
+ },
+ {
+  "id": "N49",
+  "name": "Trảm Long",
+  "description": "Elite boss: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "gold",
+  "element": "Kim",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 186,
+   "frame_ms": 75,
+   "art_half_w": 78,
+   "art_half_h": 59
+  },
+  "default_debuff": {
+   "kind": "flinch",
+   "element": "Kim",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Kim"
+  ],
+  "source": "game pack boss172",
+  "move": "summon"
+ },
+ {
+  "id": "N50",
+  "name": "Thương Vân Đại Đệ Tử",
+  "description": "Elite boss: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "blue",
+  "element": "Thủy",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 90,
+   "frame_ms": 75,
+   "art_half_w": 38,
+   "art_half_h": 56
+  },
+  "default_debuff": {
+   "kind": "slow",
+   "element": "Thủy",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Thủy"
+  ],
+  "source": "game pack boss173",
+  "move": "summon"
+ },
+ {
+  "id": "N51",
+  "name": "Đạo Thanh Chân Nhân",
+  "description": "Boss Hoàng Kim of Võ Đang: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "orange",
+  "element": "Thổ",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 30,
+   "frame_ms": 75,
+   "art_half_w": 13,
+   "art_half_h": 30
+  },
+  "default_debuff": {
+   "kind": "root",
+   "element": "Thổ",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Thổ"
+  ],
+  "source": "game pack boss001",
+  "move": "summon"
+ },
+ {
+  "id": "N52",
+  "name": "Hà Linh Phiêu",
+  "description": "Boss Hoàng Kim of Nga Mi: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "blue",
+  "element": "Thủy",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 42,
+   "frame_ms": 75,
+   "art_half_w": 18,
+   "art_half_h": 23
+  },
+  "default_debuff": {
+   "kind": "slow",
+   "element": "Thủy",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Thủy"
+  ],
+  "source": "game pack boss002",
+  "move": "summon"
+ },
+ {
+  "id": "N53",
+  "name": "Huyền Giác Đại Sư",
+  "description": "Boss Hoàng Kim of Thiếu Lâm: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "gold",
+  "element": "Kim",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 21,
+   "frame_ms": 75,
+   "art_half_w": 9,
+   "art_half_h": 29
+  },
+  "default_debuff": {
+   "kind": "flinch",
+   "element": "Kim",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Kim"
+  ],
+  "source": "game pack boss003",
+  "move": "summon"
+ },
+ {
+  "id": "N54",
+  "name": "Thanh Tuyệt Sư Thái",
+  "description": "Boss Hoàng Kim of Nga Mi: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "blue",
+  "element": "Thủy",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 58,
+   "frame_ms": 75,
+   "art_half_w": 24,
+   "art_half_h": 22
+  },
+  "default_debuff": {
+   "kind": "slow",
+   "element": "Thủy",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Thủy"
+  ],
+  "source": "game pack boss004",
+  "move": "summon"
+ },
+ {
+  "id": "N55",
+  "name": "Chung Linh Tú",
+  "description": "Boss Hoàng Kim of Thúy Yên: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "blue",
+  "element": "Thủy",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 41,
+   "frame_ms": 75,
+   "art_half_w": 17,
+   "art_half_h": 28
+  },
+  "default_debuff": {
+   "kind": "slow",
+   "element": "Thủy",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Thủy"
+  ],
+  "source": "game pack boss005",
+  "move": "summon"
+ },
+ {
+  "id": "N56",
+  "name": "Bạch Doanh Doanh",
+  "description": "Boss Hoàng Kim of Ngũ Độc: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "green",
+  "element": "Mộc",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 21,
+   "frame_ms": 75,
+   "art_half_w": 9,
+   "art_half_h": 25
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack boss007",
+  "move": "summon"
+ },
+ {
+  "id": "N57",
+  "name": "Lam Y Y",
+  "description": "Boss Hoàng Kim of Ngũ Độc: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "green",
+  "element": "Mộc",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 20,
+   "frame_ms": 75,
+   "art_half_w": 8,
+   "art_half_h": 26
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack boss008",
+  "move": "summon"
+ },
+ {
+  "id": "N58",
+  "name": "Hàn Mãnh",
+  "description": "Boss Hoàng Kim of Thiên Vương: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "gold",
+  "element": "Kim",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 91,
+   "frame_ms": 75,
+   "art_half_w": 38,
+   "art_half_h": 40
+  },
+  "default_debuff": {
+   "kind": "flinch",
+   "element": "Kim",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Kim"
+  ],
+  "source": "game pack boss009",
+  "move": "summon"
+ },
+ {
+  "id": "N59",
+  "name": "Gia Luật Tị Ly",
+  "description": "Boss Hoàng Kim of Thiên Nhẫn: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "red",
+  "element": "Hỏa",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 90,
+   "frame_ms": 75,
+   "art_half_w": 38,
+   "art_half_h": 28
+  },
+  "default_debuff": {
+   "kind": "burn",
+   "element": "Hỏa",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Hỏa"
+  ],
+  "source": "game pack boss011",
+  "move": "summon"
+ },
+ {
+  "id": "N60",
+  "name": "Mạnh Thương Lương",
+  "description": "Boss Hoàng Kim of Cái Bang: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "red",
+  "element": "Hỏa",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 48,
+   "frame_ms": 75,
+   "art_half_w": 20,
+   "art_half_h": 31
+  },
+  "default_debuff": {
+   "kind": "burn",
+   "element": "Hỏa",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Hỏa"
+  ],
+  "source": "game pack boss012",
+  "move": "summon"
+ },
+ {
+  "id": "N61",
+  "name": "Hà Nhân Ngã",
+  "description": "Boss Hoàng Kim of Cái Bang: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "red",
+  "element": "Hỏa",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 48,
+   "frame_ms": 75,
+   "art_half_w": 20,
+   "art_half_h": 31
+  },
+  "default_debuff": {
+   "kind": "burn",
+   "element": "Hỏa",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Hỏa"
+  ],
+  "source": "game pack boss013",
+  "move": "summon"
+ },
+ {
+  "id": "N62",
+  "name": "Hoàn Nhan Tuyết Y",
+  "description": "Boss Hoàng Kim of Thiên Nhẫn: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "red",
+  "element": "Hỏa",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 44,
+   "frame_ms": 75,
+   "art_half_w": 18,
+   "art_half_h": 41
+  },
+  "default_debuff": {
+   "kind": "burn",
+   "element": "Hỏa",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Hỏa"
+  ],
+  "source": "game pack boss014",
+  "move": "summon"
+ },
+ {
+  "id": "N63",
+  "name": "Đoan Mộc Duệ",
+  "description": "Boss Hoàng Kim of Thiên Nhẫn: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "red",
+  "element": "Hỏa",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 60,
+   "frame_ms": 75,
+   "art_half_w": 25,
+   "art_half_h": 29
+  },
+  "default_debuff": {
+   "kind": "burn",
+   "element": "Hỏa",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Hỏa"
+  ],
+  "source": "game pack boss015",
+  "move": "summon"
+ },
+ {
+  "id": "N64",
+  "name": "Tuyền Cơ Tử",
+  "description": "Boss Hoàng Kim of Côn Lôn: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "orange",
+  "element": "Thổ",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 54,
+   "frame_ms": 75,
+   "art_half_w": 23,
+   "art_half_h": 29
+  },
+  "default_debuff": {
+   "kind": "root",
+   "element": "Thổ",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Thổ"
+  ],
+  "source": "game pack boss017",
+  "move": "summon"
+ },
+ {
+  "id": "N65",
+  "name": "Cổ Bách",
+  "description": "Boss Hoàng Kim of Thiên Vương: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "gold",
+  "element": "Kim",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 29,
+   "frame_ms": 75,
+   "art_half_w": 12,
+   "art_half_h": 33
+  },
+  "default_debuff": {
+   "kind": "flinch",
+   "element": "Kim",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Kim"
+  ],
+  "source": "game pack boss018",
+  "move": "summon"
+ },
+ {
+  "id": "N66",
+  "name": "Đường Bất Nhiễm",
+  "description": "Boss Hoàng Kim of Đường Môn: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "green",
+  "element": "Mộc",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 67,
+   "frame_ms": 75,
+   "art_half_w": 28,
+   "art_half_h": 30
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack boss019",
+  "move": "summon"
+ },
+ {
+  "id": "N67",
+  "name": "Đơn Tư Nam",
+  "description": "Boss Hoàng Kim of Võ Đang: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "orange",
+  "element": "Thổ",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 39,
+   "frame_ms": 75,
+   "art_half_w": 16,
+   "art_half_h": 27
+  },
+  "default_debuff": {
+   "kind": "root",
+   "element": "Thổ",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Thổ"
+  ],
+  "source": "game pack boss022",
+  "move": "summon"
+ },
+ {
+  "id": "N68",
+  "name": "Yến Hiểu Trái",
+  "description": "Boss Hoàng Kim of Thúy Yên: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "blue",
+  "element": "Thủy",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 20,
+   "frame_ms": 75,
+   "art_half_w": 8,
+   "art_half_h": 24
+  },
+  "default_debuff": {
+   "kind": "slow",
+   "element": "Thủy",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Thủy"
+  ],
+  "source": "game pack boss023",
+  "move": "summon"
+ },
+ {
+  "id": "N69",
+  "name": "Vương Tá",
+  "description": "Boss Hoàng Kim of Thiên Vương: runs to the target and strikes. Use the move \"Summoned beast\".",
+  "colour": "gold",
+  "element": "Kim",
+  "kind": "npc",
+  "sheet": {
+   "frames": 8,
+   "frame_w": 44,
+   "frame_ms": 75,
+   "art_half_w": 18,
+   "art_half_h": 31
+  },
+  "default_debuff": {
+   "kind": "flinch",
+   "element": "Kim",
+   "from": "npc",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Kim"
+  ],
+  "source": "game pack boss024",
+  "move": "summon"
+ },
+ {
+  "id": "T11",
+  "name": "Khô Tùng 1",
+  "description": "Withered brown pine. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "brown",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 183,
+   "frame_ms": 2500,
+   "art_half_w": 55,
+   "art_half_h": 26
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_dead_tree_53f4fa22_4",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T12",
+  "name": "Khô Tùng 2",
+  "description": "Withered brown pine. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "brown",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 168,
+   "frame_ms": 2500,
+   "art_half_w": 50,
+   "art_half_h": 26
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_dead_tree_53f4fa22_0",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T13",
+  "name": "Khô Tùng 3",
+  "description": "Withered brown pine. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "brown",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 159,
+   "frame_ms": 2500,
+   "art_half_w": 48,
+   "art_half_h": 26
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_dead_tree_53f4fa22_6",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T14",
+  "name": "Thu Thụ 1",
+  "description": "Tall autumn tree. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "orange",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 199,
+   "frame_ms": 2500,
+   "art_half_w": 60,
+   "art_half_h": 26
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_tree_a1eb1c8b_2",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T15",
+  "name": "Cổ Dung Thụ 1",
+  "description": "Old banyan with hanging roots. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "green",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 244,
+   "frame_ms": 2500,
+   "art_half_w": 73,
+   "art_half_h": 26
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_tree_efdb6fba_3",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T16",
+  "name": "Khô Mộc 1",
+  "description": "Dead broken trunk. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "brown",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 258,
+   "frame_ms": 2500,
+   "art_half_w": 77,
+   "art_half_h": 26
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_dead_tree_a6396a73_0",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T17",
+  "name": "Tuyết Tùng Lớn 1",
+  "description": "Snow-covered fir. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "white",
+  "element": "Thủy",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 164,
+   "frame_ms": 2500,
+   "art_half_w": 49,
+   "art_half_h": 26
+  },
+  "default_debuff": {
+   "kind": "frost",
+   "element": "Băng",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Băng"
+  ],
+  "source": "game pack w_tree_2ae531c8_2",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T18",
+  "name": "Tuyết Tùng Lớn 2",
+  "description": "Snow-covered fir. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "white",
+  "element": "Thủy",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 189,
+   "frame_ms": 2500,
+   "art_half_w": 57,
+   "art_half_h": 26
+  },
+  "default_debuff": {
+   "kind": "frost",
+   "element": "Băng",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Băng"
+  ],
+  "source": "game pack w_tree_2ae531c8_0",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T19",
+  "name": "Kim Diệp Thụ 1",
+  "description": "Golden-leaf tree. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "gold",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 191,
+   "frame_ms": 2500,
+   "art_half_w": 57,
+   "art_half_h": 26
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_tree_9553d1f0_4",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T20",
+  "name": "Bạch Dương 1",
+  "description": "Yellow birches. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "gold",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 173,
+   "frame_ms": 2500,
+   "art_half_w": 52,
+   "art_half_h": 26
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_tree_53181790_4",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T21",
+  "name": "Bạch Dương 2",
+  "description": "Yellow birches. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "gold",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 194,
+   "frame_ms": 2500,
+   "art_half_w": 58,
+   "art_half_h": 26
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_tree_53181790_0",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T22",
+  "name": "Hắc Tùng 1",
+  "description": "Dark bare pine. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "black",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 243,
+   "frame_ms": 2500,
+   "art_half_w": 73,
+   "art_half_h": 26
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_tree_987dc4e7_4",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T23",
+  "name": "Cổ Dung Thụ 2",
+  "description": "Old banyan with hanging roots. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "green",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 277,
+   "frame_ms": 2500,
+   "art_half_w": 83,
+   "art_half_h": 26
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_tree_efdb6fba_1",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T24",
+  "name": "Hỏa Nham 1",
+  "description": "Red volcanic rock. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "red",
+  "element": "Hỏa",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 135,
+   "frame_ms": 2500,
+   "art_half_w": 41,
+   "art_half_h": 13
+  },
+  "default_debuff": {
+   "kind": "burn",
+   "element": "Hỏa",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Hỏa"
+  ],
+  "source": "game pack w_rock_ef1cb1e6_2",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T25",
+  "name": "Khô Chi 1",
+  "description": "Bare black branches. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "black",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 179,
+   "frame_ms": 2500,
+   "art_half_w": 54,
+   "art_half_h": 26
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_tree_e998ad1a_2",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T26",
+  "name": "Khô Chi 2",
+  "description": "Bare black branches. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "black",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 182,
+   "frame_ms": 2500,
+   "art_half_w": 55,
+   "art_half_h": 26
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_tree_e998ad1a_3",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T27",
+  "name": "Hỏa Nham 2",
+  "description": "Red volcanic rock. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "red",
+  "element": "Hỏa",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 138,
+   "frame_ms": 2500,
+   "art_half_w": 41,
+   "art_half_h": 13
+  },
+  "default_debuff": {
+   "kind": "burn",
+   "element": "Hỏa",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Hỏa"
+  ],
+  "source": "game pack w_rock_ef1cb1e6_13",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T28",
+  "name": "Hắc Tùng 2",
+  "description": "Dark bare pine. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "black",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 280,
+   "frame_ms": 2500,
+   "art_half_w": 84,
+   "art_half_h": 26
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_tree_987dc4e7_2",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T29",
+  "name": "Thu Thụ 2",
+  "description": "Tall autumn tree. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "orange",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 191,
+   "frame_ms": 2500,
+   "art_half_w": 57,
+   "art_half_h": 26
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_tree_a1eb1c8b_0",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T30",
+  "name": "Trúc Lâm 1",
+  "description": "Bamboo grove. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "green",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 268,
+   "frame_ms": 2500,
+   "art_half_w": 80,
+   "art_half_h": 26
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_tree_a6a8b698_30",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T31",
+  "name": "Thùy Liễu 1",
+  "description": "Broad weeping willow. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "green",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 288,
+   "frame_ms": 2500,
+   "art_half_w": 86,
+   "art_half_h": 26
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_tree_30de3e72_4",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T32",
+  "name": "Thanh Trúc 1",
+  "description": "Slender bamboo. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "green",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 289,
+   "frame_ms": 2500,
+   "art_half_w": 87,
+   "art_half_h": 26
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_tree_0196985e_7",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T33",
+  "name": "Thùy Liễu 2",
+  "description": "Broad weeping willow. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "green",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 294,
+   "frame_ms": 2500,
+   "art_half_w": 88,
+   "art_half_h": 26
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_tree_30de3e72_7",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T34",
+  "name": "Thanh Trúc 2",
+  "description": "Slender bamboo. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "green",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 201,
+   "frame_ms": 2500,
+   "art_half_w": 60,
+   "art_half_h": 26
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_tree_0196985e_22",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T35",
+  "name": "Liễu Thụ 1",
+  "description": "Weeping willow. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "green",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 238,
+   "frame_ms": 2500,
+   "art_half_w": 71,
+   "art_half_h": 26
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_tree_efa97047_3",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T36",
+  "name": "Thanh Trúc 3",
+  "description": "Slender bamboo. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "green",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 182,
+   "frame_ms": 2500,
+   "art_half_w": 55,
+   "art_half_h": 26
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_tree_0196985e_29",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T37",
+  "name": "Thanh Trúc 4",
+  "description": "Slender bamboo. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "green",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 229,
+   "frame_ms": 2500,
+   "art_half_w": 69,
+   "art_half_h": 26
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_tree_0196985e_30",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T38",
+  "name": "Kim Diệp Thụ 2",
+  "description": "Golden-leaf tree. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "gold",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 323,
+   "frame_ms": 2500,
+   "art_half_w": 97,
+   "art_half_h": 26
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_tree_9553d1f0_2",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T39",
+  "name": "Trúc Lâm 2",
+  "description": "Bamboo grove. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "green",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 321,
+   "frame_ms": 2500,
+   "art_half_w": 96,
+   "art_half_h": 26
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_tree_a6a8b698_2",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T40",
+  "name": "Tuyết Mai 1",
+  "description": "Snowy plum blossom. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "pink",
+  "element": "Thủy",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 328,
+   "frame_ms": 2500,
+   "art_half_w": 98,
+   "art_half_h": 26
+  },
+  "default_debuff": {
+   "kind": "frost",
+   "element": "Băng",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Băng"
+  ],
+  "source": "game pack w_tree_e1ccf4b9_0",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T41",
+  "name": "Tuyết Mai 2",
+  "description": "Snowy plum blossom. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "pink",
+  "element": "Thủy",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 329,
+   "frame_ms": 2500,
+   "art_half_w": 99,
+   "art_half_h": 26
+  },
+  "default_debuff": {
+   "kind": "frost",
+   "element": "Băng",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Băng"
+  ],
+  "source": "game pack w_tree_e1ccf4b9_1",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T42",
+  "name": "Trúc Lâm 3",
+  "description": "Bamboo grove. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "green",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 341,
+   "frame_ms": 2500,
+   "art_half_w": 102,
+   "art_half_h": 26
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_tree_a6a8b698_6",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T43",
+  "name": "Tuyết Tùng Cổ 1",
+  "description": "Old bent pine under snow. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "white",
+  "element": "Thủy",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 328,
+   "frame_ms": 2500,
+   "art_half_w": 98,
+   "art_half_h": 26
+  },
+  "default_debuff": {
+   "kind": "frost",
+   "element": "Băng",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Băng"
+  ],
+  "source": "game pack w_tree_66c645f8_2",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T44",
+  "name": "Liễu Thụ 2",
+  "description": "Weeping willow. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "green",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 325,
+   "frame_ms": 2500,
+   "art_half_w": 97,
+   "art_half_h": 26
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_tree_efa97047_4",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T45",
+  "name": "Thanh Trúc 5",
+  "description": "Slender bamboo. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "green",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 314,
+   "frame_ms": 2500,
+   "art_half_w": 94,
+   "art_half_h": 26
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_tree_0196985e_27",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T46",
+  "name": "Hỏa Nham 3",
+  "description": "Red volcanic rock. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "red",
+  "element": "Hỏa",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 171,
+   "frame_ms": 2500,
+   "art_half_w": 51,
+   "art_half_h": 13
+  },
+  "default_debuff": {
+   "kind": "burn",
+   "element": "Hỏa",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Hỏa"
+  ],
+  "source": "game pack w_rock_ef1cb1e6_16",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T47",
+  "name": "Khô Mộc 2",
+  "description": "Dead broken trunk. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "brown",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 382,
+   "frame_ms": 2500,
+   "art_half_w": 114,
+   "art_half_h": 26
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_dead_tree_a6396a73_3",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T48",
+  "name": "Tuyết Tùng Cổ 2",
+  "description": "Old bent pine under snow. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "white",
+  "element": "Thủy",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 356,
+   "frame_ms": 2500,
+   "art_half_w": 107,
+   "art_half_h": 26
+  },
+  "default_debuff": {
+   "kind": "frost",
+   "element": "Băng",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Băng"
+  ],
+  "source": "game pack w_tree_66c645f8_1",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T49",
+  "name": "Hồng Phong Lớn 1",
+  "description": "Red maple. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "red",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 279,
+   "frame_ms": 2500,
+   "art_half_w": 84,
+   "art_half_h": 26
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_tree_a47d1bcf_4",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T50",
+  "name": "Tiên Nhân Chưởng 1",
+  "description": "Cactus. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "green",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 211,
+   "frame_ms": 2500,
+   "art_half_w": 63,
+   "art_half_h": 26
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_tree_a629d38f_14",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T51",
+  "name": "Tiên Nhân Chưởng 2",
+  "description": "Cactus. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "green",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 228,
+   "frame_ms": 2500,
+   "art_half_w": 68,
+   "art_half_h": 24
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_tree_a629d38f_13",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T52",
+  "name": "Phong Thụ 1",
+  "description": "Spreading red maple. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "red",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 244,
+   "frame_ms": 2500,
+   "art_half_w": 73,
+   "art_half_h": 24
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_tree_72a98edb_1",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T53",
+  "name": "Hồng Phong Lớn 2",
+  "description": "Red maple. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "red",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 287,
+   "frame_ms": 2500,
+   "art_half_w": 86,
+   "art_half_h": 22
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_tree_a47d1bcf_0",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T54",
+  "name": "Đào Hoa 1",
+  "description": "Pink peach blossom. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "pink",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 276,
+   "frame_ms": 2500,
+   "art_half_w": 83,
+   "art_half_h": 22
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_tree_3ac7385b_5",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T55",
+  "name": "Phong Thụ 2",
+  "description": "Spreading red maple. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "red",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 250,
+   "frame_ms": 2500,
+   "art_half_w": 75,
+   "art_half_h": 22
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_tree_72a98edb_4",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T56",
+  "name": "Tiên Nhân Chưởng 3",
+  "description": "Cactus. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "green",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 178,
+   "frame_ms": 2500,
+   "art_half_w": 53,
+   "art_half_h": 22
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_tree_a629d38f_3",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T57",
+  "name": "Đào Hoa 2",
+  "description": "Pink peach blossom. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "pink",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 247,
+   "frame_ms": 2500,
+   "art_half_w": 74,
+   "art_half_h": 21
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_tree_3ac7385b_2",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T58",
+  "name": "Đào Hoa 3",
+  "description": "Pink peach blossom. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "pink",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 252,
+   "frame_ms": 2500,
+   "art_half_w": 76,
+   "art_half_h": 20
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_tree_3ac7385b_7",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T59",
+  "name": "Phong Thụ 3",
+  "description": "Spreading red maple. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "red",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 255,
+   "frame_ms": 2500,
+   "art_half_w": 76,
+   "art_half_h": 20
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_tree_72a98edb_2",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T60",
+  "name": "Liễu Nhỏ 1",
+  "description": "Small willow. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "green",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 189,
+   "frame_ms": 2500,
+   "art_half_w": 57,
+   "art_half_h": 17
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_tree_926001f7_5",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T61",
+  "name": "Liễu Nhỏ 2",
+  "description": "Small willow. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "green",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 198,
+   "frame_ms": 2500,
+   "art_half_w": 59,
+   "art_half_h": 16
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_tree_926001f7_6",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T62",
+  "name": "Bạch Thạch 1",
+  "description": "Pile of stones. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "white",
+  "element": "Thổ",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 156,
+   "frame_ms": 2500,
+   "art_half_w": 47,
+   "art_half_h": 13
+  },
+  "default_debuff": {
+   "kind": "root",
+   "element": "Thổ",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Thổ"
+  ],
+  "source": "game pack w_rock_48e35df7_24",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T63",
+  "name": "Tiên Nhân Chưởng 4",
+  "description": "Cactus. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "green",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 152,
+   "frame_ms": 2500,
+   "art_half_w": 46,
+   "art_half_h": 15
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_tree_a629d38f_6",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T64",
+  "name": "Bạch Hoa Quán 1",
+  "description": "White blossom bush. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "white",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 149,
+   "frame_ms": 2500,
+   "art_half_w": 45,
+   "art_half_h": 15
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_bush_af152539_5",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T65",
+  "name": "Bạch Hoa Quán 2",
+  "description": "White blossom bush. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "white",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 150,
+   "frame_ms": 2500,
+   "art_half_w": 45,
+   "art_half_h": 13
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_bush_af152539_7",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T66",
+  "name": "Bạch Hoa Quán 3",
+  "description": "White blossom bush. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "white",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 150,
+   "frame_ms": 2500,
+   "art_half_w": 45,
+   "art_half_h": 12
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_bush_af152539_14",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T67",
+  "name": "Sương Chi 1",
+  "description": "Frosted bush. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "white",
+  "element": "Thủy",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 110,
+   "frame_ms": 2500,
+   "art_half_w": 33,
+   "art_half_h": 11
+  },
+  "default_debuff": {
+   "kind": "frost",
+   "element": "Băng",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Băng"
+  ],
+  "source": "game pack w_bush_617134d1_1",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T68",
+  "name": "Bạch Thạch 2",
+  "description": "Pile of stones. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "white",
+  "element": "Thổ",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 186,
+   "frame_ms": 2500,
+   "art_half_w": 56,
+   "art_half_h": 11
+  },
+  "default_debuff": {
+   "kind": "root",
+   "element": "Thổ",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Thổ"
+  ],
+  "source": "game pack w_rock_48e35df7_3",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T69",
+  "name": "Khô Thảo Sa Mạc 1",
+  "description": "Dry desert shrub. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "orange",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 120,
+   "frame_ms": 2500,
+   "art_half_w": 36,
+   "art_half_h": 10
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_dead_tree_f8c9c6c8_3",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T70",
+  "name": "Lô Vi 1",
+  "description": "Tall reeds. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "green",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 105,
+   "frame_ms": 2500,
+   "art_half_w": 32,
+   "art_half_h": 10
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_flower_grass_60bd9b63_9",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T71",
+  "name": "Khô Thảo Sa Mạc 2",
+  "description": "Dry desert shrub. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "orange",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 120,
+   "frame_ms": 2500,
+   "art_half_w": 36,
+   "art_half_h": 10
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_dead_tree_f8c9c6c8_0",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T72",
+  "name": "Hoàng Thạch 1",
+  "description": "Brown boulder. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "brown",
+  "element": "Thổ",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 127,
+   "frame_ms": 2500,
+   "art_half_w": 38,
+   "art_half_h": 10
+  },
+  "default_debuff": {
+   "kind": "root",
+   "element": "Thổ",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Thổ"
+  ],
+  "source": "game pack w_rock_5882407a_3",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T73",
+  "name": "Hắc Thạch 1",
+  "description": "Dark boulder. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "black",
+  "element": "Thổ",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 127,
+   "frame_ms": 2500,
+   "art_half_w": 38,
+   "art_half_h": 10
+  },
+  "default_debuff": {
+   "kind": "root",
+   "element": "Thổ",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Thổ"
+  ],
+  "source": "game pack w_rock_a00308d5_3",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T74",
+  "name": "Rêu Thạch 1",
+  "description": "Mossy boulder. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "green",
+  "element": "Thổ",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 127,
+   "frame_ms": 2500,
+   "art_half_w": 38,
+   "art_half_h": 10
+  },
+  "default_debuff": {
+   "kind": "root",
+   "element": "Thổ",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Thổ"
+  ],
+  "source": "game pack w_rock_f32bb0f0_3",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T75",
+  "name": "Sương Chi 2",
+  "description": "Frosted bush. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "white",
+  "element": "Thủy",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 110,
+   "frame_ms": 2500,
+   "art_half_w": 33,
+   "art_half_h": 10
+  },
+  "default_debuff": {
+   "kind": "frost",
+   "element": "Băng",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Băng"
+  ],
+  "source": "game pack w_bush_617134d1_0",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T76",
+  "name": "Hoàng Thạch 2",
+  "description": "Brown boulder. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "brown",
+  "element": "Thổ",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 115,
+   "frame_ms": 2500,
+   "art_half_w": 34,
+   "art_half_h": 9
+  },
+  "default_debuff": {
+   "kind": "root",
+   "element": "Thổ",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Thổ"
+  ],
+  "source": "game pack w_rock_5882407a_4",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T77",
+  "name": "Lô Vi 2",
+  "description": "Tall reeds. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "green",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 108,
+   "frame_ms": 2500,
+   "art_half_w": 32,
+   "art_half_h": 9
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_flower_grass_60bd9b63_8",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T78",
+  "name": "Hắc Thạch 2",
+  "description": "Dark boulder. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "black",
+  "element": "Thổ",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 115,
+   "frame_ms": 2500,
+   "art_half_w": 34,
+   "art_half_h": 9
+  },
+  "default_debuff": {
+   "kind": "root",
+   "element": "Thổ",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Thổ"
+  ],
+  "source": "game pack w_rock_a00308d5_4",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T79",
+  "name": "Rêu Thạch 2",
+  "description": "Mossy boulder. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "green",
+  "element": "Thổ",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 115,
+   "frame_ms": 2500,
+   "art_half_w": 34,
+   "art_half_h": 9
+  },
+  "default_debuff": {
+   "kind": "root",
+   "element": "Thổ",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Thổ"
+  ],
+  "source": "game pack w_rock_f32bb0f0_4",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T80",
+  "name": "Hoàng Hoa 1",
+  "description": "Yellow wildflowers. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "gold",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 75,
+   "frame_ms": 2500,
+   "art_half_w": 22,
+   "art_half_h": 9
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_flower_grass_60347bc6_10",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T81",
+  "name": "Hoàng Hoa 2",
+  "description": "Yellow wildflowers. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "gold",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 67,
+   "frame_ms": 2500,
+   "art_half_w": 20,
+   "art_half_h": 9
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_flower_grass_60347bc6_7",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T82",
+  "name": "Lô Vi 3",
+  "description": "Tall reeds. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "green",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 110,
+   "frame_ms": 2500,
+   "art_half_w": 33,
+   "art_half_h": 9
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_flower_grass_60bd9b63_7",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T83",
+  "name": "Đoạn Mộc 1",
+  "description": "Fallen log. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "brown",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 150,
+   "frame_ms": 2500,
+   "art_half_w": 45,
+   "art_half_h": 8
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_dead_tree_04421767_5",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T84",
+  "name": "Lô Vi 4",
+  "description": "Tall reeds. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "green",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 83,
+   "frame_ms": 2500,
+   "art_half_w": 25,
+   "art_half_h": 8
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_flower_grass_60bd9b63_6",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T85",
+  "name": "Khô Thảo Sa Mạc 3",
+  "description": "Dry desert shrub. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "orange",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 120,
+   "frame_ms": 2500,
+   "art_half_w": 36,
+   "art_half_h": 8
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_dead_tree_f8c9c6c8_2",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T86",
+  "name": "Quán Mộc 1",
+  "description": "Leafy hedge. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "green",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 110,
+   "frame_ms": 2500,
+   "art_half_w": 33,
+   "art_half_h": 8
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_tree_54750f95_3",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T87",
+  "name": "Quán Mộc 2",
+  "description": "Leafy hedge. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "green",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 110,
+   "frame_ms": 2500,
+   "art_half_w": 33,
+   "art_half_h": 8
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_tree_54750f95_4",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T88",
+  "name": "Quán Mộc 3",
+  "description": "Leafy hedge. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "green",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 110,
+   "frame_ms": 2500,
+   "art_half_w": 33,
+   "art_half_h": 8
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_tree_54750f95_5",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T89",
+  "name": "Bạch Thạch 3",
+  "description": "Pile of stones. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "white",
+  "element": "Thổ",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 142,
+   "frame_ms": 2500,
+   "art_half_w": 43,
+   "art_half_h": 7
+  },
+  "default_debuff": {
+   "kind": "root",
+   "element": "Thổ",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Thổ"
+  ],
+  "source": "game pack w_rock_48e35df7_14",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T90",
+  "name": "Hoàng Thạch 3",
+  "description": "Brown boulder. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "brown",
+  "element": "Thổ",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 79,
+   "frame_ms": 2500,
+   "art_half_w": 24,
+   "art_half_h": 7
+  },
+  "default_debuff": {
+   "kind": "root",
+   "element": "Thổ",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Thổ"
+  ],
+  "source": "game pack w_rock_5882407a_8",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T91",
+  "name": "Hồng Hoa 1",
+  "description": "Red wildflowers. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "red",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 80,
+   "frame_ms": 2500,
+   "art_half_w": 24,
+   "art_half_h": 7
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_flower_grass_68f1db5c_1",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T92",
+  "name": "Hắc Thạch 3",
+  "description": "Dark boulder. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "black",
+  "element": "Thổ",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 79,
+   "frame_ms": 2500,
+   "art_half_w": 24,
+   "art_half_h": 7
+  },
+  "default_debuff": {
+   "kind": "root",
+   "element": "Thổ",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Thổ"
+  ],
+  "source": "game pack w_rock_a00308d5_8",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T93",
+  "name": "Rêu Thạch 3",
+  "description": "Mossy boulder. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "green",
+  "element": "Thổ",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 79,
+   "frame_ms": 2500,
+   "art_half_w": 24,
+   "art_half_h": 7
+  },
+  "default_debuff": {
+   "kind": "root",
+   "element": "Thổ",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Thổ"
+  ],
+  "source": "game pack w_rock_f32bb0f0_8",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T94",
+  "name": "Sương Chi 3",
+  "description": "Frosted bush. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "white",
+  "element": "Thủy",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 110,
+   "frame_ms": 2500,
+   "art_half_w": 33,
+   "art_half_h": 7
+  },
+  "default_debuff": {
+   "kind": "frost",
+   "element": "Băng",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Băng"
+  ],
+  "source": "game pack w_bush_617134d1_3",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T95",
+  "name": "Hoàng Hoa 3",
+  "description": "Yellow wildflowers. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "gold",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 68,
+   "frame_ms": 2500,
+   "art_half_w": 20,
+   "art_half_h": 6
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_flower_grass_60347bc6_0",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T96",
+  "name": "Thanh Thảo 1",
+  "description": "Tuft of grass. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "green",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 87,
+   "frame_ms": 2500,
+   "art_half_w": 26,
+   "art_half_h": 6
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_flower_grass_568a899d_2",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T97",
+  "name": "Bạch Thạch 4",
+  "description": "Pile of stones. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "white",
+  "element": "Thổ",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 122,
+   "frame_ms": 2500,
+   "art_half_w": 37,
+   "art_half_h": 6
+  },
+  "default_debuff": {
+   "kind": "root",
+   "element": "Thổ",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Thổ"
+  ],
+  "source": "game pack w_rock_48e35df7_15",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T98",
+  "name": "Bạch Hoa 1",
+  "description": "White wildflowers. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "white",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 70,
+   "frame_ms": 2500,
+   "art_half_w": 21,
+   "art_half_h": 6
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_flower_grass_02aeb25d_6",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T99",
+  "name": "Bạch Hoa 2",
+  "description": "White wildflowers. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "white",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 60,
+   "frame_ms": 2500,
+   "art_half_w": 18,
+   "art_half_h": 6
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_flower_grass_02aeb25d_7",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T100",
+  "name": "Hồng Hoa 2",
+  "description": "Red wildflowers. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "red",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 80,
+   "frame_ms": 2500,
+   "art_half_w": 24,
+   "art_half_h": 6
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_flower_grass_68f1db5c_0",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T101",
+  "name": "Thanh Thảo 2",
+  "description": "Tuft of grass. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "green",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 90,
+   "frame_ms": 2500,
+   "art_half_w": 27,
+   "art_half_h": 6
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_flower_grass_568a899d_0",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T102",
+  "name": "Hồng Hoa 3",
+  "description": "Red wildflowers. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "red",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 74,
+   "frame_ms": 2500,
+   "art_half_w": 22,
+   "art_half_h": 5
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_flower_grass_68f1db5c_2",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T103",
+  "name": "Bạch Hoa 3",
+  "description": "White wildflowers. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "white",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 90,
+   "frame_ms": 2500,
+   "art_half_w": 27,
+   "art_half_h": 5
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_flower_grass_02aeb25d_5",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T104",
+  "name": "Thanh Thảo 3",
+  "description": "Tuft of grass. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "green",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 90,
+   "frame_ms": 2500,
+   "art_half_w": 27,
+   "art_half_h": 5
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_flower_grass_568a899d_3",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T105",
+  "name": "Thanh Thảo 4",
+  "description": "Tuft of grass. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "green",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 90,
+   "frame_ms": 2500,
+   "art_half_w": 27,
+   "art_half_h": 5
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_flower_grass_568a899d_1",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T106",
+  "name": "Thảo Tùng 1",
+  "description": "Low leafy bush. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "green",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 80,
+   "frame_ms": 2500,
+   "art_half_w": 24,
+   "art_half_h": 4
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_bush_b07a0d31_0",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T107",
+  "name": "Thảo Tùng 2",
+  "description": "Low leafy bush. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "green",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 59,
+   "frame_ms": 2500,
+   "art_half_w": 18,
+   "art_half_h": 4
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_bush_b07a0d31_2",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T108",
+  "name": "Bạch Cốt 1",
+  "description": "Old bones. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "white",
+  "element": "Thổ",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 74,
+   "frame_ms": 2500,
+   "art_half_w": 22,
+   "art_half_h": 4
+  },
+  "default_debuff": {
+   "kind": "root",
+   "element": "Thổ",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Thổ"
+  ],
+  "source": "game pack w_cave_wall_49f5f118_5",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T109",
+  "name": "Thảo Tùng 3",
+  "description": "Low leafy bush. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "green",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 57,
+   "frame_ms": 2500,
+   "art_half_w": 17,
+   "art_half_h": 4
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_bush_b07a0d31_1",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T110",
+  "name": "Đoạn Mộc 2",
+  "description": "Fallen log. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "brown",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 150,
+   "frame_ms": 2500,
+   "art_half_w": 45,
+   "art_half_h": 4
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_dead_tree_04421767_2",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T111",
+  "name": "Tiểu Thảo 1",
+  "description": "Small flowering plant. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "green",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 46,
+   "frame_ms": 2500,
+   "art_half_w": 14,
+   "art_half_h": 4
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_bush_b6cdf6e2_2",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T112",
+  "name": "Bạch Cốt 2",
+  "description": "Old bones. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "white",
+  "element": "Thổ",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 90,
+   "frame_ms": 2500,
+   "art_half_w": 27,
+   "art_half_h": 4
+  },
+  "default_debuff": {
+   "kind": "root",
+   "element": "Thổ",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Thổ"
+  ],
+  "source": "game pack w_cave_wall_49f5f118_3",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T113",
+  "name": "Tiểu Thảo 2",
+  "description": "Small flowering plant. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "green",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 41,
+   "frame_ms": 2500,
+   "art_half_w": 12,
+   "art_half_h": 3
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_bush_b6cdf6e2_0",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T114",
+  "name": "Tiểu Thảo 3",
+  "description": "Small flowering plant. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "green",
+  "element": "Mộc",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 47,
+   "frame_ms": 2500,
+   "art_half_w": 14,
+   "art_half_h": 3
+  },
+  "default_debuff": {
+   "kind": "weaken",
+   "element": "Mộc",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Mộc"
+  ],
+  "source": "game pack w_bush_b6cdf6e2_3",
+  "move": "show (pos ground, rise 600)"
+ },
+ {
+  "id": "T115",
+  "name": "Bạch Cốt 3",
+  "description": "Old bones. Tip: \"Appears\" on the ground with \"Grows out of the ground\".",
+  "colour": "white",
+  "element": "Thổ",
+  "kind": "tree",
+  "sheet": {
+   "frames": 1,
+   "frame_w": 47,
+   "frame_ms": 2500,
+   "art_half_w": 14,
+   "art_half_h": 3
+  },
+  "default_debuff": {
+   "kind": "root",
+   "element": "Thổ",
+   "from": "tree",
+   "chance": 5,
+   "rotation": false
+  },
+  "elements": [
+   "Thổ"
+  ],
+  "source": "game pack w_cave_wall_49f5f118_7",
+  "move": "show (pos ground, rise 600)"
  }
 ]

@@ -156,3 +156,35 @@ fn a_summoned_beast_runs_to_its_target_before_it_bites() {
     );
     assert!(text.contains("5% chance: paralyze for 1s"), "{text}");
 }
+
+/// The game pack's beasts, NPCs, bosses and trees: the page's list (`web/public/skills/pack-pieces.json`, the art) and the
+/// engine's `pieces.json` hold the same pieces.
+#[test]
+fn the_game_packs_pieces_are_known_to_the_engine() {
+    let list: Vec<Value> =
+        serde_json::from_str(include_str!("../../../web/public/skills/pack-pieces.json")).unwrap();
+    let d = myquiz_battle::api::data();
+    assert_eq!(list.len(), 235);
+    for x in &list {
+        let id = x["id"].as_str().unwrap();
+        let p = (d.pieces.get(id)).unwrap_or_else(|| panic!("{id} is missing"));
+        assert_eq!(p.element, x["element"].as_str().unwrap(), "{id}");
+        assert_eq!(p.dkind, x["default_debuff"]["kind"].as_str().unwrap());
+        assert_eq!(p.half_w, x["sheet"]["art_half_w"].as_f64().unwrap());
+        assert!(
+            !p.element.is_empty() && p.half_w > 0.0 && p.len > 0.0,
+            "{id}"
+        );
+    }
+}
+
+#[test]
+fn an_npc_strikes_and_a_tree_grows_as_pieces_not_as_allies() {
+    let tree =
+        json!({ "d": "show", "p": "T17", "to": "target", "pos": "ground", "rise": 600, "imp": 1 });
+    let npc = json!({ "d": "summon", "p": "N51", "imp": 3, "every": 500 });
+    let r = fight(918, json!([npc, tree]));
+    assert!(!drawn(&r, "N51").is_empty() && !drawn(&r, "T17").is_empty());
+    assert!((r["units"].as_array().unwrap().iter()).all(|u| u["summon"] != true));
+    assert!(skill_damage(&r) > 0.0);
+}

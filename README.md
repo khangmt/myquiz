@@ -126,6 +126,11 @@ The workshop draws the same fighters and maps, with their sizes and mob lists fr
 battles on its Arena page, and through the presets of `web/public/skills/pack-allies.json`. Those join the saved presets until the list is
 saved once, so a preset deleted later stays deleted.
 
+The same beasts (`B26` to `B86`), NPCs and bosses (`N01` to `N69`), and the trees, bushes, rocks and plants of the second scenery picture
+(`T11` to `T115`) are also skill pieces: a fighter runs in, strikes and leaves, with no HP or MP. Their art is listed in
+`web/public/skills/pack-pieces.json`, which the workshop and the arena both read. The engine's part of each is in
+`crates/battle/data/pieces.json`, and a test keeps the two in step.
+
 ## Admins
 
 Admins can search accounts, suspend or reactivate them, and read the audit

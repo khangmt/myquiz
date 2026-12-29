@@ -18,7 +18,7 @@ function img(id){ if(!IMG[id]){ if(AT[id]&&AT[id].src){ return srcImg(AT[id].src
 // them off the main thread before first use. Thumbnails and the right-facing view use the small a/ image.
 const IMGD={}; function imgD(id){ if(AT[id]&&AT[id].src) return srcImg(AT[id].src); if(!IMGD[id]){ const im=new Image(); im._ok=false; again(im,IMGD,id); im.src=ART+'a/'+id+'.webp'; IMGD[id]=im; im._p=(im.decode?im.decode():new Promise((r,j)=>{im.onload=r;im.onerror=j;})).then(()=>{im._ok=true;},()=>{}); } return IMGD[id]; }
 function preloadDirs(layers){ const walk=a=>(a||[]).forEach(L=>{ if(!L) return; if(L.p&&AT[L.p]&&AT[L.p].dax) imgD(L.p); walk(L.hit); }); walk(layers); }
-const KINDS=['projectile','sky-drop','impact','field','mark','cast/aura','effect','beast','tree','decor'];
+const KINDS=['projectile','sky-drop','impact','field','mark','cast/aura','effect','beast','npc','tree','decor'];
 const FORMS={0:'fan',1:'line',2:'scatter',3:'ring',6:'at target',7:'at caster',12:'trigger'};
 const TYPES=['attack','buff','debuff','passive','combo','beast'];
 const ELEMS=['Kim','Mộc','Thủy','Hỏa','Thổ'];
@@ -426,7 +426,7 @@ let WARM_CV=null; const WARM_Q=[]; let warmBusy=false;
 function warmTints(layers,ms){ if(!WARM_CV){ WARM_CV=document.createElement('canvas'); WARM_CV.width=WARM_CV.height=8; }
   const jobs=[], walk=a=>(a||[]).forEach(L=>{ if(!L) return; const a0=L.p&&AT[L.p];
     if(a0&&(L.tint||L.tintM==='bw')){ const e={p:L.p}; dress(e,L); if(e.tint) for(const id of [L.p,a0.atk].filter(x=>x&&AT[x])){ const a=AT[id];
-      const gs=a.bd?[2,1,3,0,4]:a.dax?[dirEast(a),...Array.from({length:a.dirs},(_,i)=>i).filter(i=>i!==dirEast(a))]:[undefined];
+      const gs=a.one?[2]:a.bd?[2,1,3,0,4]:a.dax?[dirEast(a),...Array.from({length:a.dirs},(_,i)=>i).filter(i=>i!==dirEast(a))]:[undefined];
       gs.forEach((g,gi)=>{ for(let k=0;k<a.n;k++) jobs.push({id,k,g,t:e.tint,later:gi>0}); }); } }
     walk(L.hit); }); walk(layers);
   const now=jobs.filter(j=>!j.later), later=jobs.filter(j=>j.later).slice(0,Math.max(0,TINT_MAX-300-now.length));
@@ -445,7 +445,7 @@ function drawPiece(ctx,id,k,x,y,s=1,r=0,alpha=1,mid=false,fx=1,fy=1,g,tint){
   k=((k%a.n)+a.n)%a.n; const G=a.dax?(((g??dirEast(a))%a.dirs)+a.dirs)%a.dirs:0; let src=im, i=k, cols=a.cols;
   if(a.dax){ if(G===dirEast(a)) cols=EAST[id]?(a.ec||a.cols):a.cols, i=EAST[id]?k:G*a.n+k; else { const d=imgD(id); if(!d._ok) return; src=d; i=G*a.n+k; } }
   let sx=(i%cols)*a.fw, sy=Math.floor(i/cols)*a.fh, add=a.add; const ax=a.dax?a.dax[G]:a.ax, ay=a.dax?a.day[G]:a.ay;
-  if(a.bd){ const B=g==null?2:Math.max(0,Math.min(4,g|0)); if(g==null) fx=-(fx||1); sx=k*a.fw; sy=B*a.fh; }   // a beast: one row per view; no view given = side view facing right
+  if(a.bd){ const B=g==null?2:Math.max(0,Math.min(4,g|0)); if(g==null) fx=-(fx||1); sx=k*a.fw; sy=B*a.fh; if(a.one){ sy=0; fx=-fx; } }   // a beast: one row per view; no view given = side view facing right. The game pack's (one) have a single row, drawn facing right
   if(a.x0||a.y0){ sx+=a.x0||0; sy+=a.y0||0; }
   if(!(alpha>0.004)) return;
   { const w=a.fw/a.s*s, h=a.fh/a.s*s, R=Math.max(w,h)*Math.max(1,Math.abs(fx||1),Math.abs(fy||1)), cw=ctx.canvas.width, ch=ctx.canvas.height;   // off the picture: nothing to draw
@@ -465,6 +465,7 @@ function fitDraw(ctx,id,now,W,H,still,rot,mir,g,tint){
   const a=AT[id]; ctx.clearRect(0,0,W,H); if(!a) return;
   const turned=Math.abs(+rot||0)===90, w0=a.fw/a.s, h0=a.fh/a.s, w=turned?h0:w0, h=turned?w0:h0, sc=Math.min(1.4,(W-8)/w,(H-8)/h);
   const k=still?Math.floor(a.n/2):Math.floor(now/a.ms)%a.n;
+  if(a.one&&!+rot&&!mir){ const v=a.vis, z=Math.min(1.4,(W-8)/(v[2]-v[0]),(H-12)/(v[3]-v[1])); drawPiece(ctx,id,k,W/2-(v[0]+v[2])/2*z,H-6-v[3]*z,z,0,1,false,1,1,undefined,tint); return; }   // its cells are wide for the attack: fit the body
   if(a.dax&&g!=null){ drawPiece(ctx,id,k,W/2,H/2,sc,0,1,true,1,1,g,tint); return; }
   if(+rot||mir){ drawPiece(ctx,id,k,W/2,H/2,sc,(+rot||0)*Math.PI/180,1,true,mir==='h'?-1:1,mir==='v'?-1:1,undefined,tint); return; }
   drawPiece(ctx,id,k,(W-w*sc)/2+a.ax*sc,(H-h*sc)/2+a.ay*sc,sc,0,1,false,1,1,undefined,tint);
@@ -1410,13 +1411,13 @@ function drawBeastUnit(u,now){ const run=AT[u.beast]; if(!run) return; const atk
   else if(ST){ a=ST; id=run.stand; k=Math.floor(now/ST.ms)%ST.n; }
   else { a=run; id=u.beast; k=0; }
   const d8=((Math.round(((u.face||0)-Math.PI/2)/(Math.PI/4))%8)+8)%8, G=d8<=4?d8:8-d8, F=u.fx||{};
-  const shake=(F.stun&&now<F.stun)||(u.state==='hurt'&&now-u.st<350)?Math.sin(now/28)*3:0, w=Math.min(70,run.fw*0.3);
+  const shake=(F.stun&&now<F.stun)||(u.state==='hurt'&&now-u.st<350)?Math.sin(now/28)*3:0, w=Math.min(70,(run.bw||run.fw)*0.3);
   cx.save(); cx.fillStyle=`rgba(0,0,0,${0.35*al})`; cx.beginPath(); cx.ellipse(u.x,u.y+2,w,w*0.3,0,0,7); cx.fill(); cx.restore();
   drawPiece(cx,id,k,u.x+shake,u.y,1,0,al,false,d8<=4?1:-1,1,G,u.tint||undefined); }
 // ---------- summoned beasts (pieces) ----------
 // States: run (to its target), atk (one bite: the attack picture; the hit lands at a.hitF), wait (a short pause), leave (runs back
 // towards where it came from and fades). A fallen target is replaced by the nearest living foe; with none left, it leaves.
-function beastReach(e){ const a=AT[e.p]; return Math.max(34,(a?a.fw:80)*0.42*(e.s||1)); }
+function beastReach(e){ const a=AT[e.p]; return Math.max(34,(a?a.bw||a.fw:80)*0.42*(e.s||1)); }
 function beastStep(e,T,now){ const B=e.beast, run=AT[e.p]; if(!run||T<e.t) { if(B) B.lt=T; return; } const atk=AT[run.atk]||run, S=sideOf(e), dt=Math.max(0,Math.min(100,T-B.lt))/1000; B.lt=T;
   if(B.st==='leave'){ const st=B.spd*dt; e.x+=Math.cos(B.face)*st; e.y+=Math.sin(B.face)*st/2; return; }
   const leave=()=>{ B.st='leave'; B.lv=T; e.end=Math.min(e.end,T+450); e.dmDone=1; const o=S.me; B.face=o&&gdist(o,e)>20?gang(e,o):B.face+Math.PI; };
@@ -2225,7 +2226,7 @@ function layerHtml(L,path,depth){
     ${CB?`<div class="lt"><b>${depth?'':'#'+(+path.split('.')[0]+1)+' · '}Combo · ${esc(CB.name)}</b><span>Old link to a combo: ${esc(L.p||'')}${CB.rootHit?' with '+CB.rootHit+' hit piece'+(CB.rootHit>1?'s':''):''}${CB.more?' and '+CB.more+' more layer'+(CB.more>1?'s':''):''}. Make it a copy to edit it here.</span></div>
     <button class="btn sm" data-act="editcombo" data-cid="${esc(CB.id)}" data-path="${path}">Edit combo</button>
     <button class="btn sm" data-act="unlink" data-path="${path}" title="Copy the combo's pieces into this skill so they can be changed here">Make a copy</button>`
-    :L.d==='summon'&&(L.ally||L.beastId)?(()=>{ const U=allyUnitDoc(L); return `<div class="lt"><b>${depth?'':'#'+(+path.split('.')[0]+1)+' · '}Beast · ${U?esc(U.name||''):'(missing)'}${L.ally&&L.ally.from?' <span class="status">from preset '+esc(L.ally.from)+'</span>':''}</b><span>${U?esc(unitLine(U)):'This beast is missing.'}</span></div>`; })()
+    :L.d==='summon'&&(L.ally||L.beastId)?(()=>{ const U=allyUnitDoc(L); return `<div class="lt"><b>${depth?'':'#'+(+path.split('.')[0]+1)+' · '}Beast · ${U?esc(U.name||''):'(missing)'}${L.ally&&L.ally.from?' <span class="status">from preset '+esc(L.ally.from)+'</span>':''}</b><span>${U?esc(unitLine(U)):'This beast is missing.'}</span></div>${U&&pieceOfLook(beastCfg(U).p)?`<button class="btn sm" data-act="aspiece" data-path="${path}" title="No HP or MP: it runs in, strikes and leaves, like the other pieces">Use as a piece</button>`:''}`; })()
     :`<div class="lt"><b>${depth?'':'#'+(+path.split('.')[0]+1)+' · '}${esc(L.p||'no piece')}${nm?' · '+esc(nm):''}</b><span>${esc(c?(EDITS[L.p]?.desc||c.desc):'Pick a piece')}</span></div>
     <button class="btn sm" data-act="prev" data-path="${path}" aria-label="Previous similar piece" title="Previous similar piece">‹</button>
     <button class="btn sm" data-act="pick" data-path="${path}">Change piece</button>
@@ -2313,7 +2314,7 @@ let replayT=0;
 // every look an ally can have, and every skill it can borrow
 // the look filter of the Allies page: the game's animals count as beasts, its people as NPCs
 function lookGroup(p){ const c=CASTERS[p]; return c&&c.world?(c.cat==='beast'||c.cat==='special'?'beast':'npc'):unitKind(p); }
-function unitLooks(){ const b=Object.keys(AT).filter(id=>AT[id].bd&&CAT[id]).sort().map(id=>[id,'Beast · '+(CAT[id].name||'')]);
+function unitLooks(){ const b=Object.keys(AT).filter(id=>AT[id].bd&&!AT[id].one&&CAT[id]).sort().map(id=>[id,'Beast · '+(CAT[id].name||'')]);
   return [...b,...Object.values(ENEMIES).map(c=>[c.id,'NPC · '+c.name]),...Object.values(CASTERS).map(c=>[c.id,(c.world?WORLD.CAT[c.cat]:'Hero')+' · '+c.name])]; }
 function lookOptions(cur){ return unitLooks().map(([id,n])=>`<option value="${id}" ${cur===id?'selected':''}>${id} · ${esc(n)}</option>`).join(''); }
 function slotOptions(cur){ const ks=Object.values(SKILLS).filter(k=>k.type!=='beast').sort((a,b)=>String(a.id).localeCompare(String(b.id)));
@@ -2430,7 +2431,7 @@ $('#layers').addEventListener('toggle',e=>{ const d=e.target; if(!d.matches||!d.
 document.addEventListener('click',e=>{ if(e.target.closest('details.ckmenu')) return; document.querySelectorAll('details.ckmenu[open]').forEach(x=>x.open=false); });
 $('#layers').addEventListener('input',e=>{ const c=e.target; if(c.type!=='checkbox') return; const d=c.closest('details.ckmenu'); if(!d) return; const n=d.querySelectorAll('input[type=checkbox]:checked').length; const b=d.querySelector('summary b'); if(b) b.textContent=n?n+' on':'none on'; });
 $('#layers').addEventListener('click',async e=>{ const b=e.target.closest('button[data-act]'); if(!b) return; const act=b.dataset.act, path=b.dataset.path;
-  if(act==='pick'){ const cur=getRef(path).obj.p, beastTo=(o,id)=>{ if(String(id).startsWith('ally:')){ const A=allyFromPreset(id.slice(5))||blankAlly(); o.d='summon'; delete o.beastId; o.ally=A; o.p=AT[A.p]&&AT[A.p].bd?A.p:'B01'; return; } if(o.ally&&AT[id]&&AT[id].bd){ o.ally.p=id; o.p=id; return; } delete o.beastId; delete o.ally; o.p=id; if(AT[id]&&AT[id].bd) o.d='summon'; else if(o.d==='summon') o.d='show'; }; openPicker(id=>{ pushUndo(); beastTo(getRef(path).obj,id); changed(true); },id=>{ const ls=clone(curLayers()); beastTo(getRefIn(ls,path).obj,id); return ls; },cur); return; }
+  if(act==='pick'){ const cur=getRef(path).obj.p, beastTo=(o,id)=>{ if(String(id).startsWith('ally:')){ const A=allyFromPreset(id.slice(5))||blankAlly(); o.d='summon'; delete o.beastId; o.ally=A; o.p=AT[A.p]&&AT[A.p].bd?A.p:'B01'; return; } if(o.ally&&AT[id]&&AT[id].bd){ o.ally.p=AT[id].look||id; o.p=id; return; } delete o.beastId; delete o.ally; o.p=id; if(AT[id]&&AT[id].bd) o.d='summon'; else if(o.d==='summon') o.d='show'; }; openPicker(id=>{ pushUndo(); beastTo(getRef(path).obj,id); changed(true); },id=>{ const ls=clone(curLayers()); beastTo(getRefIn(ls,path).obj,id); return ls; },cur); return; }
   if(act==='hear'){ playSnd(layerSnd(getRef(path).obj),1,true); return; }
   if(act==='editcombo'){ const id=b.dataset.cid; if(SKILLS[id]){ if(dirty&&!(await askYes('This skill has unsaved changes. Leave them to edit the combo?','Leave them','Keep editing'))) return; BACK={id:curSkillId,tier}; openIn('combo',id); } return; }
   if(act==='unlink'){ pushUndo(); syncCombos(); const {obj,parent,idx}=getRef(path); const ex=expandCombos([obj]); ex.forEach(x=>delete x.cref); parent.splice(idx,1,...ex); changed(true); return; }
@@ -2439,6 +2440,7 @@ $('#layers').addEventListener('click',async e=>{ const b=e.target.closest('butto
   if(act==='usecat'){ pushUndo(); const o=getRef(path).obj, d=PDMG[o.p]||{}; PDK.forEach(k=>{ if(d[k]!=null&&d[k]!=='') delete o[k]; }); changed(true); return; }
   if(act==='prev'||act==='next'){ const o=getRef(path).obj, sim=similar(o.p); if(!sim.length) return; let i=sim.indexOf(o.p); i=act==='next'?(i+1)%sim.length:(i-1+sim.length)%sim.length; pushUndo(); o.p=sim[i]; changed(true); play(curLayers()); return; }
   pushUndo(); const {obj,parent,idx}=getRef(path);
+  if(act==='aspiece'){ const U=allyUnitDoc(obj), B=beastCfg(U||{}), id=pieceOfLook(B.p); if(id){ if(!obj.tint&&!obj.tintM) for(const k of TINTK) if(B[k]!=null&&B[k]!=='') obj[k]=B[k]; ['ally','beastId','uStr','us0','us1','us2','us3','usLv'].forEach(k=>delete obj[k]); obj.p=id; } }
   if(act==='del') parent.splice(idx,1);
   if(act==='dup') parent.splice(idx+1,0,clone(obj));
   if(act==='up'&&idx>0) [parent[idx-1],parent[idx]]=[parent[idx],parent[idx-1]];
@@ -2573,13 +2575,13 @@ function choose(id,tryIt=true){ pickSel=id; pickUseLabel(); if(String(id).starts
     $('#pinfo').innerHTML=U?`<b>Ally · ${esc(U.id)} · ${esc(U.name||'')}</b> <span class="status">summons a unit on your team</span><br>${esc(unitLine(U))}${U.desc?'<br>'+esc(U.desc):''}<br><span class="status">You can change everything in the beast's own panel after adding it.</span>`:''; if(tryIt&&pickTry) play(pickTry(id)); return; }
   img(id); const c=CAT[id], e=EDITS[id]||{};
   document.querySelectorAll('#pgrid2 button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id));
-  $('#pinfo').innerHTML=`<b>${esc(id)}${e.name?' · '+esc(e.name):''}</b> <span class="status">${esc(c.colour)} · ${esc(e.kind||c.kind)} · ${c.dirs>1?c.dirs+' directions · ':''}${c.frames} frames · ${esc(c.school||'shared')}</span><br>${esc(e.desc||c.desc)}<br><span class="status">Sound: ${esc(sndName(pieceSnd(id)))}</span>`;
+  $('#pinfo').innerHTML=`<b>${esc(id)}${e.name||c.name?' · '+esc(e.name||c.name):''}</b> <span class="status">${esc(c.colour)} · ${esc(e.kind||c.kind)} · ${c.dirs>1?c.dirs+' directions · ':''}${c.frames} frames · ${esc(c.school||'shared')}</span><br>${esc(e.desc||c.desc)}<br><span class="status">Sound: ${esc(sndName(pieceSnd(id)))}</span>`;
   if(tryIt&&pickTry) play(pickTry(id)); else if(tryIt) playSnd(pieceSnd(id)); }
 function renderPicker(){
   pio.disconnect(); pickVis.clear();
-  const q=$('#pq').value.trim().toLowerCase(), c=$('#pc').value, k=$('#pkind').value, fams=$('#pclass').checked?sectFams():null;
+  const q=$('#pq').value.trim().toLowerCase(), c=$('#pc').value, k=$('#pkind').value, fams=$('#pclass').checked&&!['beast','npc','tree'].includes(k)?sectFams():null;   // fighters and trees fit every class
   const list=D.cat.filter(p=>{ const e=EDITS[p.id]||{}; if(e.use==='no') return false; if(c&&p.colour!==c) return false; if(k&&(e.kind||p.kind)!==k) return false; if(fams&&!fams.includes(p.colour)) return false;
-    if(q){ const h=(p.id+' '+(e.desc||p.desc)+' '+(e.name||'')+' '+(e.tags||'')+' '+(p.school||'')).toLowerCase(); if(!h.includes(q)) return false; } return true; });
+    if(q){ const h=(p.id+' '+(e.desc||p.desc)+' '+(e.name||p.name||'')+' '+(e.tags||'')+' '+(p.school||'')).toLowerCase(); if(!h.includes(q)) return false; } return true; });
   const allies=(k==='__ally')?[{id:'new',name:'Blank beast',el:'',p:'B01',hp:60,atk:50,def:50,move:110,max:2},...allyList()].filter(u=>!q||(u.id+' '+(u.name||'')+' '+(u.desc||'')+' '+unitLine(u)).toLowerCase().includes(q)):[];
   if(k==='__ally') list.length=0;
   $('#pn').textContent=(allies.length?allies.length+' all'+(allies.length===1?'y':'ies')+', ':'')+list.length+' pieces';
@@ -2587,7 +2589,7 @@ function renderPicker(){
   if(renderPicker.jump&&pickSel){ const at=items.findIndex(x=>(x.ally?'ally:'+x.ally.id:x.piece.id)===pickSel); if(at>=0) PAGER.pages.pick=Math.floor(at/PAGER.per('pick')); } renderPicker.jump=false;
   const pg=PAGER.slice('pick',items); PAGER.draw('pick',items.length,['pkPager']);
   const pa=pg.filter(x=>x.ally).map(x=>x.ally), pl=pg.filter(x=>x.piece).map(x=>x.piece);
-  $('#pgrid2').innerHTML=pa.map(u=>`<button data-id="ally:${esc(u.id)}" aria-pressed="${'ally:'+u.id===pickSel}">${'ally:'+u.id===pickCur?'<span class="pnow">In use</span>':''}<canvas width="200" height="150" data-id="ally:${esc(u.id)}"></canvas><span><b>Ally · ${esc(u.id)} · ${esc(u.name||'')}</b><br>${esc(unitLine(u))}</span></button>`).join('')+pl.map(p=>{const e=EDITS[p.id]||{}; return `<button data-id="${p.id}" aria-pressed="${p.id===pickSel}">${p.id===pickCur?'<span class="pnow">In use</span>':''}<canvas width="200" height="150" data-id="${p.id}"></canvas><span><b>${p.id}${e.name?' · '+esc(e.name):''}</b> · ${esc(p.colour)} · ${esc(e.kind||p.kind)}<br>${esc((e.desc||p.desc).slice(0,90))}</span></button>`;}).join('')||`<p class="status" style="grid-column:1/-1">Nothing matches.${fams?' <button class="btn sm" id="pallc">Show all colours</button>':''}${q||c||k?' <button class="btn sm" id="pclr">Clear filters</button>':''}</p>`;
+  $('#pgrid2').innerHTML=pa.map(u=>`<button data-id="ally:${esc(u.id)}" aria-pressed="${'ally:'+u.id===pickSel}">${'ally:'+u.id===pickCur?'<span class="pnow">In use</span>':''}<canvas width="200" height="150" data-id="ally:${esc(u.id)}"></canvas><span><b>Ally · ${esc(u.id)} · ${esc(u.name||'')}</b><br>${esc(unitLine(u))}</span></button>`).join('')+pl.map(p=>{const e=EDITS[p.id]||{}; return `<button data-id="${p.id}" aria-pressed="${p.id===pickSel}">${p.id===pickCur?'<span class="pnow">In use</span>':''}<canvas width="200" height="150" data-id="${p.id}"></canvas><span><b>${p.id}${e.name||p.name?' · '+esc(e.name||p.name):''}</b> · ${esc(p.colour)} · ${esc(e.kind||p.kind)}<br>${esc((e.desc||p.desc).slice(0,90))}</span></button>`;}).join('')||`<p class="status" style="grid-column:1/-1">Nothing matches.${fams?' <button class="btn sm" id="pallc">Show all colours</button>':''}${q||c||k?' <button class="btn sm" id="pclr">Clear filters</button>':''}</p>`;
   if(PAGER.pages.pick!==renderPicker.lastPg){ $('#pgrid2').scrollTop=0; renderPicker.lastPg=PAGER.pages.pick; }
   document.querySelectorAll('#pgrid2 canvas').forEach(c=>pio.observe(c));
 }
@@ -2914,6 +2916,13 @@ const ARENA={on:false,paused:true,units:[],cfg:{A:[],B:[]},events:[],over:'',
     return this._sh=`<details style="margin-top:8px"><summary class="hint">Races, attributes and levels</summary>${heroRules()}</details>
       <details style="margin-top:4px"><summary class="hint">What each hero's skills do</summary><pre style="white-space:pre-wrap;font-size:12px">${esc([...new Set(this.units.flatMap(u=>u.skills.map(s=>s.K)))].map(skillBrief).join('\n\n'))}</pre></details>`; } };
 
+// The game pack's beasts, NPCs, bosses and trees as skill pieces (pack-pieces.json, the same list the arena reads). They join the
+// catalogue before anything is drawn. A fighter's run, attack and stand are rows of its picture in battle-art/foes.
+function addPackPieces(d,list){ const have=new Set(d.cat.map(c=>c.id)), cell=(s,x)=>({src:'../'+s.file,x0:s.x0,y0:s.y0,n:s.frames,cols:s.columns,fw:s.frame_w,fh:s.frame_h,s:s.scale,ax:s.anchor_x,ay:s.anchor_y,ms:s.frame_ms,add:false,dirs:x.directions,ar:s.art_half_w,vr:s.art_half_h,ox:0,vis:s.visible_box,...(s.layout==='side_view'?{bd:1,one:1,bw:x.sheet.body_w}:{})});
+  for(const x of list){ if(have.has(x.id)) continue; const s=x.sheet, a=d.atlas[x.id]=cell(s,x);
+    if(x.look) a.look=x.look; for(const [k,q] of [['atk',s.attack],['stand',s.stand]]) if(q){ a[k]=x.id+k[0]; d.atlas[a[k]]=cell(q,x); if(q.hit_frame) d.atlas[a[k]].hitF=q.hit_frame; }
+    d.cat.push({id:x.id,name:x.name,school:x.kind==='tree'?'Cây cối':x.kind==='npc'?'Nhân vật':'Thú triệu hồi',element:x.element,colour:x.colour,roles:x.look?['summon']:[],kind:x.kind,w:x.size[0],h:x.size[1],frames:x.frames,dirs:x.directions,desc:x.description,path:x.source,snd:'none',dkind:x.default_debuff.kind,delem:x.default_debuff.element,dwhy:x.default_debuff.from}); } }
+const pieceOfLook=look=>AT[look]&&AT[look].bd&&CAT[look]?look:Object.keys(AT).find(id=>AT[id].look===look);
 // ---------- world: fighters and maps from the game (battle-art: workshop/w/world.json, foes/, scenery/scenery2.*) ----------
 // Fighters (beasts, special beasts, Boss Hoàng Kim, elites, mobs) are registered in CASTERS with world:1, so they work as looks in the
 // arena and for summoned beasts. Random draws skip them. Their pictures are the arena's
@@ -3281,7 +3290,7 @@ $('#relWait').addEventListener('change',e=>{ try{ localStorage.setItem('ws_relwa
 SND_PACK_URL=ART+'sounds.json';
 addEventListener('beforeunload',e=>{ if(dirty){ e.preventDefault(); e.returnValue=''; } });
 
-Promise.all([fetch(ART+'data.json').then(r=>{ if(!r.ok) throw new Error('data.json '+r.status); return r.json(); }),fetch(ART+'east.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([d,ea])=>{ EAST=ea;
+Promise.all([fetch(ART+'data.json').then(r=>{ if(!r.ok) throw new Error('data.json '+r.status); return r.json(); }),fetch(ART+'east.json').then(r=>r.ok?r.json():{}).catch(()=>({})),fetch('/skills/pack-pieces.json').then(r=>r.ok?r.json():[]).catch(()=>[])]).then(([d,ea,pk])=>{ EAST=ea; addPackPieces(d,pk);
   D=d; AT=d.atlas; GHIT=d.hits||{}; SCEN=d.scenery||null; WORLD.addScen(); WORLD.init(); GROUND=null; GFRONT=null; initCasters(); battleUI(); loadCombatWasm(ART+'combat.wasm').then(ok=>{ const h=$('#bRules'); if(h) h.textContent=ok?'Combat rules: Rust (combat.wasm).':'Combat rules: JavaScript (add combat.wasm built from combat-rs to run the Rust version).'; }); d.cat.forEach(c=>{CAT[c.id]=c; if(c.snd) SNDDEF[c.id]=c.snd;}); (d.sounds||[]).forEach(x=>SNDS[x.id]=x);
   const schools=[...new Set(d.cat.map(c=>c.school||'Shared / other'))].sort();
   const cols=[...new Set(d.cat.map(c=>c.colour))].sort();
