@@ -180,7 +180,9 @@ function renderSide() {
   const pt = $('pat'); if (pt) pt.onchange = () => { S.settings.pattern = PATTERNS[pt.value]; sendSettings({}); };
   const ms = $('map'); if (ms) ms.onchange = async () => { const was = MAP_THEME, k = MAP_THEME = ms.value, ok = await loadMap(ART, k); if (MAP_THEME !== k) return;   // another map was picked meanwhile
     if (!ok) { MAP_THEME = was; const m = $('map'); if (m) m.value = was; return; }
-    ST.setMap(k); ov.width = cv.width; ov.height = cv.height; makeBoards(); };
+    ST.setMap(k); if (ST2) ST2.setMap(k);
+    if (fight) return layout();   // the picture arrived after the fight began: two stages may share the screen
+    ov.width = cv.width; ov.height = cv.height; makeBoards(); };
   const nt = $('nteams'); if (nt) nt.onchange = () => sendSettings({ teams: +nt.value });
   const tb = $('turbo'); if (tb) tb.onchange = () => sendSettings({ turbo: +tb.value });
   const fa = $('ffa'); if (fa) fa.onchange = () => { S.settings.ffa = fa.checked; sendSettings({}); };
