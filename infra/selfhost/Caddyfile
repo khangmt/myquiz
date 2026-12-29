@@ -48,7 +48,9 @@ http://:8080 {
 	# Battle Mode art: kept out of git, copied to the server by hand.
 	handle_path /battle-art/* {
 		root * /local/khangmt/myquiz/data/battle-art
-		header Cache-Control "public, max-age=86400"
+		# only for files that exist: a cached "not found" would hide a picture copied later for a day
+		@found file
+		header @found Cache-Control "public, max-age=86400"
 		file_server
 	}
 

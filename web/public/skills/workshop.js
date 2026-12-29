@@ -913,7 +913,7 @@ const MAPS={
 function setMap(m){ if(!MAPS[m]) m='glade'; MAPTHEME=m; try{ localStorage.setItem('ws_map',m); }catch(e){} GROUND=null; GFRONT=null; document.querySelectorAll('select[data-map]').forEach(s=>{ s.value=m; }); }
 function mapOptions(){ return Object.entries(MAPS).map(([k,v])=>`<option value="${k}"${k===MAPTHEME?' selected':''}>${v.name}</option>`).join(''); }
 function scenImg(){ if(!SCENIMG){ SCENIMG=new Image(); SCENIMG._ok=false; SCENIMG.onload=()=>{ SCENIMG._ok=true; GROUND=null; GFRONT=null; }; SCENIMG.src=SCEN_SRC; } return SCENIMG; }
-let SCENIMG2=null; function scenImg2(){ if(!SCENIMG2){ const i=SCENIMG2=new Image(); i._ok=false; i.onload=()=>{ i._ok=true; GROUND=null; GFRONT=null; }; i.src='/battle-art/scenery/scenery2.webp'; } return SCENIMG2; }
+let SCENIMG2=null; function scenImg2(){ if(!SCENIMG2){ const i=SCENIMG2=new Image(); i._ok=false; i.onload=()=>{ i._ok=true; GROUND=null; GFRONT=null; }; i.src='/battle-art/scenery/scenery2.webp?v=1'; } return SCENIMG2; }
 function makeGround(){ const M=MAPS[MAPTHEME];
   if(M&&M.ground&&String(M.ground[0]).startsWith('w_')&&(!SCEN||!SCEN[M.ground[0]]||!scenImg2()._ok)){ makeStone(); GFRONT=null; return; }
   if(!M||!M.ground||!SCEN||!scenImg()._ok){ makeStone(); GFRONT=null; return; }

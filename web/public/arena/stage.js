@@ -118,7 +118,7 @@ export async function loadArt() {
 // gets the art a map needs that is not there yet; false = it could not be loaded
 export async function loadMap(art, theme) {
   if (!(MAPS[theme] || {}).second || art.scenImg2) return true;
-  const [rects, im] = await Promise.all([getJSON('scenery/scenery2.json').catch(() => null), loadImg(ART + 'scenery/scenery2.webp')]);
+  const [rects, im] = await Promise.all([getJSON('scenery/scenery2.json').catch(() => null), loadImg(ART + 'scenery/scenery2.webp?v=1')]);
   if (!rects || !im) return false;
   Object.assign(art.scen, rects); art.scenImg2 = im; return true;
 }
