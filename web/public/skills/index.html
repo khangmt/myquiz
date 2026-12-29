@@ -425,6 +425,7 @@ details.fgrp>summary>span{flex:1}details.fgrp>summary small{font-weight:400;opac
   <label class="hint"><input type="checkbox" id="arSlow"> Half speed</label>
   <span class="status" id="arMsg"></span>
  </div>
+ <div class="arrow" id="arWorld" style="margin-bottom:8px"></div>
  <details class="instd" id="arGlobBox" open><summary class="hint">Random settings for all heroes (a value set on a hero overrides these)</summary><div class="arrow" id="arGlob" style="margin-bottom:8px"></div></details>
  <div class="arteams"><div><b style="color:#7fc8ff">Team A</b><div id="arA"></div></div><div><b style="color:#ff8a8a">Team B</b><div id="arB"></div></div></div>
  <canvas id="arCv" width="900" height="460" style="width:100%;max-width:1000px;border-radius:12px;margin-top:10px;background:#111"></canvas>
@@ -560,7 +561,7 @@ details.fgrp>summary>span{flex:1}details.fgrp>summary small{font-weight:400;opac
  <div id="ipGrid"></div>
  <div id="ipInfo" class="row" style="gap:10px;align-items:center;min-height:52px"></div>
  <div class="row" style="justify-content:space-between"><button class="btn" type="button" id="ipClear">No icon</button><button class="btn" value="cancel">Close</button></div></form></dialog>
-<style>.sic{display:inline-block;flex:none;background-image:url(/battle-art/workshop/ic/skill_icons.webp);background-repeat:no-repeat;border-radius:4px;vertical-align:middle;image-rendering:auto}.sic.none{width:36px;height:36px;border:1px dashed var(--line);background:none;display:inline-grid;place-items:center;color:var(--dim)}
+<style>.sic{display:inline-block;flex:none;background-image:var(--icons);background-repeat:no-repeat;border-radius:4px;vertical-align:middle;image-rendering:auto}.sic.none{width:36px;height:36px;border:1px dashed var(--line);background:none;display:inline-grid;place-items:center;color:var(--dim)}
 .sklist button b .sic{margin-right:6px;vertical-align:-6px}.kt .sic{margin-right:8px;vertical-align:-9px}
 #ipGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:4px;max-height:52vh;overflow:auto;padding:2px}#ipGrid button{background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:4px;cursor:pointer;display:grid;place-items:center;min-height:46px}#ipGrid button:hover{border-color:var(--gold)}#ipGrid button[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
 #ipCol .chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:var(--bg2);color:inherit;border-radius:999px;padding:3px 9px;cursor:pointer;min-height:30px}#ipCol .chip i{width:12px;height:12px;border-radius:50%;display:inline-block}#ipCol .chip[aria-pressed=true]{border-color:var(--gold);background:var(--bg)}#ipCol small{color:var(--dim)}</style>

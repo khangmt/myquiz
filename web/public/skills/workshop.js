@@ -810,7 +810,7 @@ function beginCast(T){
 const POSES={cast:'Cast (hands)',strike1:'Strike 1',strike2:'Strike 2',none:'None (stand)'}, CMS=65;
 let CD_OF=()=>0; // cooldown of the current skill and level, in seconds
 let CASTERS={}, curCaster='', relMs=0, poseNow='cast', POSE_OF=()=>'cast', ATK_OF=()=>({kind:'range',range:400}), APP={from:200,to:200,ms:0,reach:400,kind:'range'};
-const cimg={}; function casterImg(id){ if(CASTERS[id]&&CASTERS[id].hero) return HLOOK.img(id); if(!cimg[id]){ cimg[id]=new Image(); cimg[id].src=ART+'c/'+id+'.webp'; } return cimg[id]; }
+const cimg={}; function casterImg(id){ if(CASTERS[id]&&CASTERS[id].hero) return HLOOK.img(id); if(CASTERS[id]&&CASTERS[id].world) return WORLD.img(id); if(!cimg[id]){ cimg[id]=new Image(); cimg[id].src=ART+'c/'+id+'.webp'; } return cimg[id]; }
 // one attack lasts Frame/đòn game frames at 18 frames per second; the caster's pose is played over exactly that time
 function atkFrames(){ return COMBAT.attack_frames((+BS.aspd||0)+(playing?buffSum(CASTER,'aspd',performance.now()):0)); }   // a hero attack-speed buff adds its points
 function atkMs(){ return atkFrames()*1000/18; }
@@ -900,16 +900,27 @@ const MAPS={
     rocks:[...T_('rock_b42cd031',[0,3,5,10,13]),...T_('rock_2275a8ac',[0,2])],front:T_('grass_3fa54b44',[0,1,5,9]),tint:'rgba(0,20,30,.12)'},
   beach:{name:'Sand beach',ground:T_('tile_395be9b5',[0,1,2,3,4,5]),clear:null,lineY:70,
     trees:T_('tree_c144b385',[0,4]),small:[...T_('grass_3fa54b44',[0,1,9]),...T_('grass_558851ae',[0,1])],rocks:T_('rock_2275a8ac',[0,2]),front:T_('grass_3fa54b44',[0,1,5,9]),tint:'rgba(40,30,0,.06)'},
+  // the ones below use the second scenery picture (battle-art/scenery/scenery2.webp); the same maps are in the arena's stage.js
+  snow:{name:'Snow mountain',ground:T_('w_ground_3d0ac5ab',[0,1,2,3]),clear:T_('w_ground_56e3e258',[0,1,2,3]),clearA:0.55,trees:[...T_('w_tree_2ae531c8',[0,2]),...T_('w_tree_66c645f8',[1,2]),...T_('w_tree_e1ccf4b9',[0,1]),...T_('w_tree_2ae531c8',[0,2])],small:[...T_('w_bush_617134d1',[0,1,3]),...T_('w_bush_af152539',[5,7,14])],rocks:[...T_('w_rock_48e35df7',[3,14,15,24])],front:[...T_('w_bush_617134d1',[0,1,3])],tint:'rgba(60,90,140,.16)'},
+  willow:{name:'Jiangnan willows',ground:T_('w_ground_ef1ffcf4',[0,1,2,3]),clear:T_('w_ground_af193fa8',[0,1,2,3]),clearA:0.85,trees:[...T_('w_tree_30de3e72',[4,7]),...T_('w_tree_926001f7',[5,6]),...T_('w_tree_efa97047',[3,4]),...T_('w_tree_3ac7385b',[2,5,7])],small:[...T_('w_flower_grass_60bd9b63',[6,7,8,9]),...T_('w_flower_grass_60347bc6',[0,7,10]),...T_('w_flower_grass_68f1db5c',[0,1,2])],rocks:[...T_('w_rock_a00308d5',[3,4,8])],front:[...T_('w_flower_grass_60bd9b63',[6,7,8,9]),...T_('w_flower_grass_568a899d',[0,1,2,3])],tint:'rgba(10,40,20,.08)'},
+  maple:{name:'Maple valley',ground:T_('w_ground_2aa668e1',[0,1,2,3]),clear:T_('w_ground_d8896d9c',[0,1,2,3]),clearA:0.8,trees:[...T_('w_tree_72a98edb',[1,2,4]),...T_('w_tree_a47d1bcf',[0,4]),...T_('w_tree_9553d1f0',[2,4]),...T_('w_tree_53181790',[0,4]),...T_('w_tree_a1eb1c8b',[0,2])],small:[...T_('w_flower_grass_568a899d',[0,1,2,3]),...T_('w_flower_grass_60347bc6',[0,7,10]),...T_('w_bush_b6cdf6e2',[0,2,3])],rocks:[...T_('w_rock_f32bb0f0',[3,4,8])],front:[...T_('w_flower_grass_568a899d',[0,1,2,3])],tint:'rgba(70,25,0,.10)'},
+  bamboo:{name:'Bamboo forest',ground:T_('w_ground_b3f12435',[0,1,2,3]),clear:T_('w_ground_af193fa8',[0,1,2,3]),clearA:0.75,trees:[...T_('w_tree_0196985e',[7,22,27,29,30]),...T_('w_tree_a6a8b698',[2,6,30])],small:[...T_('w_flower_grass_568a899d',[0,1,2,3]),...T_('w_bush_b07a0d31',[0,1,2]),...T_('w_flower_grass_60bd9b63',[6,7,8,9])],rocks:[...T_('w_rock_a00308d5',[3,4,8])],front:[...T_('w_flower_grass_568a899d',[0,1,2,3]),...T_('w_bush_b07a0d31',[0,1,2])],tint:'rgba(0,40,20,.14)'},
+  desert:{name:'Desert',ground:T_('w_ground_6e6c2838',[0,1,2,3]),clear:T_('w_ground_84e1fca4',[0,1,2,3]),clearA:0.45,trees:[...T_('w_tree_a629d38f',[3,6,13,14])],small:[...T_('w_dead_tree_f8c9c6c8',[0,2,3])],rocks:[...T_('w_rock_5882407a',[3,4,8])],front:[...T_('w_dead_tree_f8c9c6c8',[0,2,3])],tint:'rgba(70,40,0,.08)'},
+  swamp:{name:'Poison swamp',ground:T_('w_ground_71d101f5',[0,1,2,3]),clear:T_('w_ground_532103c2',[0,1,2,3]),clearA:0.7,trees:[...T_('w_dead_tree_53f4fa22',[0,4,6]),...T_('w_tree_e998ad1a',[2,3]),...T_('w_tree_efdb6fba',[1,3]),...T_('w_dead_tree_a6396a73',[0,3])],small:[...T_('w_tree_54750f95',[3,4,5]),...T_('w_cave_wall_49f5f118',[3,5,7]),...T_('w_flower_grass_60bd9b63',[6,7,8,9])],rocks:[...T_('w_rock_f32bb0f0',[3,4,8])],front:[...T_('w_flower_grass_60bd9b63',[6,7,8,9])],tint:'rgba(30,60,0,.20)'},
+  lava:{name:'Lava cave',ground:T_('w_ground_926054ac',[0,1,2,3]),clear:T_('w_ground_11e95ce8',[0,1,2,3]),clearA:1,trees:[...T_('w_rock_ef1cb1e6',[2,13,16])],small:[...T_('w_cave_wall_49f5f118',[3,5,7])],rocks:[...T_('w_rock_5882407a',[3,4,8])],front:[...T_('w_rock_5882407a',[3,4,8])],tint:'rgba(30,0,0,.25)'},
+  cave:{name:'Rock cave',ground:T_('w_ground_b8240614',[0,1,2,3]),clear:T_('w_ground_532103c2',[0,1,2,3]),clearA:0.7,trees:[...T_('w_rock_ef1cb1e6',[2,13,16])],small:[...T_('w_cave_wall_49f5f118',[3,5,7]),...T_('w_dead_tree_f8c9c6c8',[0,2,3])],rocks:[...T_('w_rock_f32bb0f0',[3,4,8])],front:[...T_('w_rock_f32bb0f0',[3,4,8])],tint:'rgba(0,0,20,.35)'},
   stone:{name:'Stone courtyard (plain)'}};
 function setMap(m){ if(!MAPS[m]) m='glade'; MAPTHEME=m; try{ localStorage.setItem('ws_map',m); }catch(e){} GROUND=null; GFRONT=null; document.querySelectorAll('select[data-map]').forEach(s=>{ s.value=m; }); }
 function mapOptions(){ return Object.entries(MAPS).map(([k,v])=>`<option value="${k}"${k===MAPTHEME?' selected':''}>${v.name}</option>`).join(''); }
 function scenImg(){ if(!SCENIMG){ SCENIMG=new Image(); SCENIMG._ok=false; SCENIMG.onload=()=>{ SCENIMG._ok=true; GROUND=null; GFRONT=null; }; SCENIMG.src=SCEN_SRC; } return SCENIMG; }
+let SCENIMG2=null; function scenImg2(){ if(!SCENIMG2){ const i=SCENIMG2=new Image(); i._ok=false; i.onload=()=>{ i._ok=true; GROUND=null; GFRONT=null; }; i.src='/battle-art/scenery/scenery2.webp'; } return SCENIMG2; }
 function makeGround(){ const M=MAPS[MAPTHEME];
+  if(M&&M.ground&&String(M.ground[0]).startsWith('w_')&&(!SCEN||!SCEN[M.ground[0]]||!scenImg2()._ok)){ makeStone(); GFRONT=null; return; }
   if(!M||!M.ground||!SCEN||!scenImg()._ok){ makeStone(); GFRONT=null; return; }
   const W=900, H=440, im=SCENIMG; let sd=11+MAPTHEME.length*97; const rnd=()=>{ sd=(sd*16807)%2147483647; return sd/2147483647; }, pick=a=>a[Math.floor(rnd()*a.length)];
   const mk=()=>{ const c=document.createElement('canvas'); c.width=W; c.height=H; return c; };
-  const put=(c,name,x,y,sc=1,flip=false,al=1,dark=0)=>{ const r=SCEN[name]; if(!r) return; c.save(); c.globalAlpha=al; if(dark) c.filter=`brightness(${1-dark}) saturate(.85)`; c.translate(x,y); if(flip) c.scale(-1,1); c.drawImage(im,r.x,r.y,r.w,r.h,-r.ax*sc,-r.ay*sc,r.w*sc,r.h*sc); c.restore(); };
-  const tiles=(c,list)=>{ for(let y=0;y<H;y+=128) for(let x=0;x<W;x+=128){ const r=SCEN[pick(list)]; if(r) c.drawImage(im,r.x,r.y,r.w,r.h,x,y,128,128); } };
+  const put=(c,name,x,y,sc=1,flip=false,al=1,dark=0)=>{ const r=SCEN[name]; if(!r) return; c.save(); c.globalAlpha=al; if(dark) c.filter=`brightness(${1-dark}) saturate(.85)`; c.translate(x,y); if(flip) c.scale(-1,1); c.drawImage(r.s2?SCENIMG2:im,r.x,r.y,r.w,r.h,-r.ax*sc,-r.ay*sc,r.w*sc,r.h*sc); c.restore(); };
+  const tiles=(c,list)=>{ for(let y=0;y<H;y+=128) for(let x=0;x<W;x+=128){ const r=SCEN[pick(list)]; if(r) c.drawImage(r.s2?SCENIMG2:im,r.x,r.y,r.w,r.h,x,y,128,128); } };
   const g=mk(), c=g.getContext('2d'); tiles(c,M.ground);
   // the clearing where they fight: a second floor, faded out at its edge
   const CX=450, CY=282, RX=395, RY=158, inClear=(x,y)=>((x-CX)/RX)**2+((y-CY)/RY)**2;
@@ -1016,7 +1027,7 @@ function updateEnemies(now,dt){
 // strike back. Allies have 10x the enemies' HP and come back 3 s after they fall. Skills can be aimed at them (From/To: ally).
 const AL=[]; const ALLY_HP_X=10, ALLY_REACH=70, ALLY_HOMES=[{dx:-40,dy:-70},{dx:-40,dy:70}];
 function alliesOn(){ const c=document.getElementById('allyOn'); return !c||c.checked; }
-function initAllies(){ CASTER.baseMax=null; CASTER.max=BS.hp*ALLY_HP_X; CASTER.hp=CASTER.max; CASTER.fx={rd:{}}; CASTER.state=undefined; AL.length=0; const looks=Object.keys(CASTERS).filter(id=>id!==curCaster); const now=performance.now();
+function initAllies(){ CASTER.baseMax=null; CASTER.max=BS.hp*ALLY_HP_X; CASTER.hp=CASTER.max; CASTER.fx={rd:{}}; CASTER.state=undefined; AL.length=0; const looks=Object.keys(CASTERS).filter(id=>id!==curCaster&&!CASTERS[id].world); const now=performance.now();
   ALLY_HOMES.forEach((o,i)=>{ const h={x:START.x+o.dx,y:START.y+o.dy}; AL.push({ally:1,i,x:h.x,y:h.y,home:h,hp:BS.hp*ALLY_HP_X,max:BS.hp*ALLY_HP_X,look:looks[(i*3+1)%Math.max(1,looks.length)]||curCaster,state:'stand',st:now,alpha:1,next:0,tg:null,res:{},fx:{rd:{}}}); }); }
 function allyStrike(a,q,now){ const cm=rollCrit(a,now), d=Math.max(1,Math.round(BS.atk*(0.9+Math.random()*0.2)*(cm||1)*Math.max(0,1+buffSum(a,'dmg',now)/100)*(1-resOf(q,'phys',now)/100)));
   hurt(q,d,now,'#9fd8ff',cm); reflectTo(a,q,d,now); }
@@ -1044,10 +1055,10 @@ function drawAlly(a,now){ if(a.beast) return drawBeastUnit(a,now); if(a.npc) ret
   let k=act==='strike1'?Math.min(A.n-1,Math.floor(age/760*A.n)):act==='hurt'?Math.min(A.n-1,Math.floor(age/480*A.n)):act==='die'?Math.min(A.n-1,Math.floor(age/900*A.n)):Math.floor(now/CMS)%A.n;
   const dd=A.dirs?pickDir(a.face||0,CDIRS):{d:12,m:Math.cos(a.face||0)<0}, row=A.dirs?(A.dirs[dd.d]??A.dirs['12']??Object.values(A.dirs)[0]):A.row;
   cx.save(); cx.globalAlpha=a.alpha; cx.fillStyle='rgba(0,0,0,.4)'; cx.beginPath(); cx.ellipse(a.x,a.y+2,24,7,0,0,7); cx.fill();
-  cx.translate(a.x,a.y); if(dd.m) cx.scale(-1,1); if(a.state==='die'){ cx.globalAlpha=a.alpha*0.8; }
+  cx.translate(a.x,a.y); if(a.big) cx.scale(a.big,a.big); if(dd.m) cx.scale(-1,1); if(a.state==='die'){ cx.globalAlpha=a.alpha*0.8; }
   if(a.state==='hurt'&&age<420&&act!=='hurt'){ const w=Math.sin(Math.PI*age/420); cx.translate(-5*w,0); cx.rotate(-0.17*w); }   // looks without hurt pictures: a flinch leans them back
   const tc=a.tint?npcFrame(im,k*c.fw,row*c.fh,c.fw,c.fh,a.tint,c.id+'|'+act+'|'+row+'|'+k):null; if(tc) cx.drawImage(tc,-c.ax,-c.ay); else cx.drawImage(im,k*c.fw,row*c.fh,c.fw,c.fh,-c.ax,-c.ay,c.fw,c.fh); cx.restore(); }
-const barUp=u=>u.beast&&AT[u.beast]?Math.min(110,AT[u.beast].ay+22):u.npc&&ENEMIES[u.npc]?Math.min(110,(ENEMIES[u.npc].ht||70)+30):110;   // a beast's bar sits just above it
+const barUp=u=>u.beast&&AT[u.beast]?Math.min(110,AT[u.beast].ay+22):u.npc&&ENEMIES[u.npc]?Math.min(110,(ENEMIES[u.npc].ht||70)+30):CASTERS[u.look]&&CASTERS[u.look].world?Math.min(170,CASTERS[u.look].ht*(u.big||1)+30):110;   // a beast's bar sits just above it
 function allyBar(a,label){ if(a.state==='die'||!a.max) return; const now=performance.now(), w=46,x=a.x-w/2,y=a.y-barUp(a); cx.save(); cx.fillStyle='rgba(0,0,0,.6)'; cx.fillRect(x-1,y-1,w+2,6);
   cx.fillStyle='#5fc8ff'; cx.fillRect(x,y,w*Math.max(0,a.hp/a.max),4); cx.font='bold 10px system-ui,sans-serif'; cx.textAlign='center'; cx.fillStyle='#bfe6ff';
   const eff=healEff(a,now), tags=(a.fx&&a.fx.hot?' ✚':'')+(eff!==100?` heal ${eff}%`:'')+buffTag(a,now); cx.fillText((label||'Ally '+(a.i+1))+' '+Math.round(a.hp)+'/'+a.max+tags,a.x,y-3); cx.restore(); }
@@ -1313,7 +1324,12 @@ function unitBasic(B){ const id=B&&B.basic; if(!id||id==='melee') return null; c
 // the skills a summoned ally casts: one per filled slot, at the slot's level (or the summoner's)
 function unitSkillDoc(K,B){ if(B&&B.skill){ const k=typeof SKILLS!=='undefined'?SKILLS[B.skill]:null; if(k&&k.type!=='beast') return k; } return K; }
 // presets (config/allies): starting points for + Add beast; a beast piece carries its own copy in L.ally
-let ALLY_PRESETS={};
+let ALLY_PRESETS={}, ALLY_DOC={}, PACK_ALLIES=[];
+// The game pack's presets (pack-allies.json) join the saved list until that list has been saved once with them (pack:1), so a preset
+// deleted later stays deleted. Saved presets win: a look that already has one is skipped, and a taken ID moves to the next free one.
+function mergePresets(){ const L=Object.assign({},ALLY_DOC.list); if(!ALLY_DOC.pack){ const have=new Set(Object.values(L).map(a=>a&&a.p)); let n=Math.max(0,...Object.keys(L).concat(PACK_ALLIES.map(a=>a.id)).map(k=>+((/^A(\d+)$/.exec(k)||[])[1]||0)));
+    for(const a of PACK_ALLIES){ if(have.has(a.p)) continue; const id=L[a.id]?'A'+(++n):a.id; L[id]=Object.assign(clone(a),{id}); } }
+  ALLY_PRESETS=L; }
 function asUnitDoc(src,key){ if(!src) return null; if(src.beast) return src; return {id:key||src.id||('ally:'+(src.name||src.p)),name:src.name||'Beast',desc:src.desc||'',type:'beast',tiers:[[],[],[],[]],beast:src,el:src.el||''}; }
 function allyUnitDoc(L){ if(!L) return null; if(L.ally) return asUnitDoc(L.ally,'ally:'+(L.ally.from||L.ally.name||L.ally.p)); if(L.beastId){ const k=beastDoc(L.beastId); return k?asUnitDoc(k,L.beastId):null; } return null; }
 function blankAlly(){ return {name:'New beast',desc:'',el:'',p:'B01',hp:60,atk:50,def:50,move:110,aspd:100,max:2,reach:0,bite:{id:'C011',fx:''},basic:'melee',skills:[0,1,2,3].map(()=>({id:'@owner',t:-2}))}; }
@@ -1795,12 +1811,12 @@ $('#hNew').addEventListener('click',()=>{ if(HEROES.dirty&&HEROES.leave!=='+new'
 $('#hq').addEventListener('input',()=>{ PAGER.reset('heroes'); HEROES.renderNow(); }); $('#hrace').addEventListener('change',()=>{ PAGER.reset('heroes'); HEROES.renderNow(); });
 PAGER.on.heroes=()=>HEROES.renderNow();
 
-// ---------- skill icons (ic/skill_icons.webp + .json: 341 icons taken from the game's skill icons) ----------
+// ---------- skill icons (ic/skill_icons2.webp + .json: 373 icons taken from the game's skill icons; the first 341 alone are in skill_icons.*, used when the new files are missing) ----------
 // A skill keeps the chosen icon's id in skill.icon (e.g. "ic1a2b3c4d"). The picker filters by class (sect), element, colour and name.
 const ICONS={data:null,by:{},cols:{red:'#e0533f',gold:'#e8b23a',yellow:'#f2e15a',green:'#5fd38a',cyan:'#4fd6e6',blue:'#5d8dff',purple:'#a77bff',pink:'#ff7fc8',white:'#d9d9d9',dark:'#555'},
   EL:{kim:'Kim',moc:'Mộc',thuy:'Thủy',hoa:'Hỏa',tho:'Thổ'},
-  colOn:new Set(), cb:null, cur:'',
-  async init(){ if(this.p) return this.p; this.p=fetch(ART+'ic/skill_icons.json').then(r=>r.json()).then(d=>{ this.data=d; d.icons.forEach((o,i)=>{ o.n=i+1; this.by[o.id]=o; o.q=[o.name,o.id,...(o.skills||[]).map(s=>s.name),...(o.sects||[])].join(' ').toLowerCase(); }); this.fill(); }).catch(e=>{ console.warn('icons',e); }); return this.p; },
+  colOn:new Set(), cb:null, cur:'', sheet:'skill_icons.webp',
+  async init(){ if(this.p) return this.p; this.p=fetch(ART+'ic/skill_icons2.json').then(r=>{ if(r.ok){ this.sheet='skill_icons2.webp'; return r.json(); } return fetch(ART+'ic/skill_icons.json').then(q=>q.json()); }).then(d=>{ document.documentElement.style.setProperty('--icons',`url(${ART}ic/${this.sheet})`); this.data=d; d.icons.forEach((o,i)=>{ o.n=i+1; this.by[o.id]=o; o.q=[o.name,o.id,...(o.skills||[]).map(s=>s.name),...(o.sects||[])].join(' ').toLowerCase(); }); this.fill(); }).catch(e=>{ console.warn('icons',e); }); return this.p; },
   html(id,s=36){ const o=id&&this.by[id], d=this.data; if(!o) return ''; const k=s/36;
     return `<span class="sic" style="width:${s}px;height:${s}px;background-size:${d.cols*36*k}px auto;background-position:${-o.x*k}px ${-o.y*k}px" title="${esc(this.label(o))}"></span>`; },
   label(o){ const sk=(o.skills||[]).slice(0,3).map(s=>s.name).join(', '); return (o.name||('Icon '+o.n))+(o.sects&&o.sects.length?' · '+o.sects.join(', '):'')+(sk?' · used by: '+sk+((o.nskills||0)>3?' …':''):''); },
@@ -1834,12 +1850,12 @@ ICONS.init().then(()=>{ try{ renderSkillList(); const bx=$('#skForm [data-iconbo
 
 // ---------- the Allies & NPCs page ----------
 function nextPresetId(){ let n=0; for(const k in ALLY_PRESETS){ const m=/^A(\d+)$/.exec(k); if(m) n=Math.max(n,+m[1]); } return 'A'+String(n+1).padStart(2,'0'); }
-function savePresets(){ return writeDoc('config/allies',{at:Date.now(),note:'Beast and NPC presets for + Add beast',list:ALLY_PRESETS}); }
+function savePresets(){ return writeDoc('config/allies',{at:Date.now(),note:'Beast and NPC presets for + Add beast',list:ALLY_PRESETS,...(ALLY_DOC.pack||PACK_ALLIES.length?{pack:1}:{})}); }
 const UNITS={ edits:{}, vis:new Set(),
   // only cards on screen are animated, and a card's picture sheet loads when it scrolls into view
   io:new IntersectionObserver(es=>es.forEach(en=>{ const c=en.target; if(en.isIntersecting){ UNITS.vis.add(c); const id=String(c.dataset.thumb||'').slice(5); if(AT[id]) img(id); } else UNITS.vis.delete(c); }),{rootMargin:'150px'}), say(t){ const m=$('#un'); if(m){ m.textContent=t; clearTimeout(this.sT); this.sT=setTimeout(()=>this.render(),2500); } },
   render(){ const g=$('#ugrid'); if(!g) return; const q=($('#uq').value||'').trim().toLowerCase(), kd=$('#ukind').value;
-    let list=allyList().filter(U=>(!kd||unitKind(Object.assign(beastCfg(U),this.edits[U.id]||{}).p)===kd)&&(!q||(U.id+' '+(U.name||'')+' '+(U.desc||'')+' '+unitLine(U)).toLowerCase().includes(q)));
+    let list=allyList().filter(U=>(!kd||lookGroup(Object.assign(beastCfg(U),this.edits[U.id]||{}).p)===kd)&&(!q||(U.id+' '+(U.name||'')+' '+(U.desc||'')+' '+unitLine(U)).toLowerCase().includes(q)));
     $('#un').textContent=list.length+' all'+(list.length===1?'y':'ies'); const all=list; list=PAGER.slice('units',all); PAGER.draw('units',all.length,['uPager','uPager2']);
     const users=this.usedBy();
     g.innerHTML=list.length?list.map(U=>this.card(U,users[U.id]||[])).join(''):'<p class="hint">No presets yet. Press + New preset.</p>';
@@ -2295,8 +2311,10 @@ function getRefIn(arr0,path){ const parts=path.split('.'); let arr=arr0, obj=nul
 let replayT=0;
 // ---------- Beast skills in the builder ----------
 // every look an ally can have, and every skill it can borrow
+// the look filter of the Allies page: the game's animals count as beasts, its people as NPCs
+function lookGroup(p){ const c=CASTERS[p]; return c&&c.world?(c.cat==='beast'||c.cat==='special'?'beast':'npc'):unitKind(p); }
 function unitLooks(){ const b=Object.keys(AT).filter(id=>AT[id].bd&&CAT[id]).sort().map(id=>[id,'Beast · '+(CAT[id].name||'')]);
-  return [...b,...Object.values(ENEMIES).map(c=>[c.id,'NPC · '+c.name]),...Object.values(CASTERS).map(c=>[c.id,'Hero · '+c.name])]; }
+  return [...b,...Object.values(ENEMIES).map(c=>[c.id,'NPC · '+c.name]),...Object.values(CASTERS).map(c=>[c.id,(c.world?WORLD.CAT[c.cat]:'Hero')+' · '+c.name])]; }
 function lookOptions(cur){ return unitLooks().map(([id,n])=>`<option value="${id}" ${cur===id?'selected':''}>${id} · ${esc(n)}</option>`).join(''); }
 function slotOptions(cur){ const ks=Object.values(SKILLS).filter(k=>k.type!=='beast').sort((a,b)=>String(a.id).localeCompare(String(b.id)));
   return `<option value="" ${!cur?'selected':''}>(empty)</option><option value="@owner" ${cur==='@owner'?'selected':''}>Owner's skill (this slot's number)</option>${cur==='@own'?'<option value="@own" selected>Its own T1–T4 pieces</option>':''}`+ks.map(k=>`<option value="${esc(k.id)}" ${cur===k.id?'selected':''}>${esc(k.id)} · ${esc(k.name||'')}${k.type==='combo'?' (combo)':''}${(k.elements||[])[0]?' · '+esc(k.elements[0]):''}</option>`).join(''); }
@@ -2345,7 +2363,7 @@ function setUnitEl(doc,e){ const S=((typeof CFG!=='undefined'&&CFG&&CFG.subs)||[
 function skillRefOptions(cur){ const ks=Object.values(SKILLS).filter(k=>k.type!=='beast').sort((a,b)=>String(a.id).localeCompare(String(b.id)));
   return `<option value="" ${!cur?'selected':''}>Its own T1–T4 pieces</option>`+ks.map(k=>`<option value="${esc(k.id)}" ${cur===k.id?'selected':''}>${esc(k.id)} · ${esc(k.name||'')}${k.type==='combo'?' (combo)':''}</option>`).join(''); }
 function unitLine(U){ const B=beastCfg(U), lk=(unitLooks().find(x=>x[0]===B.p)||[B.p,''])[1], sl=unitSlots(B).filter(Boolean); const bt=B.bite&&B.bite.id?' · bite '+B.bite.id+(B.bite.fx&&BITE_FX[B.bite.fx]?' ('+BITE_FX[B.bite.fx].name+')':''):''; return `${unitEl(U)?unitEl(U)+' · ':''}${B.p} ${lk} · HP ${B.hp}% · atk ${B.atk}% · res ${B.def}% · move ${B.move}%${bt} · basic ${!B.basic||B.basic==='melee'?'melee':B.basic} · skills: ${sl.length?sl.map(x=>(x.id==='@own'?'own':x.id==='@owner'?'owner':x.id)+(x.t>=0?' T'+(x.t+1):'')).join(', '):'none'} · max ${B.max}`; }
-function allyList(){ return Object.values(ALLY_PRESETS).sort((a,b)=>String(a.id).localeCompare(String(b.id))); }
+function allyList(){ return Object.values(ALLY_PRESETS).sort((a,b)=>String(a.id).localeCompare(String(b.id),'en',{numeric:true})); }
 function beastPanel(){ const B=beastCfg(W);
   const num=(k,l,mn,mx,st,tip)=>`<label title="${esc(tip)}">${l}<input type="number" inputmode="decimal" min="${mn}" max="${mx}" step="${st}" data-f="b.${k}" value="${esc(B[k])}"></label>`;
   return `<fieldset style="grid-column:1/-1;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:8px 10px 10px;margin:6px 0 2px"><legend style="padding:0 6px">Beast: a summoned ally</legend>
@@ -2751,8 +2769,9 @@ const ARENA={on:false,paused:true,units:[],cfg:{A:[],B:[]},events:[],over:'',
   rnd(a,b){ return a+Math.floor(Math.random()*(b-a+1)); },
   slot(){ return {race:'',lv:'',str:'',int:'',agi:'',look:'',s:['','',''],t:['','','']}; },
   ui(){ this.renderGlob(); const n=+$('#arN').value; for(const t of ['A','B']){ const c=this.cfg[t]; while(c.length<n) c.push(this.slot()); c.length=n; } this.renderCfg(); if(this.paused) this.preview(); },
-  renderCfg(){ const sk=this.skills(), looks=Object.values(CASTERS).filter(x=>x.id!=='__hero_edit');
-    for(const t of ['A','B']) $('#ar'+t).innerHTML=this.cfg[t].map((c,i)=>{ const id=t+i;
+  renderCfg(){ const sk=this.skills(), looks=Object.values(CASTERS).filter(x=>x.id!=='__hero_edit'), WF=WORLD.data&&WORLD.fight;
+    if(WF) $('#arB').innerHTML='<p class="hint">'+esc(WORLD.map(WF.map).n)+': '+WF.n+' mobs'+(WF.boss?' and a boss':'')+', level '+WF.lv+'. Turn Map battle off to set up a second hero team.</p>';
+    for(const t of WF?['A']:['A','B']) $('#ar'+t).innerHTML=this.cfg[t].map((c,i)=>{ const id=t+i;
       const num=(k,l,ph,mx)=>`<label>${l}<input type="number" min="0" max="${mx}" data-ar="${id}" data-ak="${k}" value="${esc(c[k])}" placeholder="${ph}"></label>`;
       const skSel=j=>{ const K=SKILLS[c.s[j]]||SKILLS[IDMAP[c.s[j]]], lvs=K?(K.tiers||[]).map((x,q)=>x&&x.length?q:-1).filter(q=>q>=0):[0,1,2,3];
         return `<label style="grid-column:span 2">Skill ${j+1}${j===0?' (used first)':''}<select data-ar="${id}" data-ak="s" data-aj="${j}"><option value="">Random</option>${sk.map(k=>`<option value="${esc(k.id)}" ${c.s[j]===k.id?'selected':''}>${esc(k.name)} · ${esc(k.type)}</option>`).join('')}</select></label>
@@ -2761,10 +2780,10 @@ const ARENA={on:false,paused:true,units:[],cfg:{A:[],B:[]},events:[],over:'',
         ${num('lv','Hero level','1–100',100)}${num('str','Lực (str)','random',100)}${num('int','Trí (int)','random',100)}${num('agi','Mẫn (agi)','random',100)}
         <label>Look<select data-ar="${id}" data-ak="look"><option value="">Random</option>${looks.map(x=>`<option value="${x.id}" ${c.look===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
         ${skSel(0)}${skSel(1)}${skSel(2)}</div>`; }).join(''); },
-  build(){ const sk=this.skills(), looks=Object.keys(CASTERS).filter(id=>id!=='__hero_edit'); this.units=[]; if(!sk.length) return; const now=performance.now();
+  build(){ const sk=this.skills(), looks=Object.keys(CASTERS).filter(id=>id!=='__hero_edit'&&!CASTERS[id].world); this.units=[]; if(!sk.length) return; const now=performance.now(), WF=WORLD.data&&WORLD.fight;
     const G=this.glob, drawn=[], lo=Math.max(1,Math.min(100,+G.lvMin||1)), hi=Math.max(lo,Math.min(100,+G.lvMax||100)), pool=this.pool();
-    for(const t of ['A','B']) this.cfg[t].forEach((c,i)=>{ const M=(t==='B'&&G.mirror&&drawn[i])||null;   // mirrored: B takes A's random draws for its blank fields
-      const race=c.race||(M?M.race:G.race||Object.keys(RACES)[this.rnd(0,3)]), lv=c.lv!==''?Math.max(1,Math.min(100,+c.lv)):(M?M.lv:this.rnd(lo,hi));
+    for(const t of WF?['A']:['A','B']) this.cfg[t].forEach((c,i)=>{ const M=(t==='B'&&G.mirror&&drawn[i])||null;   // mirrored: B takes A's random draws for its blank fields
+      const race=c.race||(M?M.race:G.race||Object.keys(RACES)[this.rnd(0,3)]), lv=c.lv!==''?Math.max(1,Math.min(100,+c.lv)):(M?M.lv:WF?WF.lv:this.rnd(lo,hi));
       // attribute points: one per level; blank ones share what is left, the way the random settings say
       const pt={str:c.str===''?null:+c.str,int:c.int===''?null:+c.int,agi:c.agi===''?null:+c.agi}, used=Object.values(pt).reduce((a,v)=>a+(v||0),0), free=Math.max(0,lv-used), open=Object.keys(pt).filter(k=>pt[k]==null);
       if(open.length){ const focus=G.split==='race'?({linh:'int',thu:'str',tien:'agi'}[race]||''):['str','int','agi'].includes(G.split)?G.split:'';
@@ -2791,6 +2810,7 @@ const ARENA={on:false,paused:true,units:[],cfg:{A:[],B:[]},events:[],over:'',
         look:c.look||(t==='B'&&G.mirror&&drawn[i]&&drawn[i].look)||lookFor(race,looks,()=>this.rnd(0,1e9)),skills,res:Object.fromEntries(RES.map(r=>[r[0],r[0]==='phys'?hs.pres:hs.mres])),fx:{rd:{}},state:'stand',st:now,alpha:1,next:now+this.rnd(200,700),face:t==='A'?0:Math.PI,
         stat:{dmg:0,heal:0,taken:0,healed:0,buffs:0,debuffs:0,casts:0,attacks:0,mpUsed:0,used:[0,0,0],kills:0,killLv:[]}};
       if(t==='A'&&drawn[i]) drawn[i].look=u.look; u.hp=u.max; this.units.push(u); });
+    if(WF) this.units.push(...WORLD.foes(now));
     for(const u of this.units) this.mkSide(u); },
   mkSide(u){ const me=u, foes=()=>this.units.filter(x=>x.team!==me.team), mates=()=>this.units.filter(x=>x.team===me.team&&x.state!=='die');
       u.side={me:u,get T(){ return foes(); },main:null,foesAlive(){ const a=foes().filter(alive); return a.length?a:foes(); },matesAlive(){ return mates().filter(x=>x!==me); },mates(){ return mates(); },
@@ -2867,7 +2887,7 @@ const ARENA={on:false,paused:true,units:[],cfg:{A:[],B:[]},events:[],over:'',
   bars(now){ for(const u of this.units){ if(u.state==='die') continue; const w=46,x=u.x-w/2,y=u.y-barUp(u); cx.save(); cx.fillStyle='rgba(0,0,0,.6)'; cx.fillRect(x-1,y-1,w+2,9);
     cx.fillStyle=u.team==='A'?'#5fc8ff':'#ff6a5a'; cx.fillRect(x,y,w*Math.max(0,u.hp/u.max),4); cx.fillStyle='#8f7bff'; cx.fillRect(x,y+5,w*Math.max(0,u.mp/u.mpMax),2);
     cx.font='bold 10px system-ui,sans-serif'; cx.textAlign='center'; cx.fillStyle=u.team==='A'?'#bfe6ff':'#ffc9c2';
-    const eff=healEff(u,now); cx.fillText((u.name||u.id)+(u.summon?' (beast)':' '+RACES[u.race].en+' Lv'+u.lv)+(u.fx.hot?' ✚':'')+(eff!==100?' heal '+eff+'%':'')+buffTag(u,now),u.x,y-3); cx.restore(); } },
+    const eff=healEff(u,now); cx.fillText((u.name||u.id)+(u.summon?' (beast)':u.mob?' Lv'+u.lv:' '+RACES[u.race].en+' Lv'+u.lv)+(u.fx.hot?' ✚':'')+(eff!==100?' heal '+eff+'%':'')+buffTag(u,now),u.x,y-3); cx.restore(); } },
   report(){ const E=this.events, cnt=k=>E.filter(e=>e.kind===k).length, wrong=k=>E.filter(e=>e.kind===k&&(k==='dmg'||k==='debuff'?e.from.team===e.to.team:e.from.team!==e.to.team)).length;
     const nD=cnt('dmg'), nH=cnt('heal'), nB=cnt('buff'), nDb=cnt('debuff'), bad=cnt('bad'), wD=wrong('dmg'), wH=wrong('heal'), wB=wrong('buff'), wDb=wrong('debuff'), now=performance.now();
     const ck=(ok,txt)=>`<li class="${ok?'ck-ok':'ck-bad'}">${ok?'✓':'✗'} ${txt}</li>`;
@@ -2884,7 +2904,7 @@ const ARENA={on:false,paused:true,units:[],cfg:{A:[],B:[]},events:[],over:'',
       ${ck(effOK,'Max HP follows the max-HP buffs and debuffs on every hero.')}
       ${(()=>{ const R=E.filter(e=>e.kind==='reflect'), w=R.filter(e=>e.from.team===e.to.team).length; return R.length?ck(w===0,`Damage return hits the attacker (the other team): ${R.length}${w?', '+w+' wrong':''}.`):''; })()}</ul>
       <div class="scroll"><table class="eltab" style="margin-top:8px"><thead><tr><th>Hero</th><th>Race · Lv</th><th>Lực/Trí/Mẫn</th><th>HP</th><th>MP</th><th>P.atk / M.dmg</th><th>P.res / M.res</th><th>Range · speed · casts/s</th><th>Crit % · crit dmg %</th><th>Skills (casts) in order</th><th>Normal attacks</th><th>Damage dealt</th><th>Healing done</th><th>Buffs / debuffs given</th><th>Damage taken</th><th>Active effects</th></tr></thead><tbody>
-      ${this.units.map(u=>{ const B=(u.fx.buffs||[]).filter(b=>now<b.until), st=u.hs; return `<tr><td style="color:${u.team==='A'?'#7fc8ff':'#ff8a8a'}">${u.id}${u.state==='die'?' ✝':''}</td><td>${RACES[u.race].name} · ${u.lv}</td><td>${u.pt.str}/${u.pt.int}/${u.pt.agi}</td><td>${f(u.hp)}/${u.max}</td><td>${f(u.mp)}/${u.mpMax}</td><td>${f(st.patk)} / ${f(st.matk)}</td><td>${f(st.pres)}% / ${f(st.mres)}%</td><td>${f(st.range)} · ${f(st.move)} · ${f1(this.aspd(u,now))}</td><td>${(()=>{ const C=critOf(u,now); return Math.round(C.c)+'% · '+Math.round(C.d)+'%'+(u.stat.crits?' ('+u.stat.crits+' crits)':''); })()}</td>
+      ${this.units.map(u=>{ const B=(u.fx.buffs||[]).filter(b=>now<b.until), st=u.hs; return `<tr><td style="color:${u.team==='A'?'#7fc8ff':'#ff8a8a'}">${u.id}${u.state==='die'?' ✝':''}</td><td>${u.mob?esc(u.name):RACES[u.race].name} · ${u.lv}</td><td>${u.pt.str}/${u.pt.int}/${u.pt.agi}</td><td>${f(u.hp)}/${u.max}</td><td>${f(u.mp)}/${u.mpMax}</td><td>${f(st.patk)} / ${f(st.matk)}</td><td>${f(st.pres)}% / ${f(st.mres)}%</td><td>${f(st.range)} · ${f(st.move)} · ${f1(this.aspd(u,now))}</td><td>${(()=>{ const C=critOf(u,now); return Math.round(C.c)+'% · '+Math.round(C.d)+'%'+(u.stat.crits?' ('+u.stat.crits+' crits)':''); })()}</td>
         <td>${u.skills.map((s,j)=>`${j+1}. <span title="${esc(this.brief(s.K))}">${esc(s.K.name)}</span> T${s.tier+1} (${u.stat.used[j]}, ${s.mp} MP${cdOf(s.K,s.tier)?', cd '+cdOf(s.K,s.tier)+' s':''}${this.isSupport(s.K)?'':', '+(s.K.atk==='melee'?'melee '+MELEE_REACH:'reach '+Math.round(this.reachFor(u,s,now)))+' px'})`).join('<br>')}</td><td>${u.stat.attacks}</td><td>${f(u.stat.dmg)}</td><td>${f(u.stat.heal)}${u.stat.regen>=1?` <span class="hint">(+${f(u.stat.regen)} regen received)</span>`:''}</td><td>${u.stat.buffs} / ${u.stat.debuffs}</td><td>${f(u.stat.taken)}</td>
         <td>${B.map(b=>`${b.val>0?'▲+':'▼'}${b.val}${b.stat==='res'?' res':'% '+BSHORT[b.stat]}`).join(', ')}${u.fx.frost&&now<u.fx.frost.until?' ❄':''}${u.fx.poison?' ☠':''}</td></tr>`; }).join('')}</tbody></table></div>
       ${this.staticHtml()}`; },
@@ -2893,6 +2913,45 @@ const ARENA={on:false,paused:true,units:[],cfg:{A:[],B:[]},events:[],over:'',
   staticHtml(){ const key=this.units.map(u=>u.id+':'+u.skills.map(s=>s.K.id).join(',')).join('|'); if(this._sk===key&&this._sh) return this._sh; this._sk=key;
     return this._sh=`<details style="margin-top:8px"><summary class="hint">Races, attributes and levels</summary>${heroRules()}</details>
       <details style="margin-top:4px"><summary class="hint">What each hero's skills do</summary><pre style="white-space:pre-wrap;font-size:12px">${esc([...new Set(this.units.flatMap(u=>u.skills.map(s=>s.K)))].map(skillBrief).join('\n\n'))}</pre></details>`; } };
+
+// ---------- world: fighters and maps from the game (battle-art: workshop/w/world.json, foes/, scenery/scenery2.*) ----------
+// Fighters (beasts, special beasts, Boss Hoàng Kim, elites, mobs) are registered in CASTERS with world:1, so they work as looks in the
+// arena and for summoned beasts. Random draws skip them. Their pictures are the arena's
+// (battle-art/foes); each loads when first drawn. Without world.json the page works as before: no new looks, presets or map battles.
+// A map battle (WORLD.fight) replaces team B by the map's mobs and, if chosen, a boss.
+const WORLD={data:null,fight:null,pics:{},scen:null,CAT:{yellow:'Boss Hoàng Kim',special:'Special beast',elite:'Elite boss',mob:'Mob',beast:'Beast'},
+  ROLE:{mob:{hp:0.4,atk:0.5,def:0,sk:0,range:75},beast:{hp:0.4,atk:0.5,def:0,sk:0,range:75},elite:{hp:2.8,atk:0.9,def:4,sk:2,big:1},special:{hp:3,atk:0.9,def:6,sk:1,range:110,big:1},yellow:{hp:3.4,atk:0.9,def:8,sk:3,big:1.2}},
+  init(){ if(this.p) return this.p; const get=u=>fetch(u).then(r=>{ if(!r.ok) throw new Error(u+' '+r.status); return r.json(); });
+    return this.p=Promise.all([get(ART+'w/world.json'),get('/battle-art/scenery/scenery2.json').catch(()=>null),get('/skills/pack-allies.json').catch(()=>[])]).then(([d,sc,al])=>{ this.data=d; this.scen=sc;
+      for(const [id,u] of Object.entries(d.units)) CASTERS[id]=Object.assign({id,world:1,g:'M'},u);
+      PACK_ALLIES=al; mergePresets(); this.addScen(); this.ui(); if(view==='units') UNITS.render(); }).catch(e=>{ console.warn('world',e); const el=$('#arWorld'); if(el) el.innerHTML=''; }); },
+  addScen(){ if(this.scen&&SCEN&&!SCEN['w_ground_3d0ac5ab_0']){ Object.assign(SCEN,this.scen); GROUND=null; GFRONT=null; } },
+  img(id){ if(!this.pics[id]){ this.pics[id]=new Image(); this.pics[id].src='/battle-art/foes/'+id+'.webp'; } return this.pics[id]; },
+  map(id){ return this.data&&this.data.maps.find(m=>String(m.id)===String(id)); },
+  // skills of a boss: the workshop's own attack skills of its element first, always the same ones for the same boss
+  skillsOf(id,n,lv){ if(!n) return []; const u=CASTERS[id], all=ARENA.skills().filter(k=>k.type==='attack'), h=[...id].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7);
+    const own=all.filter(k=>[...(k.elements||[]),...(k.subs||[])].includes(u.el)), rest=all.filter(k=>!own.includes(k)), rot=(L,q)=>L.length?[...L.slice(q%L.length),...L.slice(0,q%L.length)]:[];
+    return [...rot(own,h),...rot(rest,h>>>3)].slice(0,n).map(K=>{ const lvs=(K.tiers||[]).map((x,q)=>x&&x.length?q:-1).filter(q=>q>=0), want=tierForLevel(lv), tier=lvs.includes(want)?want:lvs.filter(q=>q<=want).pop()??lvs[0]; return {K,tier,ready:0,mp:Math.round(mpCost(K,tier)*0.5)}; }); },
+  unit(id,name,lv,i,n,now){ const u=CASTERS[id], R=this.ROLE[u.cat]||this.ROLE.mob, t=Math.floor(lv/3), pt={str:t,int:t,agi:t}, hs=heroStats('nhan',lv,pt), dif=(this.fight.dif||100)/100;
+    hs.hp*=R.hp*dif; hs.hpr*=Math.min(1,R.hp); hs.patk*=R.atk*dif; hs.matk*=R.atk*dif; hs.pres=Math.min(75,hs.pres+R.def); hs.mres=Math.min(75,hs.mres+R.def); if(R.range) hs.range=R.range;
+    const x=u.cat==='mob'||u.cat==='beast'?ARENA.rnd(620,740):ARENA.rnd(740,800), y=Math.round(175+(i+0.5)*230/n+ARENA.rnd(-12,12));
+    return {arena:1,team:'B',id:'B'+(i+1),name,mob:1,boss:R.big?1:0,big:R.big>1?R.big:0,i,x,y,home:{x,y},race:'nhan',lv,pt,hs,hp:Math.round(hs.hp),max:Math.round(hs.hp),baseMax:Math.round(hs.hp),mp:hs.mp,mpMax:Math.round(hs.mp),baseMp:Math.round(hs.mp),look:id,skills:this.skillsOf(id,R.sk,lv),
+      res:Object.fromEntries(RES.map(r=>[r[0],r[0]==='phys'?hs.pres:hs.mres])),fx:{rd:{}},state:'stand',st:now,alpha:1,next:now+ARENA.rnd(200,900),face:Math.PI,stat:{dmg:0,heal:0,taken:0,healed:0,buffs:0,debuffs:0,casts:0,attacks:0,mpUsed:0,used:[0,0,0],kills:0,killLv:[]}}; },
+  foes(now){ const F=this.fight, m=this.map(F.map), L=[]; for(let i=0;i<F.n;i++){ const q=m.m[i%m.m.length]; L.push([q[0],q[1]]); } if(F.boss&&CASTERS[F.boss]) L.splice(Math.floor(L.length/2),0,[F.boss,CASTERS[F.boss].name]);
+    return L.map(([id,nm],i)=>this.unit(id,nm,F.lv,i,L.length,now)); },
+  set(o){ if(o===null){ this.fight=null; } else { const F=this.fight||{n:4,boss:'',dif:100}; Object.assign(F,o); if(o.map){ const m=this.map(o.map); F.lv=m.lv||10; setMap(m.th); } this.fight=F; } this.ui(); ARENA.renderCfg(); ARENA.preview(); },
+  ui(){ const el=$('#arWorld'); if(!el) return; if(!this.data){ el.innerHTML='<span class="hint">Loading maps…</span>'; return; } const F=this.fight, g={}; this.data.maps.forEach(m=>{ const k=m.lv?'Level '+m.lv:'Towns, sects and others'; (g[k]=g[k]||[]).push(m); });
+    const by=c=>Object.values(CASTERS).filter(x=>x.world&&x.cat===c).sort((a,b)=>a.name.localeCompare(b.name,'vi'));
+    el.innerHTML=`<label style="grid-column:span 2">Map battle<select data-wf="map"><option value="">Off: two hero teams</option>${Object.entries(g).map(([k,L])=>`<optgroup label="${k}">${L.map(m=>`<option value="${m.id}" ${F&&String(F.map)===String(m.id)?'selected':''}>${esc(m.n)} (${m.m.length})</option>`).join('')}</optgroup>`).join('')}</select></label>`+(F?`
+      <label style="grid-column:span 2">Boss<select data-wf="boss"><option value="">No boss</option><option value="?">Random Boss Hoàng Kim</option>${['yellow','special','elite'].map(c=>`<optgroup label="${this.CAT[c]}">${by(c).map(x=>`<option value="${x.id}" ${F.boss===x.id?'selected':''}>${esc(x.name)}${x.sect?' · '+esc(x.sect):''}</option>`).join('')}</optgroup>`).join('')}</select></label>
+      <label>Mobs<input type="number" min="0" max="8" data-wf="n" value="${F.n}"></label><label>Level<input type="number" min="1" max="100" data-wf="lv" value="${F.lv}"></label>
+      <label>Strength %<input type="number" min="20" max="400" step="10" data-wf="dif" value="${F.dif}"></label>
+      <span class="hint" style="grid-column:1/-1">Team A fights ${esc([...new Set(this.map(F.map).m.map(q=>q[1]))].join(', '))}${F.boss&&CASTERS[F.boss]?' and the boss '+esc(CASTERS[F.boss].name):''}. Heroes with no level set get level ${F.lv}.</span>`:''); }
+};
+document.addEventListener('change',e=>{ const s=e.target.closest&&e.target.closest('#arWorld [data-wf]'); if(!s) return; const k=s.dataset.wf; let v=s.value;
+  if(k==='map') return WORLD.set(v?{map:v}:null);
+  if(k==='boss'){ if(v==='?'){ const L=Object.values(CASTERS).filter(x=>x.world&&x.cat==='yellow'); v=L[Math.floor(Math.random()*L.length)].id; } return WORLD.set({boss:v}); }
+  const lim={n:[0,8],lv:[1,100],dif:[20,400]}[k]; v=Math.max(lim[0],Math.min(lim[1],Math.round(+v||0))); if(k==='n'&&!v&&!WORLD.fight.boss) v=1; WORLD.set({[k]:v}); });
 
 // ---------- team game: rooms, turns, shop, battles on the host ----------
 // Shared data: rooms/{code} (written by the host: turn, phase, settings, side life, results) and
@@ -2932,7 +2991,7 @@ const GAME={pid:'',name:'',code:'',room:null,players:{},me:null,unsub:[],showing
   async joinAsPlayer(code){ const ref=db.doc('rooms/'+code+'/players/'+this.pid), sn=await ref.get();
     if(sn.exists){ this.me=JSON.parse(JSON.stringify(sn.data())); this.sync(); this.render(); return; }
     const room=(await db.doc('rooms/'+code).get()).data()||{}, cfg=Object.assign({},GAME_DEF,room.cfg||{}), others=(await db.collection('rooms/'+code+'/players').get()).docs.map(d=>d.data());
-    const nA=others.filter(p=>p.side==='A').length, nB=others.filter(p=>p.side==='B').length, looks=Object.keys(CASTERS).filter(id=>id!=='__hero_edit'), races=Object.keys(RACES);
+    const nA=others.filter(p=>p.side==='A').length, nB=others.filter(p=>p.side==='B').length, looks=Object.keys(CASTERS).filter(id=>id!=='__hero_edit'&&!CASTERS[id].world), races=Object.keys(RACES);
     this.me={pid:this.pid,name:(this.name||'Player').slice(0,24),side:nA<=nB?'A':'B',turn:room.turn||1,ready:false,gold:cfg.startGold,skills:{},bought:0,rolls:0,shop:[],
       heroes:Array.from({length:cfg.heroes},(_,i)=>{ const race=races[Math.floor(Math.random()*races.length)]; return {race,lv:1,exp:0,pt:{str:0,int:0,agi:0},look:lookFor(race,looks,()=>Math.floor(Math.random()*1e9)),slots:['','','']}; }),at:Date.now()};
     this.me.shop=this.roll(); await this.save(true); this.render(); },
@@ -2970,7 +3029,7 @@ const GAME={pid:'',name:'',code:'',room:null,players:{},me:null,unsub:[],showing
       sl:(h.slots||[]).map(id=>(p.skills||{})[id]||1),fixed:1,gk:p.pid+':'+i,label:String(p.name||'?').slice(0,10)+' '+(i+1)}); }); }
     if(!cfg.A.length||!cfg.B.length){ this.say('Both sides need at least one player.'); return; }
     await db.doc('rooms/'+this.code).update({phase:'battle',battleAt:Date.now()});
-    this.showing=true; $('#gmCv').hidden=false; ARENA.cfg=cfg; ARENA.limit=GAME_DEF.battleSecs*1000; ARENA.keepLimit=1; ARENA.onOver=()=>this.finish(); $('#arSlow').checked=false; ARENA.start(); this.render(); },
+    this.showing=true; $('#gmCv').hidden=false; if(WORLD.fight){ WORLD.fight=null; WORLD.ui(); } ARENA.cfg=cfg; ARENA.limit=GAME_DEF.battleSecs*1000; ARENA.keepLimit=1; ARENA.onOver=()=>this.finish(); $('#arSlow').checked=false; ARENA.start(); this.render(); },
   async finish(){ const R=this.room; if(!R||!this.isHost()) return; const w=ARENA.over||'draw', kills={}, cfg=this.cfg();
     for(const u of ARENA.units) if(u.gk&&u.stat.killLv&&u.stat.killLv.length) kills[u.gk]=u.stat.killLv.slice();
     const left=t=>ARENA.units.filter(u=>u.team===t&&!u.summon&&alive(u)).length, life=Object.assign({},R.life), loss={A:0,B:0};
@@ -3223,7 +3282,7 @@ SND_PACK_URL=ART+'sounds.json';
 addEventListener('beforeunload',e=>{ if(dirty){ e.preventDefault(); e.returnValue=''; } });
 
 Promise.all([fetch(ART+'data.json').then(r=>{ if(!r.ok) throw new Error('data.json '+r.status); return r.json(); }),fetch(ART+'east.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([d,ea])=>{ EAST=ea;
-  D=d; AT=d.atlas; GHIT=d.hits||{}; SCEN=d.scenery||null; GROUND=null; GFRONT=null; initCasters(); battleUI(); loadCombatWasm(ART+'combat.wasm').then(ok=>{ const h=$('#bRules'); if(h) h.textContent=ok?'Combat rules: Rust (combat.wasm).':'Combat rules: JavaScript (add combat.wasm built from combat-rs to run the Rust version).'; }); d.cat.forEach(c=>{CAT[c.id]=c; if(c.snd) SNDDEF[c.id]=c.snd;}); (d.sounds||[]).forEach(x=>SNDS[x.id]=x);
+  D=d; AT=d.atlas; GHIT=d.hits||{}; SCEN=d.scenery||null; WORLD.addScen(); WORLD.init(); GROUND=null; GFRONT=null; initCasters(); battleUI(); loadCombatWasm(ART+'combat.wasm').then(ok=>{ const h=$('#bRules'); if(h) h.textContent=ok?'Combat rules: Rust (combat.wasm).':'Combat rules: JavaScript (add combat.wasm built from combat-rs to run the Rust version).'; }); d.cat.forEach(c=>{CAT[c.id]=c; if(c.snd) SNDDEF[c.id]=c.snd;}); (d.sounds||[]).forEach(x=>SNDS[x.id]=x);
   const schools=[...new Set(d.cat.map(c=>c.school||'Shared / other'))].sort();
   const cols=[...new Set(d.cat.map(c=>c.colour))].sort();
   $('#fs').innerHTML='<option value="">All classes</option>'+schools.map(s=>`<option>${esc(s)}</option>`).join('');
@@ -3251,7 +3310,7 @@ async function connect(){ try{
     else renderSkillList();
     $('#dbst2').textContent=`${Object.keys(SKILLS).length} skill${Object.keys(SKILLS).length===1?'':'s'}.`; if(view==='catalog'&&!CATK) renderCatalog(); };
   db.doc('config/heroes').onSnapshot(snap=>{ HLOOK.fromDb=snap.exists; HLOOK.saved=snap.exists?((snap.data()||{}).list||{}):{}; if(HLOOK.meta) HLOOK.sync(); if(view==='heroes'&&!HEROES.dirty&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#hedit'))) HEROES.render(); }, ()=>{});
-  db.doc('config/allies').onSnapshot(snap=>{ ALLY_PRESETS=snap.exists?((snap.data()||{}).list||{}):{}; if(view==='units'&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#ugrid'))) UNITS.render(); }, ()=>{});
+  db.doc('config/allies').onSnapshot(snap=>{ ALLY_DOC=snap.exists?(snap.data()||{}):{}; mergePresets(); if(view==='units'&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#ugrid'))) UNITS.render(); }, ()=>{});
   db.doc('config/idmap').onSnapshot(snap=>{ if(snap.exists){ const v=snap.data(); remapIds(v&&v.map||{}); } }, ()=>{});
   db.doc('config/elements').onSnapshot(snap=>{ if(snap.exists){ const v=snap.data(); CFG=Object.assign(clone(DEFCFG),v); } syncTypes(); fillElFilter(); if(battleUI.fill) battleUI.fill(); renderEls(); if(W&&!dirty){ renderSkEls(); renderInst(); } }, ()=>{});
   db.collection('skills').onSnapshot(snap=>{ if(snap.metadata&&snap.metadata.fromCache&&!snap.docs.length) return;
@@ -3263,7 +3322,7 @@ async function connect(){ try{
 const PUB={on:{},builtIn:new Set(),loaded:false,run:0,texts:null,sent:null,
   async load(){ try{ const r=await WS_SERVER.published(); this.on=Object.fromEntries(r.published.map(x=>[x.id,x])); this.builtIn=new Set(r.builtIn); this.loaded=true; renderPub(); renderSkillList(); }catch(e){ console.warn('published skills',e); } },
   // the icon the skill picked, cut out of the icon sheet as a small PNG
-  async icon(k){ await ICONS.init(); const o=k.icon&&ICONS.by[k.icon]; if(!o) return null; const im=new Image(); im.src=ART+'ic/skill_icons.webp'; await im.decode();
+  async icon(k){ await ICONS.init(); const o=k.icon&&ICONS.by[k.icon]; if(!o) return null; const im=new Image(); im.src=ART+'ic/'+ICONS.sheet; await im.decode();
     const c=document.createElement('canvas'); c.width=c.height=36; c.getContext('2d').drawImage(im,o.x,o.y,36,36,0,0,36,36); return c.toDataURL('image/png'); },
   err(list){ $('#pubErr').innerHTML=list.map(x=>`<li>${esc(x)}</li>`).join(''); },
   async open(){ if(!W||W.type==='combo') return; if((dirty||UNSAVED.has(W.id))&&!await saveSkill()) return;
