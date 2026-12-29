@@ -215,6 +215,8 @@ pub struct CatSkill {
     pub weight: f64,
     pub typ: String,
     pub melee: bool,
+    /// Its elements and its damage type (which may be a sub type).
+    pub els: Vec<String>,
 }
 /// The skills of a catalog ([`api::catalog_json`]), in the engine's order (the shared pool keeps that order).
 pub(crate) fn cat_skills(catalog: &str) -> Vec<CatSkill> {
@@ -229,10 +231,82 @@ pub(crate) fn cat_skills(catalog: &str) -> Vec<CatSkill> {
                     weight: shop_weight(k["win"].as_f64().unwrap_or(0.5)),
                     typ: k["type"].as_str().unwrap_or_default().to_string(),
                     melee: k["melee"].as_bool().unwrap_or(false),
+                    els: k["elements"]
+                        .as_array()
+                        .into_iter()
+                        .flatten()
+                        .chain([&k["dtype"]])
+                        .filter_map(|e| e.as_str().map(String::from))
+                        .collect(),
                 })
                 .collect()
         })
         .unwrap_or_default()
+}
+
+/// One boss or mob of `foes.json`: its picture, name, element (one of [`ELEMENTS`]) and drawn size.
+#[derive(Deserialize)]
+pub struct Foe {
+    pub look: String,
+    pub name: String,
+    pub el: String,
+    pub size: f64,
+    /// A boss's own strength, on top of what every boss gets: a Thiếu Lâm master lasts longer, a Đường Môn one hits harder.
+    #[serde(default = "one")]
+    pub hp: f64,
+    #[serde(default = "one")]
+    pub atk: f64,
+}
+fn one() -> f64 {
+    1.0
+}
+impl Foe {
+    /// Its place in [`ELEMENTS`] and [`RANGED_BASICS`].
+    fn el_index(&self) -> usize {
+        ELEMENTS.iter().position(|e| *e == self.el).unwrap_or(0)
+    }
+}
+/// Mobs that hunt together.
+#[derive(Deserialize)]
+pub struct FoePack {
+    pub name: String,
+    pub mobs: Vec<Foe>,
+}
+#[derive(Deserialize)]
+pub struct Foes {
+    /// The Boss Hoàng Kim, one per boss round.
+    pub bosses: Vec<Foe>,
+    /// Elite fighters and sacred beasts: one leads each wave of mobs.
+    pub leaders: Vec<Foe>,
+    pub packs: Vec<FoePack>,
+}
+/// A Boss Hoàng Kim against the pilot's boss: more HP, softer hits, so the fight
+/// lasts longer. A class of 10 fells it about 1 time in 5 in examples/boss.rs; the pilot's numbers gave 1 in 25.
+const NAMED_BOSS_HP: f64 = 1.15;
+const NAMED_BOSS_ATK: f64 = 0.6;
+/// The leader of a wave has this many times a mob's HP and attack; the others give up as much, so the wave stays as strong.
+const LEADER_X: f64 = 1.5;
+
+/// Who the heroes meet in boss rounds and monster hunts (`foes.json`).
+pub fn foes() -> &'static Foes {
+    static F: OnceLock<Foes> = OnceLock::new();
+    F.get_or_init(|| serde_json::from_str(include_str!("../data/foes.json")).expect("foes.json"))
+}
+
+/// A boss's 3 skills: attack skills of its element first, then others; never the same one twice.
+fn boss_skills<'a>(cat: &'a [CatSkill], el: &str, seed: u32) -> Vec<&'a str> {
+    let (mut own, mut rest): (Vec<&CatSkill>, Vec<&CatSkill>) = cat
+        .iter()
+        .filter(|k| k.typ == "attack" && !k.melee)
+        .partition(|k| k.els.iter().any(|e| e == el));
+    let mut r = seed as u64;
+    let mut out = vec![];
+    while out.len() < 3 && !(own.is_empty() && rest.is_empty()) {
+        let from = if own.is_empty() { &mut rest } else { &mut own };
+        r = r * 48271 % 2147483647;
+        out.push(from.remove((r % from.len() as u64) as usize).id.as_str());
+    }
+    out
 }
 
 /// The themes (one per team, picked in the lobby from the cards its captain draws): `themes.json`, keyed by id ("" = normal rules).
@@ -296,6 +370,10 @@ pub struct Settings {
     /// heroes' average level. The pilot: off (waves as big as the biggest team, boss level +5).
     #[serde(default = "yes")]
     pub fair_rounds: bool,
+    /// Bosses and mobs with their own name, look and element ([`foes`]); a boss casts skills of its element first.
+    /// The pilot: off ("Boss" and "Quái 1…" with 11 shared looks).
+    #[serde(default = "yes")]
+    pub named_foes: bool,
     /// Strong skills are dealt less often ([`shop_weight`]). The pilot: off (only the copies left count).
     #[serde(default = "yes")]
     pub rare_strong: bool,
@@ -338,6 +416,7 @@ impl Default for Settings {
             skill_power: true,
             economy: true,
             fair_rounds: true,
+            named_foes: true,
             rare_strong: true,
             turbo: turbo_off(),
             pack: 0,
@@ -1935,10 +2014,25 @@ impl Battle {
                 .map(|_| json!({ "id": pick(), "skill_level": 8 }))
                 .collect();
             let s = seed as usize;
-            let boss = json!({ "name": "Boss", "race": "thu", "level": (lv + if self.settings.fair_rounds { 0.0 } else { 5.0 }).min(100.0), "points": { "str": 20, "int": 20, "agi": 5 },
+            let mut boss = json!({ "name": "Boss", "race": "thu", "level": (lv + if self.settings.fair_rounds { 0.0 } else { 5.0 }).min(100.0), "points": { "str": 20, "int": 20, "agi": 5 },
                 "tag": "boss", "look": MOB_LOOKS[s % MOB_LOOKS.len()], "attack": "ranged", "basic": RANGED_BASICS[s % RANGED_BASICS.len()],
                 "el": ELEMENTS[s % ELEMENTS.len()], "mob": true, "club": "M", "hp_x": 2.0 + n_all as f64 * self.settings.boss_hp, "atk_x": 1.2, "size": 1.7,
                 "skills": skills, "spot": { "x": FIELD_W / 2.0, "y": 550 }, "enter": "" });
+            if self.settings.named_foes {
+                let foe = &foes().bosses[s % foes().bosses.len()];
+                boss["name"] = json!(foe.name);
+                boss["look"] = json!(foe.look);
+                boss["el"] = json!(foe.el);
+                boss["basic"] = json!(RANGED_BASICS[foe.el_index()]);
+                boss["size"] = json!(foe.size);
+                boss["hp_x"] =
+                    json!((2.0 + n_all as f64 * self.settings.boss_hp) * NAMED_BOSS_HP * foe.hp);
+                boss["atk_x"] = json!(NAMED_BOSS_ATK * foe.atk);
+                boss["skills"] = json!(boss_skills(self.catalog(), &foe.el, seed)
+                    .iter()
+                    .map(|id| json!({ "id": id, "skill_level": 8 }))
+                    .collect::<Vec<_>>());
+            }
             let team_a: Vec<Value> = all
                 .into_iter()
                 .flat_map(|(t, hs)| hs.into_iter().map(move |h| (t, h)))
@@ -1971,12 +2065,38 @@ impl Battle {
                     let pos = Pos { row: [0, 0, 1, 1, 2][i % 5] + (i as u32 / 5) % 3, col: [2, 0, 4, 1, 3][i % 5] };
                     let ranged = i % 3 == 2;
                     let (x, y) = spot_of(other, pos);
-                    json!({ "name": format!("Quái {}", i + 1), "race": if ranged { "linh" } else { "thu" }, "level": (lv - 2.0).max(1.0),
+                    let mut mob = json!({ "name": format!("Quái {}", i + 1), "race": if ranged { "linh" } else { "thu" }, "level": (lv - 2.0).max(1.0),
                         "points": { "str": 0, "int": 0, "agi": 0 }, "tag": format!("mob{i}"), "look": MOB_LOOKS[(s + i * 3) % MOB_LOOKS.len()],
                         "attack": if ranged { "ranged" } else { "melee" }, "el": ELEMENTS[(s + i) % ELEMENTS.len()],
                         "basic": if ranged { RANGED_BASICS[(s + i) % RANGED_BASICS.len()] } else { MELEE_BASIC },
                         "mob": true, "club": "M", "hp_x": 0.8, "atk_x": 0.6, "skills": [], "spot": { "x": x, "y": y },
-                        "enter": if other == "A" { "L" } else { "R" } })
+                        "enter": if other == "A" { "L" } else { "R" } });
+                    if self.settings.named_foes {
+                        let pack = &foes().packs[s % foes().packs.len()].mobs;
+                        let lead = &foes().leaders[s / 7 % foes().leaders.len()];
+                        let k = i.saturating_sub(1);
+                        let foe = if i == 0 { lead } else { &pack[k % pack.len()] };
+                        let again = k / pack.len();
+                        let x = if i == 0 {
+                            LEADER_X
+                        } else {
+                            (size as f64 - LEADER_X) / (size as f64 - 1.0)
+                        };
+                        mob["hp_x"] = json!(0.8 * x);
+                        mob["atk_x"] = json!(0.6 * x);
+                        mob["name"] = json!(if again > 0 {
+                            format!("{} {}", foe.name, again + 1)
+                        } else {
+                            foe.name.clone()
+                        });
+                        mob["look"] = json!(foe.look);
+                        mob["el"] = json!(foe.el);
+                        mob["size"] = json!(foe.size);
+                        if ranged {
+                            mob["basic"] = json!(RANGED_BASICS[foe.el_index()]);
+                        }
+                    }
+                    mob
                 })
                 .collect()
         };

@@ -16,6 +16,7 @@ fn play(sc: &Value) -> Vec<Value> {
         skill_power: false,
         economy: false,
         fair_rounds: false,
+        named_foes: false,
         rare_strong: false,
         ..Default::default()
     };
@@ -707,5 +708,107 @@ fn strong_skills_are_dealt_less_often_and_all_cost_the_same() {
             "{}: dealt {got} times, expected {want:.0}",
             k["id"]
         );
+    }
+}
+
+#[test]
+fn foes_are_complete() {
+    use myquiz_battle::rules::{foes, ELEMENTS};
+    let f = foes();
+    assert!(f.bosses.len() == 19 && f.leaders.len() > 30 && f.packs.len() > 10);
+    assert!(f.packs.iter().all(|p| p.mobs.len() >= 3));
+    for x in f
+        .bosses
+        .iter()
+        .chain(&f.leaders)
+        .chain(f.packs.iter().flat_map(|p| &p.mobs))
+    {
+        assert!(ELEMENTS.contains(&x.el.as_str()), "{}: {}", x.look, x.el);
+        assert!((0.5..=2.0).contains(&x.size), "{}: {}", x.look, x.size);
+        assert!(!x.name.is_empty());
+        assert!((0.8..=1.25).contains(&x.hp) && (0.8..=1.25).contains(&x.atk));
+    }
+}
+
+#[test]
+fn boss_and_mobs_have_their_own_name_look_and_element() {
+    use myquiz_battle::rules::{foes, RoundKind, ELEMENTS, RANGED_BASICS};
+    let plans = |kind: RoundKind, code: &str| {
+        let mut b = Battle::new(
+            code,
+            Settings {
+                pattern: vec![kind],
+                ..Settings::default()
+            },
+        );
+        for i in 0..14 {
+            let id = format!("p{i}");
+            b.join(&id, &id);
+            b.apply(
+                &id,
+                &Action::Pick {
+                    race: "nhan".into(),
+                    look: None,
+                    role: None,
+                    hero_name: None,
+                },
+            )
+            .unwrap();
+        }
+        b.fill_owners();
+        b.next_question();
+        b.start_setup();
+        b.fight_plans()
+    };
+    let catalog: Value = serde_json::from_str(&myquiz_battle::api::catalog_json()).unwrap();
+    let is_of = |id: &str, el: &str| {
+        let k = catalog["skills"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|k| k["id"] == id)
+            .unwrap();
+        k["dtype"] == el || k["elements"].as_array().unwrap().contains(&json!(el))
+    };
+    for code in ["1", "22", "abc", "4711"] {
+        let boss = &plans(RoundKind::Boss, code)[0].setup["team_b"][0];
+        let foe = foes()
+            .bosses
+            .iter()
+            .find(|f| boss["look"] == f.look.as_str())
+            .unwrap();
+        assert_eq!(boss["name"], foe.name.as_str());
+        assert_eq!(boss["el"], foe.el.as_str());
+        let e = ELEMENTS.iter().position(|e| *e == foe.el).unwrap();
+        assert_eq!(boss["basic"], RANGED_BASICS[e]);
+        let sk: Vec<&str> = boss["skills"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|k| k["id"].as_str().unwrap())
+            .collect();
+        assert_eq!(sk.len(), 3);
+        assert!(sk[0] != sk[1] && sk[1] != sk[2] && sk[0] != sk[2]);
+        assert!(is_of(sk[0], &foe.el), "{} casts {}", foe.name, sk[0]);
+
+        for p in plans(RoundKind::Pve, code) {
+            let mobs = p.setup["team_b"].as_array().unwrap();
+            let names: std::collections::BTreeSet<&str> =
+                mobs.iter().map(|m| m["name"].as_str().unwrap()).collect();
+            assert_eq!(names.len(), mobs.len(), "names tell the mobs apart");
+            assert!(foes()
+                .leaders
+                .iter()
+                .any(|f| mobs[0]["look"] == f.look.as_str()));
+            assert!(mobs[0]["hp_x"].as_f64() > mobs[1]["hp_x"].as_f64());
+            let hp: f64 = mobs.iter().map(|m| m["hp_x"].as_f64().unwrap()).sum();
+            assert!(
+                (hp - 0.8 * mobs.len() as f64).abs() < 1e-9,
+                "a leader makes no wave stronger"
+            );
+            assert!(foes().packs.iter().any(|k| mobs[1..]
+                .iter()
+                .all(|m| k.mobs.iter().any(|f| m["look"] == f.look.as_str()))));
+        }
     }
 }

@@ -116,6 +116,12 @@ The page's pictures, sounds and piece data are not in git. The server serves the
 `b/`, `c/`, `e/`, `h/`, `ic/`, `m/`), copied by hand. A piece needs its picture there for the editor and in
 `data/battle-art/sprites/` for the arena.
 
+Bosses (the 19 Boss Hoàng Kim), the leaders of mob waves and the mobs are listed in `crates/battle/data/foes.json` (name, look,
+element, size; a boss also has its own `hp` and `atk` multipliers). Their pictures are in
+`data/battle-art/foes/`, and the scenery of the snow, willow, maple, bamboo, desert, swamp, lava and cave maps in
+`data/battle-art/scenery/scenery2.webp` and `.json`. Without them a fight uses the 11 older enemy looks, and picking one
+of these maps keeps the current one.
+
 ## Admins
 
 Admins can search accounts, suspend or reactivate them, and read the audit

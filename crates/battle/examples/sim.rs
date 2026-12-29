@@ -21,6 +21,7 @@ fn main() {
         skill_power: false,
         economy: false,
         fair_rounds: false,
+        named_foes: false,
         rare_strong: false,
         ..Default::default()
     };
