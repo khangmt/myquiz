@@ -275,8 +275,7 @@ function dmgModel(layers,dtype,skFx,child,out,path){ out=out||{F:0,multi:0,other
     const t=R.ptype||dtype||'phys', TI=typeInfo(t), tf=TI.fx||{}, S=R.noDmg?0:R.share/100, K=N*R.x, gap=R.x>1?R.every:(+L.gap||0);
     let inst=0, pois=0;
     { const FR=resolveFriend(L); if(FR){ if(FR.share>0) out.H=(out.H||0)+N*FR.x*FR.share/100*(1+(skFx.hot&&skFx.hot.on?(+skFx.hot.pct||30)/100*Math.max(1,+skFx.hot.ticks||6):0)); out.rows.push({path:P,p:L.p,d:L.d,N,X:FR.x,S:FR.share,type:FR.share>0?'heal':'buff',t:'friends',inst:0,pois:0,kids:0,f:0,child:!!child,rad:0}); } }
-    if(R.x>0){ inst=K*S; if(skFx.poison&&skFx.poison.on) pois=S*(+skFx.poison.pct||30)/100*poisonTicks(skFx.poison,K,gap);
-      const pd=layerDebuffs(L,R,t).find(b=>b&&b.stat==='poison'); if(pd&&S>0){ const tk=Math.max(1,Math.round(+pd.secs||6)); pois+=S*(+pd.val||0)/100/tk*(+pd.chance==null||pd.chance===''?1:Math.min(100,+pd.chance)/100)*poisonTicks({ticks:tk,secs:+pd.secs||6,mode:'refresh'},K,gap); } }
+    if(R.x>0){ inst=K*S; const pd=dbAt(layerDebuffs(L,R,t).find(b=>b&&b.stat==='poison')||(skFx.poison&&skFx.poison.on?{stat:'poison',chance:skFx.poison.chance}:null),modelLv()); if(pd&&S>0){ const tk=Math.max(1,Math.round(+pd.secs||6)); pois+=S*(+pd.val||0)/100/tk*(+pd.chance==null||pd.chance===''?1:Math.min(100,+pd.chance)/100)*poisonTicks({ticks:tk,secs:+pd.secs||6,mode:'refresh'},K,gap); } }
     const pr=child?hitProb(L,layers):1; inst*=pr; pois*=pr;   // an impact piece with a chance counts by how often it happens
     const sub=dmgModel((L.hit||[]).map(h=>isDrop(h)||isRide(h)?null:h),dtype,skFx,true,null,P), KN=(L.d==='chain'?(child?0:1):N)*pr, kids=KN*sub.F, f=inst+pois+kids; // a top-level chain puts its hit pieces on the main target once
     const multi=R.x>0&&(R.type==='aoe'||R.pass||moveKind(L)==='multi'||(L.d==='sky'&&N>1)), chainJ=(L.d==='chain'?(L.chain!=null?+L.chain:2):+L.chain||0);
@@ -977,16 +976,16 @@ function drawEnemy(q,now){
   cx.fillStyle='rgba(0,0,0,.4)'; cx.beginPath(); cx.ellipse(q.x,q.y+2,24,8,0,0,7); cx.fill();
   const F=q.fx, stun=F.stun&&now<F.stun; if(stun&&act!=='hurt') k=A.n-1;   // hit: the hurt pictures play from the first (a stun holds the last)
   cx.translate(q.x,q.y); if(dd.m) cx.scale(-1,1); cx.drawImage(im,k*c.fw,row*c.fh,c.fw,c.fh,-c.ax,-c.ay,c.fw,c.fh); cx.restore();
-  const tint=F.poison?'rgba(90,220,90,':F.slow&&now<F.slow.until?'rgba(120,190,255,':null;
+  const tint=F.poison?'rgba(90,220,90,':hasDebuff(q,'move',now)?'rgba(120,190,255,':null;
   if(tint&&q.state!=='die'){ cx.save(); cx.globalCompositeOperation='lighter'; cx.fillStyle=tint+'.16)'; cx.beginPath(); cx.ellipse(q.x,q.y-40,26,44,0,0,7); cx.fill(); cx.restore(); }
   if(stun&&q.state!=='die'&&F.stunKind!=='flinch'){ cx.save(); if(F.stunKind==='paralyze'){ const A=AT.P168; if(A) drawPiece(cx,'P168',Math.floor(now/A.ms),q.x,q.y-44); } /* paralyzed: the gold ring P168 above the head */ else for(let i=0;i<3;i++){ const a=now/220+i*2.09; cx.fillStyle='#f4e36b'; cx.beginPath(); cx.arc(q.x+Math.cos(a)*16,q.y-98+Math.sin(a)*5,3,0,7); cx.fill(); } cx.restore(); }
-  if(F.frost&&now<F.frost.until&&q.state!=='die'){ cx.save(); cx.globalCompositeOperation='lighter'; cx.fillStyle='rgba(170,230,255,.14)'; cx.beginPath(); cx.ellipse(q.x,q.y-40,26,44,0,0,7); cx.fill(); cx.restore(); }
+  if(hasDebuff(q,'frost',now)&&q.state!=='die'){ cx.save(); cx.globalCompositeOperation='lighter'; cx.fillStyle='rgba(170,230,255,.14)'; cx.beginPath(); cx.ellipse(q.x,q.y-40,26,44,0,0,7); cx.fill(); cx.restore(); }
 }
 function hpBar(q){ if(q.state==='gone'||q.state==='die') return; const w=46,x=q.x-w/2,y=q.y-104;
   cx.save(); cx.globalAlpha=q.alpha; cx.fillStyle='rgba(0,0,0,.6)'; cx.fillRect(x-1,y-1,w+2,7); const f=Math.max(0,q.hp/q.max);
   cx.fillStyle=f>.5?'#5fd38a':f>.25?'#e8b23a':'#ff5a4a'; cx.fillRect(x,y,w*f,5);
   if(q.mpMax){ cx.fillStyle='rgba(0,0,0,.6)'; cx.fillRect(x-1,y+6,w+2,4); cx.fillStyle='#5aa8ff'; cx.fillRect(x,y+7,w*Math.max(0,q.mp/q.mpMax),2); }
-  const now=performance.now(), F=q.fx, tags=[F.poison?[F.poison.length>1?'P×'+F.poison.length:'P','#7be07b']:null,pulled(q,now)?['Pu','#c69bff']:null,F.slow&&now<F.slow.until?['S','#7fc8ff']:null,F.stun&&now<F.stun?[F.stunKind==='paralyze'?'Pa':F.stunKind==='flinch'?'Fl':'St','#f4e36b']:null,F.frost&&now<F.frost.until?['Fr','#aae6ff']:null,Object.values(F.rd||{}).some(r=>now<r.until)?['R−','#ff9a6b']:null,...(F.buffs&&F.buffs.some(b=>now<b.until&&b.val>0)?[['▲','#9fe3ff']]:[]),...(F.buffs&&F.buffs.some(b=>now<b.until&&b.val<0)?[['▼','#ffb36b']]:[])].filter(Boolean);
+  const now=performance.now(), F=q.fx, tags=[F.poison?[F.poison.length>1?'P×'+F.poison.length:'P','#7be07b']:null,pulled(q,now)?['Pu','#c69bff']:null,hasDebuff(q,'move',now)?['S','#7fc8ff']:null,F.stun&&now<F.stun?[F.stunKind==='paralyze'?'Pa':F.stunKind==='flinch'?'Fl':'St','#f4e36b']:null,hasDebuff(q,'frost',now)?['Fr','#aae6ff']:null,hasDebuff(q,'res',now)?['R−','#ff9a6b']:null,...(F.buffs&&F.buffs.some(b=>now<b.until&&b.val>0)?[['▲','#9fe3ff']]:[]),...(F.buffs&&F.buffs.some(b=>now<b.until&&b.val<0)?[['▼','#ffb36b']]:[])].filter(Boolean);
   cx.font='bold 10px system-ui,sans-serif'; cx.textAlign='left'; let tx=x; for(const [t,c] of tags){ cx.fillStyle=c; cx.fillText(t,tx,y-3); tx+=cx.measureText(t).width+4; } cx.restore(); }
 const ZONE={x0:420,x1:870,y0:160,y1:415};
 // ---------- pull ----------
@@ -1006,7 +1005,7 @@ function updateEnemies(now,dt){
     if(q.alpha<1) q.alpha=Math.min(1,q.alpha+dt*2.5);
     const F=q.fx; pullDrift(q,now,dt); if(F.kb&&now<F.kb.until){ q.x=Math.min(ZONE.x1+20,Math.max(ZONE.x0-80,q.x+F.kb.vx*dt)); q.y=Math.min(ZONE.y1+10,Math.max(ZONE.y0-10,q.y+F.kb.vy*dt)); }
     if(F.poison){ for(const P of F.poison){ while(P.left>0&&now>=P.next&&alive(q)){ P.left--; P.next+=P.int; dot(q,P,now); } } F.poison=F.poison.filter(P=>P.left>0); if(!F.poison.length) F.poison=null; if(!alive(q)) continue; }
-    if(now>=(q.rg||0)){ q.rg=now+500; const m=F.frost&&now<F.frost.until?Math.max(0,1-F.frost.pct/100):1;
+    if(now>=(q.rg||0)){ q.rg=now+500; const m=frostLeft(q,now);
       q.hp=Math.min(q.max,q.hp+q.max*BS.hpRegen/100*m); q.mp=Math.min(q.mpMax||0,(q.mp||0)+(q.mpMax||0)*BS.mpRegen/100*m); }
     if(F.stun&&now<F.stun){ if(q.state==='run'){ q.state='stand'; q.st=now; } continue; }
     if(q.state==='hurt'){ const H=ENEMIES[q.look]&&ENEMIES[q.look].acts.hurt; if(H&&now-q.st<H.n*CMS) continue; q.state='stand'; q.st=now; }   // let the flinch finish
@@ -1034,7 +1033,7 @@ function allyStrike(a,q,now){ const cm=rollCrit(a,now), d=Math.max(1,Math.round(
   hurt(q,d,now,'#9fd8ff',cm); reflectTo(a,q,d,now); }
 function foeStrike(q,a,now){ const cm=rollCrit(q,now); let d=Math.max(1,Math.round(BS.atk*(0.9+Math.random()*0.2)*(cm||1)*Math.max(0,1+buffSum(q,'dmg',now)/100)*(1-Math.max(-100,Math.min(95,buffSum(a,'res',now,'phys')))/100)));
   d=Math.round(shieldSplit(a,d,now)); a.hp-=d; FT.push({x:a.x+(Math.random()-.5)*16,y:a.y-96,t:now,txt:cm?d+'!':String(d),col:cm?'#ffe066':'#ff8a8a',big:cm}); reflectTo(q,a,d,now);
-  const fz=document.getElementById('foeFrost'); if(fz&&fz.checked){ a.fx=a.fx||{rd:{}}; a.fx.frost={pct:50,until:now+3000}; }
+  const fz=document.getElementById('foeFrost'); if(fz&&fz.checked){ giveDebuff(a,{stat:'frost'},1,now); }
   if(a===CASTER){ if(a.hp<1) a.hp=1; return; }   // the hero does not fall in the workshop
   if(a.hp<=0){ a.hp=0; a.state='die'; a.st=now; } }
 function updateAllies(now,dt){ friendTicks(CASTER,now); buffTick(CASTER,now); for(const q of TG) buffTick(q,now); for(const a of AL) buffTick(a,now); if(!alliesOn()) return;
@@ -1063,13 +1062,13 @@ const barUp=u=>u.beast&&AT[u.beast]?Math.min(110,AT[u.beast].ay+22):u.npc&&ENEMI
 function allyBar(a,label){ if(a.state==='die'||!a.max) return; const now=performance.now(), w=46,x=a.x-w/2,y=a.y-barUp(a); cx.save(); cx.fillStyle='rgba(0,0,0,.6)'; cx.fillRect(x-1,y-1,w+2,6);
   cx.fillStyle='#5fc8ff'; cx.fillRect(x,y,w*Math.max(0,a.hp/a.max),4); cx.font='bold 10px system-ui,sans-serif'; cx.textAlign='center'; cx.fillStyle='#bfe6ff';
   const eff=healEff(a,now), tags=(a.fx&&a.fx.hot?' ✚':'')+(eff!==100?` heal ${eff}%`:'')+buffTag(a,now); cx.fillText((label||'Ally '+(a.i+1))+' '+Math.round(a.hp)+'/'+a.max+tags,a.x,y-3); cx.restore(); }
-function slowMult(q,now){ const F=q.fx; let p=F.slow&&now<F.slow.until?F.slow.pct:0; if(F.poison) for(const P of F.poison) p=Math.max(p,P.slow||0); return buffSum(q,'root',now)?0:(1-Math.min(90,p)/100)*Math.max(0.1,1+buffSum(q,'move',now)/100); }
+function slowMult(q,now){ const F=q.fx; let p=0; if(F.poison) for(const P of F.poison) p=Math.max(p,P.slow||0); return buffSum(q,'root',now)?0:(1-Math.min(90,p)/100)*Math.max(0.1,1+buffSum(q,'move',now)/100); }
 function resetTargets(){ PH=[]; SUMS.length=0; TG.forEach(q=>{ q.baseMax=null; if(q.fx) q.fx.buffs=null; }); if(typeof initAllies==='function'&&Object.keys(CASTERS).length) initAllies(); const now=performance.now(); TG.forEach(q=>{ q.max=BS.hp; q.baseMax=BS.hp; q.hp=BS.hp; q.x=q.home.x; q.y=q.home.y; q.state='stand'; q.st=now; q.alpha=1; q.goal=null; rollRes(q); }); FT=[]; }
 // damage
 let DMG_OF=()=>({power:100,lv:0,inst:1,dtype:'phys',fx:{},buffs:[],sid:''});
 function rawDmg(L,P){ const share=L.share!=null&&L.share!==''?+L.share:100;
   return COMBAT.raw(BS.atk,P.power,COMBAT.level_mult(P.lv||0),P.inst,share,Math.random()); }
-function resOf(q,t,now){ const rd=q.fx.rd[t]; return COMBAT.resist((q.res[t]||0)+buffSum(q,'res',now,t),rd&&now<rd.until?rd.pct:0); }
+function resOf(q,t,now){ return COMBAT.resist((q.res[t]||0)+buffSum(q,'res',now,t),0); }
 // critical hits: chance and damage % of the attacker (base + buffs); the workshop hero and fighters without hero stats use BS
 function critOf(u,now){ const c=(u&&u.hs&&u.hs.crit!=null?u.hs.crit:BS.crit)+buffSum(u,'crit',now), d=(u&&u.hs&&u.hs.critd!=null?u.hs.critd:BS.critd)+buffSum(u,'critd',now);
   return {c:Math.max(0,Math.min(100,c)),d:Math.max(100,d)}; }
@@ -1085,22 +1084,23 @@ function isDarkHex(h){ if(typeof h!=='string'||h[0]!=='#'||h.length<7) return fa
 function pieceHex(e){ if(!e) return ''; if(e.tint) return e.tint.m==='bw'?'#ffffff':e.tint.c; const c=e.L&&CAT[e.L.p]; return (c&&typeof FAM!=='undefined'&&FAM[c.colour])||''; }
 function hurt(q,d,now,col,crit){ d=Math.round(shieldSplit(q,d,now)); q.hp-=d; FT.push({x:q.x+(Math.random()-.5)*16,y:q.y-90,t:now,txt:crit?d+'!':String(d),col,big:crit});
   if(q.hp<=0){ q.hp=0; q.state='die'; q.st=now; q.fx={rd:{}}; STAT.kills++; } }
-function dot(q,P,now){ if(P.by) q.lastBy=P.by; const d=COMBAT.resisted(P.per,resOf(q,P.res||'poison',now)); STAT.dmg+=d; STAT.dot+=d; if(P.drain) q.mp=Math.max(0,(q.mp||0)-d*P.drain/100); hurt(q,d,now,'#7be07b'); showStat(); }
+function dot(q,P,now){ if(P.by) q.lastBy=P.by; const d=COMBAT.resisted(P.per*poisonShare(q),resOf(q,P.res||'poison',now)); STAT.dmg+=d; STAT.dot+=d; if(P.drain) q.mp=Math.max(0,(q.mp||0)-d*P.drain/100); hurt(q,d,now,'#7be07b'); showStat(); }
 function deal(q,e,now){ if(!alive(q)) return; PULL_AT=e.beast?{x:e.x,y:e.y}:artC(e,piecePos(e,CT),true); const SS=sideOf(e), P=SS.info, raw=e.R.noDmg?0:COMBAT.raw((SS.atkFor?SS.atkFor(e.R.ptype||P.dtype||'phys'):SS.atk),P.power,COMBAT.level_mult(P.lv||0),P.inst,e.R.share,Math.random())*Math.max(0,1+buffSum(SS.me,'dmg',now)/100);
   applyBuffs(q,'enemy',now,P,e.sc);
   const t=e.R.ptype||P.dtype||'phys', TI=typeInfo(t), tf=TI.fx||{kind:'none'}, src=(P.sid||'')+'|'+e.L.p+'|'+e.L.d+'|'+t, skFx=P.fx||{};
   STAT.hits++; STAT.per[q.i]=(STAT.per[q.i]||0)+1;
   if(e._rrT!==now){ e._rrT=now; const M=SS.me?(SS.me._rr||(SS.me._rr={})):{}; e._rrI=M[e.L.p]=M[e.L.p]==null?0:M[e.L.p]+1; }   // one impact = every target hit at this moment
   const DB=layerDebuffs(e.L,e.R,t,e._rrI), dbKey=(P.sid||'')+'|'+e.L.p+'|db'+((DB.find(b=>b.dk)||{}).dk||'');
-  if(raw<=0){ if(DB.length) applyList(q,DB,dbKey,now,true,e.sc,0); applyFx(q,skFx,0,now,src); pieceFlinch(q,e.R,now); showStat(); return; } // Power 0 or share 0: statuses only
+  if(raw<=0){ if(DB.length) applyList(q,DB,dbKey,now,true,e.sc,0,dbLv(P)); applyFx(q,skFx,0,now,P,SS.me); pieceFlinch(q,e.R,now,P); showStat(); return; } // Power 0 or share 0: statuses only
   const cm=rollCrit(SS.me,now), d=COMBAT.resisted(raw*(cm||1),resOf(q,TI.res,now)); STAT.dmg+=d; if(cm) STAT.crits=(STAT.crits||0)+1; if(e.sc&&e.sc.tally) e.sc.tally(q,'dmg',d,cm);
   if(SS.me&&SS.me.arena) q.lastBy=SS.me; hurt(q,d,now,pieceHex(e)||TI.hex||(RES.find(r=>r[0]===TI.res)||RES[0])[2],cm); reflectTo(SS.me,q,d,now);
-  if(alive(q)){ if(DB.length) applyList(q,DB,dbKey,now,true,e.sc,raw); typeFx(q,tf,now); applyFx(q,skFx,raw,now,src); pieceFlinch(q,e.R,now); } showStat(); }
+  if(alive(q)){ if(DB.length) applyList(q,DB,dbKey,now,true,e.sc,raw,dbLv(P)); typeFx(q,tf,now,P); applyFx(q,skFx,raw,now,P,SS.me); pieceFlinch(q,e.R,now,P); } showStat(); }
 // ---------- healing: the reverse of damage ----------
 // Friends are the hero (caster) and the allies. Healing effectiveness starts at 100 %; frost removes its % from it (and from
 // natural regeneration). A heal = Attack x Power % x level x instinct x share % (+-10 %), like damage, never cut by resistance.
 function friends(){ const a=[]; if(CASTER.max) a.push(CASTER); if(typeof AL!=='undefined'&&alliesOn()) for(const f of AL) if(f.state!=='die') a.push(f); for(const b of SUMS) if(alive(b)) a.push(b); return a; }
-function healEff(f,now){ const F=f.fx||{}; return Math.max(0,100+buffSum(f,'healin',now)-(F.frost&&now<F.frost.until?+F.frost.pct||0:0)); }
+function healEff(f,now){ const fr=buffSum(f,'frost',now); return Math.max(fr<0?100-dbCap('frost'):0,100+buffSum(f,'healin',now)+fr); }
+function frostLeft(f,now){ return Math.max(0,1+buffSum(f,'frost',now)/100); }
 function healAmt(f,amt,now,col){ if(!f.max) return 0; const before=f.hp; f.hp=Math.min(f.max,f.hp+amt*healEff(f,now)/100); const got=f.hp-before;
   STAT.heal=(STAT.heal||0)+got; FT.push({x:f.x+(Math.random()-.5)*14,y:f.y-100,t:now,txt:'+'+Math.round(got),col:col||'#7dff9a'}); return got; }
 function healOne(f,e,now){ const FR=e.FR||{share:0}, SS=sideOf(e), P=SS.info, raw=COMBAT.raw((SS.healAtk?SS.healAtk():SS.atk),P.power,COMBAT.level_mult(P.lv||0),P.inst,FR.share,Math.random()), skFx=P.fx||{};
@@ -1112,13 +1112,13 @@ function friendTicks(f,now){ const F=f.fx; if(!F||!F.hot) return; for(const h of
 // ---------- buffs and debuffs ----------
 // A skill's list W.buffs: each entry gives one stat change to a group of units for some seconds (positive = buff, negative = debuff).
 // Who: 'enemy' = enemies hit by its damage pieces, 'friend' = friends reached by its heal / buff pieces, 'self' = the hero when the
-// skill is cast, 'team' = the hero and every ally when it is cast. The same entry landing again refreshes itself (it does not stack).
+// skill is cast, 'team' = the hero and every ally when it is cast. A buff landing again refreshes itself (it does not stack); debuffs have levels, see DEBUFFS.
 const BSTATS={move:'Move speed %',aspd:'Attack speed %',dmg:'Damage dealt %',maxhp:'Max HP %',maxmp:'Max MP %',res:'Resistance (points)',regen:'HP regeneration (% of max HP per second)',healin:'Healing received % (scales every heal, heal over time and regeneration it gets)',crit:'Critical chance (points)',critd:'Critical damage (points)',reflect:'Damage return % (attackers take this % of what they deal)',mshield:'Mana shield % (this % of damage taken comes off MP)'};
 const BDEFVAL={crit:10,critd:30,reflect:20,mshield:25,frost:50,poison:100,pull:60};
 // statuses that can sit in a debuff list (value: frost = % cut; the others only use seconds)
 const BSTATUS={flinch:'Flinch (stops for a moment)',paralyze:'Paralyze (stunned)',root:'Root (cannot move, can still cast and attack in reach)',frost:'Frost (healing and regeneration −value %)',poison:'Poison (value % of the hit, dealt over the seconds)',pull:'Pull (drawn to the centre of the piece that hit: value = strength)'};
 
-// the default debuff of each element: given by a piece that hits, 10 % chance (one roll for the whole group)
+// the default debuff of each element: given by a piece that hits (one roll for the whole group); chance, strength and length come from DEBUFFS
 const DKINDS={
   flinch:{el:'Kim',name:'Flinch',list:[{stat:'flinch',val:1,secs:0.33}]},
   weaken:{el:'Mộc',name:'Weaken',list:[{stat:'dmg',val:-15,secs:5},{stat:'res',type:'all',val:-10,secs:5}]},
@@ -1132,9 +1132,33 @@ const STATUS_SECS={flinch:0.33,paralyze:1,root:2,pull:2};
 function scaleFx(b,I){ if(!I||(!(I.em>0&&I.em!==1)&&!(I.dm>0&&I.dm!==1))||!b) return b; const c=Object.assign({},b);
   if(!BSTATUS[b.stat]||b.stat==='frost'||b.stat==='poison'||b.stat==='pull') c.val=Math.round(+b.val*(I.em||1)*10)/10;
   c.secs=Math.round((+b.secs||STATUS_SECS[b.stat]||(b.stat==='poison'?6:5))*(I.dm||1)*100)/100; return c; }
-const DCHANCE=5;
-// poison: a hit of poison damage deals its damage at once, then poisons (100 % chance): value % of that hit over 6 s, one tick a second
-const POISON_DEF={stat:'poison',val:100,secs:6,chance:100};
+// Debuff levels: every debuff type has four levels, one per skill level T1–T4 (strength %, seconds, and the chance of the effect of
+// a damage type; piece_chance = the chance of a piece's default debuff). The same type and level renews itself, whoever gives it;
+// different levels run side by side and add up, at most `cap`. The numbers are crates/battle/data/debuffs.json (a test compares them).
+const DEBUFFS={"piece_chance":[4,6,8,11],"stun_max":2.5,"root_max":4,"rest":1.5,"types":{"flinch":{"secs":[0.25,0.33,0.42,0.5],"hit":[8,10,12,15]},"paralyze":{"secs":[0.6,0.8,1,1.4],"hit":[7,9,11,14]},"root":{"secs":[1,1.4,1.8,2.4]},"move":{"val":[20,27,35,45],"secs":[2,2.5,3,4],"hit":[20,27,34,42],"cap":70},"frost":{"val":[30,40,50,60],"secs":[3,4,5,6],"hit":[35,45,55,65],"cap":80},"aspd":{"val":[12,17,23,30],"secs":[3,4,5,6],"cap":55},"dmg":{"val":[10,13,17,22],"secs":[4,5,6,7],"cap":45},"resall":{"val":[6,9,13,18],"secs":[4,5,6,7],"cap":60},"res":{"val":[12,18,25,34],"secs":[4,5,6,7],"cap":60},"poison":{"val":[100,130,165,210],"secs":[4,5,6,7],"cap":8},"healin":{"val":[12,17,23,30],"secs":[3,4,5,6],"cap":80},"crit":{"val":[6,9,13,18],"secs":[4,5,6,7],"cap":40},"critd":{"val":[15,22,30,40],"secs":[4,5,6,7],"cap":80},"maxhp":{"val":[5,7,10,14],"secs":[4,5,6,7],"cap":30},"maxmp":{"val":[10,15,20,28],"secs":[4,5,6,7],"cap":60},"regen":{"val":[0.4,0.6,0.8,1.1],"secs":[3,4,5,6],"cap":2.5},"reflect":{"val":[10,15,20,28],"secs":[4,5,6,7],"cap":60},"mshield":{"val":[10,15,20,28],"secs":[4,5,6,7],"cap":60}}};
+function dbKind(stat,type){ return DEBUFFS.types[stat==='slow'?'move':stat==='stun'?'paralyze':stat==='res'&&(!type||type==='all')?'resall':stat]; }
+function dbCap(stat){ const k=dbKind(stat); return k&&k.cap||Infinity; }
+function dbAt(b,lv){ const k=b&&dbKind(b.stat,b.type); if(!k) return b; lv=Math.max(0,Math.min(3,lv|0)); return Object.assign({},b,{val:k.val?k.val[lv]*(b.stat==='frost'||b.stat==='poison'?1:-1):1,secs:k.secs[lv]}); }
+const dbLv=P=>P?(P.dlv??P.lv??0):0;   // the level of a cast's debuffs
+function hasDebuff(u,stat,now){ const B=u&&u.fx&&u.fx.buffs; return !!B&&B.some(b=>b.stat===stat&&b.lvd&&now<b.until); }
+// all poisons together deal at most the cap (% of max HP per second)
+function poisonShare(q){ const L=q.fx.poison||[], r=L.reduce((a,p)=>a+p.per*1000/p.int,0); return r>0?Math.min(1,(q.max||0)*dbCap('poison')/100/r):1; }
+// a stun ends with the longest one; stun_max seconds without a break give a rest from stuns (root: the same with root_max)
+function holdUntil(F,k,max,running,secs,now){ if(!running){ if(now<(F[k+'Rest']||0)) return 0; F[k+'From']=now; } const end=F[k+'From']+max*1000, until=Math.min(end,now+secs*1000); if(until>=end) F[k+'Rest']=end+DEBUFFS.rest*1000; return until>now?until:0; }
+// one debuff of a level on a unit (its chance is already rolled); returns the words shown over it, or '' when it does not take hold
+function giveDebuff(u,b,lv,now,raw,by){ if(!u) return ''; const F=u.fx=u.fx||{rd:{}}; b=dbAt(b,lv); const key='T'+lv+'|'+b.stat+'|'+(b.stat==='res'?b.type||'all':'');
+  if(b.stat==='poison'){ if(!(raw>0)) return ''; const tk=Math.max(1,Math.round(b.secs)); addPoison(u,{pct:b.val/tk,ticks:tk,secs:b.secs,by},raw,now,key,'poison'); return 'poisoned'; }
+  if(b.stat==='flinch'||b.stat==='paralyze'||b.stat==='stun'){ const t=holdUntil(F,'stun',DEBUFFS.stun_max,F.stun&&now<F.stun,b.secs,now); if(!t) return ''; setStun(u,(t-now)/1000,b.stat,now); return b.stat==='flinch'?'flinch':'paralyzed'; }
+  let until=now+b.secs*1000, val=b.stat==='frost'?-b.val:b.val; if(b.stat==='root'){ until=holdUntil(F,'root',DEBUFFS.root_max,buffSum(u,'root',now)!==0,b.secs,now); if(!until) return ''; val=-1; }
+  F.buffs=(F.buffs||[]).filter(x=>x.key!==key&&now<x.until); F.buffs.push({key,stat:b.stat,type:b.type||'all',val,until,lvd:b.stat!=='root'});
+  return b.stat==='root'?'rooted':b.stat==='frost'?'frost −'+b.val+'% heal':val+(b.stat==='res'?' '+(b.type&&b.type!=='all'?b.type+' res':'res'):'% '+BSHORT[b.stat]); }
+// a debuff in words: its four levels, or (lv given) one of them
+function dbText(b,lv){ const k=dbKind(b.stat,b.type); if(!k) return fxText(b); const l=lv==null?[0,1,2,3]:[lv], j=a=>l.map(i=>a[i]).join('/');
+  const w=b.stat==='frost'?'frost −'+j(k.val)+'% healing':b.stat==='poison'?'poison '+j(k.val)+'% of the hit':k.val?'−'+j(k.val)+(b.stat==='res'?' '+(b.type||'all')+' resist':'% '+BSHORT[b.stat]):BSHORT[b.stat]; return w+' for '+j(k.secs)+' s'; }
+const pieceChance=lv=>lv==null?DEBUFFS.piece_chance.join('/'):DEBUFFS.piece_chance[lv];
+// poison: a hit of poison damage deals its damage at once, then poisons (100 % chance) at the skill's level
+const POISON_DEF={stat:'poison',val:100,secs:4,chance:100};
+let DB_LV=null; const modelLv=()=>DB_LV??(typeof tier==='number'?tier:0);   // the level a damage estimate is for
 let DB_T=null; // damage type used when a layer's own type is not known (set while describing a skill)
 function isPoisonT(t){ return !!t&&((typeInfo(t).fx||{}).kind==='poison'); }
 // a piece may belong to several elements and sub types (EDITS[p].els, main one first); its default debuff comes from the main one
@@ -1142,7 +1166,7 @@ const EL_KIND={Kim:'flinch','Mộc':'weaken','Thủy':'slow',Phong:'slow','Băng
 function elKind(e){ if(EL_KIND[e]) return EL_KIND[e]; const S=(typeof CFG!=='undefined'&&CFG&&CFG.subs)||[], x=S.find(s=>s.id===e); return (x&&x.parent&&EL_KIND[x.parent])||'flinch'; }
 function pieceElems(p){ const e=EDITS[p]; if(e&&Array.isArray(e.els)&&e.els.length) return e.els; const c=CAT[p]; return c&&c.delem?[c.delem]:[]; }
 function pieceDkind(p){ const e=EDITS[p]; if(e&&e.dkind) return e.dkind; if(e&&Array.isArray(e.els)&&e.els.length) return elKind(e.els[0]); const c=CAT[p]; return (c&&c.dkind)||'flinch'; }
-function defaultDebuffs(p,kind){ const kk=kind||pieceDkind(p), k=DKINDS[kk]||DKINDS.flinch; return k.list.map(b=>Object.assign({},b,{chance:DCHANCE,g:'def-'+kk,dk:kk})); }
+function defaultDebuffs(p,kind){ const kk=kind||pieceDkind(p), k=DKINDS[kk]||DKINDS.flinch; return k.list.map(b=>Object.assign({},b,{chance:pieceChance(modelLv()),g:'def-'+kk,dk:kk})); }
 // a piece with several elements takes turns: each impact gives the next element's debuff (one type per impact); an explicit choice in the piece dialog wins
 function pieceKinds(p){ const e=EDITS[p]; if(e&&e.dkind) return [e.dkind]; const E=pieceElems(p); return E.length>1?E.map(elKind):[pieceDkind(p)]; }
 // the debuffs a layer gives: off if turned off; its own list if it has one; otherwise its piece's default (on by default for damaging pieces)
@@ -1154,56 +1178,45 @@ function layerDebuffs(L,R,t,rr){ if(!L||!L.p) return []; const on=L.dbOn==null||
 const BWHO={enemy:'Enemies it hits',friend:'Friends its heal or buff pieces reach',self:'The hero (when cast)',team:'The hero and all allies (when cast)'};
 const BSHORT={move:'speed',aspd:'atk speed',dmg:'damage',maxhp:'max HP',maxmp:'max MP',res:'resist',regen:'regen',healin:'healing',crit:'crit',critd:'crit dmg',reflect:'damage return',mshield:'mana shield'};
 Object.assign(BSTATS,BSTATUS); Object.assign(BSHORT,{flinch:'flinch',paralyze:'paralyzed',root:'rooted',frost:'frost',poison:'poison',pull:'pulled'});
-function buffSum(u,stat,now,type){ const B=u&&u.fx&&u.fx.buffs; if(!B) return 0; let s=0; for(const b of B) if(b.stat===stat&&now<b.until&&(stat!=='res'||b.type==='all'||b.type===type)) s+=b.val; return s; }
+function buffSum(u,stat,now,type){ const B=u&&u.fx&&u.fx.buffs; if(!B) return 0; let s=0, down=0; for(const b of B) if(b.stat===stat&&now<b.until&&(stat!=='res'||b.type==='all'||b.type===type)){ if(b.lvd) down+=b.val; else s+=b.val; } return s+(down<0?Math.max(down,-dbCap(stat)):0); }
 function syncMax(u,now){ if(!u||!u.max) return; if(u.baseMax==null) u.baseMax=u.max; const nm=Math.max(1,Math.round(u.baseMax*Math.max(0.1,1+buffSum(u,'maxhp',now)/100)));
   if(nm!==u.max){ const r=u.hp/u.max; u.max=nm; u.hp=Math.min(nm,Math.max(1,r*nm)); }
   if(u.mpMax){ if(u.baseMp==null) u.baseMp=u.mpMax; const nmp=Math.max(1,Math.round(u.baseMp*Math.max(0.1,1+buffSum(u,'maxmp',now)/100))); if(nmp!==u.mpMax){ const r=(u.mp||0)/u.mpMax; u.mpMax=nmp; u.mp=r*nmp; } } }
 function buffTick(u,now){ if(u&&u.regAcc>=1&&now>=(u.regShow||0)){ u.regShow=now+1000; FT.push({x:u.x+18,y:u.y-100,t:now,txt:'+'+Math.round(u.regAcc)+' regen',col:'#9cf0b0'}); u.regAcc=0; if(!u.arena&&typeof showStat==='function') showStat(); } const F=u&&u.fx; if(!F||!F.buffs) return; F.buffs=F.buffs.filter(b=>now<b.until); syncMax(u,now); if(!F.buffs.length){ F.buffs=null; return; }
   if(now>=(u.bt||0)){ u.bt=now+500; const r=buffSum(u,'regen',now); if(r&&u.max&&u.state!=='die'&&u.state!=='gone'){ const amt=u.max*r/100*0.5;
     if(amt>0){ const before=u.hp; u.hp=Math.min(u.max,u.hp+amt*healEff(u,now)/100); const got=u.hp-before; u.regAcc=(u.regAcc||0)+got; STAT.regen=(STAT.regen||0)+got; if(u.stat) u.stat.regen=(u.stat.regen||0)+got; } else { u.hp+=amt; if(u===CASTER||u.ally) u.hp=Math.max(1,u.hp); else if(u.hp<=0){ u.hp=0; u.state='die'; u.st=now; u.fx={rd:{}}; } } } } }
-function applyList(u,list,keyBase,now,foe,side,raw){ if(!u||!list||!list.length) return; { const I=side&&side.info; if(I&&(I.em||I.dm)) list=list.map(b=>scaleFx(b,I)); } u.fx=u.fx||{rd:{}}; const txt=[], rolls={};
-  list.forEach((b,i)=>{ if(!b||!b.stat||(!+b.val&&!BSTATUS[b.stat])) return; const ch=b.chance==null||b.chance===''?100:+b.chance;
+// foe: the debuffs take the level of the cast (side.info) or `lvl`; buffs stay as written, scaled by the skill level
+function applyList(u,list,keyBase,now,foe,side,raw,lvl){ if(!u||!list||!list.length) return; const I=side&&side.info, lv=lvl??dbLv(I); { if(I&&(I.em||I.dm)) list=list.map(b=>scaleFx(b,I)); } u.fx=u.fx||{rd:{}}; const txt=[], rolls={};
+  list.forEach((b,i)=>{ if(!b||!b.stat||(!+b.val&&!BSTATUS[b.stat])) return; const ch=foe&&b.g&&b.dk?pieceChance(lv):b.chance==null||b.chance===''?100:+b.chance;
     const ok=b.g?(rolls[b.g]??=COMBAT.roll(ch,Math.random())===1):COMBAT.roll(ch,Math.random())===1; if(!ok) return;   // a group of entries rolls once
-    if(b.stat==='poison'){ if(!(raw>0)||!(+b.val>0)) return; const tk=Math.max(1,Math.round(+b.secs||6)); addPoison(u,{pct:(+b.val)/tk,ticks:tk,secs:+b.secs||6,mode:'refresh',by:side&&side.me},raw,now,keyBase+'|poison','poison'); txt.push('poisoned'); if(side&&side.log) side.log(u,'debuff',b); return; }
+    if(foe&&dbKind(b.stat,b.type)){ const t=giveDebuff(u,b,lv,now,raw,side&&side.me); if(!t) return; if(!txt.includes(t)) txt.push(t); if(side&&side.log) side.log(u,'debuff',dbAt(b,lv)); return; }
     if(b.stat==='pull'){ const c=PULL_AT||{x:u.x,y:u.y}; u.fx.pull={x:c.x,y:c.y,str:Math.max(1,Math.min(400,+b.val||60)),until:now+Math.max(0.1,+b.secs||2)*1000}; txt.push('pulled'); if(side&&side.log) side.log(u,'debuff',b); return; }
-    if(b.stat==='flinch'||b.stat==='paralyze'){ setStun(u,Math.max(0.1,+b.secs||(b.stat==='flinch'?0.33:1)),b.stat,now); txt.push(b.stat==='flinch'?'flinch':'paralyzed'); if(side&&side.log) side.log(u,'debuff',b); return; }
-    if(b.stat==='frost'){ u.fx.frost={pct:Math.min(100,+b.val||50),until:now+Math.max(0.1,+b.secs||5)*1000}; txt.push('frost −'+(+b.val||50)+'% heal'); if(side&&side.log) side.log(u,'debuff',b); return; }
-    if(b.stat==='root'){ b=Object.assign({},b,{val:-1}); }
     const key=keyBase+'#'+i, F=u.fx, was=(F.buffs||[]).some(x=>x.key===key&&now<x.until); F.buffs=(F.buffs||[]).filter(x=>x.key!==key&&now<x.until);
     F.buffs.push({key,stat:b.stat,type:b.type||'all',val:+b.val,until:now+Math.max(0.1,+b.secs||5)*1000});
-    if(!was) txt.push(b.stat==='root'?'rooted':((+b.val>0)?'+':'')+(+b.val)+(b.stat==='res'?' '+(b.type&&b.type!=='all'?b.type+' res':'res'):'% '+BSHORT[b.stat])); if(side&&side.log) side.log(u,foe?'debuff':'buff',b); });
+    if(!was) txt.push(((+b.val>0)?'+':'')+(+b.val)+(b.stat==='res'?' '+(b.type&&b.type!=='all'?b.type+' res':'res'):'% '+BSHORT[b.stat])); if(side&&side.log) side.log(u,foe?'debuff':'buff',b); });
   if(txt.length){ syncMax(u,now); FT.push({x:u.x,y:u.y-118,t:now,txt:txt.join(', '),col:foe?'#ffb36b':'#9fe3ff'}); } }
 function applyBuffs(u,who,now,info,side){ const K=info||DMG_OF(), list=(K.buffs||[]).map(b=>scaleFx(b,K)); if(!u||!list.length) return; u.fx=u.fx||{rd:{}}; let txt=[];
   list.forEach((b,i)=>{ if(b.who!==who||!b.stat||!+b.val) return; if(COMBAT.roll(b.chance==null||b.chance===''?100:+b.chance,Math.random())!==1) return;
+    if(who==='enemy'&&dbKind(b.stat,b.type)){ const t=giveDebuff(u,b,dbLv(K),now,0,null); if(t) txt.push(t); if(t&&side&&side.log) side.log(u,'debuff',dbAt(b,dbLv(K))); return; }
     const key=(K.sid||'')+'#'+i, F=u.fx, was=(F.buffs||[]).some(x=>x.key===key&&now<x.until); F.buffs=(F.buffs||[]).filter(x=>x.key!==key&&now<x.until);
     F.buffs.push({key,stat:b.stat,type:b.type||'all',val:+b.val,until:now+Math.max(0.1,+b.secs||5)*1000});
     if(!was) txt.push(((+b.val>0)?'+':'')+(+b.val)+(b.stat==='res'?' ':'% ')+BSHORT[b.stat]); if(side&&side.log) side.log(u,who==='enemy'?'debuff':'buff',b); });
   if(txt.length){ syncMax(u,now); FT.push({x:u.x,y:u.y-118,t:now,txt:txt.join(', '),col:txt.some(t=>t[0]==='-')&&(who==='enemy')?'#ffb36b':'#9fe3ff'}); } }
 function buffTag(u,now){ const B=u&&u.fx&&u.fx.buffs; if(!B) return ''; let up=0, dn=0; for(const b of B) if(now<b.until){ if(b.val>0) up++; else dn++; } return (up?' ▲'+up:'')+(dn?' ▼'+dn:'')+(pulled(u,now)?' ⟳':''); }
-function pieceFlinch(q,R,now){ if(R.flinch>0&&COMBAT.roll(R.flinch,Math.random())===1) setStun(q,R.flinchS||0.33,'flinch',now); }
+function pieceFlinch(q,R,now,P){ if(R.flinch>0&&COMBAT.roll(R.flinch,Math.random())===1) giveDebuff(q,{stat:'flinch'},dbLv(P),now); }
 function setStun(q,secs,kind,now){ const F=q.fx, until=now+secs*1000; if(!(F.stun&&F.stun>until)){ F.stun=until; F.stunKind=kind; } q.state='hurt'; q.st=now; }
-function typeFx(q,tf,now){ if(!tf||!tf.kind||tf.kind==='none'||tf.kind==='poison') return; if(COMBAT.roll(+tf.chance||0,Math.random())!==1) return; const F=q.fx, secs=+tf.secs||1;
-  if(tf.kind==='flinch') setStun(q,+tf.secs||0.33,'flinch',now);
-  else if(tf.kind==='paralyze'){ setStun(q,secs,'paralyze',now); FT.push({x:q.x,y:q.y-104,t:now,txt:'paralyzed',col:'#f4e36b'}); }
-  else if(tf.kind==='slow') F.slow={pct:Math.min(90,+tf.pct||30),until:Math.max(F.slow?F.slow.until:0,now+secs*1000)};
-  else if(tf.kind==='frost'){ F.frost={pct:Math.min(100,+tf.pct||50),until:now+secs*1000}; } }
-function addPoison(q,po,raw,now,src,res){ const F=q.fx, m=Math.max(1,+po.ticks||6), x=Math.max(0.1,+po.secs||3.3), per=raw*(+po.pct||30)/100;
-  const iv=COMBAT.tick_interval(m,x), mode=po.mode||'refresh', mxs=Math.max(1,+po.maxStack||5);
-  const fresh={per,left:m,int:iv,next:now+iv,src,res:res||'poison',drain:+po.drain||0,slow:+po.slowp||0,by:po.by||null};
-  F.poison=F.poison||[]; const same=F.poison.filter(p=>p.src===src); // poison from another source always runs on its own
-  if(!same.length) F.poison.push(fresh);
-  else if(mode==='stack'){ if(same.length<mxs) F.poison.push(fresh); else { const old=same.reduce((a,b)=>a.left<=b.left?a:b); F.poison[F.poison.indexOf(old)]=fresh; } }
-  else if(mode==='refresh'){ const top=same.reduce((a,b)=>a.per>=b.per?a:b); F.poison=F.poison.filter(p=>p.src!==src); F.poison.push(Object.assign(fresh,{per:Math.max(top.per,per),next:Math.min(top.next,now+iv)})); }
-  /* 'ignore': the running poison from this source is left as it is */ }
+function typeFx(q,tf,now,P){ if(!tf||!tf.kind||tf.kind==='none'||tf.kind==='poison') return; const lv=dbLv(P), k=dbKind(tf.kind); if(COMBAT.roll(k&&k.hit?k.hit[lv]:+tf.chance||0,Math.random())!==1) return;
+  const t=giveDebuff(q,{stat:tf.kind==='slow'?'move':tf.kind},lv,now); if(t&&tf.kind==='paralyze') FT.push({x:q.x,y:q.y-104,t:now,txt:'paralyzed',col:'#f4e36b'}); }
+// the same poison (type and level) is renewed: full length, the stronger of the two, its next tick stays due
+function addPoison(q,po,raw,now,src,res){ const F=q.fx, m=Math.max(1,+po.ticks||6), iv=COMBAT.tick_interval(m,Math.max(0.1,+po.secs||3.3)), per=raw*(+po.pct||30)/100;
+  F.poison=F.poison||[]; const old=F.poison.find(p=>p.src===src), up=old&&old.per>per; F.poison=F.poison.filter(p=>p!==old);
+  F.poison.push({per:up?old.per:per,left:m,int:iv,next:old?Math.min(old.next,now+iv):now+iv,src,res:res||'poison',drain:0,slow:0,by:up?old.by:po.by||null}); }
 function pendingHits(now){ if(!PH.length) return; const due=PH.filter(h=>now>=h.at); PH=PH.filter(h=>now<h.at); for(const h of due) deal(h.q,h.e,now,true); }
-function applyFx(q,fx,raw,now,src){ const roll=c=>COMBAT.roll(c==null?100:+c,Math.random())===1, F=q.fx;
-  if(fx.poison&&fx.poison.on&&roll(fx.poison.chance)) addPoison(q,fx.poison,raw,now,(src||'')+'|extra','poison');
-  if(fx.slow&&fx.slow.on&&roll(fx.slow.chance)) F.slow={pct:Math.min(90,+fx.slow.pct||40),until:now+(+fx.slow.secs||2)*1000};
-  if(fx.flinch&&fx.flinch.on&&roll(fx.flinch.chance)) setStun(q,+fx.flinch.secs||0.33,'flinch',now);
-  if(fx.stun&&fx.stun.on&&roll(fx.stun.chance)) setStun(q,+fx.stun.secs||1,'stun',now);
-  if(fx.frost&&fx.frost.on&&roll(fx.frost.chance)) F.frost={pct:Math.min(100,+fx.frost.pct||50),until:now+(+fx.frost.secs||3)*1000};
+// a skill's own statuses: the chance is the skill's, strength and length are the level's
+function applyFx(q,fx,raw,now,P,me){ const roll=c=>COMBAT.roll(c==null?100:+c,Math.random())===1, F=q.fx, lv=dbLv(P);
+  for(const [k,stat] of [['poison','poison'],['slow','move'],['flinch','flinch'],['stun','stun'],['frost','frost']]) if(fx[k]&&fx[k].on&&roll(fx[k].chance)) giveDebuff(q,{stat},lv,now,raw,me);
   if(fx.knock&&fx.knock.on&&roll(fx.knock.chance)){ const a=Math.atan2(q.y-CASTER.y,q.x-CASTER.x), px=+fx.knock.px||60; F.kb={vx:Math.cos(a)*px/0.18,vy:Math.sin(a)*px/0.36,until:now+180}; }
-  if(fx.resdown&&fx.resdown.on&&roll(fx.resdown.chance)){ const k=fx.resdown.type||'phys'; F.rd[k]={pct:+fx.resdown.pct||20,until:now+(+fx.resdown.secs||8)*1000}; } }
+  if(fx.resdown&&fx.resdown.on&&roll(fx.resdown.chance)){ giveDebuff(q,{stat:'res',type:fx.resdown.type||'phys'},lv,now); } }
 function hitList(){ const n=TG.filter(q=>STAT.per[q.i]).length; return n+' of '+TG.length+' enemies hit: '+TG.map((q,k)=>STAT.per[q.i]?'#'+(k+1)+' ×'+STAT.per[q.i]:null).filter(Boolean).join(', '); }
 function showStat(){ const o=document.getElementById('battleOut'); if(!o) return;
   if(contOn()&&playing&&STAT.casts){ const secs=Math.max(0.001,((performance.now()-tStart)*speed-(STAT.t0||0))/1000);
@@ -1303,18 +1316,18 @@ function biteDoc(B){ const b=B&&B.bite; if(!b||!b.id) return null; const src=typ
 // the skills a summoned ally casts. ctx.over: the summoning piece's own slots (they win over the ally's); ctx.owner: the owner's skills.
 // Level: a slot's own T1-T4, or -1 = the summoner's level, or -2 = the owner rule (T1 when summoned by T1/T2, T2 when by T3/T4).
 function unitSkills(K,B,lv,now,ctx){ ctx=ctx||{}; const out=[], sl=unitSlots(B), ov=ctx.over||[], own=ctx.owner||[], ruleT=lv>=2?1:0;
-  const bK=biteDoc(B); if(bK){ const tier=bK.type==='combo'?0:beastLevel(bK,0); if(tier>=0) out.push({K:bK,tier,ready:now+500,mp:0,bite:1,cd:+(B.bite.cd)||BITE_CD}); }
+  const bK=biteDoc(B); if(bK){ const tier=bK.type==='combo'?0:beastLevel(bK,0); if(tier>=0) out.push({K:bK,tier,lvl:lv,ready:now+500,mp:0,bite:1,cd:+(B.bite.cd)||BITE_CD}); }
   for(let i=0;i<4;i++){ let x=sl[i]; const o=ov[i]; if(o) x=o==='-'?null:{id:o,t:ctx.overLv!=null&&ctx.overLv!==''?+ctx.overLv:-2}; if(!x) continue;
     const SK=x.id==='@owner'?(own[i]||null):x.id==='@own'?K:(typeof SKILLS!=='undefined'&&SKILLS[x.id]&&SKILLS[x.id].type!=='beast'?SKILLS[x.id]:null); if(!SK) continue;
     const t=x.t===-2||(x.id==='@owner'&&x.t==null)?ruleT:x.t>=0?x.t:lv;
     const tier=SK.type==='combo'?(SK.tiers&&SK.tiers[0]&&SK.tiers[0].length?0:-1):beastLevel(SK,t); if(tier<0) continue;
-    out.push({K:SK,tier,ready:now+600+out.length*500,mp:mpCost(SK,tier),slot:i}); }
+    out.push({K:SK,tier,lvl:t,ready:now+600+out.length*500,mp:mpCost(SK,tier),slot:i}); }
   return out; }
 // an ally's colour: its own (the Beast box), else the one its summoning piece had from the Colour section it used to show
 const TINTK=['tint','tintM','tintS','tintW','tintT'];
 function allyTintSrc(L,B){ return tintOf(B)?B:L||{}; }
 // a normal hit (claw strike or basic combo) gives the target its debuffs and the beast its buffs
-function unitHitFx(u,q,now,raw){ const N=u&&u.nfx; if(!N) return; if(q&&alive(q)&&(N.debuffs||[]).length) applyList(q,N.debuffs,'nfx|'+u.id,now,true,null,raw||0); if((N.buffs||[]).length) applyList(u,N.buffs,'nfxb|'+u.id,now,false,null,0); }
+function unitHitFx(u,q,now,raw){ const N=u&&u.nfx; if(!N) return; if(q&&alive(q)&&(N.debuffs||[]).length) applyList(q,N.debuffs,'nfx|'+u.id,now,true,null,raw||0,u.dlv||0); if((N.buffs||[]).length) applyList(u,N.buffs,'nfxb|'+u.id,now,false,null,0); }
 function withHitFx(layers,u){ const N=u&&u.nfx; if(!N||!(N.debuffs||[]).length) return layers; const set=a=>(a||[]).forEach(L=>{ if(!L||typeof L!=='object') return; L.dbOn=1; L.debuffs=clone(N.debuffs); set(L.hit); set(L.kids); set(L.then); }); set(layers); return layers; }
 const NPCT=new Map();
 function npcFrame(im,sx,sy,sw,sh,t,key){ const k=key+'|'+t.c+'|'+t.s+'|'+t.m; let c=NPCT.get(k); if(c) return c; c=document.createElement('canvas'); c.width=sw; c.height=sh; const g=c.getContext('2d');
@@ -1349,7 +1362,7 @@ function summonUnit(S,L,i){ const K=allyUnitDoc(L), own=S&&S.me; if(!K||!own) re
   const hs=Object.assign({},base,{hp:Math.max(1,pc(base.hp,'hp')),patk:pc(base.patk,'atk'),matk:pc(base.matk,'atk'),pres:Math.min(75,pc(base.pres,'def')),mres:Math.min(75,pc(base.mres,'def')),move:pc(base.move,'move'),aspd:Math.max(0.2,pc(base.aspd,'aspd')),range:reach,hpr:pc(base.hpr||0,'hp'),mp:base.mp||0,mpr:base.mpr||0});
   const tg=S.main&&alive(S.main)?S.main:null, fw=tg?(tg.x>=own.x?1:-1):(own.team==='B'?-1:1), side=(i%2?1:-1)*Math.ceil(i/2)*34, x=own.x+46*fw, y=own.y+side+(i?0:8);
   const u={summon:1,beast:kind==='beast'?look:null,npc:kind==='npc'?look:null,look:kind==='hero'?look:null,owner:own,K,team:own.team||'A',arena:AR?1:0,id:(own.id||'Hero')+'·'+K.id,name:K.name||'Beast',race:own.race||'nhan',lv:own.lv||1,pt:own.pt||{str:0,int:0,agi:0},hs,
-    hp:hs.hp,max:Math.round(hs.hp),baseMax:Math.round(hs.hp),mp:hs.mp,mpMax:Math.round(hs.mp)||1,baseMp:Math.round(hs.mp),tint:tintOf(allyTintSrc(L,B)),nfx:B.nfx&&((B.nfx.debuffs||[]).length||(B.nfx.buffs||[]).length)?clone(B.nfx):null,skills:unitSkills(K,B,(S.info&&S.info.lv)||0,now,{owner:ownerSkills(own,summonerSkill(S)),over:[L.us0,L.us1,L.us2,L.us3],overLv:L.usLv}),basic,meleeR:kind==='beast'?beastReach({p:look,s:1}):60,
+    hp:hs.hp,max:Math.round(hs.hp),baseMax:Math.round(hs.hp),mp:hs.mp,mpMax:Math.round(hs.mp)||1,baseMp:Math.round(hs.mp),tint:tintOf(allyTintSrc(L,B)),nfx:B.nfx&&((B.nfx.debuffs||[]).length||(B.nfx.buffs||[]).length)?clone(B.nfx):null,dlv:dbLv(S.info),skills:unitSkills(K,B,(S.info&&S.info.lv)||0,now,{owner:ownerSkills(own,summonerSkill(S)),over:[L.us0,L.us1,L.us2,L.us3],overLv:L.usLv}),basic,meleeR:kind==='beast'?beastReach({p:look,s:1}):60,
     res:Object.fromEntries(RES.map(r=>[r[0],r[0]==='phys'?hs.pres:hs.mres])),fx:{rd:{}},state:'stand',st:now,st0:-1e9,alpha:1,born:now,next:now+400,face:fw>0?0:Math.PI,x,y,home:{x,y},
     stat:{dmg:0,heal:0,taken:0,healed:0,buffs:0,debuffs:0,casts:0,attacks:0,mpUsed:0,used:[0,0,0,0],kills:0,killLv:[]}};
   list.push(u); if(AR) AR.mkSide(u); else u.side=wsSide(u);
@@ -1374,7 +1387,7 @@ function thumbDraw(ctx,id,now,W,H,...rest){ if(String(id).startsWith('ally:')&&!
 // how close an ally must be for a skill: a melee bite its body's reach, a ranged one its range, other skills as before
 function unitReach(u,s){ const K=s.K; if(s.bite) return K.atk==='melee'?(u.meleeR||60):(+K.range||BITE_RANGE); return K.atk!=='melee'&&+K.range>0?+K.range:u.hs.range; }
 // an ally casts in the workshop: a skill, its bite, or its basic attack (a basic: power 100, no name shown, no cooldown of its own)
-function wsUnitCast(u,s,foe,now,T){ const K=s.K, S2=Object.create(u.side); S2.info={power:s.basic?100:(+K.power||100),lv:s.tier,inst:1,dtype:skillDtype(K),fx:K.fx||{},buffs:s.basic?[]:(K.buffs||[]),sid:K.id+'@'+u.id}; S2.main=foe;
+function wsUnitCast(u,s,foe,now,T){ const K=s.K, S2=Object.create(u.side); S2.info={power:s.basic?100:(+K.power||100),lv:s.tier,dlv:s.lvl??(s.basic?u.dlv||0:s.tier),inst:1,dtype:skillDtype(K),fx:K.fx||{},buffs:s.basic?[]:(K.buffs||[]),sid:K.id+'@'+u.id}; S2.main=foe;
   u.state='atk'; u.st0=now; if(!s.basic){ u.stat.casts++; applyBuffs(u,'self',now,S2.info,S2); }
   for(const l of tie(s.basic?withHitFx(expandCombos(clone(K.tiers[s.tier]||[])),u):expandCombos(clone(K.tiers[s.tier]||[]))).filter(l=>l&&l.d!=='dash')) spawn(l,T+(s.basic?60:120),{sc:S2});
   if(s.basic){ if(u.nfx&&(u.nfx.buffs||[]).length) applyList(u,u.nfx.buffs,'nfxb|'+u.id,now,false,null,0); return; }
@@ -2030,15 +2043,15 @@ function selectSkill(id,force){
   if(W) normSkill(W);
   tier=0; renderSkillList(); renderSkill(); renderBack();
 }
-const FXDEF={poison:{label:'Poison: damage over time',f:[['chance','Chance %',100],['pct','Damage per tick, % of the hit',30],['ticks','Ticks',6],['secs','Over seconds',3.3],['mode','When it lands again',''],['maxStack','Max stacks',5],['drain','Also drains MP, % of each tick',0],['slowp','Also slows while poisoned, %',0]]},
- slow:{label:'Slow',f:[['chance','Chance %',100],['pct','Move speed −%',40],['secs','Seconds',2]]},
- flinch:{label:'Flinch: hurt pose, stops moving briefly',f:[['chance','Chance %',100],['secs','Seconds',0.33]]},
- stun:{label:'Stun',f:[['chance','Chance %',20],['secs','Seconds',1]]},
- frost:{label:'Frost: cuts HP and MP regeneration, and healing received',f:[['chance','Chance %',100],['pct','Regeneration and healing −%',50],['secs','Seconds',3]]},
+const FXDEF={poison:{label:'Poison: damage over time',f:[['chance','Chance %',100]],db:'poison'},
+ slow:{label:'Slow',f:[['chance','Chance %',100]],db:'move'},
+ flinch:{label:'Flinch: hurt pose, stops moving briefly',f:[['chance','Chance %',100]],db:'flinch'},
+ stun:{label:'Stun',f:[['chance','Chance %',20]],db:'paralyze'},
+ frost:{label:'Frost: cuts HP and MP regeneration, and healing received',f:[['chance','Chance %',100]],db:'frost'},
  hot:{label:'Regeneration (heal over time): on friends healed by this skill, the reverse of poison',f:[['chance','Chance %',100],['pct','Heal per tick, % of the heal',30],['ticks','Ticks',6],['secs','Over seconds',3.3]]},
  knock:{label:'Knockback',f:[['chance','Chance %',30],['px','Distance px',60]]},
- resdown:{label:'Lower a resistance',f:[['chance','Chance %',100],['type','Resistance',''],['pct','Lower by %',20],['secs','Seconds',8]]}};
-function skillModel(k,t){ const M=dmgModel(((k.tiers||[])[t])||[],skillDtype(k),k.fx||{}), power=+k.power||0; return {M,B:balTarget(M,cdOf(k,t),power||BAL.power),power}; }
+ resdown:{label:'Lower a resistance',f:[['chance','Chance %',100],['type','Resistance','']],db:'res'}};
+function skillModel(k,t){ const was=DB_LV; DB_LV=t; let M; try{ M=dmgModel(((k.tiers||[])[t])||[],skillDtype(k),k.fx||{}); } finally{ DB_LV=was; } const power=+k.power||0; return {M,B:balTarget(M,cdOf(k,t),power||BAL.power),power}; }
 // Balancing: one scale for the whole skill, set so its first damaging level meets the target; higher levels keep the design
 // (more pieces = more damage) but must do at least BAL.grow more per cast and per second than the level below, and at most BAL.cap more per second.
 const NICE_CD=[0,1,1.5,2,2.5,3,4,5,6,8,10,12,15,20];
@@ -2075,16 +2088,16 @@ function renderDmg(){ const o=document.getElementById('dmgOut'); if(!o||!W) retu
 document.addEventListener('click',e=>{ if(e.target.id!=='balSkill'||!W) return; pushUndo(); const r=balanceSkill(W); setDirty(true); renderSkill(); setTimeout(()=>{ const m=document.getElementById('balMsg'); if(m) m.textContent=r.length?'Balanced: '+r.map(x=>'T'+(x.t+1)+' '+Math.round(x.ps*100)+'% per second').join(', ')+' (of Attack). Undo puts it back.':'Nothing to balance.'; },10); });
 function renderFx(){ const fx=(W&&W.fx)||{};
   $('#fxForm').innerHTML=Object.entries(FXDEF).map(([k,d])=>{ const o=fx[k]||{};
-    return `<div class="form" style="margin-top:8px"><label style="grid-column:1/-1;display:flex;flex-direction:row;align-items:center;gap:10px;font-weight:600;min-height:32px"><input type="checkbox" style="width:18px;height:18px;margin:0" data-fx="${k}" data-fk="on" ${o.on?'checked':''}> ${d.label}</label>${o.on?d.f.map(([f,lab,def])=>f==='mode'?`<label>${lab}<select data-fx="${k}" data-fk="mode">${[['refresh','Refresh the duration'],['stack','Stack the damage'],['ignore','Ignore until it ends']].map(([x,n])=>`<option value="${x}" ${(o.mode||'refresh')===x?'selected':''}>${n}</option>`).join('')}</select></label>`:f==='maxStack'&&(o.mode||'refresh')!=='stack'?'':f==='type'?`<label>${lab}<select data-fx="${k}" data-fk="type">${RES.map(r=>`<option value="${r[0]}" ${(o.type||'phys')===r[0]?'selected':''}>${r[1]}</option>`).join('')}</select></label>`:`<label>${lab}<input type="number" step="any" min="0" data-fx="${k}" data-fk="${f}" value="${esc(o[f]??def)}"></label>`).join(''):''}</div>`; }).join('')
-    +((typeInfo(skillDtype(W)).fx||{}).kind==='poison'?'<p class="status" style="margin:8px 0 0">This skill deals poison damage: every hit deals its damage at once, then poisons the enemy (100 % chance) for '+POISON_DEF.val+' % of that hit over '+POISON_DEF.secs+' s. Change it in a piece\'s Debuff panel.</p>':'')+'<p class="hint" style="margin:8px 0 0">These come on top of the status the damage type itself causes, which you set per element and sub type in the Elements tab. Poison from different skills or pieces always runs separately; the refresh, stack or ignore choice applies to poison from the same piece. From the game: poison is set as damage per tick, a duration and a tick interval (for example 6 ticks over 3.3 s). Hits do not make enemies flinch by themselves: only Kim damage (10% by default), the Flinch status here, or a piece with a flinch chance do. Ice hits usually slow, lightning skills often stun, curses lower a resistance for a while. Statuses are rolled on every hit from a damaging piece.</p>';
+    return `<div class="form" style="margin-top:8px"><label style="grid-column:1/-1;display:flex;flex-direction:row;align-items:center;gap:10px;font-weight:600;min-height:32px"><input type="checkbox" style="width:18px;height:18px;margin:0" data-fx="${k}" data-fk="on" ${o.on?'checked':''}> ${d.label}</label>${o.on?d.f.map(([f,lab,def])=>f==='mode'?`<label>${lab}<select data-fx="${k}" data-fk="mode">${[['refresh','Refresh the duration'],['stack','Stack the damage'],['ignore','Ignore until it ends']].map(([x,n])=>`<option value="${x}" ${(o.mode||'refresh')===x?'selected':''}>${n}</option>`).join('')}</select></label>`:f==='maxStack'&&(o.mode||'refresh')!=='stack'?'':f==='type'?`<label>${lab}<select data-fx="${k}" data-fk="type">${RES.map(r=>`<option value="${r[0]}" ${(o.type||'phys')===r[0]?'selected':''}>${r[1]}</option>`).join('')}</select></label>`:`<label>${lab}<input type="number" step="any" min="0" data-fx="${k}" data-fk="${f}" value="${esc(o[f]??def)}"></label>`).join('')+(d.db?`<span class="hint" style="align-self:center">T1/T2/T3/T4: ${esc(dbText({stat:d.db,type:o.type||'phys'}))}</span>`:''):''}</div>`; }).join('')
+    +((typeInfo(skillDtype(W)).fx||{}).kind==='poison'?'<p class="status" style="margin:8px 0 0">This skill deals poison damage: every hit deals its damage at once, then poisons the enemy (100 % chance): '+dbText(POISON_DEF)+' (T1/T2/T3/T4).</p>':'')+'<p class="hint" style="margin:8px 0 0">These come on top of the status the damage type itself causes, which you set per element and sub type in the Elements tab. How strong a debuff is and how long it lasts comes from the skill level (T1–T4), the same for every skill. The same debuff at the same level renews itself, whoever gives it; different levels run side by side and add up to a cap. Ice hits usually slow, lightning skills often stun, curses lower a resistance for a while. Statuses are rolled on every hit from a damaging piece.</p>';
   const B=(W&&W.buffs)||[], opt=(o,v)=>Object.entries(o).map(([k,l])=>`<option value="${k}" ${v===k?'selected':''}>${esc(l)}</option>`).join('');
   $('#fxForm').insertAdjacentHTML('beforeend',`<div style="margin-top:12px"><b>Buffs and debuffs</b><p class="hint" style="margin:2px 0 6px">What this skill gives its targets for a few seconds: positive values are buffs, negative values debuffs. Enemies get theirs from the damage pieces that hit them (an attack can deal damage and debuff at once); friends from pieces set to "Heals friends" or "Buffs friends"; the hero and the team when the skill is cast.</p>
     ${B.map((b,i)=>`<div class="form" style="margin-top:6px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));align-items:end">
       <label>Given to<select data-bf="${i}" data-bk="who">${opt(BWHO,b.who||'enemy')}</select></label>
       <label>Stat<select data-bf="${i}" data-bk="stat">${opt(BSTATS,b.stat||'move')}</select></label>
       ${b.stat==='res'?`<label>Resistance<select data-bf="${i}" data-bk="type">${opt(Object.assign({all:'All'},Object.fromEntries(RES.map(r=>[r[0],r[1]]))),b.type||'all')}</select></label>`:''}
-      <label>${b.stat==='res'?'Points (+ / −)':'Value % (+ / −)'}<input type="number" step="1" data-bf="${i}" data-bk="val" value="${esc(b.val??'')}" placeholder="${b.who==='enemy'?'-20':'20'}"></label>
-      <label>Seconds<input type="number" min="0.1" step="0.5" data-bf="${i}" data-bk="secs" value="${esc(b.secs??5)}"></label>
+      ${(b.who||'enemy')==='enemy'&&dbKind(b.stat,b.type)?`<span class="hint">T1/T2/T3/T4: ${esc(dbText(b))}</span>`:`<label>${b.stat==='res'?'Points (+ / −)':'Value % (+ / −)'}<input type="number" step="1" data-bf="${i}" data-bk="val" value="${esc(b.val??'')}" placeholder="${b.who==='enemy'?'-20':'20'}"></label>
+      <label>Seconds<input type="number" min="0.1" step="0.5" data-bf="${i}" data-bk="secs" value="${esc(b.secs??5)}"></label>`}
       <label>Chance %<input type="number" min="0" max="100" step="5" data-bf="${i}" data-bk="chance" value="${esc(b.chance??100)}"></label>
       <button type="button" class="btn sm" data-bfdel="${i}" aria-label="Remove this buff">Remove</button></div>`).join('')}
     <button type="button" class="btn sm" data-bfadd="1" style="margin-top:8px">+ Add buff or debuff</button></div>`);
@@ -2093,7 +2106,7 @@ $('#fxForm').addEventListener('click',e=>{ if(!W) return; const a=e.target.close
   if(a.dataset.bfadd) W.buffs.push({who:'enemy',stat:'move',val:-20,secs:5,chance:100}); else W.buffs.splice(+a.dataset.bfdel,1);
   if(!W.buffs.length) delete W.buffs; setDirty(true); renderFx(); });
 $('#fxForm').addEventListener('change',e=>{ const el=e.target.closest('[data-bf]'); if(!el||!W) return; pushUndo(); const b=W.buffs[+el.dataset.bf], k=el.dataset.bk;
-  b[k]=(k==='who'||k==='stat'||k==='type')?el.value:(el.value===''?'':+el.value); if(k==='stat'&&el.value!=='res') delete b.type; if(k==='stat'&&BDEFVAL[el.value]!=null) b.val=(b.who==='enemy'?-1:1)*BDEFVAL[el.value]; setDirty(true); if(k==='stat'||k==='who') renderFx(); });
+  b[k]=(k==='who'||k==='stat'||k==='type')?el.value:(el.value===''?'':+el.value); if(k==='stat'&&el.value!=='res') delete b.type; if(k==='stat'&&BDEFVAL[el.value]!=null) b.val=(b.who==='enemy'?-1:1)*BDEFVAL[el.value]; setDirty(true); if(k==='stat'||k==='who'||k==='type') renderFx(); });
 $('#fxForm').addEventListener('change',e=>{ const el=e.target.closest('[data-fx]'); if(!el||!W) return; pushUndo(); W.fx=W.fx||{}; const k=el.dataset.fx, f=el.dataset.fk, o=W.fx[k]=W.fx[k]||{};
   if(f==='on'){ o.on=el.checked?1:0; if(o.on) for(const [ff,,def] of FXDEF[k].f) if(o[ff]==null) o[ff]=ff==='type'?'phys':ff==='mode'?'refresh':def; } else o[f]=(f==='type'||f==='mode')?el.value:(el.value===''?'':+el.value);
   setDirty(true); renderFx(); });
@@ -2260,8 +2273,8 @@ function effectSummary(L,child){ if(isRide(L)||+L.leash>0) return 'only seen'; c
 function listRows(L,path,list,foe){ const B=L[list]||[], opt=(o,v)=>Object.entries(o).map(([k,l])=>`<option value="${k}" ${v===k?'selected':''}>${esc(l)}</option>`).join('');
   return B.map((b,i)=>`<div class="params bfrow"><label>Stat<select data-lpath="${path}" data-ll="${list}" data-li="${i}" data-lk="stat">${opt(BSTATS,b.stat||'move')}</select></label>
     ${b.stat==='res'?`<label>Resistance<select data-lpath="${path}" data-ll="${list}" data-li="${i}" data-lk="type">${opt(Object.assign({all:'All'},Object.fromEntries(RES.map(r=>[r[0],r[1]]))),b.type||'all')}</select></label>`:''}
-    ${BSTATUS[b.stat]&&b.stat!=='frost'&&b.stat!=='poison'&&b.stat!=='pull'?'':`<label>${b.stat==='res'?'Points':b.stat==='frost'?'Cut %':b.stat==='poison'?'Total %':b.stat==='pull'?'Strength':'Value %'} (${b.stat==='frost'?'heal and regen':b.stat==='poison'?'of the hit, over the seconds':b.stat==='pull'?'px/s drawn in; moving in +%, out −%':foe?'− lowers':'+ raises'})<input type="number" step="1" data-lpath="${path}" data-ll="${list}" data-li="${i}" data-lk="val" value="${esc(b.val??'')}"></label>`}
-    <label>Seconds<input type="number" min="0.1" step="0.5" data-lpath="${path}" data-ll="${list}" data-li="${i}" data-lk="secs" value="${esc(b.secs??5)}"></label>
+    ${foe&&dbKind(b.stat,b.type)?`<span class="hint" style="align-self:center">T1/T2/T3/T4: ${esc(dbText(b))}</span>`:`${BSTATUS[b.stat]&&b.stat!=='pull'?'':`<label>${b.stat==='res'?'Points':b.stat==='frost'?'Cut %':b.stat==='poison'?'Total %':b.stat==='pull'?'Strength':'Value %'} (${b.stat==='frost'?'heal and regen':b.stat==='poison'?'of the hit, over the seconds':b.stat==='pull'?'px/s drawn in; moving in +%, out −%':foe?'− lowers':'+ raises'})<input type="number" step="1" data-lpath="${path}" data-ll="${list}" data-li="${i}" data-lk="val" value="${esc(b.val??'')}"></label>`}
+    <label>Seconds<input type="number" min="0.1" step="0.5" data-lpath="${path}" data-ll="${list}" data-li="${i}" data-lk="secs" value="${esc(b.secs??5)}"></label>`}
     <label>Chance %<input type="number" min="0" max="100" step="5" data-lpath="${path}" data-ll="${list}" data-li="${i}" data-lk="chance" value="${esc(b.chance??100)}"></label>
     <label class="ck"><button type="button" class="btn sm" data-ldel="${i}" data-lpath="${path}" data-ll="${list}">Remove</button></label></div>`).join('')
     +`<button type="button" class="btn sm" data-ladd="${list}" data-lpath="${path}" style="margin-top:6px">+ Add ${foe?'debuff':'buff'}</button>`; }
@@ -2275,16 +2288,16 @@ function effectPanels(L,path,depth){ if(isRide(L)||(!depth&&+L.leash>0)) return 
     <label>ms between<input type="number" min="0" step="50" data-path="${path}" data-k="fevery" value="${esc(L.fevery??'')}" placeholder="300"></label>
     <label>${L.ftype==='single'?'Reach':'Area radius'} px<input type="number" min="0" step="5" data-path="${path}" data-k="fareaR" value="${esc(L.fareaR??'')}" placeholder="auto"></label></div>${listRows(L,path,'fbuffs',false)}`:''}</div>
   <div class="fxp${dbOn?'':' off'}">${head('dbOn',dbOn,'Debuff','on enemies it hits (with or without damage)')}${dbOn?(own?listRows(L,path,'debuffs',true)
-      :`${hasPoi?`<p class="hint" style="margin:6px 0">This skill deals poison damage: each hit also <b>poisons</b> — ${esc(fxText(POISON_DEF))}.</p>`:''}${rot.length>1?`<p class="hint" style="margin:6px 0">Default for this piece: <b>${esc(rot.map(k=>(DKINDS[k]||{}).name).join(' → '))}</b>, one per impact in turn (its elements: ${esc(pieceElems(L.p).join(', '))}), ${DCHANCE} % chance each impact.</p>`
-        :`<p class="hint" style="margin:6px 0">Default for this piece: <b>${esc(dk.name)}</b> (${esc(pieceElems(L.p)[0]||dk.el)}) — ${esc(dk.list.map(fxText).join(', '))}, ${DCHANCE} % chance.</p>`}<button type="button" class="btn sm" data-dbcustom="1" data-lpath="${path}">Change it for this layer</button>`)
-    :(L.dbOn==null&&!dmgOn?`<p class="hint" style="margin:6px 0">Turns on by itself when this piece deals damage: ${esc(dk.name)}, ${DCHANCE} % chance.</p>`:'')}</div>
+      :`${hasPoi?`<p class="hint" style="margin:6px 0">This skill deals poison damage: each hit also <b>poisons</b> — ${esc(dbText(POISON_DEF))}.</p>`:''}${rot.length>1?`<p class="hint" style="margin:6px 0">Default for this piece: <b>${esc(rot.map(k=>(DKINDS[k]||{}).name).join(' → '))}</b>, one per impact in turn (its elements: ${esc(pieceElems(L.p).join(', '))}), ${pieceChance()} % chance each impact (T1/T2/T3/T4).</p>`
+        :`<p class="hint" style="margin:6px 0">Default for this piece: <b>${esc(dk.name)}</b> (${esc(pieceElems(L.p)[0]||dk.el)}) — ${esc(dk.list.map(b=>dbText(b)).join(', '))}, ${pieceChance()} % chance (T1/T2/T3/T4).</p>`}<button type="button" class="btn sm" data-dbcustom="1" data-lpath="${path}">Change it for this layer</button>`)
+    :(L.dbOn==null&&!dmgOn?`<p class="hint" style="margin:6px 0">Turns on by itself when this piece deals damage: ${esc(dk.name)}, ${pieceChance()} % chance (T1/T2/T3/T4).</p>`:'')}</div>
   <p class="hint" style="margin:6px 0 0">When and where the impact happens (on touch, at the end, pass through) is set in Look and motion. Statuses such as poison or frost, and buffs given when the skill is cast, are in the skill's "Status effects, buffs and debuffs".</p>`; }
 $('#layers').addEventListener('click',e=>{ const sm=e.target.closest('details.fgrp>summary'); if(!sm) return; const d=sm.parentElement, g=d.dataset.fg, now=!d.open;   // only a click by the user is remembered
   FGOPEN[g]=now; try{ localStorage.setItem('ws_fgopen',JSON.stringify(FGOPEN)); }catch(_){}
   document.querySelectorAll('#layers details.fgrp[data-fg="'+g+'"]').forEach(x=>{ if(x!==d) x.open=now; }); },true);
 $('#layers').addEventListener('click',e=>{ const fa=e.target.closest('[data-fgall]'); if(fa){ const on=fa.dataset.fgall==='1'; FGROUPS.forEach(([g])=>FGOPEN[g]=on); FGOPEN.more=on; try{ localStorage.setItem('ws_fgopen',JSON.stringify(FGOPEN)); }catch(_){}
     document.querySelectorAll('#layers details.fgrp').forEach(x=>{ x.open=on; }); return; }
-  const cu=e.target.closest('[data-dbcustom]'); if(cu&&W){ pushUndo(); const o=getRef(cu.dataset.lpath).obj; o.dbOn=1; o.debuffs=layerDebuffs(Object.assign({},o,{dbOn:1,debuffs:[]}),resolveDmg(o,cu.dataset.lpath.includes('.')),skillDtype(W)).map(b=>{ const c=Object.assign({},b); delete c.g; return c; }); LTAB.set(cu.dataset.lpath,'fx'); changed(true); return; }
+  const cu=e.target.closest('[data-dbcustom]'); if(cu&&W){ pushUndo(); const o=getRef(cu.dataset.lpath).obj; o.dbOn=1; o.debuffs=layerDebuffs(Object.assign({},o,{dbOn:1,debuffs:[]}),resolveDmg(o,cu.dataset.lpath.includes('.')),skillDtype(W)).map(b=>{ const c=Object.assign({},b); delete c.g; delete c.dk; return c; }); LTAB.set(cu.dataset.lpath,'fx'); changed(true); return; }
   const t=e.target.closest('[data-ltab]'); if(t){ LTAB.set(t.dataset.path,t.dataset.ltab); const card=t.closest('.layer'); card.querySelectorAll(':scope > .ltabs [data-ltab]').forEach(b=>b.setAttribute('aria-selected',b===t)); card.querySelectorAll(':scope > .ltp').forEach(p=>p.hidden=p.dataset.tabp!==t.dataset.ltab); return; }
   const a=e.target.closest('[data-ladd],[data-ldel]'); if(!a||!W) return; pushUndo(); const o=getRef(a.dataset.lpath).obj, ln=a.dataset.ladd||a.dataset.ll;
   o[ln]=o[ln]||[]; if(a.dataset.ladd) o[ln].push(ln==='debuffs'?{stat:'move',val:-20,secs:5,chance:100}:{stat:'dmg',val:20,secs:5,chance:100}); else o[ln].splice(+a.dataset.ldel,1);
@@ -2295,7 +2308,7 @@ $('#layers').addEventListener('change',e=>{ const el=e.target; if(!W) return;
     else { o[k]=el.checked?1:0; }
     changed(true); return; }
   if(el.dataset.lk){ pushUndo(); const o=getRef(el.dataset.lpath).obj, b=(o[el.dataset.ll]||[])[+el.dataset.li]; if(!b) return; const k=el.dataset.lk;
-    b[k]=(k==='stat'||k==='type')?el.value:(el.value===''?'':+el.value); if(k==='stat'&&el.value!=='res') delete b.type; if(k==='stat'&&BDEFVAL[el.value]!=null) b.val=(el.dataset.ll==='debuffs'&&el.value!=='frost'&&el.value!=='poison'?-1:1)*BDEFVAL[el.value]; if(k==='stat'&&el.value==='poison'){ b.secs=6; b.chance=100; } if(k==='stat'&&BSTATUS[el.value]&&el.value!=='frost'&&el.value!=='poison'){ b.val=1; b.secs=el.value==='root'?2:el.value==='paralyze'?1:0.33; } LTAB.set(el.dataset.lpath,'fx'); changed(k==='stat'); } });
+    b[k]=(k==='stat'||k==='type')?el.value:(el.value===''?'':+el.value); if(k==='stat'&&el.value!=='res') delete b.type; if(k==='stat'&&BDEFVAL[el.value]!=null) b.val=(el.dataset.ll==='debuffs'&&el.value!=='frost'&&el.value!=='poison'?-1:1)*BDEFVAL[el.value]; if(k==='stat'&&el.value==='poison'){ b.secs=6; b.chance=100; } if(k==='stat'&&BSTATUS[el.value]&&el.value!=='frost'&&el.value!=='poison'){ b.val=1; b.secs=el.value==='root'?2:el.value==='paralyze'?1:0.33; } LTAB.set(el.dataset.lpath,'fx'); changed(k==='stat'||k==='type'); } });
 function renderLayers(){
   setTimeout(renderDmg,0);
   const ls=curLayers();
@@ -2543,8 +2556,8 @@ function elFormFill(){ EW=clone(CFG); for(const x of [...EW.elements,...EW.subs]
    <div class="scroll"><table class="eltab"><thead><tr><th>Sub type</th><th>Chinese</th><th>Usual element</th><th>Colour</th><th>Piece colours</th><th></th></tr></thead><tbody>${EW.subs.map((x,i)=>`<tr><td><input data-g="subs.${i}.id" value="${esc(x.id)}"></td><td><input data-g="subs.${i}.han" value="${esc(x.han||'')}"></td><td><select data-g="subs.${i}.parent"><option value="" ${x.parent?'':'selected'}>None</option>${EW.elements.map(e=>`<option value="${esc(e.id)}" ${x.parent===e.id?'selected':''}>${esc(e.id)}</option>`).join('')}</select></td><td><input type="color" data-g="subs.${i}.hex" value="${esc(x.hex)}"></td><td><input data-g="subs.${i}.fams" value="${esc((x.fams||[]).join(', '))}"></td><td><button type="button" class="btn sm" data-delsub="${i}">Remove</button></td></tr>`).join('')}</tbody></table></div>
    <div class="row" style="margin-top:6px"><button type="button" class="btn sm" id="addSub">+ Add sub type</button><span class="status">Piece colours: ${Object.keys(FAM).join(', ')}</span></div>
    <h3 style="font-size:17px;margin-top:14px">Damage types: resistance and status on hit</h3>
-   <p class="hint" style="margin:0 0 6px">A skill deals the damage type of its sub type (or element). Here you set which resistance reduces it and what it can do to the target on each hit. Strength is the slow %, the regeneration cut % for frost, or the damage per tick (% of the hit) for poison.</p>
-   <div class="scroll"><table class="eltab"><thead><tr><th>Type</th><th>Resisted by</th><th>Status on hit</th><th>Chance %</th><th>Strength %</th><th>Seconds</th><th>Ticks</th></tr></thead><tbody>${[...EW.elements.map((x,i)=>['elements',i,x]),...EW.subs.map((x,i)=>['subs',i,x])].map(([g,i,x])=>{ const f=x.fx; return `<tr><td><b>${esc(x.id)}</b></td><td><select data-g="${g}.${i}.res">${RES.map(r=>`<option value="${r[0]}" ${x.res===r[0]?'selected':''}>${r[1]}</option>`).join('')}</select></td><td><select data-g="${g}.${i}.fx.kind">${Object.entries(FXKINDS).map(([k,n])=>`<option value="${k}" ${f.kind===k?'selected':''}>${n}</option>`).join('')}</select></td><td><input type="number" min="0" max="100" step="1" style="width:72px" data-g="${g}.${i}.fx.chance" value="${esc(f.chance??'')}"></td><td><input type="number" min="0" step="1" style="width:72px" data-g="${g}.${i}.fx.pct" value="${esc(f.pct??'')}"></td><td><input type="number" min="0" step="0.1" style="width:72px" data-g="${g}.${i}.fx.secs" value="${esc(f.secs??'')}"></td><td><input type="number" min="1" step="1" style="width:64px" data-g="${g}.${i}.fx.ticks" value="${esc(f.ticks??'')}"></td></tr>`; }).join('')}</tbody></table></div>
+   <p class="hint" style="margin:0 0 6px">A skill deals the damage type of its sub type (or element). Here you set which resistance reduces it and what it can do to the target on each hit. The numbers come from the skill level (T1–T4).</p>
+   <div class="scroll"><table class="eltab"><thead><tr><th>Type</th><th>Resisted by</th><th>Status on hit</th><th>Chance, strength and length at T1/T2/T3/T4</th></tr></thead><tbody>${[...EW.elements.map((x,i)=>['elements',i,x]),...EW.subs.map((x,i)=>['subs',i,x])].map(([g,i,x])=>{ const f=x.fx; return `<tr><td><b>${esc(x.id)}</b></td><td><select data-g="${g}.${i}.res">${RES.map(r=>`<option value="${r[0]}" ${x.res===r[0]?'selected':''}>${r[1]}</option>`).join('')}</select></td><td><select data-g="${g}.${i}.fx.kind">${Object.entries(FXKINDS).map(([k,n])=>`<option value="${k}" ${f.kind===k?'selected':''}>${n}</option>`).join('')}</select></td><td class="hint">${f.kind&&f.kind!=='none'?esc((dbKind(f.kind).hit||[100]).join('/')+' %: '+dbText({stat:f.kind==='slow'?'move':f.kind})):''}</td></tr>`; }).join('')}</tbody></table></div>
    <h3 style="font-size:17px;margin-top:14px">Instinct rules</h3>
    <div class="form">${[['main','One main element matches'],['dual','Both main elements match (dual-element skill)'],['sub','Each matching sub type (stacks)']].map(([k,l])=>`<label class="w2">${l}<span class="row"><span>MP ×</span><input type="number" step="0.05" min="0" data-g="rules.${k}.mp" value="${R[k].mp}" style="width:90px"><span>damage ×</span><input type="number" step="0.05" min="0" data-g="rules.${k}.dmg" value="${R[k].dmg}" style="width:90px"></span></label>`).join('')}</div>`;
   $('#elMsg').textContent=''; }
@@ -2711,7 +2724,7 @@ function layerBrief(L,child){ if(!L||!L.p) return ''; const d=DEL[L.d]?DEL[L.d].
   const where=[L.from?'from '+L.from:'',L.to?'to '+L.to:'',L.pos?L.pos:'',L.life==='dur'?'stays '+(L.dur||1500)+' ms':L.life==='end'?'until the skill ends':''].filter(Boolean).join(', ');
   const seen=isRide(L), R=seen?{x:0}:resolveDmg(L,child), FR=seen?null:resolveFriend(L), fx=[];
   if(R.x>0&&!R.noDmg) fx.push(`${R.type==='aoe'?'area':R.pass?'pass-through':'single-target'} damage ${R.share}%${R.x>1?' ×'+R.x:''}${L.ptype?' ('+L.ptype+')':''}`);
-  { const DB=seen?[]:layerDebuffs(L,R); if(DB.length) fx.push('debuffs enemies '+(+L.dbOn===1&&(L.debuffs||[]).length?DB.map(fxText).join(', '):(DB.some(b=>b.stat==='poison')?'poison + ':'')+(pieceKinds(L.p).length>1?pieceKinds(L.p).map(k=>(DKINDS[k]||{}).name).join(' → ')+' in turn, one per impact ('+DCHANCE+'% chance)':(DKINDS[pieceDkind(L.p)]||{}).name+' ('+DB.map(fxText).join(', ')+')'))); }
+  { const DB=seen?[]:layerDebuffs(L,R); if(DB.length) fx.push('debuffs enemies '+(+L.dbOn===1&&(L.debuffs||[]).length?DB.map(b=>dbText(b)+(+b.chance<100?' ('+b.chance+'% chance)':'')).join(', '):(DB.some(b=>b.stat==='poison')?'poison + ':'')+(pieceKinds(L.p).length>1?pieceKinds(L.p).map(k=>(DKINDS[k]||{}).name).join(' → ')+' in turn, one per impact ('+pieceChance()+'% chance)':(DKINDS[pieceDkind(L.p)]||{}).name+' ('+DB.map(b=>dbText(b)).join(', ')+', '+pieceChance()+'% chance)'))); }
   if(FR){ const who=FR.single?'one friend':'friends in its area'; if(FR.share>0) fx.push(`heals ${who} ${FR.share}%${FR.x>1?' ×'+FR.x:''}`); if((FR.buffs||[]).length) fx.push(`buffs ${who} `+FR.buffs.map(fxText).join(', ')); }
   const say=ls=>ls.map(h=>layerBrief(h,true)).filter(Boolean), kids=say(onHits(L)), more=(L.hit||[]).filter(h=>isDrop(h)||isRide(h)).map(h=>(isDrop(h)?`every ${dropGap(h)} ms on its way → `:'moving along → ')+layerBrief(h,true)).join('; ');
   return `${n}${pieceName(L.p)}, ${d}${where?' ('+where+')':''}${L.tint?', tinted '+L.tint:''}: ${fx.length?fx.join('; '):'visual only'}${kids.length?'; on impact → '+kids.join(' + '):''}${more?'; '+more:''}`; }
@@ -2719,7 +2732,7 @@ function skillBrief(K){ if(!K) return ''; const lines=[`${K.name||'(unnamed)'} [
   if(K.effect||K.desc) lines.push('  Idea: '+String(K.effect||K.desc).replace(/\s+/g,' ').slice(0,200));
   const fxOn=Object.entries(K.fx||{}).filter(([,o])=>o&&o.on).map(([k,o])=>k+(o.pct!=null?' '+o.pct+'%':'')+(o.secs!=null?' '+o.secs+'s':'')+(o.chance!=null&&+o.chance<100?' ('+o.chance+'% chance)':''));
   if(fxOn.length) lines.push('  On every hit (skill status): '+fxOn.join(', '));
-  if((K.buffs||[]).length) lines.push('  Skill buffs: '+K.buffs.map(b=>`${BWHO[b.who]||b.who}: ${fxText(b)}`).join('; '));
+  if((K.buffs||[]).length) lines.push('  Skill buffs: '+K.buffs.map(b=>`${BWHO[b.who]||b.who}: ${b.who==='enemy'?dbText(b):fxText(b)}`).join('; '));
   (K.tiers||[]).forEach((ls,t)=>{ if(!ls||!ls.length) return; let F=0; try{ F=skillModel(K,t).M.F; }catch(e){}
     lines.push(`  T${t+1}${tierName(K,t)?' «'+tierLabel(K,t)+'»':''}${cdOf(K,t)?' (cooldown '+cdOf(K,t)+' s)':''}${F?' [damage factor '+F.toFixed(2)+']':''}: `+(DB_T=skillDtype(K),ls).map(L=>layerBrief(L,false)).filter(Boolean).join(' | ')); });
   return lines.join('\n'); }
@@ -2746,8 +2759,8 @@ function heroStats(race,lv,pt){ const R=RACES[race]||RACES.nhan, L=Math.max(1,Ma
 const tierForLevel=lv=>lv>=75?3:lv>=50?2:lv>=25?1:0;
 const mpCost=(K,t)=>mpOf(K,t);
 // skill level 1-10 (team game): T1 at 1, T2 at 3, T3 at 6, T4 at 10. Inside a T each level adds damage and heals (+10 %),
-// cuts the cooldown (-5 %, at most -40 %) and costs a little more MP (+5 %); every level also strengthens buffs and debuffs (+6 %)
-// and makes them last longer (+4 %).
+// cuts the cooldown (-5 %, at most -40 %) and costs a little more MP (+5 %); every level also strengthens buffs (+6 %)
+// and makes them last longer (+4 %). Debuffs follow the T instead (DEBUFFS).
 const SL_START=[1,3,6,10];
 const slTier=sl=>sl>=10?3:sl>=6?2:sl>=3?1:0;
 function slMult(sl){ sl=Math.max(1,Math.min(10,Math.round(+sl||1))); const t=slTier(sl), r=sl-SL_START[t]; return {dmg:1+0.10*r,cd:Math.max(0.6,1-0.05*r),mp:1+0.05*r,em:1+0.06*(sl-1),dm:1+0.04*(sl-1)}; }
@@ -2844,7 +2857,7 @@ const ARENA={on:false,paused:true,units:[],cfg:{A:[],B:[]},events:[],over:'',
         if(heals?m:now>=(s.activeUntil||0)) return {j,tgt:m||u}; } }   // a pure buff is not recast while it is still up
     return null; },
   cast(u,j,tgt,now,T){ const s=u.skills[j], K=s.K, S=Object.create(u.side);   // one side object per cast: its pieces keep this skill's numbers
-    S.info={power:(+K.power||100)*(s.m?s.m.dmg:1),lv:s.tier,inst:1,dtype:skillDtype(K),fx:K.fx||{},buffs:K.buffs||[],sid:K.id+'@'+u.id,em:s.m?s.m.em:1,dm:s.m?s.m.dm:1};
+    S.info={power:(+K.power||100)*(s.m?s.m.dmg:1),lv:s.tier,dlv:s.lvl??s.tier,inst:1,dtype:skillDtype(K),fx:K.fx||{},buffs:K.buffs||[],sid:K.id+'@'+u.id,em:s.m?s.m.em:1,dm:s.m?s.m.dm:1};
     S.main=tgt; u.state='atk'; u.st0=now; u.stat.casts++; u.stat.used[j]++; u.mp-=s.mp; u.stat.mpUsed+=s.mp;
     applyBuffs(u,'self',now,S.info,S); for(const m of S.mates()) applyBuffs(m,'team',now,S.info,S);
     const ls=tie(expandCombos(clone((K.tiers||[])[s.tier]||[]))).filter(l=>l&&l.d!=='dash');
@@ -2865,7 +2878,7 @@ const ARENA={on:false,paused:true,units:[],cfg:{A:[],B:[]},events:[],over:'',
       if(F.poison){ for(const P of F.poison){ while(P.left>0&&now>=P.next&&alive(u)){ P.left--; P.next+=P.int; dot(u,P,now); } } F.poison=F.poison.filter(P=>P.left>0); if(!F.poison.length) F.poison=null; if(!alive(u)) continue; }
       friendTicks(u,now); buffTick(u,now); if(!alive(u)) continue;
       // natural regeneration (frost and healing received apply to HP)
-      const fz=F.frost&&now<F.frost.until?Math.max(0,1-F.frost.pct/100):1;
+      const fz=frostLeft(u,now);
       u.hp=Math.min(u.max,u.hp+u.hs.hpr*dt*healEff(u,now)/100); u.mp=Math.min(u.mpMax,u.mp+u.hs.mpr*dt*fz);
       pullDrift(u,now,dt); if(F.stun&&now<F.stun) continue;
       if(this.over){ if(u.state!=='stand'){ u.state='stand'; u.st=now; } continue; }
@@ -2908,7 +2921,7 @@ const ARENA={on:false,paused:true,units:[],cfg:{A:[],B:[]},events:[],over:'',
       <div class="scroll"><table class="eltab" style="margin-top:8px"><thead><tr><th>Hero</th><th>Race · Lv</th><th>Lực/Trí/Mẫn</th><th>HP</th><th>MP</th><th>P.atk / M.dmg</th><th>P.res / M.res</th><th>Range · speed · casts/s</th><th>Crit % · crit dmg %</th><th>Skills (casts) in order</th><th>Normal attacks</th><th>Damage dealt</th><th>Healing done</th><th>Buffs / debuffs given</th><th>Damage taken</th><th>Active effects</th></tr></thead><tbody>
       ${this.units.map(u=>{ const B=(u.fx.buffs||[]).filter(b=>now<b.until), st=u.hs; return `<tr><td style="color:${u.team==='A'?'#7fc8ff':'#ff8a8a'}">${u.id}${u.state==='die'?' ✝':''}</td><td>${u.mob?esc(u.name):RACES[u.race].name} · ${u.lv}</td><td>${u.pt.str}/${u.pt.int}/${u.pt.agi}</td><td>${f(u.hp)}/${u.max}</td><td>${f(u.mp)}/${u.mpMax}</td><td>${f(st.patk)} / ${f(st.matk)}</td><td>${f(st.pres)}% / ${f(st.mres)}%</td><td>${f(st.range)} · ${f(st.move)} · ${f1(this.aspd(u,now))}</td><td>${(()=>{ const C=critOf(u,now); return Math.round(C.c)+'% · '+Math.round(C.d)+'%'+(u.stat.crits?' ('+u.stat.crits+' crits)':''); })()}</td>
         <td>${u.skills.map((s,j)=>`${j+1}. <span title="${esc(this.brief(s.K))}">${esc(s.K.name)}</span> T${s.tier+1} (${u.stat.used[j]}, ${s.mp} MP${cdOf(s.K,s.tier)?', cd '+cdOf(s.K,s.tier)+' s':''}${this.isSupport(s.K)?'':', '+(s.K.atk==='melee'?'melee '+MELEE_REACH:'reach '+Math.round(this.reachFor(u,s,now)))+' px'})`).join('<br>')}</td><td>${u.stat.attacks}</td><td>${f(u.stat.dmg)}</td><td>${f(u.stat.heal)}${u.stat.regen>=1?` <span class="hint">(+${f(u.stat.regen)} regen received)</span>`:''}</td><td>${u.stat.buffs} / ${u.stat.debuffs}</td><td>${f(u.stat.taken)}</td>
-        <td>${B.map(b=>`${b.val>0?'▲+':'▼'}${b.val}${b.stat==='res'?' res':'% '+BSHORT[b.stat]}`).join(', ')}${u.fx.frost&&now<u.fx.frost.until?' ❄':''}${u.fx.poison?' ☠':''}</td></tr>`; }).join('')}</tbody></table></div>
+        <td>${B.map(b=>`${b.val>0?'▲+':'▼'}${b.val}${b.stat==='res'?' res':'% '+BSHORT[b.stat]}`).join(', ')}${hasDebuff(u,'frost',now)?' ❄':''}${u.fx.poison?' ☠':''}</td></tr>`; }).join('')}</tbody></table></div>
       ${this.staticHtml()}`; },
   brief(K){ const M=this._bm||(this._bm=new WeakMap()); if(!M.has(K)) M.set(K,skillBrief(K)); return M.get(K); },
   // the parts that do not change during a battle are made once per line-up
@@ -3089,7 +3102,7 @@ const GAME={pid:'',name:'',code:'',room:null,players:{},me:null,unsub:[],showing
     return `<details style="margin-top:12px"><summary class="hint">How the game works (numbers)</summary><div class="hint">
       <p>Each turn: ${c.income} gold, plus 1 per 10 gold you hold (at most ${c.interestMax}), plus ${c.winGold} for a win or ${c.loseGold} for a loss. The shop shows ${c.shopN} random skills; buy up to ${c.buyMax} a turn (3 gold each). A new shop costs ${c.reroll}. Buying a skill you own raises its level by one (up to 10). Selling gives back 60 % of its price × its level. Each hero holds 3 skills, used in order.</p>
       <p>Heroes get ${c.turnExp} exp each turn and ${c.killExp} + 2 × the victim's level for each kill. A level needs 20 + 10 × level exp and gives 1 attribute point. The losing side loses 5 + 2 per hero still standing on the winning side; the game ends when a side has no life left or after the last turn. A battle stops after ${c.battleSecs} s: the side with more HP left wins.</p>
-      <div class="scroll"><table class="eltab"><thead><tr><th>Skill level</th><th>Uses</th><th>Damage and heals</th><th>Cooldown</th><th>MP cost</th><th>Buff/debuff strength</th><th>Buff/debuff length</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <div class="scroll"><table class="eltab"><thead><tr><th>Skill level</th><th>Uses</th><th>Damage and heals</th><th>Cooldown</th><th>MP cost</th><th>Buff strength</th><th>Buff length</th></tr></thead><tbody>${rows}</tbody></table></div>
       <p>Damage includes the T's own step (×1, 1.35, 1.8, 2.4); the T also changes the animation, its pieces and its cooldown. A skill without art for a T keeps its last T's look but gets that T's strength.</p></div></details>`; } };
 GAME.init();
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-gm]'); if(!b) return; const a=b.dataset.gm;
@@ -3277,7 +3290,7 @@ function battleUI(){ const sv=k=>{ try{ return localStorage.getItem('ws_b_'+k); 
   $('#bMore').addEventListener('click',()=>setCount(TG.length+1)); $('#bLess').addEventListener('click',()=>setCount(TG.length-1));
   { let c=3; try{ c=+localStorage.getItem('ws_b_count')||3; }catch(e){} setCount(c); }
   setInterval(()=>{ if(view!=='skills') return; const now=performance.now();
-    $('#bTargets').innerHTML=TG.map((q,k)=>`<div>#${k+1} · ${q.state==='die'||q.state==='gone'?'defeated':Math.max(0,Math.round(q.hp))+' HP · '+Math.round(q.mp||0)+' MP'} · resist ${RES.map(([k,n,c])=>{ const r=resOf(q,k,now), low=q.fx.rd[k]&&now<q.fx.rd[k].until; return `<span style="color:${c}">${n} ${r}%${low?' ↓':''}</span>`; }).join(', ')}</div>`).join(''); },400); }
+    $('#bTargets').innerHTML=TG.map((q,k)=>`<div>#${k+1} · ${q.state==='die'||q.state==='gone'?'defeated':Math.max(0,Math.round(q.hp))+' HP · '+Math.round(q.mp||0)+' MP'} · resist ${RES.map(([k,n,c])=>{ const r=resOf(q,k,now), low=buffSum(q,'res',now,k)<0; return `<span style="color:${c}">${n} ${r}%${low?' ↓':''}</span>`; }).join(', ')}</div>`).join(''); },400); }
 ATK_OF=()=>({kind:(SK0()&&SK0().atk)||'range',range:(SK0()&&SK0().range)||400});
 function initCasters(){ (D.casters||[]).forEach(c=>CASTERS[c.id]=c); setTimeout(initAllies,0); (D.enemies||[]).forEach(c=>{ ENEMIES[c.id]=c; enemyImg(c.id); });
   $('#caster').innerHTML='<option value="">Stick figure</option>'+(D.casters||[]).map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');

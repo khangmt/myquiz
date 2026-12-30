@@ -107,6 +107,12 @@ no release. **File > Load backup** reads a file made by **Download backup**.
 The workshop and the arena are plain files in `web/public`. `pnpm build` adds a version to the addresses of the
 scripts they load (`web/vite.config.ts`), so browsers and Cloudflare never serve an old script after a release.
 
+Every debuff has four levels, one per skill level T1–T4: `crates/battle/data/debuffs.json` sets its strength, length and
+chance, and the most it can take away. The same debuff at the same level renews itself, whichever skill gives it; different
+levels run side by side and add up to that cap. `DEBUFFS` in `workshop.js` is a copy for the preview, and a test compares the
+two. After changing the numbers, look at `cargo run --release -p myquiz-battle --example debuffs` (time stunned and poisoned)
+and write `win_rates.json` again (`examples/win_rates.rs`).
+
 A piece attached to another one plays at each impact, every so many ms while the piece above it moves, or moves along
 with it (**When it plays**, saved as `when`: empty, `every` with `evMs`, or `with` with `ldx` / `ldy`). A companion is only
 seen; to make it hit, attach a piece to it that plays every so many ms.

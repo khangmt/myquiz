@@ -154,7 +154,7 @@ fn a_summoned_beast_runs_to_its_target_before_it_bites() {
         text.starts_with("360% physical damage in 24 hits"),
         "{text}"
     );
-    assert!(text.contains("5% chance: paralyze for 1s"), "{text}");
+    assert!(text.contains("4% chance: paralyze for 0.6s"), "{text}");
 }
 
 /// The game pack's beasts, NPCs, bosses and trees: the page's list (`web/public/skills/pack-pieces.json`, the art) and the

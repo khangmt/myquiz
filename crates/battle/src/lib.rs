@@ -4,6 +4,7 @@
 //! quiz games, turn-based mini games, servers. No dependencies; it also builds to WebAssembly.
 //!
 //! * [`data`] loads the game data (skills, combos, pieces, elements, races, beast presets, maps).
+//! * [`debuff`] has the four levels of every debuff and their caps.
 //! * [`skill`] compiles a skill's pieces into timed effects.
 //! * [`arena`] runs a battle between two teams (the auto battle that the team game / autochess uses).
 //! * [`game`] has the team game rules (gold, experience, skill levels, the seeded shop).
@@ -33,6 +34,7 @@ pub mod api;
 pub mod arena;
 pub mod combat;
 pub mod data;
+pub mod debuff;
 pub mod game;
 pub mod json;
 pub mod publish;

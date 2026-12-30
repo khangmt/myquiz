@@ -9,11 +9,12 @@
 
 use crate::combat;
 use crate::data::Data;
+use crate::debuff;
 use crate::json::{num, obj, st, Value};
 use crate::rng::Rng;
 use crate::skill::{self, Aim, Debuffs, Fx, Layer, Skill};
 use crate::stats::{self, HeroStats, Points};
-use crate::unit::{gdist, Buff, Poison, Slot, State, Status, Unit, UnitStats};
+use crate::unit::{gdist, Buff, Slot, State, Status, Unit, UnitStats};
 use std::collections::HashMap;
 use std::rc::Rc;
 
@@ -84,6 +85,8 @@ struct Cast {
     lvm: f64,
     em: f64,
     dm: f64,
+    /// the level of its debuffs (0-3 = T1-T4)
+    lvl: usize,
     main: Option<usize>,
     key: String,
     basic: bool,
@@ -375,6 +378,7 @@ impl<'d> Arena<'d> {
                     m_cd: m.1,
                     m_em: m.3,
                     m_dm: m.4,
+                    lvl: want.min(3),
                     bite: false,
                     cd: None,
                     active_until: 0.0,
@@ -431,6 +435,7 @@ impl<'d> Arena<'d> {
                 next_cast: 0.0,
                 basic: None,
                 nfx_debuffs: vec![],
+                lvl: 0,
                 nfx_buffs: vec![],
                 melee_r: 60.0,
                 tag: h.tag.clone(),
@@ -1124,11 +1129,14 @@ impl<'d> Arena<'d> {
         let mut ticks = vec![];
         {
             let u = &mut self.units[i];
+            // all poisons together deal at most the cap (% of max HP per second)
+            let rate: f64 = u.fx.poison.iter().map(|p| p.per * 1000.0 / p.int).sum();
+            let k = (u.max * debuff::cap("poison") / 100.0 / rate.max(1e-9)).min(1.0);
             for p in u.fx.poison.iter_mut() {
                 while p.left > 0 && now >= p.next {
                     p.left -= 1;
                     p.next += p.int;
-                    ticks.push((p.per, p.by));
+                    ticks.push((p.per * k, p.by));
                 }
             }
             u.fx.poison.retain(|p| p.left > 0);
@@ -1148,11 +1156,7 @@ impl<'d> Arena<'d> {
             return;
         }
         let u = &mut self.units[i];
-        let fz =
-            u.fx.frost
-                .filter(|f| now < f.1)
-                .map(|f| (1.0 - f.0 / 100.0).max(0.0))
-                .unwrap_or(1.0);
+        let fz = u.frost_left(now);
         let he = u.heal_eff(now);
         u.hp = (u.hp + u.hs.hpr * dts * he / 100.0).min(u.max);
         u.mp = (u.mp + u.hs.mpr * dts * fz).min(u.mp_max);
@@ -1323,6 +1327,7 @@ impl<'d> Arena<'d> {
     }
 
     /// Puts a list of buffs or debuffs on a unit (the page's `applyList`): chance rolls (one per group), statuses, stat changes.
+    /// With a level (`lvl`, 0-3) the debuffs follow [`crate::debuff`]; without one they are as written, times `em` and `dm`.
     pub fn apply_list(
         &mut self,
         q: usize,
@@ -1332,6 +1337,7 @@ impl<'d> Arena<'d> {
         raw: f64,
         em: f64,
         dm: f64,
+        lvl: Option<usize>,
         by: Option<usize>,
         at: (f64, f64),
     ) {
@@ -1344,6 +1350,7 @@ impl<'d> Arena<'d> {
             }
             b.secs *= dm;
             if b.val == 0.0
+                && lvl.is_none()
                 && !matches!(
                     b.stat.as_str(),
                     "flinch" | "paralyze" | "root" | "frost" | "poison" | "pull"
@@ -1365,6 +1372,13 @@ impl<'d> Arena<'d> {
             if !ok || !self.units[q].alive() {
                 continue;
             }
+            if let Some(lv) = lvl {
+                if debuff::kind(&b0.stat, &b0.typ).is_some() {
+                    b = debuff::at(b0, lv);
+                }
+            }
+            // same type and level = the same debuff, whoever gives it
+            let own = |stat: &str, typ: &str| lvl.map(|lv| format!("T{lv}|{stat}|{typ}"));
             let kind = if foe { "debuff" } else { "buff" };
             match b.stat.as_str() {
                 "poison" => {
@@ -1373,17 +1387,9 @@ impl<'d> Arena<'d> {
                     }
                     let tk = b.secs.round().max(1.0) as u32;
                     let iv = combat::tick_interval(tk as f64, b.secs);
-                    let k = format!("{key}|poison");
-                    let u = &mut self.units[q];
-                    u.fx.poison.retain(|p| p.key != k);
-                    u.fx.poison.push(Poison {
-                        key: k,
-                        per: raw * b.val / tk as f64 / 100.0,
-                        left: tk,
-                        int: iv,
-                        next: now + iv,
-                        by,
-                    });
+                    let k = own("poison", "").unwrap_or_else(|| format!("{key}|poison"));
+                    let per = raw * b.val / tk as f64 / 100.0;
+                    self.units[q].poison_hit(k, per, tk, iv, now, by);
                 }
                 "pull" => {
                     self.units[q].fx.pull = Some((
@@ -1394,15 +1400,25 @@ impl<'d> Arena<'d> {
                     ));
                 }
                 "flinch" | "paralyze" => {
-                    self.units[q].set_stun(b.secs.max(0.1), &b.stat, now);
-                }
-                "frost" => {
-                    self.units[q].fx.frost =
-                        Some((b.val.min(100.0).max(0.0), now + b.secs.max(0.1) * 1000.0));
+                    if !self.units[q].stun_hit(b.secs.max(0.1), &b.stat, now) {
+                        continue;
+                    }
                 }
                 _ => {
-                    let val = if b.stat == "root" { -1.0 } else { b.val };
-                    let k = format!("{key}#{i}");
+                    let mut until = now + b.secs.max(0.1) * 1000.0;
+                    let val = match b.stat.as_str() {
+                        "root" => {
+                            let Some(t) = self.units[q].root_hit(b.secs.max(0.1), now) else {
+                                continue;
+                            };
+                            // a shorter root never cuts a longer one: they are separate entries
+                            until = t;
+                            -1.0
+                        }
+                        "frost" => -b.val.clamp(0.0, 100.0),
+                        _ => b.val,
+                    };
+                    let k = own(&b.stat, &b.typ).unwrap_or_else(|| format!("{key}#{i}"));
                     let u = &mut self.units[q];
                     u.fx.buffs.retain(|x| x.key != k && now < x.until);
                     u.fx.buffs.push(Buff {
@@ -1410,7 +1426,8 @@ impl<'d> Arena<'d> {
                         stat: b.stat.clone(),
                         typ: b.typ.clone(),
                         val,
-                        until: now + b.secs.max(0.1) * 1000.0,
+                        until,
+                        leveled: lvl.is_some() && b.stat != "root",
                     });
                     u.sync_max(now);
                 }
@@ -1447,6 +1464,7 @@ impl<'d> Arena<'d> {
             lvm: combat::level_mult(s.tier as f64),
             em: s.m_em,
             dm: s.m_dm,
+            lvl: s.lvl,
             main: Some(tgt),
             key: format!("{}@{}", s.k.id, self.units[i].id),
             basic: false,
@@ -1477,6 +1495,7 @@ impl<'d> Arena<'d> {
                 0.0,
                 s.m_em,
                 s.m_dm,
+                None,
                 Some(i),
                 (0.0, 0.0),
             );
@@ -1491,6 +1510,7 @@ impl<'d> Arena<'d> {
                     0.0,
                     s.m_em,
                     s.m_dm,
+                    None,
                     Some(i),
                     (0.0, 0.0),
                 );
@@ -1563,7 +1583,7 @@ impl<'d> Arena<'d> {
                 let nb = self.units[i].nfx_buffs.clone();
                 if !nb.is_empty() {
                     let k = format!("nfxb|{}", self.units[i].id);
-                    self.apply_list(i, &nb, &k, false, 0.0, 1.0, 1.0, Some(i), (0.0, 0.0));
+                    self.apply_list(i, &nb, &k, false, 0.0, 1.0, 1.0, None, Some(i), (0.0, 0.0));
                 }
                 let c = Rc::new(Cast {
                     by: i,
@@ -1573,6 +1593,7 @@ impl<'d> Arena<'d> {
                     lvm: 1.0,
                     em: 1.0,
                     dm: 1.0,
+                    lvl: self.units[i].lvl,
                     main: Some(foe),
                     key: format!("{}@{}", b.id, self.units[i].id),
                     basic: true,
@@ -1622,6 +1643,7 @@ impl<'d> Arena<'d> {
                     lvm: 1.0,
                     em: 1.0,
                     dm: 1.0,
+                    lvl: self.units[i].lvl,
                     main: Some(foe),
                     key: format!("{}@{}", b.id, self.units[i].id),
                     basic: true,
@@ -1653,6 +1675,7 @@ impl<'d> Arena<'d> {
                     raw,
                     1.0,
                     1.0,
+                    Some(self.units[i].lvl),
                     Some(i),
                     (self.units[foe].x, self.units[foe].y),
                 );
@@ -1666,6 +1689,7 @@ impl<'d> Arena<'d> {
                     0.0,
                     1.0,
                     1.0,
+                    None,
                     Some(i),
                     (0.0, 0.0),
                 );
@@ -2703,7 +2727,7 @@ impl<'d> Arena<'d> {
                     Debuffs::Default(kd) => skill::dkind(kd)
                         .into_iter()
                         .map(|mut b| {
-                            b.chance = skill::DCHANCE;
+                            b.chance = debuff::table().piece_chance[c.lvl.min(3)];
                             b.group = format!("def-{kd}");
                             b
                         })
@@ -2715,28 +2739,29 @@ impl<'d> Arena<'d> {
             }
             if !list.is_empty() {
                 let key = format!("{}|{}", c.key, l.piece);
-                self.apply_list(q, &list, &key, true, raw, c.em, c.dm, Some(c.by), at);
+                self.apply_list(
+                    q,
+                    &list,
+                    &key,
+                    true,
+                    raw,
+                    c.em,
+                    c.dm,
+                    Some(c.lvl),
+                    Some(c.by),
+                    at,
+                );
             }
-            let kind = tf.get("kind").s().to_string();
-            if raw > 0.0
-                && !matches!(kind.as_str(), "" | "none" | "poison")
-                && self.rng.roll(tf.get("chance").f(0.0))
-            {
-                let secs = tf.get("secs").f(1.0);
-                match kind.as_str() {
-                    "flinch" | "paralyze" | "stun" => self.units[q].set_stun(secs, &kind, now),
-                    "slow" => {
-                        self.units[q].fx.slow =
-                            Some((tf.get("pct").f(30.0).min(90.0), now + secs * 1000.0))
-                    }
-                    "frost" => {
-                        self.units[q].fx.frost = Some((tf.get("pct").f(50.0), now + secs * 1000.0))
-                    }
-                    _ => {}
-                }
+            // the effect of the damage type, at the chance of its level (poison is in the list above)
+            let kind = tf.get("kind").s();
+            if raw > 0.0 && !matches!(kind, "" | "none" | "poison") {
+                let ch = debuff::kind(kind, "")
+                    .and_then(|k| k.hit)
+                    .map_or(tf.get("chance").f(0.0), |h| h[c.lvl.min(3)]);
+                self.status_hit(c, q, kind, "", ch, raw);
             }
-            if l.flinch > 0.0 && self.rng.roll(l.flinch) {
-                self.units[q].set_stun(l.flinch_s, "flinch", now);
+            if l.flinch > 0.0 {
+                self.status_hit(c, q, "flinch", "", l.flinch, raw);
             }
             self.skill_fx(c, q, raw);
             let eb: Vec<Fx> =
@@ -2747,7 +2772,18 @@ impl<'d> Arena<'d> {
                     .collect();
             if !eb.is_empty() {
                 let key = c.key.clone();
-                self.apply_list(q, &eb, &key, true, raw, c.em, c.dm, Some(c.by), at);
+                self.apply_list(
+                    q,
+                    &eb,
+                    &key,
+                    true,
+                    raw,
+                    c.em,
+                    c.dm,
+                    Some(c.lvl),
+                    Some(c.by),
+                    at,
+                );
             }
         }
         // sub-pieces play where it hit: an area piece at its centre, a single piece on the one it hit (else on the spot)
@@ -2770,55 +2806,57 @@ impl<'d> Arena<'d> {
         }
     }
 
-    /// A skill's own effects on hit (`fx`: poison, slow, flinch, stun, frost, resdown).
+    /// A skill's own effects on hit (`fx`: poison, slow, flinch, stun, frost, resdown): the chance is the skill's, the
+    /// strength and length are the level's.
     fn skill_fx(&mut self, c: &Cast, q: usize, raw: f64) {
-        let fx = &c.k.fx;
-        if fx.is_null() {
-            return;
+        for (k, stat) in [
+            ("poison", "poison"),
+            ("slow", "move"),
+            ("flinch", "flinch"),
+            ("stun", "paralyze"),
+            ("frost", "frost"),
+            ("resdown", "res"),
+        ] {
+            let e = c.k.fx.get(k);
+            if e.get("on").truthy() {
+                let typ = if stat == "res" {
+                    e.get("type").str_or("phys")
+                } else {
+                    String::new()
+                };
+                self.status_hit(c, q, stat, &typ, e.get("chance").f(100.0), raw);
+            }
         }
-        let now = self.t;
-        let on = |k: &str| fx.get(k).get("on").truthy();
-        if on("poison") && raw > 0.0 && self.rng.roll(fx.get("poison").get("chance").f(100.0)) {
-            let p = fx.get("poison");
-            let tk = p.get("ticks").f(6.0).max(1.0) as u32;
-            let iv = combat::tick_interval(tk as f64, p.get("secs").f(3.3));
-            let k = format!("{}|extra", c.key);
-            self.units[q].fx.poison.retain(|p| p.key != k);
-            self.units[q].fx.poison.push(Poison {
-                key: k,
-                per: raw * p.get("pct").f(30.0) / 100.0,
-                left: tk,
-                int: iv,
-                next: now + iv,
-                by: Some(c.by),
-            });
+    }
+
+    /// One debuff of the cast's level on a unit, at a chance.
+    fn status_hit(&mut self, c: &Cast, q: usize, stat: &str, typ: &str, chance: f64, raw: f64) {
+        let mut b = Fx::new(
+            match stat {
+                "slow" => "move",
+                "stun" => "paralyze",
+                s => s,
+            },
+            1.0,
+            1.0,
+        );
+        b.chance = chance;
+        if !typ.is_empty() {
+            b.typ = typ.into();
         }
-        if on("slow") && self.rng.roll(fx.get("slow").get("chance").f(100.0)) {
-            self.units[q].fx.slow = Some((
-                fx.get("slow").get("pct").f(40.0).min(90.0),
-                now + fx.get("slow").get("secs").f(2.0) * 1000.0,
-            ));
-        }
-        if on("flinch") && self.rng.roll(fx.get("flinch").get("chance").f(100.0)) {
-            self.units[q].set_stun(fx.get("flinch").get("secs").f(0.33), "flinch", now);
-        }
-        if on("stun") && self.rng.roll(fx.get("stun").get("chance").f(100.0)) {
-            self.units[q].set_stun(fx.get("stun").get("secs").f(1.0), "stun", now);
-        }
-        if on("frost") && self.rng.roll(fx.get("frost").get("chance").f(100.0)) {
-            self.units[q].fx.frost = Some((
-                fx.get("frost").get("pct").f(50.0),
-                now + fx.get("frost").get("secs").f(3.0) * 1000.0,
-            ));
-        }
-        if on("resdown") && self.rng.roll(fx.get("resdown").get("chance").f(100.0)) {
-            let r = fx.get("resdown");
-            self.units[q].fx.rd.push((
-                r.get("type").str_or("phys"),
-                r.get("pct").f(20.0),
-                now + r.get("secs").f(8.0) * 1000.0,
-            ));
-        }
+        let at = (self.units[q].x, self.units[q].y);
+        self.apply_list(
+            q,
+            &[b],
+            &c.key,
+            true,
+            raw,
+            1.0,
+            1.0,
+            Some(c.lvl),
+            Some(c.by),
+            at,
+        );
     }
 
     /// The friend part of a piece: heals (share % of a hit) and buffs friends in its area (or one friend).
@@ -2860,7 +2898,18 @@ impl<'d> Arena<'d> {
             }
             if !f.buffs.is_empty() {
                 let key = format!("{}|{}|f", c.key, l.piece);
-                self.apply_list(q, &f.buffs, &key, false, 0.0, c.em, c.dm, Some(c.by), at);
+                self.apply_list(
+                    q,
+                    &f.buffs,
+                    &key,
+                    false,
+                    0.0,
+                    c.em,
+                    c.dm,
+                    None,
+                    Some(c.by),
+                    at,
+                );
             }
         }
     }
@@ -2998,6 +3047,7 @@ impl<'d> Arena<'d> {
             next_cast: 0.0,
             basic,
             nfx_debuffs: skill::fx_list(nfx.get("debuffs")),
+            lvl: c.lvl,
             nfx_buffs: skill::fx_list(nfx.get("buffs")),
             melee_r,
             tag: String::new(),
@@ -3055,6 +3105,7 @@ impl<'d> Arena<'d> {
                     m_cd: 1.0,
                     m_em: 1.0,
                     m_dm: 1.0,
+                    lvl: lv.min(3),
                     bite: true,
                     cd: Some(bite.get("cd").f(BITE_CD)),
                     active_until: 0.0,
@@ -3115,6 +3166,7 @@ impl<'d> Arena<'d> {
                 m_cd: 1.0,
                 m_em: 1.0,
                 m_dm: 1.0,
+                lvl: want.min(3),
                 bite: false,
                 cd: None,
                 active_until: 0.0,

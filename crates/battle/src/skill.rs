@@ -60,7 +60,8 @@ pub fn fx_list(v: &Value) -> Vec<Fx> {
     v.arr().iter().filter_map(Fx::from).collect()
 }
 
-/// The default debuff of each kind (the page's `DKINDS`); pieces give it at `DCHANCE` % when they hit.
+/// The default debuff of each kind (the page's `DKINDS`); pieces give it when they hit, at the chance, strength and
+/// length of the cast's level ([`crate::debuff`]; the numbers here are only placeholders for them).
 pub fn dkind(kind: &str) -> Vec<Fx> {
     match kind {
         "weaken" => vec![
@@ -81,8 +82,7 @@ pub fn dkind(kind: &str) -> Vec<Fx> {
         _ => vec![Fx::new("flinch", 1.0, 0.33)],
     }
 }
-pub const DCHANCE: f64 = 5.0;
-/// A hit of poison damage also poisons: 100 % of the hit over 6 s.
+/// A hit of poison damage also poisons (how much and how long: [`crate::debuff`]).
 pub fn poison_def() -> Fx {
     Fx::new("poison", 100.0, 6.0)
 }
