@@ -506,7 +506,7 @@ function rollRes(q){ q.mpMax=BS.mp; q.mp=BS.mp; q.rg=0; q.res={}; for(const [k] 
 const STAT={dmg:0,hits:0,per:{},kills:0,dot:0};
 let FT=[], PH=[];
 let inst=[], tStart=0, playing=false, speed=1, playLayers=null, waitTimer=0;
-function sched(fn,t){inst.push({kind:'ev',t,fn});}
+function sched(fn,t){ const e={kind:'ev',t,fn}; inst.push(e); return e; }
 // In-page questions (instead of the browser's own prompt and confirm boxes).
 function askBox(q,{value=null,ok='Save',no='Cancel'}={}){ return new Promise(res=>{ const d=document.getElementById('ask'), inp=document.getElementById('askIn');
   document.getElementById('askQ').textContent=q; document.getElementById('askOk').textContent=ok; document.getElementById('askNo').textContent=no;
@@ -607,36 +607,43 @@ function spawn0(L,t0,ctx){
   // a live aim point on a unit: read every frame; frozen once the piece has flown chaseD px, the unit leaves chaseR px around the start, or falls
   const aimAt=(u,ox,oy,start,org,force)=>{ let U=u&&(u.unit||u); if((!chaseOn&&!force)||!U||!(U.home||U===S.me)) return {x:u.x+ox,y:u.y+oy};
     const dMax=+L.chaseD||0, aR=+L.chaseR||0, o0=org?{x:org.x,y:org.y}:null; let fz=null;
-    // an enemy target that falls before the piece arrives is replaced by the living enemy nearest to it (still inside the chase area)
-    const pt=()=>{ if(fz) return fz; const trav=Math.max(0,nowT()-start)*sp/1000;
-      if(!alive(U)&&S.T.includes(U)&&!(dMax&&trav>=dMax)){ const n=S.T.filter(q=>alive(q)&&q!==U&&q!==frU&&!(aR&&o0&&gdist(q,o0)>aR)).reduce((b,q)=>!b||gdist(q,U)<gdist(b,U)?q:b,null); if(n){ U=n; u=n; } }
-      const c={x:u.x+ox,y:u.y+oy};
-      if(!alive(U)||(dMax&&trav>=dMax)||(aR&&o0&&gdist(U,o0)>aR)) fz=c; return c; };
-    return {get x(){ return pt().x; },get y(){ return pt().y; }}; };
-  const hit1=(start,pt,own)=>{ if(L.hit&&L.hit.length) sched(()=>{ if(own&&own.gone) return; pickHits(L.hit).forEach(h=>spawn(h,start,{src:pt,tg:pt,child:1,sc:SD0(S)})); },start); };
-  const chainFrom=(pt,cnt,start)=>{ let cur={x:pt.x,y:pt.y-35}, tt=start, last=null; const wt=+v(L,'wait'), seen=[];
+    const far=()=>dMax&&Math.max(0,nowT()-start)*sp/1000>=dMax; let given=false;
+    const lost=()=>!given&&!alive(U)&&S.T.includes(U);
+    // an enemy target that falls before the piece arrives is replaced by the living enemy nearest to it (still inside the chase area);
+    // a piece already on its way must turn from where it is, so only `reaim` (or a piece just being made) calls this
+    const next=()=>{ if(!lost()) return false; const n=far()?null:S.T.filter(q=>alive(q)&&q!==U&&q!==frU&&!(aR&&o0&&gdist(q,o0)>aR)).reduce((b,q)=>!b||gdist(q,U)<gdist(b,U)?q:b,null);
+      if(!n){ given=true; return false; } U=n; u=n; fz=null; return true; };
+    const pt=()=>{ if(fz) return fz; const c={x:u.x+ox,y:u.y+oy}, out=far()||(aR&&o0&&gdist(U,o0)>aR); if(out) given=true; if(out||!alive(U)) fz=c; return c; };
+    next();
+    return {get x(){ return pt().x; },get y(){ return pt().y; },lost,next}; };
+  // a piece that chases `to`: when it sets off, when it lands and how fast it flies (see `reaim`)
+  const chases=(e,to,launch,v0)=>{ if(to&&to.next){ e.aimer=to; e.launch=launch; e.land=e.end; e.spd=v0||sp; } return e; };
+  const hit1=(start,pt,own)=>{ if(L.hit&&L.hit.length) { const ev=sched(()=>{ if(own&&own.gone) return; pickHits(L.hit).forEach(h=>spawn(h,ev.t,{src:pt,tg:pt,child:1,sc:SD0(S)})); },start); if(own) due(own,ev); } };
+  const chainFrom=(pt,cnt,start)=>{ let at0=null; const leave=()=>({x:pt.x,y:pt.y-35});   // the first jump leaves from where the piece landed
+    let cur=leave(), tt=start, last=null; const wt=+v(L,'wait'), seen=[];
     const here=nearT(pt); if(Math.hypot(here.x-pt.x,here.y-pt.y)<90) seen.push(here);
     for(let k=0;k<cnt;k++){ let pool=S.T.filter(q=>!seen.includes(q)); if(!pool.length){ seen.splice(0,seen.length-1); pool=S.T.filter(q=>!seen.includes(q)); } if(!pool.length) break;   // nobody else to jump to
-      const nx=pool.reduce((b,q)=>Math.hypot(q.x-cur.x,q.y-35-cur.y)<Math.hypot(b.x-cur.x,b.y-35-cur.y)?q:b,pool[0]), to={x:nx.x,y:nx.y-35}, from={...cur};
+      const nx=pool.reduce((b,q)=>Math.hypot(q.x-cur.x,q.y-35-cur.y)<Math.hypot(b.x-cur.x,b.y-35-cur.y)?q:b,pool[0]), to={x:nx.x,y:nx.y-35}, from=k?{...cur}:{get x(){ return (at0||leave()).x; },get y(){ return (at0||leave()).y; }};
       const dur=Math.max(120,Math.hypot(to.x-from.x,to.y-from.y)/sp*1000), ang=Math.atan2(to.y-from.y,to.x-from.x), st=tt+wt;
-      inst.push({p:L.p,t:st,a0:start+wt,end:st+dur,s,a:al,move:u=>[from.x+(to.x-from.x)*u,from.y+(to.y-from.y)*u,ang],dir:true,loopAnim:true,turn:turnOf(L),face:+L.face||0});
+      inst.push({p:L.p,t:st,a0:start+wt,end:st+dur,s,a:al,move:u=>{ if(!k&&!at0&&u>0) at0=leave(); return [from.x+(to.x-from.x)*u,from.y+(to.y-from.y)*u,ang]; },dir:true,loopAnim:true,turn:turnOf(L),face:+L.face||0});
       if(last) last.hop=st; last=inst[inst.length-1]; last.jump=1; hit1(st+dur,{x:nx.x,y:nx.y}); seen.push(nx); cur=to; tt=st+dur; }
     if(last) last.jump=2; return last; };   // 2 = the last jump: a returning piece starts back from there
   const NX=nextOn(L), RET=returnsOn(L);
-  const hitAt=(start,pt,force)=>{ if(NX&&!force&&!+L.nextHit1) return; const own=inst.slice(I0).reverse().find(e=>e.move&&Math.abs(e.end-start)<1.5); if(own&&L.impact==='touch') return; hit1(start,pt,own); const c=+L.chain||0; if(c>0&&L.d!=='chain'&&DEL[L.d]&&DEL[L.d].p.includes('chain')&&chainFrom(pt,c,start)&&own){ own.jump=1; own.hop=start+(+v(L,'wait')); } };
+  const hitAt=(start,pt,force,mine)=>{ if(NX&&!force&&!+L.nextHit1) return; const own=mine||inst.slice(I0).reverse().find(e=>e.move&&Math.abs(e.end-start)<1.5); if(own&&L.impact==='touch') return; hit1(start,pt,own); const c=+L.chain||0; if(c>0&&L.d!=='chain'&&DEL[L.d]&&DEL[L.d].p.includes('chain')){ const k0=inst.length; if(!chainFrom(pt,c,start)||!own) return; due(own,...inst.slice(k0)); own.jump=1; own.hop=start+(+v(L,'wait')); } };
   const travel=(from,to,start,opt={})=>{
     const dist=Math.hypot(to.x-from.x,to.y-from.y)||1, dur=opt.dur||Math.max(120,dist/sp*1000);
     inst.push({p:L.p,t:start,end:start+dur,s,a:al,move:u=>{ const fx=from.x, fy=from.y, tx=to.x, ty=to.y, ddx=tx-fx, ddy=ty-fy;
       if(opt.curve){const cxp=fx+ddx/2+opt.curve.x, cyp=fy+ddy/2+opt.curve.y, q=1-u;
         return [q*q*fx+2*q*u*cxp+u*u*tx, q*q*fy+2*q*u*cyp+u*u*ty, Math.atan2(2*q*(cyp-fy)+2*u*(ty-cyp),2*q*(cxp-fx)+2*u*(tx-cxp))];}
       return [fx+ddx*u, fy+ddy*u, Math.atan2(ddy,ddx)];},dir:true,loopAnim:true,turn:L.turn?1:0,face:+L.face||0});
-    if(opt.lift) inst[inst.length-1].alt=u=>35-2*u*(1-u)*opt.curve.y;   // its bend is height, not a way round
-    if(!opt.noHit) hitAt(start+dur,{get x(){ return to.x; },get y(){ return to.y+35; }});
+    const me=chases(inst[inst.length-1],to,start);
+    if(opt.lift) me.alt=u=>35-2*u*(1-u)*opt.curve.y;   // its bend is height, not a way round
+    if(!opt.noHit) hitAt(start+dur,{get x(){ return to.x; },get y(){ return to.y+35; }},0,me);
     return dur;
   };
-  const flight=(start,hold,dur,path,land)=>{ const tot=hold+dur;
+  const flight=(start,hold,dur,path,land,to)=>{ const tot=hold+dur;
     inst.push({p:L.p,t:start,end:start+tot,s,a:al,move:u=>{const tt=u*tot; return tt<hold?path(0):path(Math.min(1,(tt-hold)/dur));},dir:true,loopAnim:true,turn:turnOf(L),face:+L.face||0,fadeIn:hold?Math.min(150,hold):0});
-    hitAt(start+tot,land); };
+    hitAt(start+tot,land,0,chases(inst[inst.length-1],to,start+hold)); };
   const impT=()=>(L.hitT!=null&&L.hitT!==''&&!isNaN(+L.hitT))?+L.hitT:lenMs(L.p);
   const once=(x,y,start,sc=s,extra={},gp)=>{ inst.push(Object.assign({p:L.p,t:start,end:start+lenMs(L.p),x,y,s:sc,a:al},extra)); if(gp) hitAt(start+impT(),gp); };
   const loop=(x,y,start,dur,extra={})=>inst.push(Object.assign({p:L.p,t:start,end:start+(dur||1500),x,y,s,a:al,loopAnim:true,fade:true},extra));
@@ -737,12 +744,12 @@ function spawn0(L,t0,ctx){
       p0.x=Math.min(880,Math.max(20,p0.x)); p0.y=Math.min(420,Math.max(20,p0.y)); if(same&&!P0) P0={...p0};
       const dist=Math.hypot(to.x-p0.x,to.y-p0.y), side=(same?Math.sin(HA*7):Math.random()*2-1), ha=Math.atan2(to.y-p0.y,to.x-p0.x)+side*65*Math.PI/180, cp={x:p0.x+Math.cos(ha)*(dist*0.4+c*0.6),y:p0.y+Math.sin(ha)*(dist*0.4+c*0.6)};
       const dur=Math.max(450,(dist+c)/sp*1000*1.25);
-      flight(t+TT[i],hold,dur,u=>{const q=1-u, tx=to.x, ty=to.y; return [q*q*p0.x+2*q*u*cp.x+u*u*tx, q*q*p0.y+2*q*u*cp.y+u*u*ty, Math.atan2(2*q*(cp.y-p0.y)+2*u*(ty-cp.y),2*q*(cp.x-p0.x)+2*u*(tx-cp.x))];},{get x(){ return to.x; },get y(){ return to.y+35; }}); }
+      flight(t+TT[i],hold,dur,u=>{const q=1-u, tx=to.x, ty=to.y; return [q*q*p0.x+2*q*u*cp.x+u*u*tx, q*q*p0.y+2*q*u*cp.y+u*u*ty, Math.atan2(2*q*(cp.y-p0.y)+2*u*(ty-cp.y),2*q*(cp.x-p0.x)+2*u*(tx-cp.x))];},{get x(){ return to.x; },get y(){ return to.y+35; }},to); }
     break; }
   case 'overhead': { const hold=+v(L,'hold');
     for(let i=0;i<n;i++){ const to0=L.multi?S.T[i%S.T.length]:tg, to=aimAt(to0,0,-35,t+TT[i],CC), j=jit(), aa=n>1?(-160+140*i/(n-1))*Math.PI/180:-Math.PI/2, RA=(n>1&&(gap||gmax))?Math.min(110,45+12*n):0, p0={x:CC.x+Math.cos(aa)*RA+j.x, y:CC.y-105+dy+Math.sin(aa)*RA*0.8+j.y};
       const dur=Math.max(150,Math.hypot(to.x-p0.x,to.y-p0.y)/sp*1000), ang=Math.atan2(to.y-p0.y,to.x-p0.x);
-      flight(t+TT[i],hold,dur,u=>{const e=u*u*(1.6-0.6*u), tx=to.x, ty=to.y; return [p0.x+(tx-p0.x)*e,p0.y+(ty-p0.y)*e,u>0.02?Math.atan2(ty-p0.y,tx-p0.x):ang];},{get x(){ return to.x; },get y(){ return to.y+35; }});
+      flight(t+TT[i],hold,dur,u=>{const e=u*u*(1.6-0.6*u), tx=to.x, ty=to.y; return [p0.x+(tx-p0.x)*e,p0.y+(ty-p0.y)*e,u>0.02?Math.atan2(ty-p0.y,tx-p0.x):ang];},{get x(){ return to.x; },get y(){ return to.y+35; }},to);
       const h0=105-dy; inst[inst.length-1].alt=u=>{ const k=Math.max(0,(u*(hold+dur)-hold)/dur), e=k*k*(1.6-0.6*k); return h0+(35-h0)*e; }; }
     break; }
   case 'pierce': { const R=+v(L,'range');
@@ -771,8 +778,8 @@ function spawn0(L,t0,ctx){
         const ne={p:L.p,t:T,a0:e.a0??e.t,end:T+tot,s:e.s,a:e.a,dir:true,loopAnim:true,turn:e.move?e.turn:turnOf(L),face:+L.face||0,L,R:touch(resolveDmg(L,!!ctx.child)),FR:null,snd:null,back:1,
           move:u=>{ const k=Math.max(0,(u*tot-W)/dur); return [from.x+(to.x-from.x)*k,from.y+(to.y-from.y)*k,Math.atan2(to.y-from.y,to.x-from.x)]; }};
         dress(ne,L); for(const k of ['sc','faceW','lay','cid']) if(e[k]!=null) ne[k]=e[k]; inst.push(ne); };
-      const end=e.end; sched(()=>{ if(e.gone) return; let p=piecePos(e,end); if(!e.move&&!e.chop){ p=artC(e,p,!!e.ground); if(e.ground) p={x:p.x,y:p.y-35}; }   // a standing piece leaves from the middle of its picture, at body height
-        e.goBack(p,end); },end); }); }
+      due(e,sched(()=>{ if(e.gone) return; const end=e.end; let p=piecePos(e,end); if(!e.move&&!e.chop){ p=artC(e,p,!!e.ground); if(e.ground) p={x:p.x,y:p.y-35}; }   // a standing piece leaves from the middle of its picture, at body height
+        e.goBack(p,end); },e.end)); }); }
   if(NX){ // the second move: every piece waits nextWait ms where its first move ended, then flies to its target, which it chases
     const W=+v(L,'nextWait')||0, sp2=+v(L,'nextSpd')||sp, cv=L.next==='conv'?0:+v(L,'nextCurve');
     const leg2=(e,i,st)=>{ if(e.gone) return; const q=e.move(1), from={x:q[0],y:q[1]}, gr=!!e.ground, oy=gr?0:-35, liv=S.T.filter(alive);
@@ -781,11 +788,28 @@ function spawn0(L,t0,ctx){
       inst.push({leg2:U,a0:e.t,p:L.p,t:st,end:st+dur,s:e.s,a:e.a,dir:e.dir,loopAnim:true,turn:e.turn,face:e.face,ground:e.ground,move:u=>{ const tx=to.x, ty=to.y, ddx=tx-from.x, ddy=ty-from.y, l=Math.hypot(ddx,ddy)||1;
         const cx=from.x+ddx/2-ddy/l*side, cy=from.y+ddy/2+ddx/l*side, r=1-u;   // a bend to one side; it follows the target as it moves
         return [r*r*from.x+2*r*u*cx+u*u*tx, r*r*from.y+2*r*u*cy+u*u*ty, Math.atan2(2*r*(cy-from.y)+2*u*(ty-cy),2*r*(cx-from.x)+2*u*(tx-cx))]; }});
-      const ne=inst[inst.length-1]; if(e.L){ ne.L=e.L; ne.R=e.R0||e.R; ne.FR=e.FR0||e.FR; dress(ne,e.L); } for(const k of ['sc','snd','faceW']) if(e[k]!=null) ne[k]=e[k];
-      hitAt(st+dur,{get x(){ return to.x; },get y(){ return to.y-oy; }},1); };
+      const ne=chases(inst[inst.length-1],to,st,sp2); if(e.L){ ne.L=e.L; ne.R=e.R0||e.R; ne.FR=e.FR0||e.FR; dress(ne,e.L); } for(const k of ['sc','snd','faceW']) if(e[k]!=null) ne[k]=e[k];
+      hitAt(st+dur,{get x(){ return to.x; },get y(){ return to.y-oy; }},1,ne); };
     inst.slice(I0).filter(e=>e.move&&!e.kind&&!e.ring&&!e.chop).forEach((e,i)=>{ const T=Math.max(1,e.end-e.t), m0=e.move; e.cont=1;
-      if(W>0){ e.move=u=>m0(Math.min(1,u*(T+W)/T)); e.end+=W; } e.fade=false; if(!+L.nextHit1) e.leg1=1;   /* the first move hits what it touches on the way, not where it stops (impact "at the end": only the second move) */ const st=e.end; sched(()=>leg2(e,i,st),st); }); }
+      if(W>0){ e.move=u=>m0(Math.min(1,u*(T+W)/T)); e.end+=W; } e.fade=false; if(!+L.nextHit1) e.leg1=1;   /* the first move hits what it touches on the way, not where it stops (impact "at the end": only the second move) */ due(e,sched(()=>leg2(e,i,e.end),e.end)); }); }
 }
+// what is planned for when a piece ends (its impact pieces, jumps, second move, way back) moves with that end
+function due(e,...list){ (e.due||(e.due=[])).push(...list); }
+function shiftDue(e,d){ for(const x of e.due||[]){ x.t+=d; for(const k of ['end','a0','hop']) if(x[k]!=null) x[k]+=d; shiftDue(x,d); } }
+// The enemy a piece chases fell while the piece was on its way: it turns to the next one from where it is, the way it is heading, at its
+// own speed, so it lands later or sooner. One that has not set off yet keeps its path and only gets the time its new distance takes.
+function reaim(e,T){ const A=e.aimer; if(!A||e.gone||e.landed||T>=e.land||!A.lost()) return;
+  const t0=e.t, D0=e.end-t0, m0=e.move, alt0=e.alt, L0=e.launch, wait=e.end-e.land, off=T>L0, u0=((off?T:L0)-t0)/D0, p=m0(u0), d0=Math.hypot(A.x-p[0],A.y-p[1]), end0=e.end;
+  if(!A.next()) return;
+  const d1=Math.hypot(A.x-p[0],A.y-p[1]);
+  if(!off){ const r0=e.land-L0, r1=Math.max(120,r0+(d1-d0)/e.spd*1000), D1=L0-t0+r1+wait, h=L0-t0, old=u=>{ const ms=u*D1; return Math.min(1,(ms<=h?ms:ms<=h+r1?h+(ms-h)/r1*r0:ms-r1+r0)/D0); };
+    e.land=L0+r1; e.move=u=>m0(old(u)); if(alt0) e.alt=u=>alt0(old(u)); }
+  else { const c=Math.min(d1*0.45,160), cx=p[0]+Math.cos(p[2])*c, cy=p[1]+Math.sin(p[2])*c, far=[0], N=16;   // far: how long the bend is up to each sixteenth, so the piece keeps one speed along it
+    for(let i=1,x0=p[0],y0=p[1];i<=N;i++){ const q=i/N, r=1-q, x=r*r*p[0]+2*r*q*cx+q*q*A.x, y=r*r*p[1]+2*r*q*cy+q*q*A.y; far.push(far[i-1]+Math.hypot(x-x0,y-y0)); x0=x; y0=y; }
+    const dur=Math.max(120,far[N]/e.spd*1000), D1=T-t0+dur+wait, k=u=>{ const w=Math.max(0,Math.min(1,(u*D1-(T-t0))/dur)), l=w*far[N]; if(w>=1||!far[N]) return w; let i=1; while(far[i]<l) i++; return (i-1+(l-far[i-1])/(far[i]-far[i-1]||1))/N; };
+    e.land=T+dur; e.move=u=>{ const q=k(u), r=1-q, tx=A.x, ty=A.y; return [r*r*p[0]+2*r*q*cx+q*q*tx, r*r*p[1]+2*r*q*cy+q*q*ty, Math.atan2(2*r*(cy-p[1])+2*q*(ty-cy),2*r*(cx-p[0])+2*q*(tx-cx))]; };
+    if(alt0){ const a0=alt0(u0); e.alt=u=>a0+(35-a0)*k(u); } }
+  e.end=e.land+wait; shiftDue(e,e.end-end0); }
 function collect(ls,acc=new Set()){ (ls||[]).forEach(l=>{ if(l&&l.p) acc.add(l.p); if(l&&l.hit) collect(l.hit,acc);}); return acc; }
 function play(layers){
   if(typeof PREVIEW_OF==='function') layers=PREVIEW_OF(layers); BEFORE_PLAY(); playLayers=tie(expandCombos(clone(layers||[]))).filter(Boolean); preloadDirs(playLayers); inst=[]; RINGS=new Map(); clearTimeout(waitTimer);
@@ -1491,6 +1515,7 @@ function drawStage(now){
     if(d<=APP.reach||T-(APP.ap||0)>8000) beginCast(T);
     else { const st=Math.min(d-APP.reach+1,RUN_PX*(buffSum(CASTER,'root',performance.now())?0:Math.max(0.1,1+buffSum(CASTER,'move',performance.now())/100))*dt); CASTER.x+=Math.cos(CFACE)*st; CASTER.y+=Math.sin(CFACE)*st/2; }
   } else if(!playing||PHASE==='cast'){ if(alive(MAIN)&&!(playing&&T>=APP.ms&&T<APP.ms+poseLen())) faceTo(MAIN); }
+  if(playing) for(const e of inst) if(e.aimer) reaim(e,T);
   for(const e of inst) if(e.kind==='ev'&&!e.done&&T>=e.t){e.done=1;e.fn();}
   let off={x:0,y:0}, mode=playing&&PHASE==='approach'?'run':'', flip=false;
   for(const e of inst){ if(e.kind==='dash'&&T>=e.t){const u=Math.min(1,(T-e.t)/(e.end-e.t)); off={x:e.dx*u,y:e.dy*u}; if(u<1) mode='run';}
