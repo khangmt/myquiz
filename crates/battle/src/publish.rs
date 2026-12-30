@@ -6,6 +6,7 @@
 //! the range of the other skills if asked, and proposes the short texts phones show.
 use crate::api::{self, Pack};
 use crate::data::Data;
+use crate::debuff;
 use crate::json::{self, num, st, Value as V};
 use crate::skill::{self, Aim, Debuffs, Fx, Layer};
 use serde::{Deserialize, Serialize};
@@ -614,7 +615,10 @@ fn fx_text(x: &Fx) -> (String, String) {
         "flinch" => ("knock back".into(), "đẩy khựng".into()),
         "paralyze" => ("paralyze".into(), "tê liệt".into()),
         "root" => ("root".into(), "trói chân".into()),
-        "frost" => ("frost".into(), "đóng băng".into()),
+        "frost" => (
+            format!("frost (healing -{v}%)"),
+            format!("đóng băng (hồi máu -{v}%)"),
+        ),
         "poison" => (format!("poison {v}%"), format!("độc {v}%")),
         "pull" => ("pull in".into(), "hút lại".into()),
         stat => {
@@ -654,8 +658,9 @@ fn fx_text(x: &Fx) -> (String, String) {
     }
 }
 
-fn tier_text(k: &skill::Skill, t: usize) -> (String, String) {
-    let ls = &k.tiers[t];
+/// What pieces of level `u` do when the skill is played at level `t` (an empty level plays the one below).
+fn tier_text(k: &skill::Skill, u: usize, t: usize) -> (String, String) {
+    let ls = &k.tiers[u];
     let (mut en, mut vi) = (vec![], vec![]);
     let (dmg, hits, aoe, chain) = sum(ls);
     let (te, tv) = match k.dtype.as_str() {
@@ -741,19 +746,23 @@ fn tier_text(k: &skill::Skill, t: usize) -> (String, String) {
                 .into_iter()
                 .filter(|x| x.stat != "flinch")
                 .map(|x| Fx {
-                    chance: skill::DCHANCE,
+                    chance: debuff::table().piece_chance[t],
                     ..x
                 })
                 .collect(),
             _ => vec![],
         };
         for x in &list {
-            let (e, v) = fx_text(x);
+            let (e, v) = fx_text(&debuff::at(x, t));
             add(e, v);
         }
     }
     for b in &k.buffs {
-        let (e, v) = fx_text(b);
+        let (e, v) = if b.who == "enemy" {
+            fx_text(&debuff::at(b, t))
+        } else {
+            fx_text(b)
+        };
         add(e, v);
     }
     (en.join("; "), vi.join("; "))
@@ -766,7 +775,10 @@ fn texts(d: &Data, id: &str) -> Texts {
     };
     let mut o = Texts::default();
     for t in 0..4 {
-        let (en, vi) = k.level_for(t).map(|u| tier_text(&k, u)).unwrap_or_default();
+        let (en, vi) = k
+            .level_for(t)
+            .map(|u| tier_text(&k, u, t))
+            .unwrap_or_default();
         if t == 0 {
             (o.effect, o.effect_vi) = (en.clone(), vi.clone());
         }

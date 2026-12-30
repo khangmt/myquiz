@@ -22,6 +22,8 @@ pub struct Buff {
     pub typ: String,
     pub val: f64,
     pub until: f64,
+    /// A debuff with a level: the ones of a stat add up to a cap (see [`crate::debuff`]).
+    pub leveled: bool,
 }
 
 /// Poison (and other damage over time): `per` damage every `int` ms, `left` ticks to go.
@@ -41,13 +43,12 @@ pub struct Status {
     /// Stunned until (ms) and why: flinch, paralyze, stun.
     pub stun: f64,
     pub stun_kind: String,
-    /// Frost: healing and regeneration − pct % until.
-    pub frost: Option<(f64, f64)>,
+    /// When the stun (root) running now began, without a break, and until when no new one works.
+    pub stun_from: f64,
+    pub stun_rest: f64,
+    pub root_from: f64,
+    pub root_rest: f64,
     pub poison: Vec<Poison>,
-    /// Slow from a skill's own effect: − pct % move until.
-    pub slow: Option<(f64, f64)>,
-    /// Resistance lowered: (res class, pct, until).
-    pub rd: Vec<(String, f64, f64)>,
     /// Pulled towards (x, y) with a strength until.
     pub pull: Option<(f64, f64, f64, f64)>,
     pub regen_at: f64,
@@ -65,6 +66,8 @@ pub struct Slot {
     pub m_cd: f64,
     pub m_em: f64,
     pub m_dm: f64,
+    /// The level of its debuffs (0-3 = T1-T4).
+    pub lvl: usize,
     /// A beast's bite (its own cooldown, no MP).
     pub bite: bool,
     pub cd: Option<f64>,
@@ -127,6 +130,8 @@ pub struct Unit {
     pub basic: Option<Rc<Skill>>,
     pub nfx_debuffs: Vec<Fx>,
     pub nfx_buffs: Vec<Fx>,
+    /// The debuff level of a beast's normal hits: the level of the cast that called it.
+    pub lvl: usize,
     pub melee_r: f64,
     /// Free tag for the caller (the team game puts "player:hero" here).
     pub tag: String,
@@ -136,58 +141,58 @@ impl Unit {
     pub fn alive(&self) -> bool {
         self.state != State::Die
     }
-    /// Sum of a stat's active buffs and debuffs (for res: those of that class or "all").
+    /// Sum of a stat's active buffs and debuffs (for res: those of that class or "all"). Debuffs with a level take away
+    /// at most their cap together.
     pub fn buff_sum(&self, stat: &str, now: f64, typ: &str) -> f64 {
-        self.fx
-            .buffs
-            .iter()
-            .filter(|b| {
-                b.stat == stat && now < b.until && (stat != "res" || b.typ == "all" || b.typ == typ)
-            })
-            .map(|b| b.val)
-            .sum()
+        let (mut sum, mut down) = (0.0, 0.0);
+        for b in &self.fx.buffs {
+            if b.stat == stat && now < b.until && (stat != "res" || b.typ == "all" || b.typ == typ)
+            {
+                if b.leveled {
+                    down += b.val;
+                } else {
+                    sum += b.val;
+                }
+            }
+        }
+        if down < 0.0 {
+            down = down.max(-crate::debuff::cap(stat));
+        }
+        sum + down
     }
     /// Battle Mode's Skill Power: physical and magic attack count half each.
     pub fn skill_power(&self) -> f64 {
         (self.hs.patk + self.hs.matk) / 2.0
     }
-    /// Resistance to a class (phys, ice, fire, light, poison): physical uses pres, the rest mres; plus buffs, minus lowering, capped.
+    /// Resistance to a class (phys, ice, fire, light, poison): physical uses pres, the rest mres; plus buffs and debuffs, capped.
     pub fn res(&self, class: &str, now: f64) -> f64 {
         let base = if class == "phys" {
             self.hs.pres
         } else {
             self.hs.mres
-        } + self.buff_sum("res", now, class);
-        let low = self
-            .fx
-            .rd
-            .iter()
-            .filter(|r| r.0 == class && now < r.2)
-            .map(|r| r.1)
-            .fold(0.0, f64::max);
-        crate::combat::resist(base, low)
+        };
+        crate::combat::resist(base + self.buff_sum("res", now, class), 0.0)
     }
-    /// Move speed multiplier: root stops, slows and move buffs change it.
+    /// Move speed multiplier: root stops, move buffs and slows change it.
     pub fn slow_mult(&self, now: f64) -> f64 {
         if self.buff_sum("root", now, "") != 0.0 {
             return 0.0;
         }
-        let p = self
-            .fx
-            .slow
-            .filter(|s| now < s.1)
-            .map(|s| s.0)
-            .unwrap_or(0.0);
-        (1.0 - p.min(90.0) / 100.0) * (1.0 + self.buff_sum("move", now, "") / 100.0).max(0.1)
+        (1.0 + self.buff_sum("move", now, "") / 100.0).max(0.1)
     }
+    /// What frost leaves of regeneration (1 = all of it).
+    pub fn frost_left(&self, now: f64) -> f64 {
+        (1.0 + self.buff_sum("frost", now, "") / 100.0).max(0.0)
+    }
+    /// Healing received in %: frost and "healing received" debuffs together leave at least a fifth of it.
     pub fn heal_eff(&self, now: f64) -> f64 {
-        let f = self
-            .fx
-            .frost
-            .filter(|f| now < f.1)
-            .map(|f| f.0)
-            .unwrap_or(0.0);
-        (100.0 + self.buff_sum("healin", now, "") - f).max(0.0)
+        let down = self.buff_sum("frost", now, "");
+        let e = 100.0 + self.buff_sum("healin", now, "") + down;
+        e.max(if down < 0.0 {
+            100.0 - crate::debuff::cap("frost")
+        } else {
+            0.0
+        })
     }
     pub fn crit(&self, now: f64) -> (f64, f64) {
         (
@@ -228,6 +233,72 @@ impl Unit {
             self.state = State::Hurt;
             self.st = now;
         }
+    }
+    /// A stun from a fight: ends with the longest one, and `stun_max` seconds without a break give a rest from stuns.
+    /// Returns whether it took hold.
+    pub fn stun_hit(&mut self, secs: f64, kind: &str, now: f64) -> bool {
+        let t = crate::debuff::table();
+        if now >= self.fx.stun {
+            if now < self.fx.stun_rest {
+                return false;
+            }
+            self.fx.stun_from = now;
+        }
+        let end = self.fx.stun_from + t.stun_max * 1000.0;
+        let until = (now + secs * 1000.0).min(end);
+        if until <= now {
+            return false;
+        }
+        self.set_stun((until - now) / 1000.0, kind, now);
+        if until >= end {
+            self.fx.stun_rest = end + t.rest * 1000.0;
+        }
+        true
+    }
+    /// Poisons a unit. The same poison (`key`) is renewed: full length, the stronger of the two, and its next tick stays
+    /// due, so many quick hits never hold the damage back.
+    pub fn poison_hit(
+        &mut self,
+        key: String,
+        per: f64,
+        ticks: u32,
+        int: f64,
+        now: f64,
+        by: Option<usize>,
+    ) {
+        let mut p = Poison {
+            key,
+            per,
+            left: ticks,
+            int,
+            next: now + int,
+            by,
+        };
+        if let Some(i) = self.fx.poison.iter().position(|x| x.key == p.key) {
+            let old = self.fx.poison.remove(i);
+            p.next = p.next.min(old.next);
+            if old.per > per {
+                p.per = old.per;
+                p.by = old.by;
+            }
+        }
+        self.fx.poison.push(p);
+    }
+    /// Until when a root landing now holds (the same rule with `root_max`); `None`: it does not take hold.
+    pub fn root_hit(&mut self, secs: f64, now: f64) -> Option<f64> {
+        let t = crate::debuff::table();
+        if self.buff_sum("root", now, "") == 0.0 {
+            if now < self.fx.root_rest {
+                return None;
+            }
+            self.fx.root_from = now;
+        }
+        let end = self.fx.root_from + t.root_max * 1000.0;
+        let until = (now + secs * 1000.0).min(end);
+        if until >= end {
+            self.fx.root_rest = end + t.rest * 1000.0;
+        }
+        (until > now).then_some(until)
     }
     pub fn die(&mut self, now: f64) {
         self.hp = 0.0;

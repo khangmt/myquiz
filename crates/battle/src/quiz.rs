@@ -141,8 +141,18 @@ impl<'d> Match<'d> {
             let us = heroes(&self.arena, a.team, a.hero);
             for &u in &us {
                 let k = format!("quiz|{}|{}|{}", self.turn, a.team, ai);
-                self.arena
-                    .apply_list(u, &list, &k, !a.correct, 0.0, 1.0, 1.0, None, (0.0, 0.0));
+                self.arena.apply_list(
+                    u,
+                    &list,
+                    &k,
+                    !a.correct,
+                    0.0,
+                    1.0,
+                    1.0,
+                    None,
+                    None,
+                    (0.0, 0.0),
+                );
                 if a.correct && r.correct_heal > 0.0 {
                     let x = &mut self.arena.units[u];
                     x.hp = (x.hp + x.max * r.correct_heal / 100.0).min(x.max);
