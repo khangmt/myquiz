@@ -174,8 +174,41 @@ pub struct Vis {
     pub of: Option<usize>,
     /// Where a piece with a random start or end is, as two numbers from 0 to 1: set when it drops pieces, so they fall where it is drawn.
     pub spot: Option<(f64, f64)>,
+    /// It goes on from where this other piece (its place in the list) is at `t`, which ends there: it turned to a new target.
+    pub turns: Option<usize>,
+    /// Planned, but its piece turned away before: not drawn.
+    pub gone: bool,
+}
+/// A piece on its way to one enemy that turns to another one if that enemy falls first (the tick `sw`).
+struct Flight {
+    id: u32,
+    cast: Rc<Cast>,
+    layer: Rc<Layer>,
+    path: Path,
+    to: usize,
+    /// When it hits, and how fast it flies (px/s).
+    land: f64,
+    speed: f64,
+    /// Where and when the piece started: what "stop chasing after" and "give up when" count from.
+    start: (f64, f64),
+    began: f64,
+    copy: u32,
+    /// It and its companions in `vis`.
+    vis: std::ops::Range<usize>,
+    /// Its second move, planned from where the first one ends.
+    then: Option<Then>,
+}
+/// The planned second move of a flight, to plan it again when the first move ends elsewhere.
+struct Then {
+    copies: u32,
+    impacts: u32,
+    from: (f64, f64),
+    id: u32,
+    vis: std::ops::Range<usize>,
 }
 struct Pending {
+    /// The flight it belongs to (0 = none): it moves with the end of that flight.
+    flight: u32,
     at: f64,
     cast: Rc<Cast>,
     job: Job,
@@ -199,6 +232,8 @@ pub struct Arena<'d> {
     /// What to draw: every piece copy as it starts (`Vis`), and the distinct piece settings they use.
     pub vis: Vec<Vis>,
     pub vis_layers: Vec<Value>,
+    flights: Vec<Flight>,
+    flight_ids: u32,
     vis_keys: HashMap<String, usize>,
     /// Opening march: each unit runs to its spot (unit index -> spot) before anyone acts; ends when all arrive or at `march_until` ms.
     pub march: Vec<Option<(f64, f64)>>,
@@ -269,6 +304,8 @@ impl<'d> Arena<'d> {
             log_events: true,
             vis: vec![],
             vis_layers: vec![],
+            flights: vec![],
+            flight_ids: 0,
             vis_keys: HashMap::new(),
             march: vec![],
             march_until: 0.0,
@@ -979,6 +1016,7 @@ impl<'d> Arena<'d> {
                 self.attack(i, foe);
             }
         }
+        self.turn_flights();
         // kills (a beast's kill counts for its summoner; killing a beast is not a kill)
         for i in 0..n {
             if !self.units[i].alive() && !self.units[i].kill_counted {
@@ -1524,6 +1562,7 @@ impl<'d> Arena<'d> {
             });
             for r in 1..self.turbo {
                 self.pending.push(Pending {
+                    flight: 0,
                     at: now + CAST_DELAY + r as f64 * TURBO_GAP,
                     cast: again.clone(),
                     job: Job::Repeat,
@@ -1783,6 +1822,7 @@ impl<'d> Arena<'d> {
         if let Some(sm) = &l.summon {
             for i in 0..sm.n {
                 self.pending.push(Pending {
+                    flight: 0,
                     at: t0 + l.start + i as f64 * sm.gap,
                     cast: c.clone(),
                     job: Job::Summon {
@@ -1832,6 +1872,7 @@ impl<'d> Arena<'d> {
                     None => from_of(self),
                 };
                 let start = t0 + l.start + ci as f64 * l.gap;
+                let (jobs0, vis0) = (self.pending.len(), self.vis.len());
                 // a fan spreads out: each piece flies its own ray and hits who stands on it
                 let (a, drawn) = if l.mv == "fan" && l.raw.get("even").truthy() {
                     self.fan_ray(c, &l, from, self.pos(a), ci, copies)
@@ -1884,6 +1925,8 @@ impl<'d> Arena<'d> {
                         copy: ci,
                         of: None,
                         spot: drops.then_some(spot),
+                        turns: None,
+                        gone: false,
                     });
                 }
                 if drops || !l.rides.is_empty() {
@@ -1891,6 +1934,8 @@ impl<'d> Arena<'d> {
                         self.first_path(c, &l, a, drawn, from, start, travel, (ci, copies), spot);
                     self.along(c, &l, path, start, 0.0);
                 }
+                let vis = vis0..self.vis.len();
+                let mut then = None;
                 let imp = if l.impacts == 0 && !l.hits.is_empty() {
                     1
                 } else {
@@ -1905,6 +1950,7 @@ impl<'d> Arena<'d> {
                 if hit_first {
                     for k in 0..imp {
                         self.pending.push(Pending {
+                            flight: 0,
                             at: first + k as f64 * l.every,
                             cast: c.clone(),
                             job: Job::Impact {
@@ -1927,6 +1973,7 @@ impl<'d> Arena<'d> {
                     };
                     let leaves = t_end.max(first) + nx.wait;
                     self.pending.push(Pending {
+                        flight: 0,
                         at: leaves,
                         cast: c.clone(),
                         job: Job::Return {
@@ -1940,11 +1987,20 @@ impl<'d> Arena<'d> {
                         },
                     });
                 } else if let Some(nx) = &l.next {
-                    self.second_move(c, &l, nx, a, from, start, first, ci, copies, imp);
+                    let v0 = self.vis.len();
+                    let id = self.second_move(c, &l, nx, a, from, start, first, ci, copies, imp);
+                    then = Some(Then {
+                        copies,
+                        impacts: imp,
+                        from,
+                        id,
+                        vis: v0..self.vis.len(),
+                    });
                 }
                 if let Some(f) = &l.friend {
                     for k in 0..f.x {
                         self.pending.push(Pending {
+                            flight: 0,
                             at: first + k as f64 * f.every,
                             cast: c.clone(),
                             job: Job::Friend {
@@ -1954,8 +2010,206 @@ impl<'d> Arena<'d> {
                         });
                     }
                 }
+                if let (true, false, Anchor::Unit(to), None) = (l.switch.0, c.basic, a, drawn) {
+                    let path =
+                        self.first_path(c, &l, a, None, from, start, travel, (ci, copies), spot);
+                    let id = self.new_flight(jobs0);
+                    self.flights.push(Flight {
+                        id,
+                        cast: c.clone(),
+                        layer: l.clone(),
+                        path,
+                        to,
+                        land: first,
+                        speed: l.speed.unwrap_or(750.0),
+                        start: from,
+                        began: start,
+                        copy: ci,
+                        vis,
+                        then,
+                    });
+                }
             }
         }
+    }
+
+    /// Gives what was planned since `jobs0` to a new flight (but for what already belongs to one: its second move).
+    fn new_flight(&mut self, jobs0: usize) -> u32 {
+        self.flight_ids += 1;
+        let id = self.flight_ids;
+        for p in self.pending[jobs0..].iter_mut().filter(|p| p.flight == 0) {
+            p.flight = id;
+        }
+        id
+    }
+
+    /// Pieces with the tick `sw` whose target fell before they arrived turn to the living enemy nearest to it: from where
+    /// they are, at their own speed, so they land later or sooner and all that is planned for their landing moves along.
+    /// One that has not set off yet only gets a new aim. With nobody left they fly on to where it fell.
+    fn turn_flights(&mut self) {
+        let now = self.t;
+        if self.flights.is_empty() {
+            return;
+        }
+        self.flights.retain(|f| f.land > now);
+        let lost = |me: &Self, f: &Flight| !me.units[f.to].alive();
+        if !self.flights.iter().any(|f| lost(self, f)) {
+            return;
+        }
+        let all = std::mem::take(&mut self.flights);
+        let (mut turn, keep): (Vec<_>, Vec<_>) = all.into_iter().partition(|f| lost(self, f));
+        self.flights = keep;
+        turn.sort_by_key(|f| f.then.is_none());
+        // first moves come before the second moves planned with them, which a turn plans again
+        let mut undone = vec![];
+        for f in turn {
+            if undone.contains(&f.id) {
+                continue;
+            }
+            if let Some(to) = self.next_foe(&f) {
+                undone.extend(f.then.as_ref().map(|t| t.id));
+                self.turn_flight(f, to);
+            }
+        }
+    }
+
+    /// Whom a piece turns to: the living enemy nearest to the one that fell, unless the piece may not chase that far.
+    fn next_foe(&self, f: &Flight) -> Option<usize> {
+        let at = |u: usize| (self.units[u].x, self.units[u].y);
+        let (far, reach) = (
+            f.layer.raw.get("chaseD").f(0.0),
+            f.layer.raw.get("chaseR").f(0.0),
+        );
+        if far > 0.0 && (self.t - f.path.t0 - f.path.hold) / 1000.0 * f.speed >= far {
+            return None;
+        }
+        self.foes(self.units[f.cast.by].team)
+            .into_iter()
+            .filter(|&u| reach <= 0.0 || gdist(at(u), f.start) <= reach)
+            .min_by(|&a, &b| gdist(at(a), at(f.to)).total_cmp(&gdist(at(b), at(f.to))))
+    }
+
+    fn turn_flight(&mut self, mut f: Flight, to: usize) {
+        let now = self.t;
+        let goal = (self.units[to].x, self.units[to].y);
+        let (old, end) = (self.pos(f.path.to), f.land);
+        let off = now > f.path.t0 + f.path.hold;
+        let here = if off {
+            self.on(&f.path, now)
+        } else {
+            f.path.from
+        };
+        let way = gdist(here, goal) / f.speed * 1000.0;
+        f.land = if off {
+            now + way.max(120.0)
+        } else {
+            let less = gdist(here, old) / f.speed * 1000.0;
+            (f.land + way - less)
+                .max(now + 1.0)
+                .max(f.path.t0 + f.path.hold)
+        };
+        let late = f.land - end;
+        f.to = to;
+        let anchor = Anchor::Unit(to);
+        // what it planned on the way is planned again below
+        self.pending
+            .retain(|p| p.flight != f.id || !matches!(p.job, Job::Drop { .. }));
+        for p in self.pending.iter_mut().filter(|p| p.flight == f.id) {
+            p.at += late;
+            match &mut p.job {
+                Job::Impact {
+                    anchor: a, from, ..
+                } => {
+                    *a = anchor;
+                    *from = here;
+                }
+                Job::Friend { anchor: a, .. } => *a = anchor,
+                Job::Return {
+                    from,
+                    ended,
+                    leaves,
+                    ..
+                } => {
+                    *from = anchor;
+                    *ended += late;
+                    *leaves += late;
+                }
+                _ => {}
+            }
+        }
+        let c = f.cast.clone();
+        let l = f.layer.clone();
+        let jobs0 = self.pending.len();
+        if off {
+            f.path = Path {
+                from: here,
+                to: anchor,
+                t0: now,
+                t1: f.land,
+                hold: 0.0,
+                bend: 0.0,
+                round: None,
+            };
+            let v0 = self.vis.len();
+            if self.log_events {
+                self.draw_leg(
+                    l.raw.clone(),
+                    Vis {
+                        t: now,
+                        layer: 0,
+                        mv: "fly".into(),
+                        by: c.by,
+                        from: here,
+                        unit: Some(to),
+                        to: goal,
+                        travel: f.land - now,
+                        copy: f.copy,
+                        of: None,
+                        spot: None,
+                        turns: Some(f.vis.start),
+                        gone: false,
+                    },
+                    0.0,
+                );
+            }
+            self.along(&c, &l, f.path, f.began, 0.0);
+            f.vis = v0..self.vis.len();
+        } else {
+            f.path.to = anchor;
+            f.path.t1 = (f.path.t1 + late).max(f.path.t0 + f.path.hold + 1.0);
+            for v in &mut self.vis[f.vis.clone()] {
+                v.unit = Some(to);
+                v.to = goal;
+                v.travel += late;
+            }
+            self.along_of(&c, &l, &Rc::new(f.path), f.began, 0.0, None);
+        }
+        let mut i = 0;
+        self.pending.retain(|p| {
+            i += 1;
+            i <= jobs0 || p.at > now
+        });
+        for p in &mut self.pending[jobs0..] {
+            p.flight = f.id;
+        }
+        if let (Some(t), Some(nx)) = (f.then.take(), &l.next) {
+            let id = t.id;
+            self.pending.retain(|p| p.flight != id);
+            self.flights.retain(|x| x.id != id);
+            for v in &mut self.vis[t.vis] {
+                v.gone = true;
+            }
+            let v0 = self.vis.len();
+            let id = self.second_move(
+                &c, &l, nx, anchor, t.from, f.began, f.land, f.copy, t.copies, t.impacts,
+            );
+            f.then = Some(Then {
+                id,
+                vis: v0..self.vis.len(),
+                ..t
+            });
+        }
+        self.flights.push(f);
     }
 
     /// One piece of a fan: whom its ray hits first (else the ray's end), and where it is drawn to.
@@ -2133,6 +2387,8 @@ impl<'d> Arena<'d> {
                     copy,
                     of: None,
                     spot: None,
+                    turns: None,
+                    gone: false,
                 },
                 leaves - ended,
             );
@@ -2168,6 +2424,7 @@ impl<'d> Arena<'d> {
         for (q, u) in self.on_path(c.by, from, to, l.touch) {
             for k in 0..imp {
                 self.pending.push(Pending {
+                    flight: 0,
                     at: leaves + u * travel + k as f64 * l.every,
                     cast: c.clone(),
                     job: Job::Impact {
@@ -2359,6 +2616,7 @@ impl<'d> Arena<'d> {
                     break;
                 }
                 self.pending.push(Pending {
+                    flight: 0,
                     at,
                     cast: c.clone(),
                     job: Job::Drop {
@@ -2377,6 +2635,7 @@ impl<'d> Arena<'d> {
                     layer,
                     mv: "ride".into(),
                     of: Some(i),
+                    turns: None,
                     ..self.vis[i].clone()
                 };
                 self.vis.push(v);
@@ -2435,7 +2694,8 @@ impl<'d> Arena<'d> {
         ci: u32,
         copies: u32,
         imp: u32,
-    ) {
+    ) -> u32 {
+        let (jobs0, vis0) = (self.pending.len(), self.vis.len());
         // where and when the first move ends (a ring spreads out around where it started, as the arena draws it)
         let (end, t_end) = if l.raw.get("d").s() == "ring" {
             let ang = ci as f64 / copies.max(1) as f64 * std::f64::consts::TAU;
@@ -2471,7 +2731,7 @@ impl<'d> Arena<'d> {
                 })
                 .or_else(|| foes.first().copied()),
         };
-        let Some(u) = tgt else { return };
+        let Some(u) = tgt else { return 0 };
         let to = (self.units[u].x, self.units[u].y);
         let travel = (gdist(end, to) / nx.speed * 1000.0).max(120.0);
         let land = t_end + nx.wait + travel;
@@ -2491,6 +2751,8 @@ impl<'d> Arena<'d> {
                     copy: ci,
                     of: None,
                     spot: None,
+                    turns: None,
+                    gone: false,
                 },
                 nx.wait,
             );
@@ -2507,6 +2769,7 @@ impl<'d> Arena<'d> {
         self.along(c, l, path, start, 0.0);
         for k in 0..imp {
             self.pending.push(Pending {
+                flight: 0,
                 at: land + k as f64 * l.every,
                 cast: c.clone(),
                 job: Job::Impact {
@@ -2517,6 +2780,24 @@ impl<'d> Arena<'d> {
                 },
             });
         }
+        let id = self.new_flight(jobs0);
+        if l.switch.1 && !c.basic {
+            self.flights.push(Flight {
+                id,
+                cast: c.clone(),
+                layer: l.clone(),
+                path,
+                to: u,
+                land,
+                speed: nx.speed,
+                start: end,
+                began: start,
+                copy: ci,
+                vis: vis0..self.vis.len(),
+                then: None,
+            });
+        }
+        id
     }
 
     fn run_job(&mut self, p: Pending) {
@@ -2657,6 +2938,7 @@ impl<'d> Arena<'d> {
             }
             for h in pick_hits(&l.hits, &mut self.rng) {
                 self.pending.push(Pending {
+                    flight: 0,
                     at: self.t,
                     cast: c.clone(),
                     job: Job::Layer {
@@ -2795,6 +3077,7 @@ impl<'d> Arena<'d> {
             };
             for h in pick_hits(&l.hits, &mut self.rng) {
                 self.pending.push(Pending {
+                    flight: 0,
                     at: now,
                     cast: c.clone(),
                     job: Job::Layer {

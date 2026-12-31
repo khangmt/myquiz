@@ -191,6 +191,8 @@ pub struct Layer {
     pub summon: Option<Summon>,
     /// A second move (`next`): after the first move ends, every copy waits, then flies to a target and hits there.
     pub next: Option<Next>,
+    /// The piece turns to another enemy when the one it flies to falls first (the tick `sw`): on its first move, on its second.
+    pub switch: (bool, bool),
     /// The piece's own settings (with defaults), for drawing it: scale, alpha, tint, rotation, duration…
     pub raw: Value,
 }
@@ -297,6 +299,21 @@ const NEXT_OK: &[&str] = &[
     "fly", "home", "fan", "ring", "sky", "scatter", "appear", "overhead", "pierce", "wall",
 ];
 
+/// The first moves that fly to one enemy, so they can turn to another one when it falls (the workshop's `SWITCH_OK`).
+const SWITCH_OK: &[&str] = &["fly", "home", "fan", "appear", "overhead"];
+/// Which of its moves (first, second) turn to another enemy when their target falls: those with the tick `sw` that fly to
+/// one enemy. A piece that passes through hits everyone on its line anyway and flies on (the workshop's `switchOn`).
+fn switches(l: &Value, aim: Aim, pass: bool, second: bool) -> (bool, bool) {
+    if pass || !l.get("sw").truthy() {
+        return (false, false);
+    }
+    let d = l.get("d").s();
+    let first = SWITCH_OK.contains(&d)
+        && (d != "fan" || l.get("converge").truthy())
+        && l.get("chase").s() != "no"
+        && matches!(aim, Aim::Target | Aim::NearE | Aim::RndE | Aim::EachE);
+    (first, second)
+}
 /// A compiled skill: its numbers and its four levels.
 #[derive(Clone, Debug)]
 pub struct Skill {
@@ -807,6 +824,9 @@ pub fn compile_layers(d: &Data, ls: &Value, child: bool) -> Vec<Layer> {
         } else {
             None
         };
+        let aim = Aim::of(l.get("to").s(), def_aim);
+        let second = next.as_ref().is_some_and(|n| !n.returns());
+        let switch = switches(&l, aim, !aoe && pass, second);
         // repeats (`rep`, `repGap`): each repeat is a full copy of the piece that starts repGap ms later
         let reps = (l.get("rep").f(1.0).round() as i64).clamp(1, 20) as u32;
         let rep_gap = l.get("repGap").f(250.0).max(0.0);
@@ -827,7 +847,7 @@ pub fn compile_layers(d: &Data, ls: &Value, child: bool) -> Vec<Layer> {
                 None
             },
             hit_t: l.get("hitT").num(),
-            aim: Aim::of(l.get("to").s(), def_aim),
+            aim,
             from: Aim::of(l.get("from").s(), Aim::Caster),
             impacts: if summon.is_some() { 0 } else { x },
             every: every.max(0.0),
@@ -854,6 +874,7 @@ pub fn compile_layers(d: &Data, ls: &Value, child: bool) -> Vec<Layer> {
             len: d.pieces.get(l.get("p").s()).map_or(500.0, |p| p.len),
             summon,
             next,
+            switch,
             raw: l.clone(),
         });
         for r in 1..reps {
