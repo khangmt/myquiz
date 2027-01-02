@@ -210,7 +210,7 @@ pub fn damage_rate(p: &Pack, id: &str, tier: usize) -> f64 {
         };
         let r = api::battle_with(
             p,
-            &json!({ "seed": seed, "limit_s": 20, "cd_min": 5, "skill_power": 1, "cd_scale": 1.5, "range_scale": 1.8,
+            &json!({ "seed": seed, "limit_s": 20, "queue": 1, "skill_power": 1, "cd_scale": 1.5, "range_scale": 1.8,
                 "team_a": team(true), "team_b": team(false) }),
         );
         secs += r["secs"].as_f64().unwrap_or(20.0);
@@ -264,7 +264,7 @@ pub fn win_rate(p: &Pack, id: &str) -> f64 {
                 };
                 let r = api::battle_with(
                     p,
-                    &json!({ "seed": seed, "limit_s": 60, "cd_min": 5, "skill_power": 1, "cd_scale": 1.5, "range_scale": 1.8,
+                    &json!({ "seed": seed, "limit_s": 60, "queue": 1, "skill_power": 1, "cd_scale": 1.5, "range_scale": 1.8,
                         "team_a": team(a), "team_b": team(b) }),
                 );
                 won += match r["winner"].as_str() {
@@ -313,7 +313,7 @@ fn stress(p: &Pack, id: &str) {
     for turbo in [1, 5] {
         api::battle_with(
             p,
-            &json!({ "seed": 9, "limit_s": 60, "cd_min": 5, "skill_power": 1, "cd_scale": 1.5, "range_scale": 1.8, "turbo": turbo,
+            &json!({ "seed": 9, "limit_s": 60, "queue": 1, "skill_power": 1, "cd_scale": 1.5, "range_scale": 1.8, "turbo": turbo,
                 "team_a": team(0), "team_b": team(1) }),
         );
     }

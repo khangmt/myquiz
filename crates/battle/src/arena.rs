@@ -2,7 +2,7 @@
 //! and the turns of a quiz match).
 //!
 //! Time runs in fixed steps (`Arena::step(ms)`). Each step, every living unit: takes poison ticks and regeneration;
-//! skips its turn while stunned; casts the first skill in order that is ready, affordable and in reach (support
+//! skips its turn while stunned; casts the first skill in order (`Arena::queue`) that is ready, affordable and in reach (support
 //! skills when a team mate needs them); else walks into reach of the next attack skill (or of a normal attack);
 //! else makes a normal attack. Casting schedules the skill's impacts (see `skill`); they land later, on whoever is
 //! there. The fight ends when one side has no hero left (beasts do not count) or at the time limit (more HP share wins).
@@ -218,9 +218,9 @@ pub struct Arena<'d> {
     pub ranged_taken: Vec<f64>,
     pub pierce: Vec<f64>,
     pub cd_x: Vec<f64>,
-    /// Battle Mode: a hero skill's cooldown is never shorter than this (seconds, before cd_x), so a hero
-    /// rotates through all its skills instead of recasting the first ready one; 0 = the skill's own cooldown.
-    pub cd_min: f64,
+    /// Battle Mode: heroes and bosses choose among their ready skills by T (T4 first), then the one cast longest ago
+    /// (slot order for those not cast yet), so every slot gets used. Off: always in slot order (the workshop's rule).
+    pub queue: bool,
     /// Turbo mode: how many times each skill plays per cast (1 = off). MP and cooldown are paid once. Heroes and
     /// bosses only: normal attacks and beasts do not repeat.
     pub turbo: u32,
@@ -282,7 +282,7 @@ impl<'d> Arena<'d> {
             ranged_taken: vec![],
             pierce: vec![],
             cd_x: vec![],
-            cd_min: 0.0,
+            queue: false,
             turbo: 1,
             skills_max: 3,
             skill_power: false,
@@ -382,6 +382,7 @@ impl<'d> Arena<'d> {
                     bite: false,
                     cd: None,
                     active_until: 0.0,
+                    last_cast: 0.0,
                 });
             }
             let x = if team == 'A' {
@@ -801,14 +802,28 @@ impl<'d> Arena<'d> {
         if u.summon && self.t < u.next_cast {
             return None;
         }
-        u.skills
-            .iter()
-            .position(|s| !s.k.support() && self.t >= s.ready && u.mp >= s.mp)
+        self.order(u).into_iter().find(|&j| {
+            let s = &u.skills[j];
+            !s.k.support() && self.t >= s.ready && u.mp >= s.mp
+        })
+    }
+    /// The order a unit tries its skill slots in (see [`Arena::queue`]).
+    fn order(&self, u: &Unit) -> Vec<usize> {
+        let mut o: Vec<usize> = (0..u.skills.len()).collect();
+        if self.queue && !u.summon {
+            // stable: skills not cast yet keep their slot order
+            o.sort_by(|&a, &b| {
+                let (a, b) = (&u.skills[a], &u.skills[b]);
+                b.lvl.cmp(&a.lvl).then(a.last_cast.total_cmp(&b.last_cast))
+            });
+        }
+        o
     }
     fn pick(&self, i: usize, foe: usize) -> Option<(usize, usize)> {
         let u = &self.units[i];
         let w = self.wanted(i);
-        for (j, s) in u.skills.iter().enumerate() {
+        for j in self.order(u) {
+            let s = &u.skills[j];
             if self.t < s.ready || u.mp < s.mp {
                 continue;
             }
@@ -1532,17 +1547,12 @@ impl<'d> Arena<'d> {
         }
         let rate = self.cd_rate(i);
         let cd = s.cd.unwrap_or_else(|| {
-            (if self.units[i].summon {
+            let min = if self.units[i].summon {
                 UNIT_MIN_CD
             } else {
                 0.0
-            })
-            .max(s.k.cd[s.tier] * s.m_cd)
-            .max(if self.units[i].summon {
-                0.0
-            } else {
-                self.cd_min
-            })
+            };
+            (s.k.cd[s.tier] * s.m_cd).max(min)
         });
         let lasting = s.k.tiers[s.tier]
             .iter()
@@ -1559,6 +1569,7 @@ impl<'d> Arena<'d> {
             let u = &mut self.units[i];
             u.skills[j].ready = now + cd * cdx * 1000.0 / rate;
             u.skills[j].active_until = now + lasting * 1000.0;
+            u.skills[j].last_cast = now;
             if u.summon {
                 u.next_cast = now + cast_gap(u);
             }
@@ -3109,6 +3120,7 @@ impl<'d> Arena<'d> {
                     bite: true,
                     cd: Some(bite.get("cd").f(BITE_CD)),
                     active_until: 0.0,
+                    last_cast: 0.0,
                 });
             }
         }
@@ -3170,6 +3182,7 @@ impl<'d> Arena<'d> {
                 bite: false,
                 cd: None,
                 active_until: 0.0,
+                last_cast: 0.0,
             });
         }
         out
