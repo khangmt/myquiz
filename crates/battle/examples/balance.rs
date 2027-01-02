@@ -1,6 +1,6 @@
 //! Skill strength table: skill damage per hero-second of each skill and tier (see `publish::damage_rate`) and its
 //! ratio to the tier's median (damage skills only; with ids given, only those are run, so the ratio is among them).
-//! The medians of a full run are `publish::USUAL`. `cargo run --release --example balance [K001 ...]`
+//! `cargo run --release --example balance [K001 ...]`
 use myquiz_battle::{api::pack, publish::damage_rate};
 
 fn main() {

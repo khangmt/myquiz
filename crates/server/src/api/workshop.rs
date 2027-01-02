@@ -6,13 +6,16 @@
 //! - `POST /workshop/import`: many documents at once (a backup, or the skills of the earlier workshop).
 //! - `GET /workshop/published`: what games use now.
 //! - `POST /workshop/skills/<id>/check`: tries a saved skill in simulated fights and proposes its balance and texts.
-//! - `POST` / `DELETE /workshop/skills/<id>/publish`: games started from now on use it, or no longer do.
+//! - `POST` / `DELETE /workshop/skills/<id>/publish`: games started from now on use it, or no longer do. Balanced numbers
+//!   are saved in the skill's document too.
 //! - `GET /battle/packs/<rev>` (public): a skill pack, for the arena page's engine.
 //!
 //! Like the admin area, everything but the packs answers 404 to anyone who is not an admin.
 
+use std::collections::VecDeque;
 use std::io::Cursor;
-use std::sync::LazyLock;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, LazyLock, Mutex};
 
 use axum::extract::{Path, Query, State};
 use axum::http::{header, HeaderMap, StatusCode};
@@ -22,7 +25,7 @@ use base64::engine::general_purpose::STANDARD;
 use base64::Engine;
 use image::{ImageFormat, ImageReader, Limits};
 use myquiz_battle::api::{data, Pack};
-use myquiz_battle::publish::{self, Prepared, Texts, Workshop};
+use myquiz_battle::publish::{self, Options, Prepared, Texts, Workshop};
 use serde::Deserialize;
 use serde_json::{json, Map, Value};
 use sqlx::{Postgres, Transaction};
@@ -40,7 +43,10 @@ pub const MAX_IMPORT: usize = 8 * 1024 * 1024;
 const MAX_ICON: usize = 32 * 1024;
 const MAX_TEXT: usize = 400;
 /// The check fights hundreds of battles: one at a time per process.
-static CHECKS: LazyLock<Semaphore> = LazyLock::new(|| Semaphore::new(1));
+static CHECKS: LazyLock<Arc<Semaphore>> = LazyLock::new(|| Arc::new(Semaphore::new(1)));
+/// The last checks and what they drew on, so publishing what was just checked does not fight again.
+static CHECKED: Mutex<VecDeque<(String, Prepared)>> = Mutex::new(VecDeque::new());
+const MAX_CHECKED: usize = 6;
 
 fn require_admin(user: &AuthUser) -> ApiResult<()> {
     if user.is_admin() {
@@ -281,18 +287,58 @@ async fn load(state: &ApiState, id: &str) -> ApiResult<(Value, Workshop)> {
     Ok((draft, ws))
 }
 
-async fn prepare(state: &ApiState, id: &str, balance: bool) -> ApiResult<Prepared> {
+/// Stops the fights of a check when its request is gone (the window was closed, or a tick changed).
+struct StopOnDrop(Arc<AtomicBool>);
+impl Drop for StopOnDrop {
+    fn drop(&mut self) {
+        self.0.store(true, Ordering::Relaxed);
+    }
+}
+
+/// The skill as it would be published, and the saved one it was made from.
+async fn prepare(
+    state: &ApiState,
+    id: &str,
+    balance: bool,
+    cooldowns: bool,
+) -> ApiResult<(Prepared, Value)> {
     let (draft, ws) = load(state, id).await?;
-    let _turn = CHECKS.acquire().await?;
-    tokio::task::spawn_blocking(move || publish::prepare(&draft, &ws, balance))
-        .await?
-        .map_err(|e| {
-            AppError::new(
-                StatusCode::UNPROCESSABLE_ENTITY,
-                "SKILL_UNPLAYABLE",
-                e.join("\n"),
-            )
-        })
+    let live: Vec<Value> = sqlx::query_scalar("SELECT data FROM published_skills ORDER BY id")
+        .fetch_all(&state.app.db)
+        .await?;
+    let key = json!([draft, ws.skills, ws.pieces, ws.allies, live, balance, cooldowns]).to_string();
+    let turn = CHECKS.clone().acquire_owned().await?;
+    let checked = || CHECKED.lock().unwrap_or_else(|e| e.into_inner());
+    let known = checked().iter().find(|c| c.0 == key).map(|c| c.1.clone());
+    if let Some(p) = known {
+        return Ok((p, draft));
+    }
+    let stop = Arc::new(AtomicBool::new(false));
+    let _gone = StopOnDrop(stop.clone());
+    let saved = draft.clone();
+    let p = tokio::task::spawn_blocking(move || {
+        // the next check waits until this one has really ended
+        let _turn = turn;
+        let opt = Options {
+            balance,
+            cooldowns,
+            live: &live,
+            stop: &stop,
+        };
+        publish::prepare_with(&draft, &ws, &opt)
+    })
+    .await?
+    .map_err(|e| {
+        AppError::new(
+            StatusCode::UNPROCESSABLE_ENTITY,
+            "SKILL_UNPLAYABLE",
+            e.join("\n"),
+        )
+    })?;
+    let mut list = checked();
+    list.truncate(MAX_CHECKED - 1);
+    list.push_front((key, p.clone()));
+    Ok((p, saved))
 }
 
 /// The skill as games have it now: published, else built in.
@@ -313,8 +359,10 @@ async fn live(state: &ApiState, id: &str) -> ApiResult<Option<Value>> {
 #[derive(Deserialize)]
 #[serde(default)]
 pub struct Publish {
-    /// Scale each level's damage into the range of the other skills.
+    /// Bring each level's damage near the skills games have now.
     balance: bool,
+    /// With `balance`: also take the proposed cooldowns.
+    cooldowns: bool,
     /// The phone texts as edited by the publisher.
     texts: Option<Texts>,
     /// The chosen icon as a `data:image/png;base64,` URL.
@@ -324,6 +372,7 @@ impl Default for Publish {
     fn default() -> Self {
         Publish {
             balance: true,
+            cooldowns: true,
             texts: None,
             icon: None,
         }
@@ -337,7 +386,7 @@ pub async fn check(
     Json(body): Json<Publish>,
 ) -> ApiResult<Json<Value>> {
     require_admin(&user)?;
-    let p = prepare(&state, &id, body.balance).await?;
+    let (p, _) = prepare(&state, &id, body.balance, body.cooldowns).await?;
     let now = live(&state, &id).await?;
     let texts = publish::suggest_texts(&p.skill, now.as_ref());
     Ok(Json(
@@ -412,7 +461,7 @@ pub async fn publish(
         })?),
         None => None,
     };
-    let mut p = prepare(&state, &id, body.balance).await?;
+    let (mut p, saved) = prepare(&state, &id, body.balance, body.cooldowns).await?;
     let texts = match body.texts {
         Some(t) => t,
         None => publish::suggest_texts(&p.skill, live(&state, &id).await?.as_ref()),
@@ -438,6 +487,24 @@ pub async fn publish(
     .bind(user.id)
     .execute(&mut *tx)
     .await?;
+    // the balanced numbers go into the saved skill too (unless it was saved again meanwhile), or publishing it again
+    // without balancing would bring the old ones back
+    if let Some(own) = &p.draft {
+        let path = format!("skills/{id}");
+        let now: Option<Value> =
+            sqlx::query_scalar("SELECT data FROM workshop_docs WHERE path = $1")
+                .bind(&path)
+                .fetch_optional(&mut *tx)
+                .await?
+                .flatten();
+        let same = now.is_some_and(|mut v| {
+            v["id"] = json!(id);
+            v == saved
+        });
+        if same {
+            put_doc(&mut tx, &user, &path, Some(own)).await?;
+        }
+    }
     let rev = new_pack(&mut tx).await?;
     tx.commit().await?;
     log(

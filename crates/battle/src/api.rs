@@ -283,11 +283,22 @@ pub fn battle_with(p: &Pack, setup: &serde_json::Value) -> serde_json::Value {
         .unwrap_or_default()
 }
 
+/// Who wins that fight ("A", "B" or "draw"), without recording it: for the many fights of the publish check.
+pub fn winner_with(p: &Pack, setup: &serde_json::Value) -> String {
+    json::parse(&setup.to_string()).map_or(String::new(), |v| fight_or_winner(&p.data, &v, true))
+}
+
 fn fight(d: &Data, v: &Value) -> String {
+    fight_or_winner(d, v, false)
+}
+
+/// Plays a fight and returns its recording, or only its winner (`quick`).
+fn fight_or_winner(d: &Data, v: &Value, quick: bool) -> String {
     let spec = quiz::spec_from(v);
     let limit = v.get("limit_s").f(60.0) * 1000.0;
     let fms = v.get("frame_ms").f(100.0).max(50.0);
     let mut a = Arena::new(d, spec.seed);
+    a.log_events = !quick;
     a.skills_max = v.get("skills_max").f(3.0).max(1.0) as usize;
     a.skill_power = v.get("skill_power").truthy();
     a.add_team('A', &spec.team_a);
@@ -605,8 +616,10 @@ fn fight(d: &Data, v: &Value) -> String {
     };
     while a.over.is_none() && a.t < cap(&a) - 1e-6 {
         a.step(fms.min(cap(&a) - a.t));
-        frames.push(snap(&a));
-        for e in &a.events[ev_from..] {
+        if !quick {
+            frames.push(snap(&a));
+        }
+        for e in a.events[ev_from..].iter().filter(|_| !quick) {
             if matches!(
                 e.kind,
                 "cast"
@@ -702,6 +715,9 @@ fn fight(d: &Data, v: &Value) -> String {
             "time",
         ),
     };
+    if quick {
+        return winner;
+    }
     let units: Vec<Value> = a
         .units
         .iter()

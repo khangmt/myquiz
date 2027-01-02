@@ -98,9 +98,13 @@ and click Apply & restart. On Linux put the same line in `/etc/docker/daemon.jso
 ## Skill workshop
 
 Admins make Battle Mode skills at `/skills` (`web/public/skills`). **Save** keeps a draft in the
-`workshop_docs` table. **Publish** checks the draft with the battle engine, brings its damage near the
-other skills, measures how often it wins (stronger skills are dealt less often in the shop; every skill
-costs the same) and writes a new numbered skill pack (`skill_packs`). A game takes the newest pack when
+`workshop_docs` table. **Publish** checks the draft with the battle engine and compares each level with the
+skills in games now: damage on one enemy and on groups of 5, 8 and 10, and 5v5 fights won. With **Balance** on (the
+start for a new skill, off for one already in games) it scales the damage until a level wins about half of its fights
+and takes cooldowns like theirs (`crates/battle/src/balance.rs`), and saves those numbers in the draft too, so a later
+publish without it keeps them. `cargo run --release -p myquiz-battle --example publish_check pack.json` shows the same
+for a downloaded pack. It also measures how often the skill beats the built-in ones (stronger skills are dealt less
+often in the shop; every skill costs the same) and writes a new numbered skill pack (`skill_packs`). A game takes the newest pack when
 Battle Mode is turned on and keeps it to the end, so publishing never changes a running game and needs
 no release. **File > Load backup** reads a file made by **Download backup**.
 
