@@ -10,8 +10,8 @@ fn play(sc: &Value) -> Vec<Value> {
         // the pilot had no comeback help
         catch_up: false,
         boss_hp: 1.0,
-        // the pilot used each skill's own cooldown
-        cd_min: 0.0,
+        // the pilot cast the first ready slot
+        queue: false,
         skills_max: 3,
         skill_power: false,
         economy: false,

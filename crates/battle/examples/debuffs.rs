@@ -27,7 +27,7 @@ fn main() {
                 };
                 let r = api::battle_with(
                     api::pack(0),
-                    &json!({ "seed": seed, "limit_s": 60, "cd_min": 5, "skill_power": 1, "cd_scale": 1.5, "range_scale": 1.8,
+                    &json!({ "seed": seed, "limit_s": 60, "queue": 1, "skill_power": 1, "cd_scale": 1.5, "range_scale": 1.8,
                         "team_a": team(id), "team_b": team(["K014", "K001", "K012"][seed as usize % 3]) }),
                 );
                 secs += r["secs"].as_f64().unwrap_or(0.0) / 8.0;

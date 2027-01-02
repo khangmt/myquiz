@@ -536,7 +536,7 @@ fn fight(d: &Data, v: &Value) -> String {
     a.ranged_taken = rtaken;
     a.pierce = pierce;
     a.cd_x = cdx;
-    a.cd_min = v.get("cd_min").f(0.0).max(0.0);
+    a.queue = v.get("queue").f(0.0) > 0.0;
     a.turbo = v
         .get("turbo")
         .f(1.0)
@@ -886,7 +886,7 @@ pub fn phone_catalog(rev: u32) -> &'static serde_json::Value {
                     "effect": effect, "effect_vi": text(&k["effect_vi"]), "tiers_en": k["tiers_en"], "tiers_vi": k["tiers_vi"], "icon": k["icon_png"],
                     "price": team::PRICE,
                     "mp": first(ck.as_ref().map(|c| &c.mp)),
-                    "cd": first(ck.as_ref().map(|c| &c.cd)).map(|c| c.max(crate::rules::CD_MIN)) })
+                    "cd": first(ck.as_ref().map(|c| &c.cd)) })
             })
             .collect();
         let races: Vec<serde_json::Value> = stats::races(d)
