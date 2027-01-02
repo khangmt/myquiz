@@ -14,7 +14,8 @@ fn fight(skill: &str, lv: u32, turbo: Option<u32>, secs: u32) -> Value {
             })
             .collect()
     };
-    let mut s = json!({ "seed": 3, "limit_s": secs, "skill_power": 1, "skills_max": 8, "cd_scale": 1.5, "queue": 1,
+    // cooldowns x3, so the number of casts depends on the cooldown and not on who was stunned or moving
+    let mut s = json!({ "seed": 3, "limit_s": secs, "skill_power": 1, "skills_max": 8, "cd_scale": 3, "queue": 1,
         "team_a": team("A"), "team_b": team("B") });
     if let Some(n) = turbo {
         s["turbo"] = json!(n);
