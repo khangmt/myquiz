@@ -82,7 +82,7 @@ fn repeats_second_moves_and_removed_skills() {
     };
     for (sk, lv) in [("K005", 10), ("K009", 10), ("K022", 6), ("K037", 10)] {
         let r = battle_json(&format!(
-            r#"{{"seed":3,"limit_s":30,"skill_power":true,"skills_max":8,"cd_scale":1.5,"cd_min":5,"team_a":[{}],"team_b":[{}]}}"#,
+            r#"{{"seed":3,"limit_s":30,"skill_power":true,"skills_max":8,"cd_scale":1.5,"queue":1,"team_a":[{}],"team_b":[{}]}}"#,
             team(sk, lv),
             team("K004", 3)
         ));

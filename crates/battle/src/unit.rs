@@ -72,6 +72,8 @@ pub struct Slot {
     pub bite: bool,
     pub cd: Option<f64>,
     pub active_until: f64,
+    /// When it was last cast, ms (0 = not yet).
+    pub last_cast: f64,
 }
 
 #[derive(Clone, Debug, Default)]

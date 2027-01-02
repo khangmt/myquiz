@@ -38,10 +38,6 @@ pub fn shop_weight(win: f64) -> f64 {
 pub const SKILL_MAX: u32 = 10;
 pub const SELL_PCT: f64 = 0.6;
 pub const CD_SCALE: f64 = 1.5;
-/// A hero skill's shortest cooldown in seconds (before `cd_scale`): with the engine casting the first ready skill,
-/// short cooldowns kept a hero on its first slots; at 5 s every slot gets used (a 6-skill hero: 23 % of casts on
-/// slot 1, 12 % on slot 6, against 33 % and 1 % with the skills' own cooldowns).
-pub const CD_MIN: f64 = 5.0;
 /// Turbo mode: the most times a skill can play per cast.
 pub const TURBO_MAX: u32 = 5;
 pub const RANGE_SCALE: f64 = 1.8;
@@ -353,9 +349,10 @@ pub struct Settings {
     /// Boss HP: ×(2 + heroes × this). The pilot used 1: a class of 10 felled it 3 times in 10; at 0.4, 2 in 3 (examples/boss.rs).
     #[serde(default = "boss_hp")]
     pub boss_hp: f64,
-    /// Shortest hero skill cooldown, seconds ([`CD_MIN`]; 0 = each skill's own).
-    #[serde(default = "cd_min")]
-    pub cd_min: f64,
+    /// Heroes cast their highest ready T first, then the skill that has waited longest ([`crate::arena::Arena::queue`]).
+    /// The pilot: off (the first ready slot).
+    #[serde(default = "yes")]
+    pub queue: bool,
     /// Skills a hero fights with: every active slot ([`SLOTS_MAX`]); the pilot used the first 3.
     #[serde(default = "skills_max")]
     pub skills_max: usize,
@@ -390,9 +387,6 @@ fn turbo_off() -> u32 {
 fn skills_max() -> usize {
     SLOTS_MAX
 }
-fn cd_min() -> f64 {
-    CD_MIN
-}
 impl Default for Settings {
     fn default() -> Self {
         Settings {
@@ -411,7 +405,7 @@ impl Default for Settings {
             teams: 2,
             catch_up: true,
             boss_hp: BOSS_HP,
-            cd_min: CD_MIN,
+            queue: true,
             skills_max: SLOTS_MAX,
             skill_power: true,
             economy: true,
@@ -1870,10 +1864,10 @@ impl Battle {
         let base = json!({ "limit_s": self.settings.fight_s, "frame_ms": 100, "range_scale": self.settings.range_scale,
             "cd_scale": self.settings.cd_scale, "mode": mode.name(), "ffa": if self.settings.ffa { 1 } else { 0 },
             "theme": {} });
-        // sent only when not the engine's own (0 s, 3 skills), so a plan reads as before for the old rules
+        // sent only when not the engine's own (slot order, 3 skills), so a plan reads as before for the old rules
         let mut base = base;
-        if self.settings.cd_min > 0.0 {
-            base["cd_min"] = json!(self.settings.cd_min);
+        if self.settings.queue {
+            base["queue"] = json!(1);
         }
         if self.settings.skill_power {
             base["skill_power"] = json!(1);

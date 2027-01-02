@@ -14,7 +14,7 @@ fn fight(skill: &str, lv: u32, turbo: Option<u32>, secs: u32) -> Value {
             })
             .collect()
     };
-    let mut s = json!({ "seed": 3, "limit_s": secs, "skill_power": 1, "skills_max": 8, "cd_scale": 1.5, "cd_min": 5,
+    let mut s = json!({ "seed": 3, "limit_s": secs, "skill_power": 1, "skills_max": 8, "cd_scale": 1.5, "queue": 1,
         "team_a": team("A"), "team_b": team("B") });
     if let Some(n) = turbo {
         s["turbo"] = json!(n);
