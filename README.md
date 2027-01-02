@@ -117,6 +117,13 @@ A piece attached to another one plays at each impact, every so many ms while the
 with it (**When it plays**, saved as `when`: empty, `every` with `evMs`, or `with` with `ldx` / `ldy`). A companion is only
 seen; to make it hit, attach a piece to it that plays every so many ms.
 
+**Switch to a new target** (saved as `sw`, off unless ticked) is for a piece that flies to one enemy: Fly, Home, a fan that
+converges, Appears anywhere, Over the head, and any second move to a target. When that enemy falls first, the piece turns to
+the living enemy nearest to it, from where it is; without the tick it flies on to where the enemy fell and is wasted. The
+workshop and the engine follow the same rule (`switchOk` in `workshop.js`, `switches` in `skill.rs`). It makes skills with
+many pieces much stronger; publishing with balance on scales their damage back.
+`cargo run --release -p myquiz-battle --example switch_target` shows how much for each built-in skill.
+
 The page's pictures, sounds and piece data are not in git. The server serves them from
 `data/battle-art/workshop/`: the workshop's own folder (`data.json`, `east.json`, `sounds.json`, `a/`,
 `b/`, `c/`, `e/`, `h/`, `ic/`, `m/`, `w/`), copied by hand. A piece needs its picture there for the editor and in

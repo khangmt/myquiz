@@ -767,7 +767,7 @@ fn fight(d: &Data, v: &Value) -> String {
     let mut kept = 0;
     let place: Vec<usize> = (a.vis.iter())
         .map(|x| {
-            kept += (x.t <= a.t) as usize;
+            kept += (x.t <= a.t && !x.gone) as usize;
             kept.saturating_sub(1)
         })
         .collect();
@@ -811,7 +811,7 @@ fn fight(d: &Data, v: &Value) -> String {
             Value::Arr(
                 a.vis
                     .iter()
-                    .filter(|x| x.t <= a.t)
+                    .filter(|x| x.t <= a.t && !x.gone)
                     .map(|x| {
                         let mut v = vec![
                             n(x.t.round()),
@@ -831,6 +831,10 @@ fn fight(d: &Data, v: &Value) -> String {
                         }
                         if let Some((p, q)) = x.spot {
                             v.extend([n((p * 1e3).round() / 1e3), n((q * 1e3).round() / 1e3)]);
+                        }
+                        if let Some(i) = x.turns {
+                            v.resize(11, Value::Null);
+                            v.extend([n(-1.0), Value::Null, Value::Null, n(place[i] as f64)]);
                         }
                         Value::Arr(v)
                     })

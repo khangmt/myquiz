@@ -188,3 +188,136 @@ fn an_npc_strikes_and_a_tree_grows_as_pieces_not_as_allies() {
     assert!((r["units"].as_array().unwrap().iter()).all(|u| u["summon"] != true));
     assert!(skill_damage(&r) > 0.0);
 }
+
+/// Five heroes throw `tier` at five weak ones, so targets fall while pieces are on their way.
+fn brawl(rev: u32, tier: Value) -> Value {
+    let id = format!("K{rev}");
+    let skill = json!({ "id": id, "name": "Swords", "type": "attack", "power": 900, "mp": 1, "cd": [2, 2, 2, 2],
+        "range": 700, "win": 0.5, "tiers": [tier, [], [], []] });
+    load_pack(rev, &json!([skill]).to_string()).unwrap();
+    let team = |level: u32, skills: Value| -> Vec<Value> {
+        (0..5)
+            .map(|i| json!({ "name": format!("H{i}"), "race": "nhan", "level": level, "points": { "str": 5, "int": 5, "agi": 5 },
+                "skills": skills, "attack": "ranged", "pos": { "row": i / 3, "col": (i * 2) % 5 } }))
+            .collect()
+    };
+    let setup = json!({ "seed": 5, "pack": rev, "limit_s": 30,
+        "team_a": team(30, json!([{ "id": id, "skill_level": 1 }])), "team_b": team(20, json!([])) });
+    serde_json::from_str(&battle_json(&setup.to_string())).unwrap()
+}
+fn turned(v: &[Value]) -> Option<usize> {
+    v.get(14).and_then(Value::as_u64).map(|i| i as usize)
+}
+/// When each unit fell.
+fn fell(r: &Value) -> Vec<f64> {
+    (0..10)
+        .map(|u| {
+            (r["frames"].as_array().unwrap().iter())
+                .position(|f| f[u][4].as_u64().unwrap_or(0) & 1 == 0)
+                .map_or(1e9, |i| i as f64 * r["frame_ms"].as_f64().unwrap())
+        })
+        .collect()
+}
+
+/// With the tick a piece whose target falls first goes on to a living enemy from where it is; without it, it flies on
+/// to where the enemy fell and hits nobody.
+#[test]
+fn a_piece_turns_to_a_new_target_only_with_the_tick() {
+    let moves = [
+        json!({ "d": "fly", "n": 6, "gap": 150, "speed": 250 }),
+        json!({ "d": "home", "n": 6, "gap": 150, "speed": 250 }),
+        json!({ "d": "fan", "converge": 1, "n": 6, "speed": 250 }),
+        json!({ "d": "appear", "n": 6, "gap": 150, "speed": 150 }),
+        json!({ "d": "overhead", "n": 6, "gap": 150, "speed": 250 }),
+        json!({ "d": "ring", "n": 8, "speed": 400, "next": "conv", "nextWait": 300, "nextSpd": 250 }),
+        json!({ "d": "fly", "n": 6, "gap": 150, "speed": 250, "next": "near", "nextWait": 200, "nextHit1": 1 }),
+        json!({ "d": "fly", "n": 6, "gap": 150, "speed": 250, "next": "caster" }),
+    ];
+    for (i, mv) in moves.into_iter().enumerate() {
+        let run = |k: u32, sw: Value| {
+            let mut l = mv.clone();
+            l["p"] = json!("P334");
+            l["imp"] = json!(1);
+            l["sw"] = sw;
+            l["hit"] = json!([{ "d": "show", "p": "P315", "when": "with", "ldx": 20 }]);
+            brawl(930 + i as u32 * 3 + k, json!([l]))
+        };
+        let (off, on, unset) = (run(0, json!(0)), run(1, json!(1)), run(2, Value::Null));
+        assert!(drawn(&off, "P334").iter().all(|v| turned(v).is_none()));
+        // off is the default, so skills made before the tick play as they did
+        assert!(off["frames"] == unset["frames"] && off["vis"] == unset["vis"]);
+        let turns: Vec<_> = (drawn(&on, "P334").into_iter())
+            .filter(|v| turned(v).is_some())
+            .collect();
+        assert!(!turns.is_empty(), "{mv}");
+        let dead = fell(&on);
+        for v in &turns {
+            let old = on["vis"][turned(v).unwrap()].as_array().unwrap();
+            let (t, unit) = (at(v, 0), v[6].as_u64().unwrap() as usize);
+            assert!(
+                t > at(old, 0) && t < at(old, 0) + at(old, 9) + 260.0,
+                "{mv} {old:?} {v:?}"
+            );
+            assert_ne!(old[6], v[6]);
+            // the old target has fallen, the new one stands
+            assert!(dead[old[6].as_u64().unwrap() as usize] <= t + 101.0);
+            assert!(dead[unit] > t - 1.0);
+            // it starts between where it left and where the old target fell
+            let far = |a: (f64, f64), b: (f64, f64)| (a.0 - b.0).hypot(a.1 - b.1);
+            let (a, m, b) = (
+                (at(old, 4), at(old, 5)),
+                (at(v, 4), at(v, 5)),
+                (at(old, 7), at(old, 8)),
+            );
+            if mv["d"] != "appear" && mv["d"] != "overhead" {
+                assert!(
+                    far(a, m) + far(m, b) < far(a, b) + 160.0,
+                    "{mv} {old:?} {v:?}"
+                );
+            }
+            // and it hits when it gets there, if its new target still stands
+            let land = t + at(v, 9);
+            if dead[unit] > land + 101.0 && land < at_end(&on) - 101.0 && mv["next"] != "near" {
+                assert!(
+                    (on["events"].as_array().unwrap().iter()).any(|e| e[1] == "dmg"
+                        && e[3] == v[6]
+                        && (e[0].as_f64().unwrap() - land).abs() <= 101.0),
+                    "{mv} {v:?} {:?}",
+                    (on["events"].as_array().unwrap().iter())
+                        .filter(|e| e[3] == v[6])
+                        .map(|e| e.to_string())
+                        .collect::<Vec<_>>()
+                );
+            }
+        }
+        // a companion turns with its piece
+        let rides = drawn(&on, "P315");
+        assert_eq!(rides.len(), drawn(&on, "P334").len());
+        assert!(rides
+            .iter()
+            .all(|v| on["vis"][v[11].as_u64().unwrap() as usize][9] == v[9]));
+    }
+}
+fn at_end(r: &Value) -> f64 {
+    r["secs"].as_f64().unwrap() * 1000.0 + r["field"]["march_ms"].as_f64().unwrap()
+}
+
+#[test]
+fn a_piece_that_passes_through_or_does_not_chase_never_turns() {
+    for (i, l) in [
+        json!({ "d": "fly", "pass": 1, "sw": 1 }),
+        json!({ "d": "fly", "chase": "no", "sw": 1 }),
+        json!({ "d": "fan", "n": 5, "sw": 1 }),
+        json!({ "d": "pierce", "sw": 1 }),
+        json!({ "d": "sky", "area": 5, "sw": 1 }),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let mut l = l;
+        l["p"] = json!("P334");
+        l["speed"] = json!(250);
+        let r = brawl(960 + i as u32, json!([l]));
+        assert!(drawn(&r, "P334").iter().all(|v| turned(v).is_none()), "{l}");
+    }
+}

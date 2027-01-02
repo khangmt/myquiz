@@ -379,6 +379,9 @@ export class Stage {
         if (mv === 'burst' && +L.grow) it.s = s * (1 + copy * +L.grow);
       }
       return it; });
+    // a piece whose target fell turned to another enemy: its first flight ends there and this one goes on from it
+    R.vis.forEach((v, i) => { const it = this.items[i], p = v[14] >= 0 && this.items[v[14]]; if (!it || !p) return;
+      p.cut = it.t0 - p.t0 - 0.01; it.prev = p; it.turnAlways = p.turnAlways; });
     // a companion is drawn like the piece it moves along with, beside it and with its own art (one behind the other in the list, so a companion's companion works too)
     R.vis.forEach((v, i) => { const lead = v[11] >= 0 && this.items[v[11]], L = R.vis_layers[v[1]], a = AT[L.p]; if (!lead || !a) return;
       this.items[i] = Object.assign({}, lead, { L, a, lead, s: +L.s || 1, alpha: L.a != null && L.a !== '' ? +L.a : 1, src: this.pieceSrc(L.p, tintOf(L)), loop: true, turn: !!+L.turn, turnAlways: false, side: [(lead.side ? lead.side[0] : 0) + (+L.ldx || 0), (lead.side ? lead.side[1] : 0) + (+L.ldy || 0)] }); });
@@ -417,11 +420,14 @@ export class Stage {
   // than its art stays where it ended until the art has played once. A piece that goes on with a second move or a way back
   // leaves at once, and its art carries on in that second flight.
   setLives() {
-    const firsts = this.items.filter(it => it.L.next && it.L._hold == null && !it.lead);
-    for (const it of this.items) if (!it.lead && it.L._hold != null) { let b = null, bd = 1e9;
+    const root = it => { while (it.prev) it = it.prev; return it; };
+    const firsts = this.items.filter(it => root(it).L.next && root(it).L._hold == null && !it.lead && it.cut == null);
+    for (const it of this.items) if (!it.lead) {
+      if (it.prev) { it.age0 = it.t0 - it.prev.t0 + (it.prev.age0 || 0); continue; }
+      if (it.L._hold == null) continue; let b = null, bd = 1e9;
       for (const p of firsts) { if (p.t0 > it.t0) break; const d = Math.abs(p.t0 + p.dur - it.t0); if (d < bd && p.by === it.by && p.copy === it.copy && p.L.p === it.L.p) { b = p; bd = d; } }
-      if (b) { b.goesOn = true; it.age0 = it.t0 - b.t0; } }
-    for (const it of this.items) it.life = it.goesOn ? it.dur : Math.max(it.dur, it.a.n * it.a.ms - (it.age0 || 0));
+      if (b) { b.goesOn = true; it.age0 = it.t0 - b.t0 + (b.age0 || 0); } }
+    for (const it of this.items) it.life = it.cut ?? (it.goesOn ? it.dur : Math.max(it.dur, it.a.n * it.a.ms - (it.age0 || 0)));
     for (const it of this.items) if (it.lead) { let c = it.lead; while (c.lead) c = c.lead; it.life = c.life; it.age0 = c.age0; }   // it comes and goes with the piece it follows
     this.longest = this.items.reduce((m, it) => Math.max(m, it.life), 0);
   }
@@ -444,18 +450,28 @@ export function drawFightFrame(st, f, units, frameNow, now) {
   st.end(); return order;
 }
 const P_ = (st, x, gy, h, s) => { const P = st.P, sc = P.sc(gy); return [P.px(x, gy), P.py(gy) - h * sc, s * sc]; };
+// Where a flying piece is at time t (field px; gy = the ground under it), and the way it heads. One that turned to a new target
+// starts where its last flight was at that moment, on its old heading, and bends to the new one.
+function flightAt(it, t, f) {
+  if (it.prev && !it.bow) { const p = it.prev, a = flightAt(p, it.t0, f), l = Math.hypot(a.dir[0], a.dir[1]) || 1;
+    it.start = [a.x, a.y]; it.g0 = a.gy; it.bow = [a.dir[0] / l, a.dir[1] / l]; }
+  const age = t - it.t0, hold = it.hold || 0, u = Math.max(0, Math.min(1, (age - hold) / Math.max(1, it.dur - hold)));   // u stays 1 once it has landed
+  const tp = it.endUnit ? f.pos[it.unit] : null, end = tp ? [tp[0], tp[1] - 35] : it.end, g1 = tp ? tp[1] : it.g1, s0 = it.start || it.from;
+  const dx = end[0] - s0[0], dy = end[1] - s0[1], gy = it.g0 + (g1 - it.g0) * u;
+  if (it.bow) { const c = Math.min(Math.hypot(dx, dy) * 0.45, 160), bx = it.bow[0] * c, by = it.bow[1] * c, r = 1 - u;
+    return { x: s0[0] + 2 * r * u * bx + u * u * dx, y: s0[1] + 2 * r * u * by + u * u * dy, gy, end, g1, s0, dir: [r * bx + u * (dx - bx), r * by + u * (dy - by)] }; }
+  let x = s0[0] + dx * u, y = s0[1] + dy * u;
+  if (it.curve) y -= Math.sin(u * Math.PI) * it.curve * 0.5;
+  if (it.bend) { const l = Math.hypot(dx, dy) || 1, b = Math.sin(u * Math.PI) * it.bend; x += -dy / l * b; y += dx / l * b * 0.5; }
+  return { x, y, gy, end, g1, s0, dir: [dx, dy] };
+}
 function drawItem(st, g, it, t, f) {
   const a = it.a, age = t - it.t0; if (age < 0 || age > it.life || !it.src) return; const L = it.L;
   let alpha = it.alpha; if (it.loop && it.life === it.dur && age > it.dur - 300) alpha *= Math.max(0, (it.dur - age) / 300);
   if (it.move) {   // u stays 1 once it has landed
-    const hold = it.hold || 0, u = Math.max(0, Math.min(1, (age - hold) / Math.max(1, it.dur - hold)));
-    const tp = it.endUnit ? f.pos[it.unit] : null, end = tp ? [tp[0], tp[1] - 35] : it.end, g1 = tp ? tp[1] : it.g1, s0 = it.start || it.from;
-    let x = s0[0] + (end[0] - s0[0]) * u, y = s0[1] + (end[1] - s0[1]) * u; const gy = it.g0 + (g1 - it.g0) * u;
-    if (it.curve) y -= Math.sin(u * Math.PI) * it.curve * 0.5;
-    if (it.bend) { const dx = end[0] - s0[0], dy = end[1] - s0[1], l = Math.hypot(dx, dy) || 1, b = Math.sin(u * Math.PI) * it.bend; x += -dy / l * b; y += dx / l * b * 0.5; }
-    if (it.side) { x += it.side[0]; y += it.side[1]; }
+    const { x: x0, y: y0, gy, end, g1, s0, dir } = flightAt(it, t, f), x = x0 + (it.side ? it.side[0] : 0), y = y0 + (it.side ? it.side[1] : 0);
     const [X, Y, S] = P_(st, x, gy, gy - y, it.s);
-    const ang = Math.atan2((end[1] - s0[1]) * 2, end[0] - s0[0]); const A0 = P_(st, s0[0], it.g0, it.g0 - s0[1], 1), A1 = P_(st, end[0], g1, g1 - end[1], 1), scrAng = Math.atan2(A1[1] - A0[1], A1[0] - A0[0]);
+    const ang = Math.atan2(dir[1] * 2, dir[0]); const A0 = P_(st, s0[0], it.g0, it.g0 - s0[1], 1), A1 = it.prev ? P_(st, s0[0] + dir[0], it.g0, it.g0 - s0[1] - dir[1], 1) : P_(st, end[0], g1, g1 - end[1], 1), scrAng = Math.atan2(A1[1] - A0[1], A1[0] - A0[0]);
     const kf = Math.floor((age + (it.age0 || 0)) / a.ms);
     if (a.dax) st.drawPiece(g, L.p, kf, X, Y, S, 0, alpha, false, 1, dirOf(a, ang), it.src);
     else if (it.turn || it.turnAlways) st.drawPiece(g, L.p, kf, X, Y, S, scrAng - (+L.face || 0) * Math.PI / 180, alpha, true, 1, null, it.src);
