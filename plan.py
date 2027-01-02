@@ -33,7 +33,8 @@ def sync(dr, old, new, bad, rat, at):
             # no share in the draft: publish fills in the piece's own, so there is nothing edited to lose
             try: x in (None, '') or rat.append((a, float(y) / float(x or 1), float(x)))
             except (TypeError, ValueError): bad.append(f'{a}: share {x!r}')
-            l['share'] = w['share']
+            if 'share' in w: l['share'] = w['share']
+            else: l.pop('share', None)  # back to the piece's own 100
         if o.get('ally') != w.get('ally'):
             if not isinstance(l.get('ally'), dict):
                 l['ally'] = copy.deepcopy(w['ally'])  # a preset, baked at publish
@@ -46,7 +47,8 @@ def sync(dr, old, new, bad, rat, at):
         for k in set(o) | set(w):
             if k not in ('share', 'ally', 'hit') and o.get(k) != w.get(k):
                 if l.get(k, o.get(k)) != o.get(k): bad.append(f'{a}: {k} {l.get(k)!r}, published {o.get(k)!r}')
-                l[k] = w[k]
+                if k in w: l[k] = w[k]
+                else: l.pop(k, None)
         if o.get('hit'): sync(l.get('hit'), o['hit'], w['hit'], bad, rat, a + '.hit')
 up, skipped = {}, {}
 for i, s in bal['skills'].items():
