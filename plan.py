@@ -28,8 +28,9 @@ def sync(dr, old, new, bad, rat, at):
         a = f'{at}.{n}'
         if l.get('p') != o.get('p') or l.get('d') != o.get('d'): bad.append(f'{a}: other piece'); continue
         if o.get('share') != w.get('share'):
-            x = l.get('share', 100); y = o.get('share', 100)
-            try: rat.append((a, float(y) / float(x or 1), float(x)))
+            x = l.get('share'); y = o.get('share', 100)
+            # no share in the draft: publish fills in the piece's own, so there is nothing edited to lose
+            try: x in (None, '') or rat.append((a, float(y) / float(x or 1), float(x)))
             except (TypeError, ValueError): bad.append(f'{a}: share {x!r}')
             l['share'] = w['share']
         if o.get('ally') != w.get('ally'):
