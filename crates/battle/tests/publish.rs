@@ -1,10 +1,12 @@
 //! Skills published from the workshop: preparing one, and playing it through a skill pack.
+use myquiz_battle::api::data;
 use myquiz_battle::api::{
     battle_json, has_pack, load_game_pack, load_pack, pack_catalog_json, phone_catalog,
 };
-use myquiz_battle::publish::{prepare, Workshop};
+use myquiz_battle::publish::{prepare, prepare_with, Options, Workshop};
 use myquiz_battle::rules::{Battle, Settings};
 use serde_json::{json, Value};
+use std::sync::atomic::AtomicBool;
 
 fn draft() -> Value {
     json!({ "id": "K901", "name": "Thử kiếm", "type": "attack", "power": 150, "mp": 15, "cd": [2, 2, 2, 2], "subs": ["Lôi"], "elements": [],
@@ -29,8 +31,12 @@ fn a_published_skill_is_balanced_and_plays_in_its_pack_only() {
     // the combo's pieces are written in, and T1 (9 times the usual hit) is brought down
     assert_eq!(p.skill["tiers"][1][0]["p"], "P334");
     assert!(p.skill["tiers"][1][0].get("combo").is_none());
-    assert!(p.tiers[0].before.unwrap() > 2.0, "{:?}", p.tiers[0]);
-    assert!(p.tiers[0].strength.unwrap() <= 1.4, "{:?}", p.tiers[0]);
+    let raw = prepare(&draft(), &workshop(), false).unwrap();
+    assert!(raw.tiers[0].one.unwrap() > 3.0, "{:?}", raw.tiers[0]);
+    assert!(raw.notes.iter().any(|n| n.starts_with("T1 wins")));
+    assert!(p.tiers[0].scale < 0.5, "{:?}", p.tiers[0]);
+    let (was, is) = (raw.tiers[0].win.unwrap(), p.tiers[0].win.unwrap());
+    assert!((is - 0.5).abs() < (was - 0.5).abs(), "{was} -> {is}");
     assert!(!p.tiers[2].filled);
     // its win rate in test fights is kept with it and sets its chance in the shop
     assert_eq!(p.skill["win"], json!(p.win));
@@ -66,6 +72,77 @@ fn a_published_skill_is_balanced_and_plays_in_its_pack_only() {
     b.next_question();
     b.start_setup();
     assert!(b.pool.unwrap().iter().any(|(id, _)| id == "K901"));
+}
+
+#[test]
+fn the_saved_skill_gets_the_balanced_numbers_so_publishing_it_as_it_is_keeps_them() {
+    // a linked combo, a piece tied to another, a sub-piece, a heal and a beast preset
+    let mut k = draft();
+    k["tiers"][2] = json!([
+        { "d": "fly", "p": "P363", "share": "300", "hit": [{ "d": "show", "p": "P315", "dmg": "area" }] },
+        { "d": "fly", "p": "P334", "leash": 1 },
+        { "d": "show", "p": "P315", "dmg": "heal", "share": 40 },
+        { "d": "summon", "p": "B02", "beastId": "A02" },
+    ]);
+    k["note"] = json!("mine");
+    let p = prepare(&k, &workshop(), true).unwrap();
+    let own = p.draft.expect("its numbers changed");
+    assert_eq!(own["note"], "mine");
+    assert_eq!(own["tiers"][2][1]["leash"], 1);
+    assert_eq!(own["tiers"][2][2]["share"], 40);
+    assert_ne!(own["cd"], k["cd"]);
+    let again = prepare(&own, &workshop(), false).unwrap();
+    assert!(again.draft.is_none());
+    assert_eq!(again.skill, p.skill);
+}
+
+#[test]
+fn proposed_cooldowns_grow_with_the_level_and_can_be_left_out() {
+    let opt = |balance, cooldowns, stop| {
+        let stop = AtomicBool::new(stop);
+        let live = &[];
+        prepare_with(
+            &draft(),
+            &workshop(),
+            &Options {
+                balance,
+                cooldowns,
+                live,
+                stop: &stop,
+            },
+        )
+    };
+    let p = opt(true, false, false).unwrap();
+    let hints: Vec<f64> = p.tiers.iter().filter_map(|t| t.cd_hint).collect();
+    assert_eq!(hints.len(), 2, "T4 does no damage");
+    assert!(hints.windows(2).all(|w| w[1] >= w[0] + 0.5), "{hints:?}");
+    assert_eq!(p.skill["cd"], json!([2, 2, 2, 2]));
+    assert!(opt(true, true, true).unwrap_err()[0].contains("stopped"));
+}
+
+#[test]
+fn a_skill_is_compared_with_the_ones_published_now() {
+    let live: Vec<Value> = (data().skills.values())
+        .map(|k| {
+            let mut k: Value = serde_json::from_str(&k.to_string()).unwrap();
+            k["power"] = json!(k["power"].as_f64().unwrap_or(0.0) * 2.0);
+            k
+        })
+        .filter(|k| k["type"] == "attack")
+        .collect();
+    let opt = Options {
+        balance: false,
+        cooldowns: false,
+        live: &live,
+        stop: &AtomicBool::new(false),
+    };
+    let strong = prepare_with(&draft(), &workshop(), &opt).unwrap();
+    let usual = prepare(&draft(), &workshop(), false).unwrap();
+    let (a, b) = (&strong.tiers[1], &usual.tiers[1]);
+    assert!(a.one.unwrap() < 0.7 * b.one.unwrap(), "{a:?} {b:?}");
+    assert!(a.win < b.win, "{a:?} {b:?}");
+    // the shop's odds do not depend on what else is published
+    assert_eq!(strong.win, usual.win);
 }
 
 #[test]

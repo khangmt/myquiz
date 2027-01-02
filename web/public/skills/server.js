@@ -9,19 +9,19 @@ const WS_SERVER = (() => {
   if (location.pathname !== '/skills') history.replaceState(null, '', '/skills' + location.hash);
 
   /** Asks the API; `json` is the body. Errors carry `code`, `status` and a message to show. */
-  async function api(method, path, json, retried) {
+  async function api(method, path, json, retried, signal) {
     const headers = { Accept: 'application/json' };
     if (json !== undefined) headers['Content-Type'] = 'application/json';
     if (method !== 'GET' && me) headers['X-CSRF-Token'] = me.csrfToken;
     let res;
-    try { res = await fetch('/api/v1' + path, { method, headers, credentials: 'same-origin', body: json === undefined ? undefined : JSON.stringify(json) }); }
+    try { res = await fetch('/api/v1' + path, { method, headers, credentials: 'same-origin', signal, body: json === undefined ? undefined : JSON.stringify(json) }); }
     catch { throw Object.assign(new Error('no connection to the server'), { code: 'OFFLINE', status: 0 }); }
     if (res.status === 204) return null;
     const body = await res.json().catch(() => null);
     if (res.ok) return body;
     const code = (body && body.error && body.error.code) || 'INTERNAL';
     // signed in again in another tab: the token of this page is old
-    if (code.startsWith('CSRF') && !retried) { me = await api('GET', '/me'); return api(method, path, json, true); }
+    if (code.startsWith('CSRF') && !retried) { me = await api('GET', '/me'); return api(method, path, json, true, signal); }
     const text = res.status === 401 ? 'you are signed out. Sign in to myquiz in another tab, then try again'
       : res.status === 413 ? 'it is too large' : (body && body.error && body.error.message) || code;
     throw Object.assign(new Error(text), { code, status: res.status });
@@ -105,8 +105,10 @@ const WS_SERVER = (() => {
     backup: async () => { await poll(); return { format: 'myquiz-skill-workshop', at: new Date().toISOString(), docs: Object.fromEntries([...docs].filter(([p]) => !p.startsWith('rooms/')).sort(([a], [b]) => a < b ? -1 : 1)) }; },
     restore: async list => { await inTurn(() => api('POST', '/workshop/import', { docs: list })); await poll(); },
     published: () => ready.then(() => api('GET', '/workshop/published')),
-    check: (id, balance) => api('POST', skill(id) + '/check', { balance }),
-    publish: (id, body) => api('POST', skill(id) + '/publish', body),
+    /** `signal` stops the test fights on the server too. */
+    check: (id, body, signal) => api('POST', skill(id) + '/check', body, false, signal),
+    /** Balancing also changes the saved skill, so the documents are read again. */
+    publish: async (id, body) => { const r = await inTurn(() => api('POST', skill(id) + '/publish', body)); await poll().catch(() => {}); return r; },
     unpublish: id => api('DELETE', skill(id) + '/publish'),
   };
 })();

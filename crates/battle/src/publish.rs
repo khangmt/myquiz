@@ -2,9 +2,11 @@
 //!
 //! [`prepare`] makes the skill stand on its own (combos, the catalogue's damage defaults and beast presets are
 //! written into its pieces, so later edits to those do not change a published skill), refuses what the engine
-//! cannot play or what would stall a game server, measures each tier in simulated fights, scales its damage into
-//! the range of the other skills if asked, and proposes the short texts phones show.
+//! cannot play or what would stall a game server, compares each tier with the skills games have now (alone on a test
+//! range and in five-against-five fights, see [`crate::balance`]), balances its damage and cooldowns if asked, and
+//! proposes the short texts phones show.
 use crate::api::{self, Pack};
+use crate::balance::{self, Live, Solo};
 use crate::data::Data;
 use crate::debuff;
 use crate::json::{self, num, st, Value as V};
@@ -13,6 +15,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
 use std::panic::{catch_unwind, AssertUnwindSafe};
+use std::sync::atomic::AtomicBool;
 use std::sync::Mutex;
 
 /// What the skill draws on in the workshop's storage: all skill documents (for the combos), the piece edits
@@ -34,16 +37,34 @@ pub struct Texts {
     pub tiers_vi: Vec<String>,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Default, Serialize)]
 pub struct TierReport {
     /// Has pieces of its own (else a hero plays the tier below).
     pub filled: bool,
-    /// Skill damage per hero and second ÷ the usual for this tier; `None`: does no skill damage of its own.
-    pub strength: Option<f64>,
-    /// The same before balancing.
-    pub before: Option<f64>,
+    /// Damage per second on one enemy ÷ the live skills' median at this tier; `None`: does no damage.
+    pub one: Option<f64>,
+    /// The same on a group of enemies.
+    pub group: Option<f64>,
+    /// Share of its fights won against the live damage skills at this tier.
+    pub win: Option<f64>,
     /// What the damage of its pieces was multiplied by.
     pub scale: f64,
+    /// Cooldown in seconds as it would be published, as saved, and like those of the live skills (damage skills only).
+    pub cd: f64,
+    pub cd_saved: f64,
+    pub cd_hint: Option<f64>,
+}
+
+/// How to prepare a skill.
+pub struct Options<'a> {
+    /// Bring each tier's damage near the live skills.
+    pub balance: bool,
+    /// With `balance`: also take the proposed cooldowns.
+    pub cooldowns: bool,
+    /// The skills published now.
+    pub live: &'a [Value],
+    /// Set it when nobody waits for the answer any more.
+    pub stop: &'a AtomicBool,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -57,14 +78,26 @@ pub struct Prepared {
     pub chance: f64,
     /// Things worth knowing that do not stop the publish.
     pub notes: Vec<String>,
+    /// The workshop's skill with the balanced numbers, if balancing changed any: saved with the publish, so that
+    /// publishing it again without balancing keeps them.
+    #[serde(skip)]
+    pub draft: Option<Value>,
 }
 
-/// Damage per hero-second that is usual at T1–T4: the median of the built-in damage skills
-/// (`cargo run --release --example balance`).
-pub const USUAL: [f64; 4] = [23.7, 130.6, 292.0, 480.2];
-/// Tiers outside this range (× usual) are scaled into it.
+/// Before the fights, damage outside this range (× the usual live skill) is scaled into it.
 pub const LOW: f64 = 0.8;
 pub const HIGH: f64 = 1.3;
+/// Tiers that win less or more than this are balanced further, as long as their damage stays in `REACH` (× usual).
+const EVEN: [f64; 2] = [0.4, 0.6];
+const REACH: [f64; 2] = [0.6, 1.7];
+/// The same two for skills that call beasts, whose damage says less about them: theirs differs 10 times at equal wins.
+const BEASTS: [f64; 2] = [0.3, 2.0];
+const BEASTS_REACH: [f64; 2] = [0.1, 3.0];
+/// Win rates outside this range are worth a note.
+const FAIR: [f64; 2] = [0.35, 0.65];
+const TUNES: usize = 3;
+/// Each tier does at least this × the one below, on one enemy or on a group.
+const GROW: f64 = 1.05;
 const TYPES: [&str; 4] = ["attack", "buff", "debuff", "passive"];
 /// Hits one cast may make at most, sub-pieces included (the built-in skills stay under a third of it).
 const MAX_WORK: f64 = 3000.0;
@@ -165,27 +198,56 @@ fn work(ls: &[Layer]) -> f64 {
         .sum()
 }
 
-/// Multiplies the damage of a list of pieces (its sub-pieces too) by `f`.
-fn scale(ls: &V, f: f64) -> V {
+/// Multiplies the damage of a list of pieces (its sub-pieces too) by `f`, and the attack and HP of the beasts they call.
+/// Works on saved pieces as on baked ones: what a piece leaves to its defaults is written into it first.
+fn scale(d: &Data, ws: &Workshop, ls: &V, f: f64) -> V {
+    let times = |v: f64| {
+        let v = v * f;
+        num(if v >= 10.0 { v.round() } else { round(v, 10.0) })
+    };
     V::Arr(
         ls.arr()
             .iter()
             .map(|l| {
                 let mut o = l.clone();
-                if !matches!(l.get("dmg").s(), "heal" | "buff") {
-                    let v = l.get("share").num().unwrap_or(100.0) * f;
-                    o.set(
-                        "share",
-                        num(if v >= 10.0 { v.round() } else { round(v, 10.0) }),
-                    );
+                let full = skill::with_defaults(d, l);
+                if l.get("d").s() == "summon" {
+                    if let Some(mut a) = beast(d, ws, l) {
+                        for k in ["atk", "hp"] {
+                            if let Some(v) = a.get(k).num() {
+                                a.set(k, num((v * f).round().max(1.0)));
+                            }
+                        }
+                        o.set("ally", a);
+                    }
+                } else if !matches!(full.get("dmg").s(), "heal" | "buff") {
+                    o.set("share", times(full.get("share").num().unwrap_or(100.0)));
                 }
                 if !l.get("hit").arr().is_empty() {
-                    o.set("hit", scale(l.get("hit"), f));
+                    o.set("hit", scale(d, ws, l.get("hit"), f));
                 }
                 o
             })
             .collect(),
     )
+}
+
+/// The beast a piece calls: its own, or the preset it names.
+fn beast(d: &Data, ws: &Workshop, l: &V) -> Option<V> {
+    if l.get("ally").is_set() {
+        return Some(l.get("ally").clone());
+    }
+    let preset = l.get("beastId").s();
+    let saved = ws.allies.get(preset).map(|a| json::parse(&a.to_string()));
+    match saved {
+        Some(Ok(a)) => Some(a),
+        _ => d.ally(preset).cloned(),
+    }
+}
+
+fn has_combo(ls: &V) -> bool {
+    let mut all = ls.arr().iter();
+    all.any(|l| l.get("combo").is_set() || has_combo(l.get("hit")))
 }
 
 /// Skill damage per hero and second at a tier: five level-30 heroes holding only this skill against five with
@@ -227,59 +289,18 @@ pub fn damage_rate(p: &Pack, id: &str, tier: usize) -> f64 {
     dmg / secs.max(1.0) / 5.0
 }
 
-/// How often heroes holding this skill win: five level-30 heroes with it against five with each built-in skill in
-/// turn, at T1–T4, Battle Mode settings. Everyone also holds the same ordinary attack skill, as in a real game, so
-/// healing and buffs have someone to help. 0.5 is an average skill; the shop deals the winners less often
-/// ([`crate::rules::shop_weight`]). Always against the built-in skills, so publishing one never moves another's.
+/// How often heroes holding this skill win against each built-in skill in turn, at T1–T4. 0.5 is an average skill; the
+/// shop deals the winners less often ([`crate::rules::shop_weight`]). Always against the built-in skills, so publishing
+/// one never moves another's; balancing compares with the live ones instead ([`balance::win_at`]).
 pub fn win_rate(p: &Pack, id: &str) -> f64 {
-    let races = ["nhan", "linh", "thu", "ma", "long"];
-    let (mut won, mut fights) = (0.0, 0.0);
-    for (i, foe) in api::data().arena_skills().iter().enumerate() {
-        if foe == id {
-            continue;
-        }
-        for tier in 0..4 {
-            for turn in 0..2 {
-                let seed = i * 8 + tier * 2 + turn + 1;
-                let with = (0..ORDINARY.len())
-                    .map(|n| ORDINARY[(seed / 2 + n) % ORDINARY.len()])
-                    .find(|k| *k != id && k != foe)
-                    .unwrap_or(ORDINARY[0]);
-                let team = |skill: &str| -> Vec<Value> {
-                    let lv = crate::game::SL_START[tier];
-                    (0..5)
-                        .map(|h| {
-                            json!({ "name": format!("H{h}"), "race": races[(h + seed) % 5], "level": 30,
-                                "points": { "str": 10, "int": 10, "agi": 10 },
-                                "skills": [{ "id": skill, "skill_level": lv }, { "id": with, "skill_level": lv }],
-                                "pos": { "row": h / 3, "col": (h * 2) % 5 }, "attack": if h % 2 == 0 { "melee" } else { "ranged" } })
-                        })
-                        .collect()
-                };
-                // each side of the field once
-                let (a, b, me) = if turn == 0 {
-                    (id, foe.as_str(), "A")
-                } else {
-                    (foe.as_str(), id, "B")
-                };
-                let r = api::battle_with(
-                    p,
-                    &json!({ "seed": seed, "limit_s": 60, "queue": 1, "skill_power": 1, "cd_scale": 1.5, "range_scale": 1.8,
-                        "team_a": team(a), "team_b": team(b) }),
-                );
-                won += match r["winner"].as_str() {
-                    Some(w) if w == me => 1.0,
-                    Some("A" | "B") => 0.0,
-                    _ => 0.5,
-                };
-                fights += 1.0;
-            }
-        }
-    }
-    round(won / f64::max(fights, 1.0), 1000.0)
+    let foes = api::data().arena_skills();
+    let never = AtomicBool::new(false);
+    // counted in half wins, so the share is rounded from whole numbers
+    let halves = 4.0 * foes.iter().filter(|f| *f != id).count() as f64;
+    let wins = (0..4).filter_map(|t| balance::win_at(p, id, t, &foes, &never));
+    let won: f64 = wins.map(|w| (w * halves).round() / 2.0).sum();
+    round(won / f64::max(halves * 2.0, 1.0), 1000.0)
 }
-/// Attack skills of ordinary strength that everyone holds in [`win_rate`]'s fights.
-const ORDINARY: [&str; 3] = ["K014", "K001", "K012"];
 
 /// Gives a pack's skills their win rate where it is missing: those published before win rates existed. A few seconds
 /// of fights for each, once per process.
@@ -326,13 +347,148 @@ fn one(id: &str, k: &V) -> Result<Pack, String> {
     Ok(p)
 }
 
-/// Checks a workshop skill and makes the version games use. `Err`: every problem found.
+/// [`prepare_with`] the built-in skills as the live ones, taking the proposed cooldowns when it balances.
 pub fn prepare(draft: &Value, ws: &Workshop, balance: bool) -> Result<Prepared, Vec<String>> {
-    catch_unwind(AssertUnwindSafe(|| run(draft, ws, balance)))
+    let opt = Options {
+        balance,
+        cooldowns: true,
+        live: &[],
+        stop: &AtomicBool::new(false),
+    };
+    prepare_with(draft, ws, &opt)
+}
+
+/// Checks a workshop skill and makes the version games use. `Err`: every problem found.
+pub fn prepare_with(draft: &Value, ws: &Workshop, opt: &Options) -> Result<Prepared, Vec<String>> {
+    catch_unwind(AssertUnwindSafe(|| run(draft, ws, opt)))
         .unwrap_or_else(|_| Err(vec!["the battle engine cannot play this skill".into()]))
 }
 
-fn run(draft: &Value, ws: &Workshop, balance: bool) -> Result<Prepared, Vec<String>> {
+/// One tier while it is balanced.
+#[derive(Clone, Copy, Default)]
+struct Tier {
+    /// What its damage is multiplied by.
+    f: f64,
+    solo: Solo,
+    win: f64,
+}
+
+/// The skill next to the live ones, tier by tier.
+struct Bench<'a> {
+    d: &'a Data,
+    ws: &'a Workshop,
+    opt: &'a Options<'a>,
+    live: Live,
+    id: &'a str,
+    /// The pieces before balancing.
+    tiers: &'a [V],
+    k: V,
+    now: [Tier; 4],
+}
+impl Bench<'_> {
+    fn stopped() -> Vec<String> {
+        vec!["the check was stopped".into()]
+    }
+    fn strength(&self, t: usize) -> f64 {
+        self.now[t].solo.strength(&self.live.usual(t))
+    }
+    /// Writes the factors into the skill and measures these tiers again, in fights too if `fights`.
+    fn measure(&mut self, ts: &[usize], fights: bool) -> Result<(), Vec<String>> {
+        let ls = (0..4).map(|t| match self.now[t].f {
+            1.0 => self.tiers[t].clone(),
+            f => scale(self.d, self.ws, &self.tiers[t], f),
+        });
+        self.k.set("tiers", V::Arr(ls.collect()));
+        let p = self.live.pack_with(&self.k).map_err(|e| vec![e])?;
+        for &t in ts {
+            self.now[t].solo = balance::solo(&p.data, self.id, t, balance::SEEDS);
+            if fights {
+                let w = balance::win_at(&p, self.id, t, &self.live.foes, self.opt.stop);
+                self.now[t].win = w.ok_or_else(Self::stopped)?;
+            }
+        }
+        Ok(())
+    }
+
+    /// Balances the damage of these tiers: first near the usual damage, then until they win about half of their fights.
+    fn balance(&mut self, ts: &[usize], beasts: bool) -> Result<(), Vec<String>> {
+        let ([lo, hi], [least, most]) = if beasts {
+            (BEASTS, BEASTS_REACH)
+        } else {
+            ([LOW, HIGH], REACH)
+        };
+        // damage does not follow the numbers exactly (poison, beasts that fall), so look again after a change
+        for _ in 0..3 {
+            let mut off = vec![];
+            for &t in ts {
+                let s = self.strength(t);
+                if s > 0.0 && !(lo * 0.97..=hi * 1.03).contains(&s) {
+                    self.now[t].f = (self.now[t].f * s.clamp(lo, hi) / s).clamp(0.01, 100.0);
+                    off.push(t);
+                }
+            }
+            if off.is_empty() {
+                break;
+            }
+            self.measure(&off, false)?;
+        }
+        self.measure(ts, true)?;
+
+        let logit = |w: f64| {
+            let w = w.clamp(0.03, 0.97);
+            (w / (1.0 - w)).ln()
+        };
+        let uneven = |w: f64| (w - 0.5).abs();
+        let mut best = self.now;
+        let mut last: [Option<Tier>; 4] = [None; 4];
+        for _ in 0..TUNES {
+            let mut todo = vec![];
+            for &t in ts {
+                let now = self.now[t];
+                if (EVEN[0]..=EVEN[1]).contains(&now.win) {
+                    continue;
+                }
+                // how much the win rate follows the damage: as the last change showed, else as usual
+                let slope = last[t].map_or(3.3, |l| {
+                    (logit(now.win) - logit(l.win)) / (now.f / l.f).ln()
+                });
+                let slope = if slope.is_finite() { slope } else { 3.3 };
+                let step = (-logit(now.win) / slope.clamp(1.5, 10.0)).clamp(-0.6, 0.6);
+                let s = self.strength(t);
+                let f = now.f * (s * step.exp()).clamp(least.min(s), most.max(s)) / s;
+                if (f / now.f - 1.0).abs() < 0.03 {
+                    continue;
+                }
+                last[t] = Some(now);
+                self.now[t].f = f.clamp(0.01, 100.0);
+                todo.push(t);
+            }
+            if todo.is_empty() {
+                break;
+            }
+            self.measure(&todo, true)?;
+            for &t in &todo {
+                if uneven(self.now[t].win) < uneven(best[t].win) {
+                    best[t] = self.now[t];
+                }
+            }
+        }
+        self.now = best;
+        self.measure(&[], false)?;
+
+        // a higher level must be worth it
+        for w in ts.windows(2) {
+            let g = self.now[w[1]].solo.growth(&self.now[w[0]].solo);
+            if g < GROW {
+                self.now[w[1]].f *= (GROW + 0.02) / g.max(0.05);
+                self.measure(&w[1..], true)?;
+            }
+        }
+        Ok(())
+    }
+}
+
+fn run(draft: &Value, ws: &Workshop, opt: &Options) -> Result<Prepared, Vec<String>> {
     let d = overlay(ws);
     let mut problems = vec![];
     let mut notes = vec![];
@@ -446,83 +602,123 @@ fn run(draft: &Value, ws: &Workshop, balance: bool) -> Result<Prepared, Vec<Stri
     }
     k.set("tiers", V::Arr(tiers.clone()));
 
-    // strength per tier, in fights
+    // each tier next to the skills games have now
     let filled: Vec<bool> = tiers.iter().map(|t| !t.arr().is_empty()).collect();
-    let mut pack = one(&id, &k).map_err(|e| vec![e])?;
-    let mut rate: Vec<f64> = (0..4)
-        .map(|t| {
-            if filled[t] {
-                damage_rate(&pack, &id, t)
-            } else {
-                0.0
-            }
-        })
-        .collect();
-    let before = rate.clone();
-    let mut f = [1.0f64; 4];
-    // a skill that only grazes enemies (a buff, a weak debuff) is not there for its damage
-    let hits = |r: f64, t: usize| typ == "attack" || (typ == "debuff" && r >= 0.2 * USUAL[t]);
-    if balance {
-        for _ in 0..5 {
-            let mut done = true;
-            let mut below = 0.0;
-            for t in 0..4 {
-                if !filled[t] || rate[t] <= 0.0 || !hits(before[t], t) {
-                    continue;
-                }
-                // into the usual range, and at least 1.2 × the tier below as long as that stays in reach
-                let lo = (LOW * USUAL[t]).max((1.2f64 * below).min(HIGH * USUAL[t]));
-                let hi = HIGH * USUAL[t];
-                let want = rate[t].clamp(lo, hi);
-                below = want;
-                if (want / rate[t] - 1.0).abs() > 0.04 {
-                    // aim a little inside the range, so rounding does not leave it just outside
-                    let aim = if want > rate[t] {
-                        (want * 1.03).min(hi)
-                    } else {
-                        want * 0.97
-                    };
-                    f[t] = (f[t] * aim / rate[t]).clamp(0.01, 100.0);
-                    done = false;
-                }
-            }
-            if done {
-                break;
-            }
-            let ls = (0..4).map(|t| {
-                if f[t] == 1.0 {
-                    tiers[t].clone()
-                } else {
-                    scale(&tiers[t], f[t])
-                }
-            });
-            k.set("tiers", V::Arr(ls.collect()));
-            pack = one(&id, &k).map_err(|e| vec![e])?;
-            for t in 0..4 {
-                if f[t] != 1.0 {
-                    rate[t] = damage_rate(&pack, &id, t);
-                }
-            }
+    let live = Live::new(opt.live, &k, opt.stop)
+        .map_err(|e| vec![e])?
+        .ok_or_else(Bench::stopped)?;
+    let usual = [0, 1, 2, 3].map(|t| live.usual(t));
+    let saved = [0, 1, 2, 3].map(|t| skill::cd_of(&k, t));
+    let beasts = tiers.iter().any(balance::summons);
+    let mut b = Bench {
+        d: &d,
+        ws,
+        opt,
+        live,
+        id: &id,
+        tiers: &tiers,
+        k: k.clone(),
+        now: [Tier {
+            f: 1.0,
+            ..Tier::default()
+        }; 4],
+    };
+    let all: Vec<usize> = (0..4).filter(|t| filled[*t]).collect();
+    // buffs and passives are not there for their damage, nor is a debuff that only grazes enemies
+    let mut ts = vec![];
+    if matches!(typ.as_str(), "attack" | "debuff") {
+        b.measure(&all, false)?;
+        ts = all.clone();
+        ts.retain(|t| b.now[*t].solo.hits() && (typ == "attack" || b.strength(*t) >= 0.2));
+    }
+    let mut hint = [None; 4];
+    let mut least = 0.0;
+    for &t in &ts {
+        // a higher level waits longer
+        hint[t] = (b.live.cooldown(t, &b.now[t].solo, beasts)).map(|c| c.max(least));
+        least = hint[t].map_or(0.0, |c| c + 0.5);
+    }
+    let mut cds = saved;
+    if opt.balance && opt.cooldowns {
+        for t in 0..4 {
+            cds[t] = hint[t].unwrap_or(saved[t]);
+        }
+        if cds != saved {
+            b.k.set("cd", V::Arr(cds.iter().map(|c| num(*c)).collect()));
+            b.measure(&ts, false)?;
         }
     }
+    if opt.balance && !ts.is_empty() {
+        b.balance(&ts, beasts)?;
+    }
+    let rest: Vec<usize> = all
+        .iter()
+        .copied()
+        .filter(|t| !(opt.balance && ts.contains(t)))
+        .collect();
+    // (their damage is known already)
+    let pack = b.live.pack_with(&b.k).map_err(|e| vec![e])?;
+    for t in rest {
+        let w = balance::win_at(&pack, &id, t, &b.live.foes, opt.stop);
+        b.now[t].win = w.ok_or_else(Bench::stopped)?;
+    }
+    let (now, k) = (b.now, &mut b.k);
     stress(&pack, &id);
-    for t in 0..4 {
-        let r = rate[t] / USUAL[t];
-        if balance && hits(before[t], t) && r > 0.0 && !(0.7..=1.4).contains(&r) {
+
+    for &t in &ts {
+        let w = now[t].win;
+        if !(FAIR[0]..=FAIR[1]).contains(&w) {
+            let (pct, strong) = (round(w * 100.0, 1.0), w > 0.5);
             notes.push(format!(
-                "T{} is still {r:.1}× the usual strength after balancing: its damage does not follow the numbers of its pieces",
-                t + 1
+                "T{} wins {pct}% of its fights against skills of its level{}",
+                t + 1,
+                match (opt.balance, strong) {
+                    (true, true) => ", even with its damage lowered as far as balancing goes. Its area, stuns or number of hits make it strong: change those, or give it a longer cooldown",
+                    (true, false) => ", even with its damage raised as far as balancing goes. Change how it hits: for example faster or wider pieces, a longer casting distance or a shorter cooldown",
+                    (false, true) => ": too strong. Balancing can lower its damage",
+                    (false, false) => ": too weak. Balancing can raise its damage",
+                }
             ));
         }
     }
-    if rate.iter().zip(&filled).any(|(r, f)| *f && *r <= 0.0) {
+    for w in ts.windows(2) {
+        if now[w[1]].solo.growth(&now[w[0]].solo) < 1.0 {
+            notes.push(format!(
+                "T{} does less damage than T{}, both on one enemy and on groups",
+                w[1] + 1,
+                w[0] + 1
+            ));
+        }
+    }
+    if ts.len() < all.len() {
         notes.push(if typ == "attack" {
-            "Levels without a strength number deal no skill damage in the test fights (for example, they only summon), so they are not balanced".into()
+            "Levels without a damage number do no damage on the test range, so they are not balanced".into()
         } else {
-            "Healing, buffs and debuffs have no strength number: try the skill in a game to judge them".into()
+            "Healing, buffs and weak debuffs are not balanced: their share of fights won is the best guide, then try the skill in a game".into()
         });
     }
-    let ratio = |r: f64, t: usize| (r > 0.0).then(|| round(r / USUAL[t], 100.0));
+
+    // the same numbers for the saved skill
+    let changed: Vec<usize> = (0..4).filter(|t| now[*t].f != 1.0).collect();
+    let own = (!changed.is_empty() || cds != saved).then(|| {
+        let mut o = raw.clone();
+        let mut ls: Vec<V> = (0..4).map(|t| raw.get("tiers").idx(t).clone()).collect();
+        for &t in &changed {
+            // a linked combo belongs to other skills too, so its pieces are written in
+            if has_combo(&ls[t]) {
+                ls[t] = V::Arr(skill::expand(&d, &ls[t], 0));
+            }
+            ls[t] = scale(&d, ws, &ls[t], now[t].f);
+        }
+        o.set("tiers", V::Arr(ls));
+        if cds != saved {
+            o.set("cd", V::Arr(cds.iter().map(|c| num(*c)).collect()));
+        }
+        serde_json::from_str(&o.to_string())
+    });
+    let own: Option<Value> = own.transpose().map_err(|e| vec![e.to_string()])?;
+
+    let pack = one(&id, k).map_err(|e| vec![e])?;
     let texts = texts(&pack.data, &id);
     let win = win_rate(&pack, &id);
     k.set("win", num(win));
@@ -541,17 +737,25 @@ fn run(draft: &Value, ws: &Workshop, balance: bool) -> Result<Prepared, Vec<Stri
     Ok(Prepared {
         skill: out,
         tiers: (0..4)
-            .map(|t| TierReport {
-                filled: filled[t],
-                strength: ratio(rate[t], t),
-                before: ratio(before[t], t),
-                scale: round(f[t], 100.0),
+            .map(|t| {
+                let hurts = ts.contains(&t);
+                TierReport {
+                    filled: filled[t],
+                    one: hurts.then(|| round(now[t].solo.one / usual[t].one, 100.0)),
+                    group: hurts.then(|| round(now[t].solo.group / usual[t].group, 100.0)),
+                    win: filled[t].then(|| round(now[t].win, 100.0)),
+                    scale: round(now[t].f, 100.0),
+                    cd: cds[t],
+                    cd_saved: saved[t],
+                    cd_hint: hint[t],
+                }
             })
             .collect(),
         price: crate::team::PRICE,
         win,
         chance,
         notes,
+        draft: own,
     })
 }
 

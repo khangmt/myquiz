@@ -9,6 +9,7 @@
 //! * [`arena`] runs a battle between two teams (the auto battle that the team game / autochess uses).
 //! * [`game`] has the team game rules (gold, experience, skill levels, the seeded shop).
 //! * [`quiz`] runs a match turn by turn: each quiz question is one turn.
+//! * [`balance`] compares a skill with the ones games have now.
 //! * [`combat`] has the damage formulas (shared with the page; tested against it).
 //!
 //! In myquiz, [`api`] is the entry point: the game server calls it natively and the arena page through `battle-wasm`.
@@ -32,6 +33,7 @@
 
 pub mod api;
 pub mod arena;
+pub mod balance;
 pub mod combat;
 pub mod data;
 pub mod debuff;

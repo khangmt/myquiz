@@ -3374,24 +3374,31 @@ async function connect(){ try{
   db.collection('pieces').onSnapshot(snap=>{ snap.docs.forEach(s=>{EDITS[s.id||(s.ref&&s.ref.id)]=s.data();}); syncPdmg(); fillElFilter(); { const ne=Object.values(EDITS).filter(isEd).length, nd=Object.keys(PDMG).length; $('#dbst').textContent=`${ne} piece${ne===1?'':'s'} edited so far${nd?`, ${nd} with catalogue damage`:''}. Click Edit on any card to add a name, tags, notes, damage defaults, or mark it not usable.`; } if(view==='pieces') renderCards(); }, ()=>{});
 }catch(e){ $('#dbst').textContent=$('#dbst2').textContent='The saved skills could not be loaded: '+(e.message||e)+'. Reload the page to try again.'; } }
 // ---------- publishing: put the open skill into Battle Mode ----------
-const PUB={on:{},builtIn:new Set(),loaded:false,run:0,texts:null,sent:null,
+const PUB={on:{},builtIn:new Set(),loaded:false,run:0,texts:null,sent:null,stop:null,
   async load(){ try{ const r=await WS_SERVER.published(); this.on=Object.fromEntries(r.published.map(x=>[x.id,x])); this.builtIn=new Set(r.builtIn); this.loaded=true; renderPub(); renderSkillList(); }catch(e){ console.warn('published skills',e); } },
   // the icon the skill picked, cut out of the icon sheet as a small PNG
   async icon(k){ await ICONS.init(); const o=k.icon&&ICONS.by[k.icon]; if(!o) return null; const im=new Image(); im.src=ART+'ic/'+ICONS.sheet; await im.decode();
     const c=document.createElement('canvas'); c.width=c.height=36; c.getContext('2d').drawImage(im,o.x,o.y,36,36,0,0,36,36); return c.toDataURL('image/png'); },
   err(list){ $('#pubErr').innerHTML=list.map(x=>`<li>${esc(x)}</li>`).join(''); },
   async open(){ if(!W||W.type==='combo') return; if((dirty||UNSAVED.has(W.id))&&!await saveSkill()) return;
-    this.id=W.id; this.texts=null; $('#pubT').textContent='Publish '+(W.name||W.id); $('#pubBal').checked=true; $('#pubBody').hidden=true; $('#pubOff').hidden=!this.on[W.id];
+    this.id=W.id; this.texts=null; $('#pubT').textContent='Publish '+(W.name||W.id); $('#pubBody').hidden=true; if(!this.loaded) await this.load();
+    // a skill already in games has its numbers: balancing starts off, so a small edit keeps them
+    const old=!!this.on[W.id]; $('#pubBal').checked=$('#pubCd').checked=!old; $('#pubBalHint').textContent=old?'Already in games, so its numbers stay as saved. Turn this on after a big change.':'New skill: its damage is brought near the skills in games now.'; $('#pubOff').hidden=!this.on[W.id];
     $('#pubOff').textContent=this.builtIn.has(W.id)?'Go back to the built-in version':'Take out of the game'; $('#pub').showModal(); this.check(); },
-  async check(){ const run=++this.run; this.err([]); $('#pubGo').disabled=true; $('#pubWait').textContent='Playing test fights with this skill…';
-    try{ const r=await WS_SERVER.check(this.id,$('#pubBal').checked); if(run!==this.run) return; this.show(r); $('#pubWait').textContent=''; $('#pubGo').disabled=false; }
-    catch(e){ if(run!==this.run) return; $('#pubBody').hidden=true; $('#pubWait').textContent=e.code==='SKILL_UNPLAYABLE'?'The game cannot play this skill yet:':'The check did not work:'; this.err(e.message.split('\n')); } },
-  show(r){ const MAX=2.5, x=v=>v.toFixed(v<10?1:0)+'×';
-    $('#pubTiers').innerHTML=r.tiers.map((t,i)=>{ const s=t.strength, name=`<td><b>T${i+1}</b></td>`;
-      if(!t.filled) return `<tr>${name}<td colspan="3" class="status">${i?'Empty: plays the level below':'Empty: this level does nothing'}</td></tr>`;
-      if(s==null) return `<tr>${name}<td colspan="3" class="status">No damage of its own</td></tr>`;
-      return `<tr>${name}<td><span class="meter"><i style="width:${Math.min(100,s/MAX*100)}%"></i><s style="left:${100/MAX}%" title="usual"></s></span></td><td>${x(s)}</td><td class="status">${Math.abs(t.scale-1)>0.005&&t.before!=null?`balanced from ${x(t.before)}`:''}</td></tr>`; }).join('');
-    $('#pubPrice').textContent=`It wins ${Math.round(r.win*100)}% of its test fights against the other skills, so each shop card has a ${(r.chance*100).toFixed(1)}% chance to show it (stronger skills are rarer). Every skill costs ${r.price} gold. The line on each bar is the usual strength (1×).`;
+  ticks(){ const balance=$('#pubBal').checked; $('#pubCd').disabled=!balance; return {balance,cooldowns:balance&&$('#pubCd').checked}; },
+  async check(){ const run=++this.run; this.halt(); const stop=this.stop=new AbortController(); this.err([]); $('#pubGo').disabled=true;
+    const from=Date.now(), say=()=>{ $('#pubWait').textContent=`Playing test fights against the skills in games now… ${Math.round((Date.now()-from)/1000)} s (usually under a minute)`; }; say(); const clock=setInterval(say,1000);
+    try{ const r=await WS_SERVER.check(this.id,this.ticks(),stop.signal); if(run!==this.run) return; this.show(r); $('#pubWait').textContent=''; $('#pubGo').disabled=false; }
+    catch(e){ if(run!==this.run) return; $('#pubBody').hidden=true; $('#pubWait').textContent=e.code==='SKILL_UNPLAYABLE'?'The game cannot play this skill yet:':'The check did not work:'; this.err(e.message.split('\n')); }
+    finally{ clearInterval(clock); } },
+  halt(){ if(this.stop) this.stop.abort(); this.stop=null; },
+  show(r){ const MAX=2.5, x=v=>v.toFixed(v<10?1:0)+'×', sec=v=>+v.toFixed(1)+' s';
+    const bar=v=>`<td>${x(v)}<span class="meter"><i style="width:${Math.min(100,v/MAX*100)}%"></i><s style="left:${100/MAX}%" title="usual"></s></span></td>`;
+    $('#pubTiers').innerHTML=r.tiers.map((t,i)=>{ const name=`<td><b>T${i+1}</b></td>`;
+      if(!t.filled) return `<tr>${name}<td colspan="5" class="status">${i?'Empty: plays the level below':'Empty: this level does nothing'}</td></tr>`;
+      const cd=Math.abs(t.cd-t.cd_saved)>0.005?`${sec(t.cd)} <span class="status">was ${sec(t.cd_saved)}</span>`:sec(t.cd)+(t.cd_hint!=null&&Math.abs(t.cd_hint-t.cd)>=1?` <span class="status">suggested ${sec(t.cd_hint)}</span>`:'');
+      return `<tr>${name}${t.one==null?'<td colspan="2" class="status">Not compared by damage</td>':bar(t.one)+bar(t.group)}<td${t.one!=null&&(t.win<0.35||t.win>0.65)?' class="far"':''}>${Math.round(t.win*100)}%</td><td>${cd}</td><td class="status">${Math.abs(t.scale-1)>0.005?`damage ×${+t.scale.toFixed(2)}`:''}</td></tr>`; }).join('');
+    $('#pubPrice').textContent=`1× (the line on each bar) is the usual damage of the skills in games now at that level. About half of the fights won is fair. Each shop card has a ${(r.chance*100).toFixed(1)}% chance to show this skill: it wins ${Math.round(r.win*100)}% against the game's original skills, and stronger ones are rarer. Every skill costs ${r.price} gold.`;
     $('#pubNotes').innerHTML=r.notes.map(n=>`<li>${esc(n)}</li>`).join('');
     // a new check (balance on or off) keeps the words someone has typed
     const typed=this.texts?this.read():null, old=this.texts, t=r.texts; if(typed){ for(const k of ['effect','effect_vi']) if(typed[k]!==old[k]) t[k]=typed[k]; for(const k of ['tiers_en','tiers_vi']) t[k]=t[k].map((v,i)=>typed[k][i]!==old[k][i]?typed[k][i]:v); }
@@ -3399,7 +3406,7 @@ const PUB={on:{},builtIn:new Set(),loaded:false,run:0,texts:null,sent:null,
     $('#pubTexts').innerHTML=row('Effect','effect')+[0,1,2,3].map(i=>row('T'+(i+1),'tiers',i)).join(''); $('#pubBody').hidden=false; },
   read(){ const o={effect:'',effect_vi:'',tiers_en:['','','',''],tiers_vi:['','','','']}; document.querySelectorAll('#pubTexts [data-tx]').forEach(a=>{ const k=a.dataset.tx; if(a.dataset.i==null) o[k]=a.value.trim(); else o[k][+a.dataset.i]=a.value.trim(); }); return o; },
   async go(){ const id=this.id, k=SKILLS[id]; if(!k) return; this.err([]); $('#pubGo').disabled=true; $('#pubWait').textContent='Publishing…';
-    try{ const icon=await this.icon(k).catch(e=>{ console.warn('icon',e); return null; }); await WS_SERVER.publish(id,{balance:$('#pubBal').checked,texts:this.read(),icon}); await this.load(); $('#pub').close();
+    try{ const icon=await this.icon(k).catch(e=>{ console.warn('icon',e); return null; }); await WS_SERVER.publish(id,{...this.ticks(),texts:this.read(),icon}); await this.load(); $('#pub').close();
       $('#skMsg').textContent='Published. Games where you turn Battle Mode on from now have it.'; }
     catch(e){ $('#pubWait').textContent='Not published:'; this.err(e.message.split('\n')); $('#pubGo').disabled=false; } },
   async off(id,name){ if(!await askYes(this.builtIn.has(id)?`New games go back to the built-in version of "${name}". Your saved skill stays here.`:`New games will no longer have "${name}". Your saved skill stays here.`,'Take it out','Keep it')) return false;
@@ -3410,8 +3417,9 @@ function renderPub(){ const b=$('#pubSkill'), s=$('#pubSt'); if(!b) return; cons
   else if(PUB.builtIn.has(k.id)) s.textContent='Built-in version in the game'; }
 $('#pubSkill').addEventListener('click',()=>PUB.open());
 $('#pubNo').addEventListener('click',()=>$('#pub').close());
-$('#pub').addEventListener('close',()=>{ PUB.run++; });
-$('#pubBal').addEventListener('change',()=>PUB.check());
+$('#pub').addEventListener('close',()=>{ PUB.run++; PUB.halt(); });
+$('#pubBal').addEventListener('change',()=>{ $('#pubCd').checked=$('#pubBal').checked; PUB.check(); });
+$('#pubCd').addEventListener('change',()=>PUB.check());
 $('#pubGo').addEventListener('click',()=>PUB.go());
 $('#pubOff').addEventListener('click',async()=>{ const id=PUB.id; try{ if(await PUB.off(id,(SKILLS[id]||{}).name||id)){ $('#pub').close(); $('#skMsg').textContent=PUB.builtIn.has(id)?'New games have the built-in version again.':'Taken out of new games.'; } }catch(e){ PUB.err(['Not changed: '+e.message]); } });
 // the whole workshop as one file, and back

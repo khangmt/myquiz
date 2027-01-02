@@ -531,10 +531,10 @@ details.fgrp>summary>span{flex:1}details.fgrp>summary small{font-weight:400;opac
 .pubst{font-size:12px;border-radius:999px;padding:2px 9px;border:1px solid var(--line);color:var(--dim);white-space:nowrap}.pubst:empty{display:none}.pubst.on{color:#7be07b;border-color:#3c6b3c}.pubst.old{color:var(--gold);border-color:var(--gold)}
 #pub td{vertical-align:middle}#pub{border:1px solid var(--line);border-radius:14px;width:min(760px,95vw);max-height:92vh;overflow:auto}#pub h3{font-size:22px}#pub .sec{display:grid;gap:6px}
 #pub table{border-collapse:collapse;width:100%;font-size:14px}#pub th{text-align:left;color:var(--dim);font-weight:500}#pub td,#pub th{padding:5px 8px 5px 0;border-bottom:1px solid var(--line)}
-#pub .meter{display:block;position:relative;height:8px;border-radius:4px;background:var(--bg3);min-width:120px}#pub .meter i{position:absolute;inset:0 auto 0 0;border-radius:4px;background:var(--gold)}#pub .meter s{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+#pub .meter{display:block;position:relative;height:8px;border-radius:4px;background:var(--bg3);min-width:70px;margin-top:4px}#pub .meter i{position:absolute;inset:0 auto 0 0;border-radius:4px;background:var(--gold)}#pub .meter s{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
 #pub .txt{display:grid;grid-template-columns:70px 1fr 1fr;gap:6px;align-items:start}#pub .txt b{font-size:13px;padding-top:7px}#pub textarea{font-size:14px;width:100%;resize:vertical}
 @media(max-width:640px){#pub .txt{grid-template-columns:1fr}}
-#pub ul{margin:0;padding-left:18px}#pubErr{color:#ff7a6a}#pubErr:empty,#pubNotes:empty{display:none}
+#pub td.far{color:#ff9a6a}#pub ul{margin:0;padding-left:18px}#pubErr{color:#ff7a6a}#pubErr:empty,#pubNotes:empty{display:none}
 </style>
 <dialog id="pub"><div style="display:grid;gap:14px">
  <h3 id="pubT">Publish</h3>
@@ -542,8 +542,10 @@ details.fgrp>summary>span{flex:1}details.fgrp>summary small{font-weight:400;opac
  <ul id="pubErr"></ul>
  <div id="pubBody" style="display:grid;gap:14px" hidden>
   <div class="sec">
-   <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="pubBal" checked> Balance the damage with the other skills</label>
-   <div class="scroll"><table><thead><tr><th>Level</th><th>Damage compared with the usual skill</th><th></th><th></th></tr></thead><tbody id="pubTiers"></tbody></table></div>
+   <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="pubBal"> Balance the damage with the skills in games now</label>
+   <label style="display:flex;gap:8px;align-items:center;margin-left:24px"><input type="checkbox" id="pubCd"> Use the suggested cooldowns too</label>
+   <p class="status" id="pubBalHint" style="margin:0"></p>
+   <div class="scroll"><table><thead><tr><th>Level</th><th>Damage on 1 enemy</th><th>Damage on a group</th><th>5v5 fights won</th><th>Cooldown</th><th>Change</th></tr></thead><tbody id="pubTiers"></tbody></table></div>
    <p class="status" id="pubPrice" style="margin:0"></p>
    <ul id="pubNotes" class="status"></ul>
   </div>

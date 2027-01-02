@@ -112,7 +112,7 @@ async fn publishing_makes_a_pack_and_unpublishing_takes_the_skill_out() {
     let path = "/workshop/skills/K911";
     let (s, v) = call(&env, &me, "POST", &format!("{path}/check"), Some(json!({}))).await;
     assert_eq!(s, StatusCode::OK, "{v}");
-    assert!(v["tiers"][0]["strength"].as_f64().unwrap() <= 1.4, "{v}");
+    assert!(v["tiers"][0]["scale"].as_f64().unwrap() < 0.5, "{v}");
     let mut texts = v["texts"].clone();
     texts["effect_vi"] = json!("Phóng kiếm sét");
 
@@ -130,6 +130,11 @@ async fn publishing_makes_a_pack_and_unpublishing_takes_the_skill_out() {
     let (s, v) = call(&env, &me, "POST", &format!("{path}/publish"), body(icon)).await;
     assert_eq!(s, StatusCode::OK, "{v}");
     let rev = v["pack"].as_i64().unwrap();
+    // the saved skill has the balanced numbers now
+    let (_, v) = call(&env, &me, "GET", "/workshop/docs", None).await;
+    let doc = v["docs"].as_array().unwrap().iter();
+    let doc = doc.clone().find(|d| d["path"] == "skills/K911").unwrap();
+    assert!(doc["data"]["tiers"][0][0]["share"].as_f64().unwrap() < 450.0);
 
     // the arena page reads the pack without signing in
     let get = |rev: i64| {
