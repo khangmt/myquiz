@@ -18,7 +18,8 @@ print('newest pack', rev, '| published', len(pub), '| workshop docs saved', len(
 if rev != bal['base_rev']: sys.exit('STOP: pack is not %d any more' % bal['base_rev'])
 pubd = {r['id']: r['data'] for r in pub}; docd = {r['path']: r for r in docs}
 for i, s in bal['skills'].items():
-    for k, v in s['old'].items():
+    for k in s['new']:
+        v = s['old'].get(k)
         if pubd[i].get(k) != v: sys.exit(f'STOP: {i} {k} differs from pack 85')
 num = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)
 def sync(dr, old, new, bad, rat, at):
@@ -75,6 +76,10 @@ for i, s in bal['skills'].items():
             if same: c[t] = s['new']['cd'][t]
             else: notes.append(f"cd T{t+1}: {c[t]!r}, published {s['old']['cd'][t]}")
         else: notes.append(f'cd is {c!r}'); break
+    for k in ('atk', 'range'):  # the casting distance
+        if k in s['new']:
+            if d.get(k) in (s['old'].get(k), None, ''): d[k] = s['new'][k]
+            else: notes.append(f"{k} {d.get(k)!r}, published {s['old'].get(k)!r}")
     if notes: skipped[i] = notes
     if d != r['data']: up[i] = d
 print('workshop copies to change:', len(up), '| with parts left alone:', len(skipped))
